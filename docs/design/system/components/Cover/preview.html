@@ -1,0 +1,56 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sunrise School</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--background); color:var(--heading); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:504px; height:288px; }
+  .deep { fill:var(--slate-900); }
+  :root[data-theme="dark"] .deep { fill:var(--slate-800); }
+  .primary { fill:var(--sunrise-700); }
+  .brand { fill:var(--sunrise-500); }
+  .tint { fill:var(--sunrise-100); }
+  :root[data-theme="dark"] .tint { fill:var(--sunrise-950); }
+  .blk { rx:var(--radius-xl); }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-size:96px; line-height:.95; font-weight:800; letter-spacing:-.01em; color:var(--heading); }
+  .tag { margin:var(--space-3) 0 0 4px; font-size:14px; line-height:20px; color:var(--muted-foreground); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 504 288" width="504" height="288">
+<!--
+  blocks      slate-900 night slab 480x132 bled off the top and right (the deepest, largest) · sunrise-700 216x60 · sunrise-500 248x60 bled right · sunrise-100 tint 480x52 bled right — about 40% of 960x288; dark theme binds the slab to slate-800 and the tint to sunrise-950 so neither vanishes on slate-950
+  arrangement a dawn sky as a strip of unequal horizontal bands, night on top, the orange bands below, tint at the horizon, space-4 gutters, bottom on space-6
+  pattern     half-discs rising from band edges, from "a warm sunrise over a calm dawn sky": five sunrise-500 half-suns on the slab's lower edge, four sunrise-700 on the horizon band
+  scales      gutters space-4, outer inset space-6, band corners radius-xl, disc radii space-3/4/6/8/10 (12, 16, 24, 32, 40)
+-->
+<rect class="deep blk" x="24" y="-12" width="480" height="132" rx="12"/>
+<rect class="primary blk" x="24" y="136" width="216" height="60" rx="12"/>
+<rect class="brand blk" x="256" y="136" width="248" height="60" rx="12"/>
+<rect class="tint blk" x="24" y="212" width="480" height="52" rx="12"/>
+<path class="brand" d="M48 120a24 24 0 0 1 48 0z"/>
+<path class="brand" d="M128 120a40 40 0 0 1 80 0z"/>
+<path class="brand" d="M248 120a16 16 0 0 1 32 0z"/>
+<path class="brand" d="M312 120a32 32 0 0 1 64 0z"/>
+<path class="brand" d="M408 120a24 24 0 0 1 48 0z"/>
+<path class="primary" d="M56 264a16 16 0 0 1 32 0z"/>
+<path class="primary" d="M120 264a24 24 0 0 1 48 0z"/>
+<path class="primary" d="M348 264a12 12 0 0 1 24 0z"/>
+<path class="primary" d="M404 264a20 20 0 0 1 40 0z"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Sunrise<br>School</h1>
+<p class="tag">A new day of learning.</p>
+</div>
+</div>
+</body>
+</html>

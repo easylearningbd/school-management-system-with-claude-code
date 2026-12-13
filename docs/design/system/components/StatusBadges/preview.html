@@ -1,0 +1,192 @@
+<!-- @dsCard group="Components" height=1325 width=1120 page subtitle="Every status in the product mapped to one of six tones, plain or with a dot" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status badges — Sunrise School</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+@theme inline {
+  --color-sunrise-50: var(--sunrise-50);
+  --color-sunrise-100: var(--sunrise-100);
+  --color-sunrise-200: var(--sunrise-200);
+  --color-sunrise-300: var(--sunrise-300);
+  --color-sunrise-400: var(--sunrise-400);
+  --color-sunrise-500: var(--sunrise-500);
+  --color-sunrise-600: var(--sunrise-600);
+  --color-sunrise-700: var(--sunrise-700);
+  --color-sunrise-800: var(--sunrise-800);
+  --color-sunrise-900: var(--sunrise-900);
+  --color-sunrise-950: var(--sunrise-950);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+}
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body { background: var(--background); }
+}
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<main class="mx-auto max-w-[1120px] p-8">
+<header class="mb-6">
+  <p class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-link">Components · 06</p>
+  <h1 class="mt-1 font-display text-2xl font-bold tracking-[-0.01em] text-heading">Status badges<span class="ml-2 inline-flex h-6 items-center rounded-full border border-border bg-muted px-2.5 align-middle font-sans text-xs font-medium text-foreground">shadcn/ui · Badge</span></h1>
+  <p class="mt-1 max-w-3xl text-sm text-muted-foreground">One pill per status: 24 px tall, 12 px medium text on the state's soft background and border. The word carries the meaning; the color and optional dot only reinforce it.</p>
+</header><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><div class="grid grid-cols-[120px_1fr_1fr] gap-6 pb-2 text-[11px]/4 font-medium text-muted-foreground"><span>Domain</span><span>Text + color</span><span>With dot</span></div><div class="grid grid-cols-[120px_1fr_1fr] items-center gap-6 border-t border-border py-3 first:border-t-0">
+  <p class="text-sm font-semibold text-heading">Account</p>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text">Active</span><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground">Inactive</span></div>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Active</span><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground"><span aria-hidden="true" class="size-1.5 rounded-full bg-muted-foreground"></span>Inactive</span></div>
+</div><div class="grid grid-cols-[120px_1fr_1fr] items-center gap-6 border-t border-border py-3 first:border-t-0">
+  <p class="text-sm font-semibold text-heading">Approval</p>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text">Pending</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text">Approved</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text">Rejected</span></div>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Pending</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Approved</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-danger"></span>Rejected</span></div>
+</div><div class="grid grid-cols-[120px_1fr_1fr] items-center gap-6 border-t border-border py-3 first:border-t-0">
+  <p class="text-sm font-semibold text-heading">Fees</p>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text">Paid</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text">Partial</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text">Unpaid</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text">Overdue</span></div>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Paid</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-info"></span>Partial</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Unpaid</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-danger"></span>Overdue</span></div>
+</div><div class="grid grid-cols-[120px_1fr_1fr] items-center gap-6 border-t border-border py-3 first:border-t-0">
+  <p class="text-sm font-semibold text-heading">Attendance</p>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text">Present</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text">Late</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text">Absent</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text">Half day</span><span data-slot="badge" data-tone="leave" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-leave-border bg-leave-bg text-leave-text">Leave</span></div>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Present</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Late</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-danger"></span>Absent</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-info"></span>Half day</span><span data-slot="badge" data-tone="leave" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-leave-border bg-leave-bg text-leave-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-leave"></span>Leave</span></div>
+</div><div class="grid grid-cols-[120px_1fr_1fr] items-center gap-6 border-t border-border py-3 first:border-t-0">
+  <p class="text-sm font-semibold text-heading">Homework</p>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground">Pending</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text">Submitted</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text">Late</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text">Evaluated</span></div>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground"><span aria-hidden="true" class="size-1.5 rounded-full bg-muted-foreground"></span>Pending</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-info"></span>Submitted</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Late</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Evaluated</span></div>
+</div><div class="grid grid-cols-[120px_1fr_1fr] items-center gap-6 border-t border-border py-3 first:border-t-0">
+  <p class="text-sm font-semibold text-heading">Result</p>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text">Pass</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text">Fail</span></div>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Pass</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-danger"></span>Fail</span></div>
+</div><div class="grid grid-cols-[120px_1fr_1fr] items-center gap-6 border-t border-border py-3 first:border-t-0">
+  <p class="text-sm font-semibold text-heading">Publishing</p>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground">Draft</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text">Published</span></div>
+  <div class="flex flex-wrap gap-2"><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground"><span aria-hidden="true" class="size-1.5 rounded-full bg-muted-foreground"></span>Draft</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Published</span></div>
+</div></section>
+<div class="mt-6 grid grid-cols-[220px_minmax(0,1fr)_360px] items-start gap-6"><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Tones</p><div class="grid gap-2"><div class="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"><span class="text-xs font-medium text-heading">success</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Done, good</span></div><div class="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"><span class="text-xs font-medium text-heading">warning</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Needs attention</span></div><div class="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"><span class="text-xs font-medium text-heading">danger</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-danger"></span>Failed, overdue</span></div><div class="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"><span class="text-xs font-medium text-heading">info</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-info"></span>In between</span></div><div class="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"><span class="text-xs font-medium text-heading">leave</span><span data-slot="badge" data-tone="leave" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-leave-border bg-leave-bg text-leave-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-leave"></span>Away</span></div><div class="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"><span class="text-xs font-medium text-heading">neutral</span><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground"><span aria-hidden="true" class="size-1.5 rounded-full bg-muted-foreground"></span>Not started</span></div></div></section><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">In a table</p><table class="w-full whitespace-nowrap text-sm"><thead><tr class="h-11 border-y border-border bg-muted text-left text-xs font-medium text-heading"><th class="px-3">Student</th><th class="px-3">Today</th><th class="px-3">Fees</th></tr></thead><tbody>
+<tr class="h-13 border-b border-border"><td class="px-3 font-semibold text-heading">Nusrat Jahan</td><td class="px-3"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Present</span></td><td class="px-3"><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text">Paid</span></td></tr>
+<tr class="h-13 border-b border-border"><td class="px-3 font-semibold text-heading">Daniel Okafor</td><td class="px-3"><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Late</span></td><td class="px-3"><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text">Partial</span></td></tr>
+<tr class="h-13"><td class="px-3 font-semibold text-heading">Mei Lin Tan</td><td class="px-3"><span data-slot="badge" data-tone="leave" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-leave-border bg-leave-bg text-leave-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-leave"></span>Leave</span></td><td class="px-3"><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text">Overdue</span></td></tr>
+</tbody></table></section><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Status → tone map</p><pre class="overflow-x-auto rounded-lg bg-muted p-3 text-[11px]/4 text-heading"><code>const statusTone = {
+  active: "success",   inactive: "neutral",
+  pending: "warning",  approved: "success",
+  rejected: "danger",
+  paid: "success",     partial: "info",
+  unpaid: "warning",   overdue: "danger",
+  present: "success",  late: "warning",
+  absent: "danger",    half_day: "info",
+  leave: "leave",
+  pass: "success",     fail: "danger",
+  draft: "neutral",    published: "success",
+} as const
+
+const homeworkTone = {
+  pending: "neutral",  submitted: "info",
+  late: "warning",     evaluated: "success",
+} as const</code></pre></section></div><section data-theme="dark" class="mt-6 rounded-xl border border-border bg-card p-5 text-foreground">
+  <div class="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground"><i data-lucide="moon" class="size-4"></i>Dark mode</div>
+<div class="grid grid-cols-1 gap-y-2.5"><div class="flex flex-wrap items-center gap-2"><span class="w-28 text-xs font-medium text-muted-foreground">Account</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Active</span><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground"><span aria-hidden="true" class="size-1.5 rounded-full bg-muted-foreground"></span>Inactive</span></div><div class="flex flex-wrap items-center gap-2"><span class="w-28 text-xs font-medium text-muted-foreground">Approval</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Pending</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Approved</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-danger"></span>Rejected</span></div><div class="flex flex-wrap items-center gap-2"><span class="w-28 text-xs font-medium text-muted-foreground">Fees</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Paid</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-info"></span>Partial</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Unpaid</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-danger"></span>Overdue</span></div><div class="flex flex-wrap items-center gap-2"><span class="w-28 text-xs font-medium text-muted-foreground">Attendance</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Present</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Late</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-danger"></span>Absent</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-info"></span>Half day</span><span data-slot="badge" data-tone="leave" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-leave-border bg-leave-bg text-leave-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-leave"></span>Leave</span></div><div class="flex flex-wrap items-center gap-2"><span class="w-28 text-xs font-medium text-muted-foreground">Homework</span><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground"><span aria-hidden="true" class="size-1.5 rounded-full bg-muted-foreground"></span>Pending</span><span data-slot="badge" data-tone="info" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-info-border bg-info-bg text-info-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-info"></span>Submitted</span><span data-slot="badge" data-tone="warning" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-warning-border bg-warning-bg text-warning-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>Late</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Evaluated</span></div><div class="flex flex-wrap items-center gap-2"><span class="w-28 text-xs font-medium text-muted-foreground">Result</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Pass</span><span data-slot="badge" data-tone="danger" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-danger-border bg-danger-bg text-danger-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-danger"></span>Fail</span></div><div class="flex flex-wrap items-center gap-2"><span class="w-28 text-xs font-medium text-muted-foreground">Publishing</span><span data-slot="badge" data-tone="neutral" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-border bg-muted text-foreground"><span aria-hidden="true" class="size-1.5 rounded-full bg-muted-foreground"></span>Draft</span><span data-slot="badge" data-tone="success" class="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3.5 border-success-border bg-success-bg text-success-text"><span aria-hidden="true" class="size-1.5 rounded-full bg-success"></span>Published</span></div></div>
+</section>
+</main>
+<script>
+  (function () {
+    function draw() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-password-toggle]');
+      if (t) { var box = t.closest('[data-slot=input-group]'); var i = box.querySelector('input'); var show = i.type === 'password';
+        i.type = show ? 'text' : 'password'; t.setAttribute('aria-pressed', show); box.querySelectorAll('[data-eye]').forEach(function (s) { s.classList.toggle('hidden'); }); return; }
+      var sw = e.target.closest('[role=switch]:not([disabled])');
+      if (sw) { var on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', on); sw.dataset.state = on ? 'checked' : 'unchecked';
+        sw.querySelectorAll('[data-slot=switch-thumb]').forEach(function (th) { th.dataset.state = sw.dataset.state; }); return; }
+      var cb = e.target.closest('button[role=checkbox]:not([disabled])');
+      if (cb) { var c = cb.getAttribute('aria-checked') !== 'true'; cb.setAttribute('aria-checked', c); cb.dataset.state = c ? 'checked' : 'unchecked'; return; }
+      var tab = e.target.closest('[role=tab]:not([disabled])');
+      if (tab) { tab.parentElement.querySelectorAll('[role=tab]').forEach(function (b) { var a = b === tab; b.dataset.state = a ? 'active' : 'inactive'; b.setAttribute('aria-selected', a); }); return; }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!-- @dsCard group="Components" height=1186 width=1120 page subtitle="Dropzone, file rows and photo upload with preview and remove" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File and image upload — Sunrise School</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+@theme inline {
+  --color-sunrise-50: var(--sunrise-50);
+  --color-sunrise-100: var(--sunrise-100);
+  --color-sunrise-200: var(--sunrise-200);
+  --color-sunrise-300: var(--sunrise-300);
+  --color-sunrise-400: var(--sunrise-400);
+  --color-sunrise-500: var(--sunrise-500);
+  --color-sunrise-600: var(--sunrise-600);
+  --color-sunrise-700: var(--sunrise-700);
+  --color-sunrise-800: var(--sunrise-800);
+  --color-sunrise-900: var(--sunrise-900);
+  --color-sunrise-950: var(--sunrise-950);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+}
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body { background: var(--background); }
+}
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<main class="mx-auto max-w-[1120px] p-8">
+<header class="mb-6">
+  <p class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-link">Components · 05</p>
+  <h1 class="mt-1 font-display text-2xl font-bold tracking-[-0.01em] text-heading">File and image upload<span class="ml-2 inline-flex h-6 items-center rounded-full border border-border bg-muted px-2.5 align-middle font-sans text-xs font-medium text-foreground">shadcn/ui · Input type=file · Progress</span></h1>
+  <p class="mt-1 max-w-3xl text-sm text-muted-foreground">A dashed drop target for documents and a round slot for student and staff photos. Progress, success and failure show on each file row, so one bad file never blocks the rest.</p>
+</header><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Dropzone</p><div class="grid grid-cols-5 gap-4"><div class="min-w-0 "><div data-slot="dropzone" role="button" tabindex="0" class="flex h-44 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center transition-colors duration-150 ease-out border-input bg-card hover:border-muted-foreground/60"><span class="inline-flex size-10 items-center justify-center rounded-lg bg-primary-soft text-link"><i data-lucide="cloud-upload" class="size-5"></i></span><p class="text-sm text-heading">Drag files here or <span class="font-semibold text-link underline underline-offset-4">browse</span></p><p class="text-xs text-muted-foreground">PDF, JPG or PNG · up to 5 MB each</p></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Idle</p></div><div class="min-w-0 "><div data-slot="dropzone" role="button" tabindex="0" class="flex h-44 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center transition-colors duration-150 ease-out border-brand bg-primary-soft"><span class="inline-flex size-10 items-center justify-center rounded-lg bg-brand text-slate-900"><i data-lucide="cloud-upload" class="size-5"></i></span><p class="text-sm text-heading"><span class="font-semibold text-link">Drop to upload 3 files</span></p><p class="text-xs text-muted-foreground">PDF, JPG or PNG · up to 5 MB each</p></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Drag-over</p></div><div class="min-w-0 "><div data-slot="dropzone" role="button" tabindex="0" class="flex h-44 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center transition-colors duration-150 ease-out border-input bg-card ring-2 ring-ring ring-offset-2 ring-offset-card"><span class="inline-flex size-10 items-center justify-center rounded-lg bg-primary-soft text-link"><i data-lucide="cloud-upload" class="size-5"></i></span><p class="text-sm text-heading">Drag files here or <span class="font-semibold text-link underline underline-offset-4">browse</span></p><p class="text-xs text-muted-foreground">PDF, JPG or PNG · up to 5 MB each</p></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Focus-visible</p></div><div class="min-w-0 "><div data-slot="dropzone" role="button" tabindex="0" class="flex h-44 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center transition-colors duration-150 ease-out border-danger bg-danger-bg"><span class="inline-flex size-10 items-center justify-center rounded-lg bg-card text-danger-text"><i data-lucide="triangle-alert" class="size-5"></i></span><p class="text-sm text-heading"><span class="font-semibold text-danger-text">marksheet-scan.pdf is 8.2 MB</span></p><p class="text-xs text-muted-foreground"><span class="text-foreground">Files must be 5 MB or smaller. Try a compressed scan.</span></p></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Error</p></div><div class="min-w-0 "><div data-slot="dropzone" role="button" tabindex="0" class="flex h-44 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center transition-colors duration-150 ease-out border-input bg-muted opacity-60 cursor-not-allowed"><span class="inline-flex size-10 items-center justify-center rounded-lg bg-primary-soft text-link"><i data-lucide="cloud-upload" class="size-5"></i></span><p class="text-sm text-heading">Uploads are closed for this session</p><p class="text-xs text-muted-foreground">PDF, JPG or PNG · up to 5 MB each</p></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Disabled</p></div></div></section>
+<div class="mt-6 grid grid-cols-[1fr_1.35fr] gap-6"><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">File rows · done, uploading, failed</p><div class="grid gap-3"><div class="flex items-center gap-3 rounded-lg border border-border bg-card p-3"><span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-link"><i data-lucide="file-text" class="size-4"></i></span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">birth-certificate.pdf</p><p class="text-xs tabular-nums text-muted-foreground">412 KB</p></div><div class="flex items-center gap-2"><span class="flex items-center gap-1 text-xs font-medium text-success-text"><i data-lucide="circle-check" class="size-3.5"></i>Uploaded</span><button data-slot="button" data-variant="ghost" data-size="icon-sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 size-8 text-heading hover:bg-accent " aria-label="Remove file"><i data-lucide="trash-2" class="size-4"></i></button></div></div><div class="flex items-center gap-3 rounded-lg border border-border bg-card p-3"><span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"><i data-lucide="file-text" class="size-4"></i></span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">previous-school-tc.jpg</p><p class="text-xs tabular-nums text-muted-foreground">1.2 MB of 2.0 MB</p><div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"><div class="h-full w-[62%] rounded-full bg-primary"></div></div></div><div class="flex items-center gap-2"><span class="text-xs tabular-nums text-muted-foreground">62%</span><button data-slot="button" data-variant="ghost" data-size="icon-sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 size-8 text-heading hover:bg-accent " aria-label="Cancel upload"><i data-lucide="x" class="size-4"></i></button></div></div><div class="flex items-center gap-3 rounded-lg border border-border bg-card p-3"><span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-danger-bg text-danger-text"><i data-lucide="file-text" class="size-4"></i></span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">vaccination-card.png</p><p class="text-xs tabular-nums text-muted-foreground">2.4 MB</p></div><div class="flex items-center gap-2"><span class="flex items-center gap-1 text-xs font-medium text-danger-text"><i data-lucide="circle-alert" class="size-3.5"></i>Failed</span><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 h-8 gap-1.5 px-3 border border-input bg-card text-heading hover:bg-accent "><i data-lucide="rotate-cw" class="size-4"></i>Retry</button></div></div></div></section><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Image upload</p><div class="grid grid-cols-2 gap-x-6 gap-y-5"><div class="min-w-0 "><div data-slot="image-upload" class="flex items-center gap-4"><button type="button" class="flex size-24 shrink-0 flex-col items-center justify-center gap-1 rounded-full border-2 border-dashed border-input bg-muted text-muted-foreground hover:border-muted-foreground/60 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card" aria-label="Upload photo"><i data-lucide="camera" class="size-6"></i><span class="text-[11px] font-medium">Add photo</span></button><div class="grid justify-items-start gap-2"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 h-8 gap-1.5 px-3 border border-input bg-card text-heading hover:bg-accent "><i data-lucide="upload" class="size-4"></i>Upload photo</button><p class="text-xs text-muted-foreground">Square JPG or PNG, at least 100 × 100 px</p></div></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Empty</p></div><div class="min-w-0 "><div data-slot="image-upload" class="flex items-center gap-4"><div class="relative"><span data-slot="avatar" class="relative flex size-24 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRURENSIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiNDMjQxMEMiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGREJBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGREJBNzQiLz48cGF0aCBkPSJNMjYgNTBjMC0xNyAxMC0yOCAyNC0yOHMyNCAxMSAyNCAyOGMwIDYtMSAxMi00IDE2LTItMTAtNC0xOC00LTIyLTQtNS0xMC03LTE2LTdzLTEyIDItMTYgN2MwIDQtMiAxMi00IDIyLTMtNC00LTEwLTQtMTZ6IiBmaWxsPSIjMUUyOTNCIi8+PC9zdmc+" alt="" class="aspect-square size-full object-cover"></span><button type="button" aria-label="Remove photo" class="absolute -right-1 -top-1 inline-flex size-7 items-center justify-center rounded-full border border-border bg-popover text-foreground shadow-lg hover:bg-danger-bg hover:text-danger-text outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"><i data-lucide="x" class="size-3.5"></i></button></div><div class="grid justify-items-start gap-2"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 h-8 gap-1.5 px-3 border border-input bg-card text-heading hover:bg-accent "><i data-lucide="refresh-cw" class="size-4"></i>Change photo</button><p class="text-xs text-muted-foreground">nusrat-jahan.jpg · 184 KB</p></div></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Preview · remove</p></div><div class="min-w-0 "><div data-slot="image-upload" class="flex items-center gap-4"><div class="relative"><span data-slot="avatar" class="relative flex size-24 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0UyRThGMCIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiMzMzQxNTUiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGRUQ3QUEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGRUQ3QUEiLz48cGF0aCBkPSJNMzAgNDRjMC0xNCA4LTIyIDIwLTIyczIwIDggMjAgMjJjLTMtNi05LTktMjAtOXMtMTcgMy0yMCA5eiIgZmlsbD0iIzBGMTcyQSIvPjwvc3ZnPg==" alt="" class="aspect-square size-full object-cover"></span><span class="absolute inset-0 flex items-center justify-center rounded-full bg-slate-950/60 text-white"><i data-lucide="loader-circle" class="size-6 animate-spin motion-reduce:animate-none"></i></span></div><div class="grid justify-items-start gap-2"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 h-8 gap-1.5 px-3 border border-input bg-card text-heading hover:bg-accent " aria-busy="true"><i data-lucide="loader-circle" class="size-4 animate-spin motion-reduce:animate-none"></i>Uploading…</button><p class="text-xs tabular-nums text-muted-foreground">62% of 240 KB</p></div></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Uploading</p></div><div class="min-w-0 "><div data-slot="image-upload" class="flex items-center gap-4"><button type="button" class="flex size-24 shrink-0 flex-col items-center justify-center gap-1 rounded-full border-2 border-dashed border-danger bg-danger-bg text-danger-text" aria-label="Upload photo"><i data-lucide="image-off" class="size-6"></i></button><div class="grid justify-items-start gap-2"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 h-8 gap-1.5 px-3 border border-input bg-card text-heading hover:bg-accent "><i data-lucide="upload" class="size-4"></i>Try again</button><p data-slot="field-error" role="alert" class="flex items-center gap-1.5 text-xs font-medium text-danger-text"><i data-lucide="circle-alert" class="size-3.5 shrink-0"></i>That file is a HEIC. Use JPG or PNG.</p></div></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Error</p></div></div></section></div><section data-theme="dark" class="mt-6 rounded-xl border border-border bg-card p-5 text-foreground">
+  <div class="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground"><i data-lucide="moon" class="size-4"></i>Dark mode</div>
+<div class="grid grid-cols-3 items-start gap-5"><div data-slot="dropzone" role="button" tabindex="0" class="flex h-44 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center transition-colors duration-150 ease-out border-input bg-card hover:border-muted-foreground/60"><span class="inline-flex size-10 items-center justify-center rounded-lg bg-primary-soft text-link"><i data-lucide="cloud-upload" class="size-5"></i></span><p class="text-sm text-heading">Drag files here or <span class="font-semibold text-link underline underline-offset-4">browse</span></p><p class="text-xs text-muted-foreground">PDF, JPG or PNG · up to 5 MB each</p></div><div data-slot="dropzone" role="button" tabindex="0" class="flex h-44 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center transition-colors duration-150 ease-out border-brand bg-primary-soft"><span class="inline-flex size-10 items-center justify-center rounded-lg bg-brand text-slate-900"><i data-lucide="cloud-upload" class="size-5"></i></span><p class="text-sm text-heading"><span class="font-semibold text-link">Drop to upload 3 files</span></p><p class="text-xs text-muted-foreground">PDF, JPG or PNG · up to 5 MB each</p></div><div class="grid content-start gap-3"><div class="flex items-center gap-3 rounded-lg border border-border bg-card p-3"><span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-link"><i data-lucide="file-text" class="size-4"></i></span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">birth-certificate.pdf</p><p class="text-xs tabular-nums text-muted-foreground">412 KB</p></div><div class="flex items-center gap-2"><span class="flex items-center gap-1 text-xs font-medium text-success-text"><i data-lucide="circle-check" class="size-3.5"></i>Uploaded</span><button data-slot="button" data-variant="ghost" data-size="icon-sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 size-8 text-heading hover:bg-accent " aria-label="Remove file"><i data-lucide="trash-2" class="size-4"></i></button></div></div><div class="flex items-center gap-3 rounded-lg border border-border bg-card p-3"><span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"><i data-lucide="file-text" class="size-4"></i></span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">previous-school-tc.jpg</p><p class="text-xs tabular-nums text-muted-foreground">1.2 MB of 2.0 MB</p><div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"><div class="h-full w-[62%] rounded-full bg-primary"></div></div></div><div class="flex items-center gap-2"><span class="text-xs tabular-nums text-muted-foreground">62%</span><button data-slot="button" data-variant="ghost" data-size="icon-sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 size-8 text-heading hover:bg-accent " aria-label="Cancel upload"><i data-lucide="x" class="size-4"></i></button></div></div><div data-slot="image-upload" class="flex items-center gap-4"><div class="relative"><span data-slot="avatar" class="relative flex size-24 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRURENSIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiNDMjQxMEMiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGREJBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGREJBNzQiLz48cGF0aCBkPSJNMjYgNTBjMC0xNyAxMC0yOCAyNC0yOHMyNCAxMSAyNCAyOGMwIDYtMSAxMi00IDE2LTItMTAtNC0xOC00LTIyLTQtNS0xMC03LTE2LTdzLTEyIDItMTYgN2MwIDQtMiAxMi00IDIyLTMtNC00LTEwLTQtMTZ6IiBmaWxsPSIjMUUyOTNCIi8+PC9zdmc+" alt="" class="aspect-square size-full object-cover"></span><button type="button" aria-label="Remove photo" class="absolute -right-1 -top-1 inline-flex size-7 items-center justify-center rounded-full border border-border bg-popover text-foreground shadow-lg hover:bg-danger-bg hover:text-danger-text outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"><i data-lucide="x" class="size-3.5"></i></button></div><div class="grid justify-items-start gap-2"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,transform,filter] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none motion-reduce:transition-none [&_svg]:shrink-0 h-8 gap-1.5 px-3 border border-input bg-card text-heading hover:bg-accent "><i data-lucide="refresh-cw" class="size-4"></i>Change photo</button><p class="text-xs text-muted-foreground">nusrat-jahan.jpg · 184 KB</p></div></div></div></div>
+</section>
+</main>
+<script>
+  (function () {
+    function draw() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-password-toggle]');
+      if (t) { var box = t.closest('[data-slot=input-group]'); var i = box.querySelector('input'); var show = i.type === 'password';
+        i.type = show ? 'text' : 'password'; t.setAttribute('aria-pressed', show); box.querySelectorAll('[data-eye]').forEach(function (s) { s.classList.toggle('hidden'); }); return; }
+      var sw = e.target.closest('[role=switch]:not([disabled])');
+      if (sw) { var on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', on); sw.dataset.state = on ? 'checked' : 'unchecked';
+        sw.querySelectorAll('[data-slot=switch-thumb]').forEach(function (th) { th.dataset.state = sw.dataset.state; }); return; }
+      var cb = e.target.closest('button[role=checkbox]:not([disabled])');
+      if (cb) { var c = cb.getAttribute('aria-checked') !== 'true'; cb.setAttribute('aria-checked', c); cb.dataset.state = c ? 'checked' : 'unchecked'; return; }
+      var tab = e.target.closest('[role=tab]:not([disabled])');
+      if (tab) { tab.parentElement.querySelectorAll('[role=tab]').forEach(function (b) { var a = b === tab; b.dataset.state = a ? 'active' : 'inactive'; b.setAttribute('aria-selected', a); }); return; }
+    });
+  })();
+</script>
+</body>
+</html>

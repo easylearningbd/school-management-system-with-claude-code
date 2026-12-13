@@ -1,0 +1,6 @@
+# Design sources and generated files are never reformatted
+docs/
+src/generated/
+package-lock.json
+# Project instruction file, edited by hand only
+CLAUDE.md

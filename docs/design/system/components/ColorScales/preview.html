@@ -1,0 +1,324 @@
+<!-- @dsCard group="Foundations" height=800 width=1120 page subtitle="Sunrise Orange and Slate, 50–950, with roles and contrast" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color scales — Sunrise School</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+@theme inline {
+  --color-sunrise-50: var(--sunrise-50);
+  --color-sunrise-100: var(--sunrise-100);
+  --color-sunrise-200: var(--sunrise-200);
+  --color-sunrise-300: var(--sunrise-300);
+  --color-sunrise-400: var(--sunrise-400);
+  --color-sunrise-500: var(--sunrise-500);
+  --color-sunrise-600: var(--sunrise-600);
+  --color-sunrise-700: var(--sunrise-700);
+  --color-sunrise-800: var(--sunrise-800);
+  --color-sunrise-900: var(--sunrise-900);
+  --color-sunrise-950: var(--sunrise-950);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+}
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body { background: var(--background); }
+}
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<main class="mx-auto max-w-[1120px] p-8">
+<header class="mb-6">
+  <p class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-link">Foundations · 02</p>
+  <h1 class="mt-1 font-display text-2xl font-bold tracking-[-0.01em] text-heading">Color scales</h1>
+  <p class="mt-1 max-w-3xl text-sm text-muted-foreground">Sunrise Orange is the only brand hue; Slate carries every surface, line and word. Each swatch shows the better of white or Night Navy text on it, with its WCAG ratio.</p>
+</header>
+<section class="rounded-xl border border-border bg-card p-6 shadow-card">
+  <div class="flex items-baseline justify-between"><h2 class="font-display text-lg font-semibold tracking-[-0.01em] text-heading">Sunrise Orange <span class="font-sans text-sm font-normal text-muted-foreground">primary · <code class="text-xs">sunrise-*</code></span></h2><p class="text-xs text-muted-foreground">Buttons and links use 700 (hover 800). The sun, nav indicator, focus ring and chart 1 use 500.</p></div>
+  <div class="mt-4 grid grid-cols-11 gap-2"><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-50 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">16.8 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">50</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#FFF7ED</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Selected bg</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-100 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">15.6 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">100</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#FFEDD5</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Soft bg</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-200 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">13.2 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">200</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#FED7AA</p>
+  <p class="mt-1 text-[11px]/4 text-transparent">·</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-300 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">10.6 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">300</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#FDBA74</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Dark link hover</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-400 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">7.9 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">400</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#FB923C</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Dark links</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-500 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">6.4 AA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">500</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#F97316</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Brand accent</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-600 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">5.0 AA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">600</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#EA580C</p>
+  <p class="mt-1 text-[11px]/4 text-transparent">·</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-700 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">5.2 AA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">700</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#C2410C</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Buttons · links</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-800 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">7.3 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">800</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#9A3412</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Hover</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-900 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">9.4 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">900</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#7C2D12</p>
+  <p class="mt-1 text-[11px]/4 text-transparent">·</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-sunrise-950 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">15.7 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">950</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#431407</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Dark selected</p>
+</div></div>
+</section>
+<section class="mt-6 rounded-xl border border-border bg-card p-6 shadow-card">
+  <div class="flex items-baseline justify-between"><h2 class="font-display text-lg font-semibold tracking-[-0.01em] text-heading">Slate <span class="font-sans text-sm font-normal text-muted-foreground">neutral · <code class="text-xs">slate-*</code></span></h2><p class="text-xs text-muted-foreground">Text steps: 900 headings, 700 body, 500 muted, 400 placeholder.</p></div>
+  <div class="mt-4 grid grid-cols-11 gap-2"><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-50 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">17.1 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">50</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#F8FAFC</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">App bg</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-100 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">16.3 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">100</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#F1F5F9</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Muted fill</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-200 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">14.5 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">200</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#E2E8F0</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Borders</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-300 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">12.0 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">300</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#CBD5E1</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Sidebar text</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-400 p-2 ring-1 ring-inset ring-foreground/10 text-slate-900">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">7.0 AA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">400</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#94A3B8</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Placeholder</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-500 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">4.8 AA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">500</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#64748B</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Muted text</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-600 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">7.6 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">600</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#475569</p>
+  <p class="mt-1 text-[11px]/4 text-transparent">·</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-700 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">10.4 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">700</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#334155</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Body text</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-800 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">14.6 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">800</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#1E293B</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Dark borders</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-900 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">17.9 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">900</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#0F172A</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Headings · sidebar</p>
+</div><div>
+  <div class="flex h-20 flex-col justify-between rounded-lg bg-slate-950 p-2 ring-1 ring-inset ring-foreground/10 text-white">
+    <span class="text-sm font-semibold">Aa</span>
+    <span class="text-[10px]/3 font-medium tabular-nums">20.2 AAA</span>
+  </div>
+  <p class="mt-2 text-xs font-semibold tabular-nums text-heading">950</p>
+  <p class="text-[11px]/4 tabular-nums text-muted-foreground">#020617</p>
+  <p class="mt-1 text-[11px]/4 font-medium text-link">Dark bg</p>
+</div></div>
+</section>
+<div class="mt-6 flex items-start gap-3 rounded-xl border border-info-border bg-info-bg p-4 text-sm text-info-text">
+  <i data-lucide="info" class="mt-0.5 size-4 shrink-0"></i>
+  <p>Tailwind v4 ships its own <code>orange</code> and <code>slate</code> in oklch, which render brighter than these pinned hex values. Use <code>sunrise-*</code> and the overridden <code>slate-*</code> from the Sunrise theme, never the built-in <code>orange-*</code>.</p>
+</div>
+</main>
+<script>
+  (function () {
+    function draw() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+    document.querySelectorAll('[data-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = document.getElementById(b.getAttribute('data-toggle'));
+        var open = m.getAttribute('data-open') === 'true';
+        m.setAttribute('data-open', open ? 'false' : 'true');
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-dc-design-system-vars="">@layer{
+:root{
+--sunrise-50:#fff7ed;
+--sunrise-100:#ffedd5;
+--sunrise-200:#fed7aa;
+--sunrise-300:#fdba74;
+--sunrise-400:#fb923c;
+--sunrise-500:#f97316;
+--sunrise-600:#ea580c;
+--sunrise-700:#c2410c;
+--sunrise-800:#9a3412;
+--sunrise-900:#7c2d12;
+--sunrise-950:#431407;
+--slate-50:#f8fafc;
+--slate-100:#f1f5f9;
+--slate-200:#e2e8f0;
+--slate-300:#cbd5e1;
+--slate-400:#94a3b8;
+--slate-500:#64748b;
+--slate-600:#475569;
+--slate-700:#334155;
+--slate-800:#1e293b;
+--slate-900:#0f172a;
+--slate-950:#020617;
+--background:#f8fafc;
+--card:#ffffff;
+--card-foreground:#334155;
+--popover:#ffffff;
+--popover-foreground:#334155;
+--heading:#0f172a;
+--foreground:#334155;
+--muted-foreground:#64748b;
+--placeholder:#94a3b8;
+--muted:#f1f5f9;
+--secondary:#f1f5f9;
+--secondary-foreground:#0f172a;
+--accent:#f1f5f9;
+--accent-foreground:#0f172a;
+--border:#e2e8f0;
+--input:#e2e8f0;
+--ring:#f97316;
+--brand:#f97316;
+--primary:#c2410c;
+--primary-hover:#9a3412;
+--primary-foreground:#ffffff;
+--primary-soft:#fff7ed;
+--link:#c2410c;
+--link-hover:#9a3412;
+--destructive:#dc2626;
+--destructive-foreground:#ffffff;
+--sidebar:#0f172a;
+--sidebar-foreground:#cbd5e1;
+--sidebar-icon:#94a3b8;
+--sidebar-accent:#1e293b;
+--sidebar-accent-foreground:#cbd5e1;
+--sidebar-active:#1e293b;
+--sidebar-active-foreground:#ffffff;
+--sidebar-active-icon:#fb923c;
+--sidebar-primary:#f97316;
+--sidebar-label:#64748b;
+--sidebar-border:#1e293b;
+--sidebar-ring:#f97316;
+--success-text:#047857;
+--success-bg:#ecfdf5;
+--success-border:#a7f3d0;
+--success:#059669;
+--warning-text:#b45309;
+--warning-bg:#fffbeb;
+--warning-border:#fde68a;
+--warning:#f59e0b;
+--danger-text:#b91c1c;
+--danger-bg:#fef2f2;
+--danger-border:#fecaca;
+--danger:#dc2626;
+--info-text:#0369a1;
+--info-bg:#f0f9ff;
+--info-border:#bae6fd;
+--info:#0284c7;
+--leave-text:#4338ca;
+--leave-bg:#eef2ff;
+--leave-border:#c7d2fe;
+--leave:#4f46e5;
+--chart-1:#f97316;
+--chart-2:#0ea5e9;
+--chart-3:#10b981;
+--chart-4:#6366f1;
+--chart-5:#f43f5e;
+--chart-6:#eab308;
+--chart-grid:#e2e8f0;
+--chart-axis:#64748b;
+--shadow-card:0 1px 2px rgba(15,23,42,0.06);
+--shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+--shadow-xl:0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+--space-0\.5:2px;
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-5:20px;
+--space-6:24px;
+--space-8:32px;
+--space-10:40px;
+--space-12:48px;
+--space-16:64px;
+--radius-lg:8px;
+--radius-xl:12px;
+--radius-full:9999px;
+--button-sm:32px;
+--button-md:36px;
+--button-lg:40px;
+--input-height:40px;
+--table-header:44px;
+--table-row:52px;
+--avatar-table:32px;
+--avatar-topbar:36px;
+--avatar-profile:96px;
+--icon-sm:16px;
+--icon-nav:20px;
+--icon-stroke:1.75;
+--touch-target:40px;
+--ring-width:2px;
+--ring-offset:2px;
+--sidebar-width:264px;
+--sidebar-rail:76px;
+--topbar-height:64px;
+--content-padding:24px;
+--content-padding-mobile:16px;
+--grid-columns:12;
+--grid-gutter:24px;
+--form-max:960px;
+--font-display:"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+--font-sans:Inter, ui-sans-serif, system-ui, sans-serif;
+--text-hero:800 48px/1.1 var(--font-display);
+--text-h1:800 36px/40px var(--font-display);
+--text-h2:700 30px/36px var(--font-display);
+--text-kpi:700 30px/36px var(--font-display);
+--text-page-title:700 24px/32px var(--font-display);
+--text-section-title:600 20px/28px var(--font-display);
+--text-card-title:600 18px/28px var(--font-display);
+--text-body:400 16px/24px var(--font-sans);
+--text-ui:400 14px/20px var(--font-sans);
+--text-ui-medium:500 14px/20px var(--font-sans);
+--text-ui-semibold:600 14px/20px var(--font-sans);
+--text-caption:400 12px/16px var(--font-sans);
+--text-badge:500 12px/16px var(--font-sans);
+--text-overline:600 11px/16px var(--font-sans);
+}
+}
+</style>
+
+
+<meta charset="utf-8">
+<title>Admin dashboard, mobile</title>
+
+<style>/* Sunrise School — generated from tokens.json */
+:root, [data-theme="light"] {
+  --sunrise-50: #fff7ed;
+  --sunrise-100: #ffedd5;
+  --sunrise-200: #fed7aa;
+  --sunrise-300: #fdba74;
+  --sunrise-400: #fb923c;
+  --sunrise-500: #f97316;
+  --sunrise-600: #ea580c;
+  --sunrise-700: #c2410c;
+  --sunrise-800: #9a3412;
+  --sunrise-900: #7c2d12;
+  --sunrise-950: #431407;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
+  --background: var(--slate-50);
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --heading: var(--slate-900);
+  --foreground: var(--slate-700);
+  --muted-foreground: var(--slate-500);
+  --placeholder: var(--slate-400);
+  --muted: var(--slate-100);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--heading);
+  --accent: var(--muted);
+  --accent-foreground: var(--heading);
+  --border: var(--slate-200);
+  --input: var(--slate-200);
+  --ring: var(--sunrise-500);
+  --brand: var(--sunrise-500);
+  --primary: var(--sunrise-700);
+  --primary-hover: var(--sunrise-800);
+  --primary-foreground: #ffffff;
+  --primary-soft: var(--sunrise-50);
+  --link: var(--sunrise-700);
+  --link-hover: var(--sunrise-800);
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --sidebar: var(--slate-900);
+  --sidebar-foreground: var(--slate-300);
+  --sidebar-icon: var(--slate-400);
+  --sidebar-accent: var(--slate-800);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-active: var(--slate-800);
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-active-icon: var(--sunrise-400);
+  --sidebar-primary: var(--sunrise-500);
+  --sidebar-label: var(--slate-500);
+  --sidebar-border: var(--slate-800);
+  --sidebar-ring: var(--ring);
+  --success-text: #047857;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success: #059669;
+  --warning-text: #b45309;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --warning: #f59e0b;
+  --danger-text: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger: #dc2626;
+  --info-text: #0369a1;
+  --info-bg: #f0f9ff;
+  --info-border: #bae6fd;
+  --info: #0284c7;
+  --leave-text: #4338ca;
+  --leave-bg: #eef2ff;
+  --leave-border: #c7d2fe;
+  --leave: #4f46e5;
+  --chart-1: #f97316;
+  --chart-2: #0ea5e9;
+  --chart-3: #10b981;
+  --chart-4: #6366f1;
+  --chart-5: #f43f5e;
+  --chart-6: #eab308;
+  --chart-grid: var(--slate-200);
+  --chart-axis: var(--slate-500);
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+}
+[data-theme="dark"] {
+  --background: var(--slate-950);
+  --card: var(--slate-900);
+  --card-foreground: var(--foreground);
+  --popover: var(--slate-800);
+  --popover-foreground: var(--foreground);
+  --heading: var(--slate-100);
+  --foreground: var(--slate-300);
+  --muted-foreground: var(--slate-400);
+  --placeholder: var(--slate-400);
+  --muted: var(--slate-800);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--heading);
+  --accent: var(--muted);
+  --accent-foreground: var(--heading);
+  --border: var(--slate-800);
+  --input: var(--slate-700);
+  --ring: var(--sunrise-500);
+  --brand: var(--sunrise-500);
+  --primary: var(--sunrise-500);
+  --primary-hover: var(--sunrise-400);
+  --primary-foreground: var(--slate-900);
+  --primary-soft: var(--sunrise-950);
+  --link: var(--sunrise-400);
+  --link-hover: var(--sunrise-300);
+  --sidebar: var(--slate-950);
+  --sidebar-foreground: var(--slate-300);
+  --sidebar-icon: var(--slate-400);
+  --sidebar-accent: var(--slate-900);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-active: var(--slate-900);
+  --sidebar-active-icon: var(--sunrise-400);
+  --sidebar-primary: var(--sunrise-500);
+  --sidebar-label: var(--slate-500);
+  --sidebar-border: var(--slate-900);
+  --sidebar-ring: var(--ring);
+  --success-text: #34d399;
+  --success-bg: #022c22;
+  --success-border: #065f46;
+  --success: #10b981;
+  --warning-text: #fbbf24;
+  --warning-bg: #451a03;
+  --warning-border: #92400e;
+  --danger-text: #f87171;
+  --danger-bg: #450a0a;
+  --danger-border: #991b1b;
+  --danger: #ef4444;
+  --info-text: #38bdf8;
+  --info-bg: #082f49;
+  --info-border: #075985;
+  --info: #0ea5e9;
+  --leave-text: #818cf8;
+  --leave-bg: #1e1b4b;
+  --leave-border: #3730a3;
+  --leave: #6366f1;
+  --chart-grid: var(--slate-800);
+  --chart-axis: var(--slate-400);
+}
+:root {
+  --space-0\.5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+  --button-sm: 32px;
+  --button-md: 36px;
+  --button-lg: 40px;
+  --input-height: 40px;
+  --table-header: 44px;
+  --table-row: 52px;
+  --avatar-table: 32px;
+  --avatar-topbar: 36px;
+  --avatar-profile: 96px;
+  --icon-sm: 16px;
+  --icon-nav: 20px;
+  --icon-stroke: 1.75;
+  --touch-target: 40px;
+  --ring-width: 2px;
+  --ring-offset: 2px;
+  --sidebar-width: 264px;
+  --sidebar-rail: 76px;
+  --topbar-height: 64px;
+  --content-padding: 24px;
+  --content-padding-mobile: 16px;
+  --grid-columns: 12;
+  --grid-gutter: 24px;
+  --form-max: 960px;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.hero {
+ font-family: var(--font-display);
+ font-size: 48px;
+ line-height: 1.1;
+ font-weight: 800;
+ letter-spacing: -0.01em;
+ }
+.h1 {
+ font-family: var(--font-display);
+ font-size: 36px;
+ line-height: 40px;
+ font-weight: 800;
+ letter-spacing: -0.01em;
+ }
+.h2 {
+ font-family: var(--font-display);
+ font-size: 30px;
+ line-height: 36px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.kpi {
+ font-family: var(--font-display);
+ font-size: 30px;
+ line-height: 36px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.page-title {
+ font-family: var(--font-display);
+ font-size: 24px;
+ line-height: 32px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.section-title {
+ font-family: var(--font-display);
+ font-size: 20px;
+ line-height: 28px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ }
+.card-title {
+ font-family: var(--font-display);
+ font-size: 18px;
+ line-height: 28px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ }
+.body {
+ font-family: var(--font-sans);
+ font-size: 16px;
+ line-height: 24px;
+ font-weight: 400;
+ }
+.ui {
+ font-family: var(--font-sans);
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 400;
+ }
+.ui-medium {
+ font-family: var(--font-sans);
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 500;
+ }
+.ui-semibold {
+ font-family: var(--font-sans);
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 600;
+ }
+.caption {
+ font-family: var(--font-sans);
+ font-size: 12px;
+ line-height: 16px;
+ font-weight: 400;
+ }
+.badge {
+ font-family: var(--font-sans);
+ font-size: 12px;
+ line-height: 16px;
+ font-weight: 500;
+ }
+.overline {
+ font-family: var(--font-sans);
+ font-size: 11px;
+ line-height: 16px;
+ font-weight: 600;
+ letter-spacing: 0.08em;
+ }
+@font-face {
+ font-family: "Plus Jakarta Sans";
+ src: url("../system/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+ font-weight: 200 800;
+ font-style: normal;
+ font-display: swap;
+ }
+@font-face {
+ font-family: "Inter";
+ src: url("../system/fonts/Inter-Variable.woff2") format("woff2");
+ font-weight: 100 900;
+ font-style: normal;
+ font-display: swap;
+ }
+</style>
+<style>
+@font-face{
+font-family:"Inter";
+src:url("../system/fonts/Inter-Variable.woff2") format("woff2");
+font-weight:100 900;
+font-style:normal;
+font-display:swap
+}
+@font-face{
+font-family:"Plus Jakarta Sans";
+src:url("../system/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+font-weight:200 800;
+font-style:normal;
+font-display:swap
+}
+body{
+margin:0
+}
+a{
+color:var(--link)
+}
+a:hover{
+color:var(--link-hover)
+}
+input::placeholder,textarea::placeholder{
+color:var(--muted-foreground)
+}
+:focus-visible{
+outline:2px solid var(--primary);
+outline-offset:2px
+}
+.on-dark :focus-visible{
+outline-color:var(--ring)
+}
+.fld:focus-within{
+outline:2px solid var(--primary);
+outline-offset:2px
+}
+.fld input:focus-visible{
+outline:none
+}
+.hit{
+position:relative
+}
+.hit::after{
+content:"";
+position:absolute;
+inset:-4px
+}
+.t{
+width:100%;
+border-collapse:separate;
+border-spacing:0;
+overflow:clip
+}
+.t th,.t td{
+border-bottom:1px solid var(--border)
+}
+.t tbody tr:last-child td,.t tbody tr:last-child th{
+border-bottom:0
+}
+
+</style>
+</head>
+<body>
+<div id="dc-root">
+
+<div data-theme="light" style="position: relative; width: 390px; min-height: 3440px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--background); font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--foreground);">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); height: 64px; padding: 0 var(--space-3) 0 var(--space-2); box-sizing: border-box; background: var(--card); border-bottom: 1px solid var(--border);">
+<div style="display: flex; align-items: center; gap: var(--space-1);">
+<button type="button" aria-label="Open menu" style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--foreground); cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M4 5h16">
+</path> <path d="M4 12h16">
+</path> <path d="M4 19h16">
+</path>
+</svg>
+</button>
+<img src="assets/sunrise-school-mark.svg" alt="Sunrise School" style="display: block; width: 32px; height: 32px;">
+</div>
+<div style="display: flex; align-items: center; gap: 2px;">
+<button type="button" aria-label="Search pages" style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--foreground); cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="m21 21-4.34-4.34">
+</path> <circle cx="11" cy="11" r="8">
+</circle>
+</svg>
+</button>
+<button type="button" aria-label="Notifications, 3 unread" style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--foreground); cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M10.268 21a2 2 0 0 0 3.464 0">
+</path> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+</path>
+</svg>
+<span class="badge" aria-hidden="true" style="position: absolute; top: 5px; right: 5px; min-width: 16px; height: 16px; padding: 0 var(--space-1); box-sizing: border-box; border-radius: 9999px; background: var(--danger); color: var(--destructive-foreground); text-align: center; box-shadow: 0 0 0 2px var(--card);">3</span>
+</button>
+<button type="button" aria-haspopup="menu" aria-label="Account menu, Kamal Hossain" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 9999px; background: transparent; cursor: pointer;">
+<span class="ui-semibold" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border-radius: 9999px; background: var(--primary-soft); color: var(--link);">KH</span>
+</button>
+</div>
+</header>
+<main style="flex: 1; padding: var(--space-4); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-4);">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3);">
+<div style="display: flex; flex-direction: column; gap: var(--space-1);">
+<h1 class="page-title" style="margin: 0; color: var(--heading);">Dashboard</h1>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Thu, 10 Dec 2026</p>
+</div>
+<button class="ui" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Academic session, 2026" style="display: inline-flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-3); box-sizing: border-box; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--card); cursor: pointer; white-space: nowrap;">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--muted-foreground);">
+<path d="M8 2v3">
+</path> <path d="M16 2v3">
+</path> <rect x="3" y="3" width="18" height="18" rx="2">
+</rect> <path d="M3 9h18">
+</path> <path d="M8 13h.01">
+</path> <path d="M12 13h.01">
+</path> <path d="M16 13h.01">
+</path> <path d="M8 17h.01">
+</path> <path d="M12 17h.01">
+</path> <path d="M16 17h.01">
+</path>
+</svg>
+<span style="color: var(--muted-foreground);">Session</span>
+<span style="font-weight: 600; color: var(--heading); font-variant-numeric: tabular-nums;">2026</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--muted-foreground);">
+<path d="m6 9 6 6 6-6">
+</path>
+</svg>
+</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3);">
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4);">
+<p class="ui-medium" style="margin: 0; color: var(--muted-foreground); min-height: 40px;">Students enrolled</p>
+<p class="kpi" style="margin: 0; font-variant-numeric: tabular-nums; color: var(--heading);">1,248</p>
+<div style="display: flex; align-items: center; min-height: 22px;">
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Session 2026</span>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4);">
+<p class="ui-medium" style="margin: 0; color: var(--muted-foreground); min-height: 40px;">Teachers</p>
+<p class="kpi" style="margin: 0; font-variant-numeric: tabular-nums; color: var(--heading);">64</p>
+<div style="display: flex; align-items: center; min-height: 22px;">
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Teaching staff</span>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4);">
+<p class="ui-medium" style="margin: 0; color: var(--muted-foreground); min-height: 40px;">Today's attendance</p>
+<p class="kpi" style="margin: 0; font-variant-numeric: tabular-nums; color: var(--heading);">94.2%</p>
+<div style="display: flex; align-items: center; min-height: 22px;">
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">1,176 present</span>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4);">
+<p class="ui-medium" style="margin: 0; color: var(--muted-foreground); min-height: 40px;">Fees collected this month</p>
+<p class="kpi" style="margin: 0; font-variant-numeric: tabular-nums; color: var(--heading);">$48,300</p>
+<div style="display: flex; align-items: center; min-height: 22px;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Due $12,900</span>
+</div>
+</div>
+</section>
+</div>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Today's attendance by class</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">1,176 present, 72 absent</p>
+</div>
+</header>
+<div style="padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3);">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5);">
+<span class="ui" style="display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--foreground);">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: var(--chart-1); flex: none;">
+</span>Present</span>
+<span class="ui" style="display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--foreground);">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: var(--chart-2); flex: none;">
+</span>Absent</span>
+</div>
+<svg viewBox="0 0 324 284" width="100%" role="img" aria-label="Grouped bar chart: students present and absent today in each class, One to Ten. Each class has between 115 and 121 present and between 5 and 9 absent." style="display: block; width: 100%; height: auto; overflow: visible;">
+<line x1="48.0" x2="48.0" y1="0" y2="260" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="48.0" y="278" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">0</text>
+<line x1="123.4" x2="123.4" y1="0" y2="260" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="123.4" y="278" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">40</text>
+<line x1="198.9" x2="198.9" y1="0" y2="260" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="198.9" y="278" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">80</text>
+<line x1="274.3" x2="274.3" y1="0" y2="260" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="274.3" y="278" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">120</text>
+<text x="40" y="17.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">One</text>
+<path d="M48,3.0 H267.5 Q270.5,3.0 270.5,6.0 V9.0 Q270.5,12.0 267.5,12.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,14.0 H58.2 Q61.2,14.0 61.2,17.0 V20.0 Q61.2,23.0 58.2,23.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+<text x="40" y="43.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Two</text>
+<path d="M48,29.0 H271.3 Q274.3,29.0 274.3,32.0 V35.0 Q274.3,38.0 271.3,38.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,40.0 H56.3 Q59.3,40.0 59.3,43.0 V46.0 Q59.3,49.0 56.3,49.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+<text x="40" y="69.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Three</text>
+<path d="M48,55.0 H265.6 Q268.6,55.0 268.6,58.0 V61.0 Q268.6,64.0 265.6,64.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,66.0 H60.1 Q63.1,66.0 63.1,69.0 V72.0 Q63.1,75.0 60.1,75.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+<text x="40" y="95.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Four</text>
+<path d="M48,81.0 H273.2 Q276.2,81.0 276.2,84.0 V87.0 Q276.2,90.0 273.2,90.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,92.0 H54.4 Q57.4,92.0 57.4,95.0 V98.0 Q57.4,101.0 54.4,101.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+<text x="40" y="121.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Five</text>
+<path d="M48,107.0 H263.7 Q266.7,107.0 266.7,110.0 V113.0 Q266.7,116.0 263.7,116.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,118.0 H62.0 Q65.0,118.0 65.0,121.0 V124.0 Q65.0,127.0 62.0,127.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+<text x="40" y="147.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Six</text>
+<path d="M48,133.0 H269.4 Q272.4,133.0 272.4,136.0 V139.0 Q272.4,142.0 269.4,142.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,144.0 H58.2 Q61.2,144.0 61.2,147.0 V150.0 Q61.2,153.0 58.2,153.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+<text x="40" y="173.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Seven</text>
+<path d="M48,159.0 H261.9 Q264.9,159.0 264.9,162.0 V165.0 Q264.9,168.0 261.9,168.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,170.0 H62.0 Q65.0,170.0 65.0,173.0 V176.0 Q65.0,179.0 62.0,179.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+<text x="40" y="199.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Eight</text>
+<path d="M48,185.0 H267.5 Q270.5,185.0 270.5,188.0 V191.0 Q270.5,194.0 267.5,194.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,196.0 H56.3 Q59.3,196.0 59.3,199.0 V202.0 Q59.3,205.0 56.3,205.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+<text x="40" y="225.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Nine</text>
+<path d="M48,211.0 H265.6 Q268.6,211.0 268.6,214.0 V217.0 Q268.6,220.0 265.6,220.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,222.0 H60.1 Q63.1,222.0 63.1,225.0 V228.0 Q63.1,231.0 60.1,231.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+<text x="40" y="251.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Ten</text>
+<path d="M48,237.0 H261.9 Q264.9,237.0 264.9,240.0 V243.0 Q264.9,246.0 261.9,246.0 H48 Z" style="fill: var(--chart-1);">
+</path>
+<path d="M48,248.0 H58.2 Q61.2,248.0 61.2,251.0 V254.0 Q61.2,257.0 58.2,257.0 H48 Z" style="fill: var(--chart-2);">
+</path>
+</svg>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Fee collection</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">December 2026, paid and due</p>
+</div>
+</header>
+<div style="padding: var(--space-4); display: flex; flex-direction: column; align-items: center; gap: var(--space-4);">
+<svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Donut chart: of $61,200 billed in December, $48,300 (78.9%) is paid and $12,900 (21.1%) is due." style="display: block; flex: none;">
+<circle cx="80.0" cy="80.0" r="69.00" fill="none" stroke-width="22" style="stroke: var(--muted);">
+</circle>
+<circle cx="80.0" cy="80.0" r="69.00" fill="none" stroke-width="22" stroke-dasharray="340.16 433.54" stroke-dashoffset="-0.00" transform="rotate(-90 80.0 80.0)" style="stroke: var(--chart-1);">
+</circle>
+<circle cx="80.0" cy="80.0" r="69.00" fill="none" stroke-width="22" stroke-dasharray="89.38 433.54" stroke-dashoffset="-342.16" transform="rotate(-90 80.0 80.0)" style="stroke: var(--chart-2);">
+</circle>
+<text x="80.0" y="82.0" text-anchor="middle" style="font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; fill: var(--heading); font-variant-numeric: tabular-nums;">$61,200</text>
+<text x="80.0" y="102.0" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Billed in Dec</text>
+</svg>
+<div style="width: 100%;">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); height: 44px;">
+<span class="ui" style="display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--foreground);">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: var(--chart-1);">
+</span>Paid</span>
+<span style="display: inline-flex; align-items: baseline; gap: var(--space-2);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">$48,300</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; width: 40px; text-align: right;">78.9%</span>
+</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); height: 44px; border-top: 1px solid var(--border);">
+<span class="ui" style="display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--foreground);">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: var(--chart-2);">
+</span>Due</span>
+<span style="display: inline-flex; align-items: baseline; gap: var(--space-2);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">$12,900</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; width: 40px; text-align: right;">21.1%</span>
+</span>
+</div>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Pending online admissions</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">5 applications waiting for review</p>
+</div>
+</header>
+<ul style="list-style: none; margin: 0; padding: 0;">
+<li style="display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4);">
+<span class="badge" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 9999px; background: var(--primary-soft); color: var(--link);">AH</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Ayaan Hossain</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Class One · Applied 09 Dec</span>
+<span style="display: flex; padding-top: var(--space-1);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Paid</span>
+</span>
+</div>
+<button class="ui-medium" type="button" aria-label="Review application from Ayaan Hossain" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); color: var(--heading); border: 1px solid var(--border); white-space: nowrap; cursor: pointer; margin-top: 2px;">Review</button>
+</li>
+<li style="display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border);">
+<span class="badge" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 9999px; background: var(--primary-soft); color: var(--link);">NJ</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Nusrat Jahan</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Class Three · Applied 08 Dec</span>
+<span style="display: flex; padding-top: var(--space-1);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Paid</span>
+</span>
+</div>
+<button class="ui-medium" type="button" aria-label="Review application from Nusrat Jahan" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); color: var(--heading); border: 1px solid var(--border); white-space: nowrap; cursor: pointer; margin-top: 2px;">Review</button>
+</li>
+<li style="display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border);">
+<span class="badge" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 9999px; background: var(--primary-soft); color: var(--link);">TC</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Tahmid Chowdhury</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Class Six · Applied 07 Dec</span>
+<span style="display: flex; padding-top: var(--space-1);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Unpaid</span>
+</span>
+</div>
+<button class="ui-medium" type="button" aria-label="Review application from Tahmid Chowdhury" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); color: var(--heading); border: 1px solid var(--border); white-space: nowrap; cursor: pointer; margin-top: 2px;">Review</button>
+</li>
+<li style="display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border);">
+<span class="badge" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 9999px; background: var(--primary-soft); color: var(--link);">RI</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Rafia Islam</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Class Two · Applied 05 Dec</span>
+<span style="display: flex; padding-top: var(--space-1);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Paid</span>
+</span>
+</div>
+<button class="ui-medium" type="button" aria-label="Review application from Rafia Islam" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); color: var(--heading); border: 1px solid var(--border); white-space: nowrap; cursor: pointer; margin-top: 2px;">Review</button>
+</li>
+<li style="display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border);">
+<span class="badge" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 9999px; background: var(--primary-soft); color: var(--link);">ZR</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Zayan Rahim</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Class Nine · Applied 04 Dec</span>
+<span style="display: flex; padding-top: var(--space-1);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Unpaid</span>
+</span>
+</div>
+<button class="ui-medium" type="button" aria-label="Review application from Zayan Rahim" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); color: var(--heading); border: 1px solid var(--border); white-space: nowrap; cursor: pointer; margin-top: 2px;">Review</button>
+</li>
+</ul>
+<div style="display: flex; justify-content: center; border-top: 1px solid var(--border); padding: 6px var(--space-4);">
+<a class="ui-medium" href="#" style="display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; margin: 0; color: var(--link); text-decoration: none; white-space: nowrap;">All applications<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M5 12h14">
+</path> <path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Upcoming exams</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Annual examination 2026</p>
+</div>
+</header>
+<ul style="list-style: none; margin: 0; padding: var(--space-2) var(--space-4);">
+<li style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0;">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; box-sizing: border-box; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--card);">
+<span class="card-title" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">13</span>
+<span class="overline" style="margin: 0; text-transform: uppercase; color: var(--muted-foreground);">Sun</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Bangla</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Classes One to Ten · 09:00–12:00</span>
+</div>
+</li>
+<li style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; box-sizing: border-box; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--card);">
+<span class="card-title" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">14</span>
+<span class="overline" style="margin: 0; text-transform: uppercase; color: var(--muted-foreground);">Mon</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">English</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Classes One to Ten · 09:00–12:00</span>
+</div>
+</li>
+<li style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; box-sizing: border-box; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--card);">
+<span class="card-title" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">15</span>
+<span class="overline" style="margin: 0; text-transform: uppercase; color: var(--muted-foreground);">Tue</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Mathematics</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Classes One to Ten · 09:00–12:00</span>
+</div>
+</li>
+<li style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; box-sizing: border-box; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--card);">
+<span class="card-title" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">17</span>
+<span class="overline" style="margin: 0; text-transform: uppercase; color: var(--muted-foreground);">Thu</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Science</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Classes Six to Ten · 09:00–12:00</span>
+</div>
+</li>
+<li style="display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; box-sizing: border-box; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--card);">
+<span class="card-title" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">20</span>
+<span class="overline" style="margin: 0; text-transform: uppercase; color: var(--muted-foreground);">Sun</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Bangladesh and global studies</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Classes Six to Ten · 09:00–12:00</span>
+</div>
+</li>
+</ul>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Attendance trend</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Average daily attendance, 2026</p>
+</div>
+</header>
+<div style="padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3);">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5);">
+<span class="ui" style="display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--foreground);">
+<svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style="display: block; flex: none;">
+<line x1="1" y1="5" x2="17" y2="5" stroke-width="2" stroke-linecap="round" style="stroke: var(--chart-1);">
+</line>
+</svg>Present</span>
+<span class="ui" style="display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--foreground);">
+<svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style="display: block; flex: none;">
+<line x1="1" y1="5" x2="17" y2="5" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" style="stroke: var(--chart-2);">
+</line>
+</svg>Absent</span>
+</div>
+<svg viewBox="0 0 324 200" width="100%" role="img" aria-label="Line chart: average daily attendance by month in 2026, 89.3% to 94.8% present. December so far is 94.2% present and 5.8% absent." style="display: block; width: 100%; height: auto; overflow: visible;">
+<line x1="40" x2="280" y1="172.0" y2="172.0" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="32" y="176.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">0%</text>
+<line x1="40" x2="280" y1="131.5" y2="131.5" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="32" y="135.5" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">25%</text>
+<line x1="40" x2="280" y1="91.0" y2="91.0" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="32" y="95.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">50%</text>
+<line x1="40" x2="280" y1="50.5" y2="50.5" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="32" y="54.5" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">75%</text>
+<line x1="40" x2="280" y1="10.0" y2="10.0" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="32" y="14.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">100%</text>
+<text x="50.0" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Jan</text>
+<text x="110.0" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Apr</text>
+<text x="170.0" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Jul</text>
+<text x="230.0" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Oct</text>
+<text x="270.0" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">Dec</text>
+<path d="M50.0,21.7 L70.0,20.4 L90.0,19.6 L110.0,22.3 L130.0,23.4 L150.0,27.3 L170.0,23.1 L190.0,21.0 L210.0,19.7 L230.0,18.4 L250.0,18.9 L270.0,19.4" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--chart-1);">
+</path>
+<circle cx="270.0" cy="19.4" r="4.5" stroke-width="2" style="fill: var(--chart-1); stroke: var(--card);">
+</circle>
+<text x="280.0" y="23.4" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 600; fill: var(--heading);">94.2%</text>
+<path d="M50.0,160.3 L70.0,161.6 L90.0,162.4 L110.0,159.7 L130.0,158.6 L150.0,154.7 L170.0,158.9 L190.0,161.0 L210.0,162.3 L230.0,163.6 L250.0,163.1 L270.0,162.6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" style="stroke: var(--chart-2);">
+</path>
+<circle cx="270.0" cy="162.6" r="4.5" stroke-width="2" style="fill: var(--chart-2); stroke: var(--card);">
+</circle>
+<text x="280.0" y="166.6" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 600; fill: var(--heading);">5.8%</text>
+</svg>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Monthly fee collection</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Fees collected each month, 2026</p>
+</div>
+</header>
+<div style="padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3);">
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">$680,100</span> so far this session · Dec to date</p>
+<svg viewBox="0 0 324 200" width="100%" role="img" aria-label="Bar chart: fees collected each month in 2026, $52,900 to $60,100. December to date is $48,300." style="display: block; width: 100%; height: auto; overflow: visible;">
+<line x1="44" x2="320" y1="172.0" y2="172.0" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="36" y="176.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">$0</text>
+<line x1="44" x2="320" y1="129.7" y2="129.7" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="36" y="133.7" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">$20k</text>
+<line x1="44" x2="320" y1="87.4" y2="87.4" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="36" y="91.4" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">$40k</text>
+<line x1="44" x2="320" y1="45.1" y2="45.1" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="36" y="49.1" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">$60k</text>
+<path d="M48.5,172.0 V55.9 Q48.5,51.9 52.5,51.9 H58.5 Q62.5,51.9 62.5,55.9 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="55.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">J</text>
+<path d="M71.5,172.0 V52.9 Q71.5,48.9 75.5,48.9 H81.5 Q85.5,48.9 85.5,52.9 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="78.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">F</text>
+<path d="M94.5,172.0 V54.6 Q94.5,50.6 98.5,50.6 H104.5 Q108.5,50.6 108.5,54.6 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="101.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">M</text>
+<path d="M117.5,172.0 V51.0 Q117.5,47.0 121.5,47.0 H127.5 Q131.5,47.0 131.5,51.0 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="124.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">A</text>
+<path d="M140.5,172.0 V58.4 Q140.5,54.4 144.5,54.4 H150.5 Q154.5,54.4 154.5,58.4 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="147.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">M</text>
+<path d="M163.5,172.0 V64.2 Q163.5,60.2 167.5,60.2 H173.5 Q177.5,60.2 177.5,64.2 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="170.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">J</text>
+<path d="M186.5,172.0 V61.2 Q186.5,57.2 190.5,57.2 H196.5 Q200.5,57.2 200.5,61.2 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="193.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">J</text>
+<path d="M209.5,172.0 V51.9 Q209.5,47.9 213.5,47.9 H219.5 Q223.5,47.9 223.5,51.9 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="216.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">A</text>
+<path d="M232.5,172.0 V49.6 Q232.5,45.6 236.5,45.6 H242.5 Q246.5,45.6 246.5,49.6 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="239.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">S</text>
+<path d="M255.5,172.0 V48.9 Q255.5,44.9 259.5,44.9 H265.5 Q269.5,44.9 269.5,48.9 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="262.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">O</text>
+<path d="M278.5,172.0 V51.5 Q278.5,47.5 282.5,47.5 H288.5 Q292.5,47.5 292.5,51.5 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="285.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">N</text>
+<path d="M301.5,172.0 V73.9 Q301.5,69.9 305.5,69.9 H311.5 Q315.5,69.9 315.5,73.9 V172.0 Z" style="fill: var(--chart-1);">
+</path>
+<text x="308.5" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">D</text>
+</svg>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Enrollment by month</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">New students admitted, 2026</p>
+</div>
+</header>
+<div style="padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3);">
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">326</span> new students this session</p>
+<svg viewBox="0 0 324 200" width="100%" role="img" aria-label="Area chart: new students admitted each month in 2026. 142 joined in January, then 3 to 58 a month." style="display: block; width: 100%; height: auto; overflow: visible;">
+<line x1="36" x2="316" y1="172.0" y2="172.0" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="28" y="176.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">0</text>
+<line x1="36" x2="316" y1="135.0" y2="135.0" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="28" y="139.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">40</text>
+<line x1="36" x2="316" y1="98.0" y2="98.0" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="28" y="102.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">80</text>
+<line x1="36" x2="316" y1="61.0" y2="61.0" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="28" y="65.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">120</text>
+<line x1="36" x2="316" y1="24.0" y2="24.0" stroke-width="1" stroke-dasharray="4 4" style="stroke: var(--chart-grid);">
+</line>
+<text x="28" y="28.0" text-anchor="end" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">160</text>
+<path d="M47.7,40.7 C55.4,66.5 63.2,101.2 71.0,118.3 C78.8,135.5 86.6,137.2 94.3,143.3 C102.1,149.5 109.9,152.4 117.7,155.3 C125.4,158.3 133.2,159.5 141.0,160.9 C148.8,162.3 156.6,163.7 164.3,163.7 C172.1,163.7 179.9,152.6 187.7,152.6 C195.4,152.6 203.2,157.0 211.0,159.1 C218.8,161.1 226.6,163.4 234.3,164.6 C242.1,165.8 249.9,165.8 257.7,166.4 C265.4,167.1 273.2,167.8 281.0,168.3 C288.8,168.8 296.6,168.9 304.3,169.2 L304.3,172.0 L47.7,172.0 Z" style="fill: var(--chart-1); fill-opacity: 0.16;">
+</path>
+<path d="M47.7,40.7 C55.4,66.5 63.2,101.2 71.0,118.3 C78.8,135.5 86.6,137.2 94.3,143.3 C102.1,149.5 109.9,152.4 117.7,155.3 C125.4,158.3 133.2,159.5 141.0,160.9 C148.8,162.3 156.6,163.7 164.3,163.7 C172.1,163.7 179.9,152.6 187.7,152.6 C195.4,152.6 203.2,157.0 211.0,159.1 C218.8,161.1 226.6,163.4 234.3,164.6 C242.1,165.8 249.9,165.8 257.7,166.4 C265.4,167.1 273.2,167.8 281.0,168.3 C288.8,168.8 296.6,168.9 304.3,169.2" fill="none" stroke-width="2" stroke-linecap="round" style="stroke: var(--chart-1);">
+</path>
+<text x="47.7" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">J</text>
+<text x="71.0" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">F</text>
+<text x="94.3" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">M</text>
+<text x="117.7" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">A</text>
+<text x="141.0" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">M</text>
+<text x="164.3" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">J</text>
+<text x="187.7" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">J</text>
+<text x="211.0" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">A</text>
+<text x="234.3" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">S</text>
+<text x="257.7" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">O</text>
+<text x="281.0" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">N</text>
+<text x="304.3" y="192" text-anchor="middle" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; fill: var(--chart-axis);">D</text>
+<circle cx="47.7" cy="40.7" r="4.5" stroke-width="2" style="fill: var(--chart-1); stroke: var(--card);">
+</circle>
+<text x="57.7" y="44.7" style="font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 600; fill: var(--heading);">142 in Jan</text>
+</svg>
+</div>
+</section>
+</main>
+</div>
+</div>
+
+
+
+</body>
+</html>

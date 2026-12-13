@@ -1,0 +1,204 @@
+<!-- @dsCard group="Foundations" height=724 width=1120 page subtitle="8 / 12 / full radii and the control, table and avatar sizes" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radius and sizes — Sunrise School</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+@theme inline {
+  --color-sunrise-50: var(--sunrise-50);
+  --color-sunrise-100: var(--sunrise-100);
+  --color-sunrise-200: var(--sunrise-200);
+  --color-sunrise-300: var(--sunrise-300);
+  --color-sunrise-400: var(--sunrise-400);
+  --color-sunrise-500: var(--sunrise-500);
+  --color-sunrise-600: var(--sunrise-600);
+  --color-sunrise-700: var(--sunrise-700);
+  --color-sunrise-800: var(--sunrise-800);
+  --color-sunrise-900: var(--sunrise-900);
+  --color-sunrise-950: var(--sunrise-950);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+}
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body { background: var(--background); }
+}
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<main class="mx-auto max-w-[1120px] p-8">
+<header class="mb-6">
+  <p class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-link">Foundations · 08</p>
+  <h1 class="mt-1 font-display text-2xl font-bold tracking-[-0.01em] text-heading">Radius and sizes</h1>
+  <p class="mt-1 max-w-3xl text-sm text-muted-foreground">Three radii: 8 px for controls, 12 px for containers, full for pills. Controls share a 40 px height so rows of fields and buttons line up.</p>
+</header>
+<div class="grid grid-cols-3 gap-6">
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card">
+    <div class="flex items-baseline justify-between"><p class="text-sm font-semibold text-heading">8 px · <code class="text-xs font-normal">rounded-lg</code></p><span class="text-[11px]/4 text-muted-foreground">radius-lg</span></div>
+    <p class="text-xs text-muted-foreground">Buttons, inputs, selects, small cards</p>
+    <div class="mt-4 space-y-3">
+      <button class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"><i data-lucide="plus" class="size-4"></i>Add student</button>
+      <div class="flex h-10 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm text-placeholder"><i data-lucide="search" class="size-4 text-muted-foreground"></i>Search students</div>
+      <div class="flex h-10 items-center justify-between rounded-lg border border-input bg-card px-3 text-sm text-foreground">Class 7<i data-lucide="chevron-down" class="size-4 text-muted-foreground"></i></div>
+    </div>
+  </div>
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card">
+    <div class="flex items-baseline justify-between"><p class="text-sm font-semibold text-heading">12 px · <code class="text-xs font-normal">rounded-xl</code></p><span class="text-[11px]/4 text-muted-foreground">radius-xl</span></div>
+    <p class="text-xs text-muted-foreground">Cards, dialogs, popovers, menus</p>
+    <div class="mt-4 rounded-xl border border-border bg-background p-4">
+      <p class="text-xs text-muted-foreground">Students</p>
+      <p class="font-display text-3xl font-bold tracking-[-0.01em] tabular-nums text-heading">1,248</p>
+      <p class="text-xs text-muted-foreground">Enrolled this session</p>
+    </div>
+    <div class="mt-3 rounded-xl border border-border bg-popover p-1 shadow-lg">
+      <div class="flex h-9 items-center gap-2 rounded-lg bg-accent px-2 text-sm text-accent-foreground"><i data-lucide="pencil" class="size-4"></i>Edit</div>
+      <div class="flex h-9 items-center gap-2 rounded-lg px-2 text-sm text-foreground"><i data-lucide="printer" class="size-4"></i>Print</div>
+    </div>
+  </div>
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card">
+    <div class="flex items-baseline justify-between"><p class="text-sm font-semibold text-heading">Full · <code class="text-xs font-normal">rounded-full</code></p><span class="text-[11px]/4 text-muted-foreground">radius-full</span></div>
+    <p class="text-xs text-muted-foreground">Badges, avatars, switches</p>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <span class="inline-flex h-6 items-center gap-1 rounded-full border border-success-border bg-success-bg px-2.5 text-xs font-medium text-success-text"><i data-lucide="circle-check" class="size-3.5"></i>Active</span>
+      <span class="inline-flex h-6 items-center rounded-full border border-sunrise-200 bg-primary-soft px-2.5 text-xs font-medium text-link">Class 7 · B</span>
+    </div>
+    <div class="mt-4 flex items-center gap-4">
+      <span class="inline-flex size-9 items-center justify-center rounded-full bg-sunrise-100 text-sm font-semibold text-sunrise-800">NJ</span>
+      <span class="inline-flex h-6 w-11 items-center rounded-full bg-primary p-0.5"><span class="ml-auto size-5 rounded-full bg-white shadow-card"></span></span>
+      <span class="inline-flex h-6 w-11 items-center rounded-full bg-slate-300 p-0.5"><span class="size-5 rounded-full bg-white shadow-card"></span></span>
+    </div>
+  </div>
+</div>
+<div class="mt-6 grid grid-cols-[0.9fr_1.5fr_0.9fr] gap-6">
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card">
+    <p class="text-xs font-medium text-heading">Buttons <span class="font-normal text-muted-foreground">· sm 32 · md 36 · lg 40</span></p>
+    <div class="mt-4 flex items-end gap-3">
+      <button class="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Small</button>
+      <button class="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">Medium</button>
+      <button class="inline-flex h-10 items-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground">Large</button>
+    </div>
+    <p class="mt-5 text-xs font-medium text-heading">Input and select <span class="font-normal text-muted-foreground">· 40</span></p>
+    <div class="mt-2 flex h-10 items-center rounded-lg border border-input bg-card px-3 text-sm text-placeholder">Enter admission number</div>
+  </div>
+  <div class="rounded-xl border border-border bg-card shadow-card">
+    <p class="px-4 pt-5 text-xs font-medium text-heading">Table <span class="font-normal text-muted-foreground">· header 44 · rows 52 · avatar 32</span></p>
+    <table class="mt-3 w-full whitespace-nowrap text-sm">
+      <thead><tr class="h-11 border-y border-border bg-muted text-left text-xs font-medium text-heading"><th class="px-4">Name</th><th class="px-2">Roll</th><th class="px-2">Status</th><th class="px-4 text-right">Action</th></tr></thead>
+      <tbody>
+        <tr class="h-13 border-b border-border"><td class="px-4"><span class="flex items-center gap-2.5"><span class="inline-flex size-8 items-center justify-center rounded-full bg-sunrise-100 text-xs font-semibold text-sunrise-800">NJ</span><span class="font-semibold text-heading">Nusrat Jahan</span></span></td><td class="px-2 tabular-nums">12</td><td class="px-2"><span class="inline-flex h-6 items-center gap-1 rounded-full border border-success-border bg-success-bg px-2 text-xs font-medium text-success-text">Active</span></td><td class="px-4"><span class="flex justify-end gap-1"><span class="inline-flex size-8 items-center justify-center rounded-lg border border-border text-foreground"><i data-lucide="pencil" class="size-4"></i></span><span class="inline-flex size-8 items-center justify-center rounded-lg border border-border text-foreground"><i data-lucide="trash-2" class="size-4"></i></span></span></td></tr>
+        <tr class="h-13"><td class="px-4"><span class="flex items-center gap-2.5"><span class="inline-flex size-8 items-center justify-center rounded-full bg-info-bg text-xs font-semibold text-info-text">DO</span><span class="font-semibold text-heading">Daniel Okafor</span></span></td><td class="px-2 tabular-nums">13</td><td class="px-2"><span class="inline-flex h-6 items-center gap-1 rounded-full border border-leave-border bg-leave-bg px-2 text-xs font-medium text-leave-text">On leave</span></td><td class="px-4"><span class="flex justify-end gap-1"><span class="inline-flex size-8 items-center justify-center rounded-lg border border-border text-foreground"><i data-lucide="pencil" class="size-4"></i></span><span class="inline-flex size-8 items-center justify-center rounded-lg border border-border text-foreground"><i data-lucide="trash-2" class="size-4"></i></span></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card">
+    <p class="text-xs font-medium text-heading">Avatars <span class="font-normal text-muted-foreground">· 32 · 36 · 96</span></p>
+    <div class="mt-4 flex items-end gap-4">
+      <span class="inline-flex size-8 items-center justify-center rounded-full bg-sunrise-100 text-xs font-semibold text-sunrise-800">NJ</span>
+      <span class="inline-flex size-9 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700">AH</span>
+      <span class="inline-flex size-24 items-center justify-center rounded-full border-4 border-card bg-sunrise-100 font-display text-3xl font-bold text-sunrise-800 shadow-card">MT</span>
+    </div>
+    <p class="mt-4 text-[11px]/4 text-muted-foreground">Table rows · top bar · profile header. Initials sit on sunrise-100 in sunrise-800 (7.7:1).</p>
+  </div>
+</div>
+</main>
+<script>
+  (function () {
+    function draw() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+    document.querySelectorAll('[data-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = document.getElementById(b.getAttribute('data-toggle'));
+        var open = m.getAttribute('data-open') === 'true';
+        m.setAttribute('data-open', open ? 'false' : 'true');
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    });
+  })();
+</script>
+</body>
+</html>

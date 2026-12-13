@@ -1,0 +1,245 @@
+# CLAUDE.md: School Management System
+
+Read this file at the start of every session. It holds the **rules and conventions**. Feature details live in **`docs/PRD.md`**.
+
+## 1. Where things are
+- **`docs/PRD.md`** is the spec:
+  - §2 roles and permissions, §3 auth
+  - §4 every screen, §5 screen inventory (IDs `P-/A-/T-/S-/X-`, routes, screenshot files)
+  - §6 data model, §7 business rules (`BR-*`), §8 non-functional requirements
+  - §9 build phases, §10 out of scope and open questions (`OQ-1`…`OQ-40`)
+- **`PROJECT_OVERVIEW.md`** holds screen-by-screen notes taken from the designs.
+- **`docs/reference/screenshots/`** holds the 78 design screenshots (git-ignored: never commit them). **`docs/design/screens/`** holds the HTML designs, the source of truth for the screens built so far. Both are reference only. Never move, rename or delete them.
+- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data) and sign out. Continue in PRD §9 order.
+
+## 2. DATABASE SAFETY (NON-NEGOTIABLE)
+The database holds real data (students, teachers, marks, fees…). **Keeping it safe matters more than finishing any task.**
+
+**Never run any of these.** Not to fix an error, not "just in dev", and not when a tool suggests it:
+- `prisma migrate reset`
+- `prisma db push` in any form, including `--force-reset` and `--accept-data-loss`. Every change goes through migrations.
+- `npx auth migrate` (also `npx better-auth migrate` or `npx @better-auth/cli migrate`). It writes to the database directly. Use `generate`, then a Prisma migration.
+- SQL `DROP DATABASE`, `DROP TABLE`, `DROP COLUMN`, `TRUNCATE`, or `DELETE`/`UPDATE` without a precise `WHERE`.
+- Deleting the database, the MySQL data folder, `prisma/migrations/`, or any file inside it, including `migration_lock.toml`.
+- `prisma migrate resolve`, or restoring a backup over the live database. Both change history or overwrite data, so ask first.
+
+**Changes are additive only:**
+- Add new tables, new nullable columns (or columns with a default), and new indexes, always through a **new** migration.
+- **Never edit or delete an existing migration**, even one that looks wrong. Fix it forward with another migration.
+- A migration touches only the tables the task is about. Data in every other table stays exactly as it is.
+- Do not add `onDelete: Cascade` to an existing relation without asking.
+
+**STOP and ask me first** if any of these happen:
+- a migration needs a reset;
+- Prisma reports **drift**;
+- `migrate dev` asks to reset (answer **no**);
+- the generated SQL contains `DROP`, a column rename, a type change that can truncate data, or a new `NOT NULL` column without a default on a table that has rows.
+
+When asking, explain the risk in plain words and offer a safe alternative:
+- **Rename** a column: add the new column → copy the data with `UPDATE` → switch the code → drop the old column later, only with my approval.
+- **New required column:** add it as nullable → backfill → make it required in a later migration.
+- **Drift:** report what differs and propose a baseline migration (`prisma migrate diff`). Never reset.
+
+**Every schema change, in this order:**
+1. Back up the database: `npm run db:backup` (mysqldump; see §4). Do not continue if the backup fails.
+2. Edit `prisma/schema.prisma` (additive changes only).
+3. Run `npx prisma migrate dev --create-only --name <what_changed>`, then **read the generated SQL**.
+4. If the SQL is purely additive, apply it with `npx prisma migrate dev`. Then confirm with `npx prisma migrate status`.
+
+**Seed scripts must be safe to rerun:**
+- Use `upsert` on a unique key, with `update: {}` so existing rows are never changed.
+- Never use `deleteMany`, truncate, or overwrite existing data. Never reset an existing user's password.
+- Demo data goes in only when `SEED_DEMO=true`, and it is insert-only too.
+
+**Other rules:**
+- **Tests never use the dev database.** Integration and e2e tests use `DATABASE_URL` from `.env.test`, which points to a separate `school_test` database.
+- **One-off data fixes:** show me the exact SQL or script and the number of affected rows, and wait for my yes.
+
+## 3. Project summary
+- **Product:** a school management system for one school.
+  - Public website: home, about, online admission form.
+  - Logins: a staff login (Admin + Teacher) and a student login.
+  - Three dashboards. All academic data is organised by **academic session** (year).
+- **Stack:**
+  - Next.js (App Router, TypeScript strict), MySQL or MariaDB (dev: MariaDB 10.4 on XAMPP), **Prisma** (ORM and migrations, through `@prisma/adapter-mariadb`; OQ-36), **Better Auth** (sessions stored in the database)
+  - Tailwind CSS + own UI primitives restyled to the designs, Zod, react-hook-form
+  - Vitest + Playwright for tests. Package manager: **npm**.
+- **Roles** are stored as `user.role`. Each user has exactly one role. The only public sign-up is **student self-registration** at `/register`, which always creates a student.
+
+| Role | Created by | Login | Home | Can see |
+|---|---|---|---|---|
+| Admin | Seed (`admin1@school.test`, `admin2@school.test`); later Create Staff with Role = Admin | `/admin/login` (email) | `/admin/dashboard` | Everything in PRD §2.2 |
+| Teacher | Seed (`teacher1@school.test`, `teacher2@school.test`); later Admin, via Create Staff with Role = Teacher | `/admin/login` (email) | `/teacher/dashboard` | Teacher screens T-01…T-16 (scope: OQ-2) |
+| Student | Self-registration at `/register`; later also Admin, via Student Create | `/login` (email) | `/dashboard` | **Only their own records** |
+
+- Wrong area → redirect to the user's **own dashboard**. `/` → `/login` (until the public website), `/admin` → `/admin/dashboard`, `/teacher` → `/teacher/dashboard`.
+- **Better Auth rules:**
+  - Config lives in `src/lib/auth.ts`: Prisma adapter, email + password, built-in rate limit on, `nextCookies` plugin last. Email verification is off (no email server yet).
+  - `role` is an extra field users can never set themselves (`input: false`, default `"student"`).
+  - A `before` hook validates sign-in and sign-up bodies with the forms' Zod schemas. A session-create hook enforces the portal rule (`/login` students only, `/admin/login` admins and teachers only), so a refused sign-in leaves no session.
+  - Staff accounts come only from the seed for now. Later, Create Staff and Student Create make accounts in admin server actions, in the **same transaction** as the staff or student record.
+- **Guardian** is a data record with no login. Live Class, Library, Chat, Accounts and the other undesigned modules are **out of scope** (PRD §10.1). Do not build them.
+
+## 4. Common commands (Windows 11, PowerShell)
+The npm scripts below are in `package.json`. Run each command on its own line; Windows PowerShell 5.1 has no `&&`.
+
+| Task | Command |
+|---|---|
+| Install | `npm install` |
+| Dev server (http://localhost:3000) | `npm run dev` |
+| Production build / start | `npm run build`, then `npm run start` |
+| Lint / format | `npm run lint` / `npm run format` |
+| Typecheck | `npm run typecheck` (`prisma generate`, `next typegen`, then `tsc --noEmit`) |
+| Unit tests (Vitest, `tests/unit`) | `npm test` |
+| e2e tests (Playwright, `tests/e2e`) | `npm run test:e2e`. Loads `.env.test`, refuses any database but `school_test`, builds and starts its own server on port 3100, uses the installed Chrome. |
+| Back up database | `npm run db:backup` (writes `backups\<db>_<yyyyMMdd_HHmm>.sql`) |
+| New migration (review first) | `npx prisma migrate dev --create-only --name add_leave_tables` |
+| Apply migrations (dev) | `npx prisma migrate dev` |
+| Migration status / drift check | `npx prisma migrate status` |
+| Apply migrations (staging/prod) | `npx prisma migrate deploy`. Back up first and ask me first. |
+| Regenerate Prisma client | `npx prisma generate` |
+| Seed (safe to rerun) | `npm run db:seed` |
+| Better Auth schema | `npx auth generate` (the CLI package is `auth`), then create a Prisma migration |
+
+**Windows notes:**
+- Paths with spaces need quotes, for example `"Admin Dashboard/Class.png"`.
+- Never write a dump with `>` in PowerShell: it saves UTF-16 and the restore breaks. Use mysqldump's `--result-file` instead. Manual backup:
+  `mysqldump -u <user> -p --single-transaction --routines --triggers --result-file="backups\school_$(Get-Date -Format yyyyMMdd_HHmm).sql" <db_name>`
+- `npm run db:backup` uses `MYSQLDUMP_PATH` (XAMPP: `C:\xampp\mysql\bin\mysqldump.exe`), or `mysqldump` on PATH.
+- Keep LF line endings (`.gitattributes`: `* text=auto eol=lf`).
+- In Git Bash, `cd E:/school/sunrise-school`, not `/e/...`: with a lower-case drive letter every Vitest suite fails ("reading 'config'"). PowerShell is fine.
+
+**Environment files:**
+- `.env` holds local secrets and is never committed: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SEED_ADMIN_PASSWORD`, `SEED_TEACHER_PASSWORD`, `MYSQLDUMP_PATH` (`SMTP_*` comes with password reset).
+- `.env.example` is committed with placeholders only.
+- `.env.test` points to the test database `school_test`, with `BETTER_AUTH_URL=http://localhost:3100` and its own seed passwords.
+
+## 5. Folder structure
+```
+prisma/
+  schema.prisma            # models PascalCase, @@map to snake_case tables (PRD §6 names)
+  migrations/              # NEVER edit or delete (see §2)
+  seed.ts                  # idempotent: skips existing emails, never updates a user
+prisma.config.ts           # Prisma 7 config (schema, migrations, seed command)
+playwright.config.ts       # e2e: .env.test, school_test only, own server on port 3100
+src/
+  app/
+    (auth)/                # P-05 /login, P-06 /register, P-04 /admin/login (later X-01, X-02)
+    (student)/             # layout.tsx = requireRole("student"); S-01 /dashboard (PRD §5.4)
+    admin/                 # layout.tsx = requireRole("admin"); routes exactly as PRD §5.2
+    teacher/               # layout.tsx = requireRole("teacher"); PRD §5.3
+    api/auth/[...all]/     # Better Auth handler
+    (public)/              # later: P-01 /, P-02 /about, P-03 /online-admission (/ → /login for now)
+  components/
+    ui/                    # primitives restyled to the designs (button, text-input, badge, avatar…)
+    layout/                # DashboardShell, Sidebar, Topbar, UserMenu, PageHeader, nav-config
+    shared/                # FormField, Card, StatCard, Unavailable…; later DataTable, FilterBar,
+                           # ClassSectionSelect, FileDropzone, EmptyState, StatusPill, ConfirmDialog…
+  features/<module>/       # auth, dashboard so far; later academic, routines, exams, homework,
+                           # students, staff, admission, attendance, leave, fees, website
+    actions.ts             # "use server" mutations
+    queries.ts             # server-only reads ("server-only" import)
+    schemas.ts             # Zod schemas shared by form and action
+    rules.ts               # pure business rules (BR-*), unit-tested
+    components/            # module-specific UI
+  generated/prisma/        # Prisma client from `prisma generate`, git-ignored
+  lib/                     # auth.ts, auth-client.ts, db.ts (Prisma singleton), permissions.ts
+                           # (requireRole), format.ts (dates); later session.ts, errors.ts
+  proxy.ts                 # cookie-presence redirect only (the Next 16 name for middleware.ts)
+tests/unit/                # Vitest
+tests/e2e/                 # Playwright, school_test only
+scripts/                   # db-backup.mjs, unpack-design.mjs
+backups/                   # DB dumps, git-ignored
+```
+
+**Naming:**
+- **Files and folders:** kebab-case (`class-routine-form.tsx`). Route folders match PRD §5 routes exactly.
+- **Code:** components in PascalCase; functions and variables in camelCase; constants in `UPPER_SNAKE`.
+- **Server actions:** verb + noun (`createClass`, `approveLeaveRequest`). Reads: `getX` / `listX`. Zod schemas: `createClassSchema`.
+- **Prisma:** model `StudentEnrollment` maps to the table `student_enrollment`; field `admissionNo` maps to the column `admission_no`. Enum values in `UPPER_SNAKE` (`HALF_DAY`).
+- **Page files** start with a comment naming the screen, e.g. `// A-02 Class: PRD §4.3`.
+- **Migration names** describe the change in snake_case: `add_leave_request_table`.
+
+## 6. Coding rules
+**TypeScript**
+- `strict: true` stays on. No `any` (use `unknown` and narrow it).
+- No `@ts-ignore` or `@ts-expect-error`. Use `!` (non-null assertion) only with a comment explaining why.
+
+**Server first**
+- Pages are Server Components by default. Add `"use client"` only to components that need interactivity.
+
+**Every mutation** (server action or route handler) follows the same steps:
+1. Check the session and role with `requireRole(...)`.
+2. Validate the input with the module's Zod schema.
+3. Apply the business rules from `rules.ts` (PRD §7).
+4. Write with Prisma, inside `prisma.$transaction` when there is more than one write.
+5. Call `revalidatePath`.
+6. Return `{ ok: true, data }` or `{ ok: false, error, fieldErrors }`. Never send stack traces or SQL to the client.
+
+**Role checks on every protected route and API** (PRD §2.3, §3.6):
+- Check in the area `layout.tsx` **and** in every page, server action and route handler. `proxy.ts` and hidden buttons are not security.
+- A student's ID always comes from the session, never from params, query or form data.
+- Teacher scope goes through a single helper in `permissions.ts` (OQ-2), so it can be tightened in one place.
+
+**Input validation**
+- The same Zod schema runs on the client (react-hook-form) and on the server.
+- Never trust ids, roles or session IDs sent by the client.
+- Uploads: check the type by content and the size limit (BR-G5), and store them under random names.
+
+**Session scoping**
+- Session-scoped tables (PRD §6 `[S]`) always filter by `getWorkingSession()`. Admins use the session chosen in the top bar; teachers and students use the current session.
+
+**Data types**
+- Money is Prisma `Decimal`; never do float arithmetic on it.
+- Dates are shown with `format.ts` ("05 Dec 2026", "5:12 AM").
+- The week runs **Saturday → Friday**.
+
+**Reusable components**
+- Check `components/shared` before creating anything new. Every list uses `DataTable`, with server pagination (10 per page) and the "No Data Available" empty state.
+- Every Class → Section dropdown uses `ClassSectionSelect`, which lists only sections linked in Class Setup.
+
+**UI must match the screenshots**
+- Before building a screen, **open its screenshot** (path in PRD §5) and its PRD §4 entry.
+- Copy the labels, field order, required `*` marks, column order, button text and icons exactly: purple primary colour, rounded cards, striped page background, purple Submit button with a check icon.
+- The only changes allowed are the known design errors listed in PRD §10.3.
+
+**Unclear behaviour**
+- If a screen or rule is unclear, check PRD §10.2. Use the stated default and tell me. Never invent behaviour.
+- Do not build undesigned features or show menu items for them.
+
+**Other**
+- **Libraries:** add one only when it is clearly needed, and say why. Preferred: Recharts (charts), dnd-kit (timetable drag-and-drop), date-fns.
+- **Never log** passwords, tokens or full personal records. Never put personal data in URLs.
+- **Comments** explain *why*, not *what*. Keep functions small and name things clearly.
+
+## 7. Error-fixing workflow
+1. **Read the full error.** Include the first error, the whole stack trace and the file/line, not only the last line. Reproduce it.
+2. **Find the root cause.** Read the code involved, the types, the query and the data. State the cause in one sentence before changing anything.
+3. **Fix it properly at the cause** with the smallest correct change. Add or update a test that would have caught it.
+4. **Verify.** Rerun the failing command, then `npm run lint`, `npm run typecheck` and `npm run build`.
+5. If it is still failing after 2–3 real attempts, **stop and report** what you tried and what you found.
+
+**Never do any of these to make an error go away:**
+- add `@ts-ignore`, `any` or `eslint-disable`;
+- loosen `tsconfig` or the ESLint rules;
+- skip or delete tests, or change an expected value to match wrong output;
+- write a `try/catch` that swallows the error, or comment out failing code;
+- use `--force` or `--accept-data-loss`;
+- reset, drop or delete data or migrations (see §2).
+
+## 8. Definition of done
+A task is done only when **all** of these are true:
+- [ ] `npm run lint`, `npm run typecheck` and `npm run build` pass with zero errors and no new warnings.
+- [ ] `npm test` passes. New business rules have unit tests.
+- [ ] The feature was **tested in the browser as the right role**, using the seeded dev accounts. Another role was checked to be **blocked** (redirect or 403). For student screens, one student was checked to be unable to see another student's data.
+- [ ] The screen matches its screenshot. Empty, loading, error and validation states work.
+- [ ] Any schema change followed §2: backup taken, SQL reviewed, additive only, `migrate status` clean.
+- [ ] PRD.md or PROJECT_OVERVIEW.md is updated if a decision changed or an OQ was answered.
+- [ ] I got a short summary: what changed, how it was tested, and anything left open.
+
+## 9. Git rules
+- **Commits:** small and focused, one logical change each, with conventional messages (`feat: A-02 class CRUD`, `fix:`, `db:`, `chore:`). A schema change and its migration go in the same commit.
+- **Branches:** one per phase or feature (`feat/phase-2-academic-setup`). Never commit directly to `main` once it exists.
+- **Never commit** `.env`, `.env.*` (except `.env.example`), `backups/`, uploads, or any credentials. Check `git status` before every commit.
+- **Ask before** `git push`, any force-push, rewriting history, `git reset --hard`, or `git clean`. `git clean` deletes untracked files, including the design screenshots if they are not committed.
+- Commit only when I ask, or at the end of a finished, verified task.

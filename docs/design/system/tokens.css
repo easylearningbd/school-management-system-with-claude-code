@@ -1,0 +1,320 @@
+/* Sunrise School — generated from tokens.json */
+:root, [data-theme="light"] {
+  --sunrise-50: #fff7ed; /* Selected and soft backgrounds (light): selected table rows, active filter chips, soft primary badges. Text on it: `link` (4.9:1). */
+  --sunrise-100: #ffedd5; /* Soft backgrounds one step stronger (light): hover on a selected row, soft badge fills. */
+  --sunrise-200: #fed7aa; /* Scale step with no assigned role yet. */
+  --sunrise-300: #fdba74; /* Dark theme: `link-hover` (derived). Otherwise unassigned. */
+  --sunrise-400: #fb923c; /* Dark theme: `link`, `sidebar-active-icon` and `primary-hover` (derived). */
+  --sunrise-500: #f97316; /* Brand accent: logo sun, active nav indicator bar, focus ring, chart series 1; the dark-theme primary button. Never text on light surfaces (2.8:1 on white). */
+  --sunrise-600: #ea580c; /* Scale step with no assigned role. The nearest step that clears 3:1 on white (3.6:1) if the focus ring ever has to. */
+  --sunrise-700: #c2410c; /* Solid primary buttons and links on light surfaces. White text on it: 5.2:1 (AA). */
+  --sunrise-800: #9a3412; /* Hover for primary buttons and links on light surfaces. White text on it: 7.3:1. */
+  --sunrise-900: #7c2d12; /* Scale step with no assigned role yet. */
+  --sunrise-950: #431407; /* Dark theme: `primary-soft` selected background (derived). `link` on it: 6.9:1. */
+  --slate-50: #f8fafc; /* App background (light). */
+  --slate-100: #f1f5f9; /* `muted` surfaces (light): table header band, hover rows, tab lists (derived role). `muted-foreground` on it is 4.3:1, so set text on it in `foreground`. */
+  --slate-200: #e2e8f0; /* Borders and dividers (light), chart gridlines (dashed). */
+  --slate-300: #cbd5e1; /* Sidebar item text; dark-theme body text. */
+  --slate-400: #94a3b8; /* Placeholders (light), sidebar icons, dark-theme muted text. */
+  --slate-500: #64748b; /* Muted text (light): helper text, breadcrumbs, captions, chart axis labels; sidebar group labels. */
+  --slate-600: #475569; /* Scale step with no assigned role yet. */
+  --slate-700: #334155; /* Body text (light); dark-theme input borders. */
+  --slate-800: #1e293b; /* Dark theme: card borders, popovers; sidebar hover and active fill (light theme). */
+  --slate-900: #0f172a; /* Headings (light), sidebar background, dark-theme cards, the wordmark. */
+  --slate-950: #020617; /* Dark theme: app background and sidebar. */
+  --background: var(--slate-50); /* App background behind cards. Text on it: `heading`, `foreground`, `muted-foreground`. */
+  --card: #ffffff; /* Cards, tables, form sections and inputs. */
+  --card-foreground: var(--foreground); /* Default text inside cards (shadcn `card-foreground`). */
+  --popover: #ffffff; /* Dropdowns, selects, popovers, dialogs, toasts. */
+  --popover-foreground: var(--foreground); /* Default text inside popovers (shadcn `popover-foreground`). */
+  --heading: var(--slate-900); /* Headings, KPI numbers, names in tables. On `background`, `card`, `popover`: 17.9:1 light, 16.3:1 dark. */
+  --foreground: var(--slate-700); /* Body text on `background`, `card`, `popover`: 10.4:1 light, 12.0:1 dark. */
+  --muted-foreground: var(--slate-500); /* Secondary text: helper text, captions, breadcrumbs, table meta. On `card` 4.8:1 and `background` 4.6:1 (light); 7.0:1 (dark). Not on `muted` in light (4.3:1). */
+  --placeholder: var(--slate-400); /* Input placeholders. The light value (#94A3B8, pinned) reads 2.6:1 on white, under AA 4.5:1, so never put needed information in a placeholder. Dark value derived (7.0:1 on `card`). */
+  --muted: var(--slate-100); /* Muted surfaces: table header band, hover rows, tab lists, skeletons. Derived role. Text on it: `foreground` or `heading`. */
+  --secondary: var(--muted); /* Secondary buttons and neutral badges (shadcn `secondary`). Derived. */
+  --secondary-foreground: var(--heading); /* Text on `secondary`. */
+  --accent: var(--muted); /* Hover background for ghost buttons and menu items (shadcn `accent`). Derived. */
+  --accent-foreground: var(--heading); /* Text on `accent`. */
+  --border: var(--slate-200); /* 1px borders on cards, tables and dividers. Decorative (1.2:1 against `card` in both themes): cards also differ from `background` by fill. */
+  --input: var(--slate-200); /* Input, select and textarea borders. Pinned values are 1.2:1 (light) and 1.7:1 (dark) on `card`, under the 3:1 WCAG 1.4.11 asks of a control's only boundary, so every field keeps a visible label. */
+  --ring: var(--sunrise-500); /* Focus ring, 2px solid with a 2px offset. 6.4–7.2:1 on dark surfaces; 2.8:1 on white and 2.7:1 on light `background`, under 3:1. Pinned; `sunrise-600` (3.6:1) is the fix if an audit asks. */
+  --brand: var(--sunrise-500); /* Brand accent: logo sun, active nav indicator bar, chart series 1. Never text. */
+  --primary: var(--sunrise-700); /* Solid primary buttons. With `primary-foreground`: 5.2:1 light, 6.4:1 dark. */
+  --primary-hover: var(--sunrise-800); /* Primary button hover. Light pinned; dark derived (navy text 7.9:1). */
+  --primary-foreground: #ffffff; /* Text and icons on `primary` and `primary-hover`. */
+  --primary-soft: var(--sunrise-50); /* Selected and soft backgrounds: selected rows, active filter chips, soft badges. Text on it: `link` (4.9:1 light, 6.9:1 dark). Dark derived. */
+  --link: var(--sunrise-700); /* Text links and ghost-button text on `background`, `card`, `primary-soft`: 4.9:1+ light, 6.4:1+ dark. */
+  --link-hover: var(--sunrise-800); /* Link hover, underlined. Dark derived. */
+  --destructive: #dc2626; /* Destructive buttons (shadcn `destructive`). Same in both themes so white text stays 4.8:1. */
+  --destructive-foreground: #ffffff; /* Text on `destructive`. */
+  --sidebar: var(--slate-900); /* Sidebar background, every portal. */
+  --sidebar-foreground: var(--slate-300); /* Sidebar item text: 12.0:1 (light theme), 13.6:1 (dark). */
+  --sidebar-icon: var(--slate-400); /* Sidebar item icons, 20px: 7.0:1. */
+  --sidebar-accent: var(--slate-800); /* Sidebar item hover. Dark derived (same fill as active; the bar and white text mark active). */
+  --sidebar-accent-foreground: var(--sidebar-foreground); /* Text on a hovered sidebar item. */
+  --sidebar-active: var(--slate-800); /* Active sidebar item background. */
+  --sidebar-active-foreground: #ffffff; /* Active sidebar item text: 14.6:1 (light theme), 17.9:1 (dark). */
+  --sidebar-active-icon: var(--sunrise-400); /* Active sidebar item icon: 6.4:1 (light theme), 7.9:1 (dark). */
+  --sidebar-primary: var(--sunrise-500); /* The 3px left indicator bar on the active item (shadcn `sidebar-primary`). */
+  --sidebar-label: var(--slate-500); /* Group labels, 11px uppercase, tracking 0.08em. 3.8:1 (light theme) and 4.2:1 (dark), under 4.5:1 for 11px text. Pinned; `slate-400` (7.0:1) is the fix. */
+  --sidebar-border: var(--slate-800); /* Dividers inside the sidebar. Derived. */
+  --sidebar-ring: var(--ring); /* Focus ring inside the sidebar. */
+  --success-text: #047857; /* Success text and icons (Present, paid, active, saved). 5.2:1 on `success-bg`, 5.5:1 on white; dark 7.9:1 on its bg. Dark derived. */
+  --success-bg: #ecfdf5; /* Success badge and alert background. Dark derived. */
+  --success-border: #a7f3d0; /* Success badge and alert border. Dark derived. */
+  --success: #059669; /* Success solid: Dots, icons, progress fills. White text on it is 3.8:1: bold 18.7px+ only. Dark derived. */
+  --warning-text: #b45309; /* Warning text and icons (Late, due soon, pending). 4.8:1 on `warning-bg`, 5.0:1 on white; dark 9.0:1 on its bg. Dark derived. */
+  --warning-bg: #fffbeb; /* Warning badge and alert background. Dark derived. */
+  --warning-border: #fde68a; /* Warning badge and alert border. Dark derived. */
+  --warning: #f59e0b; /* Warning solid: Dots, icons, progress fills. Text on it is `heading`-navy (8.3:1), never white (2.2:1). As a mark on white 2.2:1, so warning always carries its word. Dark derived. */
+  --danger-text: #b91c1c; /* Danger text and icons (Absent, overdue, failed, errors). 5.9:1 on `danger-bg`; dark 5.8:1 on its bg. Dark derived. */
+  --danger-bg: #fef2f2; /* Danger badge and alert background. Dark derived. */
+  --danger-border: #fecaca; /* Danger badge and alert border. Dark derived. */
+  --danger: #dc2626; /* Danger solid: Dots, icons, progress fills. White text on it: 4.8:1. Dark derived. */
+  --info-text: #0369a1; /* Info text and icons (Half day, notices, tips). 5.6:1 on `info-bg`, 5.9:1 on white; dark 6.5:1 on its bg. Dark derived. */
+  --info-bg: #f0f9ff; /* Info badge and alert background. Dark derived. */
+  --info-border: #bae6fd; /* Info badge and alert border. Dark derived. */
+  --info: #0284c7; /* Info solid: Dots, icons, progress fills. White text on it is 4.1:1: bold 18.7px+ only. Dark derived. */
+  --leave-text: #4338ca; /* Leave text and icons (On leave (students and staff)). 7.1:1 on `leave-bg`; dark 5.4:1 on its bg. Dark derived. */
+  --leave-bg: #eef2ff; /* Leave badge and alert background. Dark derived. */
+  --leave-border: #c7d2fe; /* Leave badge and alert border. Dark derived. */
+  --leave: #4f46e5; /* Leave solid: Dots, icons, progress fills. White text on it: 6.3:1. Dark derived. */
+  --chart-1: #f97316; /* Series 1 (brand). Same in both themes; series 1, 2, 3 and 6 fall under 3:1 on white, so every chart keeps a legend and labelled tooltips. */
+  --chart-2: #0ea5e9; /* Series 2. Same in both themes; series 1, 2, 3 and 6 fall under 3:1 on white, so every chart keeps a legend and labelled tooltips. */
+  --chart-3: #10b981; /* Series 3. Same in both themes; series 1, 2, 3 and 6 fall under 3:1 on white, so every chart keeps a legend and labelled tooltips. */
+  --chart-4: #6366f1; /* Series 4. Same in both themes; series 1, 2, 3 and 6 fall under 3:1 on white, so every chart keeps a legend and labelled tooltips. */
+  --chart-5: #f43f5e; /* Series 5. Same in both themes; series 1, 2, 3 and 6 fall under 3:1 on white, so every chart keeps a legend and labelled tooltips. */
+  --chart-6: #eab308; /* Series 6. Same in both themes; series 1, 2, 3 and 6 fall under 3:1 on white, so every chart keeps a legend and labelled tooltips. */
+  --chart-grid: var(--slate-200); /* Chart gridlines, 1px dashed. Dark derived. */
+  --chart-axis: var(--slate-500); /* Chart axis labels, 12px: 4.8:1 light, 7.0:1 dark. Dark derived. */
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06); /* Cards and table containers. `shadow-card` (custom utility). */
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1); /* Dropdowns, selects, popovers. Tailwind `shadow-lg`. In dark the border and the lighter `popover` fill carry the lift. */
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); /* Dialogs and sheets. Tailwind `shadow-xl`. */
+}
+[data-theme="dark"] {
+  --background: var(--slate-950);
+  --card: var(--slate-900);
+  --card-foreground: var(--foreground);
+  --popover: var(--slate-800);
+  --popover-foreground: var(--foreground);
+  --heading: var(--slate-100);
+  --foreground: var(--slate-300);
+  --muted-foreground: var(--slate-400);
+  --placeholder: var(--slate-400);
+  --muted: var(--slate-800);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--heading);
+  --accent: var(--muted);
+  --accent-foreground: var(--heading);
+  --border: var(--slate-800);
+  --input: var(--slate-700);
+  --ring: var(--sunrise-500);
+  --brand: var(--sunrise-500);
+  --primary: var(--sunrise-500);
+  --primary-hover: var(--sunrise-400);
+  --primary-foreground: var(--slate-900);
+  --primary-soft: var(--sunrise-950);
+  --link: var(--sunrise-400);
+  --link-hover: var(--sunrise-300);
+  --sidebar: var(--slate-950);
+  --sidebar-foreground: var(--slate-300);
+  --sidebar-icon: var(--slate-400);
+  --sidebar-accent: var(--slate-900);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-active: var(--slate-900);
+  --sidebar-active-icon: var(--sunrise-400);
+  --sidebar-primary: var(--sunrise-500);
+  --sidebar-label: var(--slate-500);
+  --sidebar-border: var(--slate-900);
+  --sidebar-ring: var(--ring);
+  --success-text: #34d399;
+  --success-bg: #022c22;
+  --success-border: #065f46;
+  --success: #10b981;
+  --warning-text: #fbbf24;
+  --warning-bg: #451a03;
+  --warning-border: #92400e;
+  --warning: #f59e0b;
+  --danger-text: #f87171;
+  --danger-bg: #450a0a;
+  --danger-border: #991b1b;
+  --danger: #ef4444;
+  --info-text: #38bdf8;
+  --info-bg: #082f49;
+  --info-border: #075985;
+  --info: #0ea5e9;
+  --leave-text: #818cf8;
+  --leave-bg: #1e1b4b;
+  --leave-border: #3730a3;
+  --leave: #6366f1;
+  --chart-grid: var(--slate-800);
+  --chart-axis: var(--slate-400);
+}
+:root {
+  --space-0\.5: 2px; /* Hairline gaps: badge dot to label. `gap-0.5`. */
+  --space-1: 4px; /* The base unit; icon-to-text inside badges. `gap-1`. */
+  --space-2: 8px; /* Icon to label in buttons; label to field; tight stacks. `gap-2`. */
+  --space-3: 12px; /* Input and nav item horizontal padding; icon to label in nav items. `px-3`, `gap-3`. */
+  --space-4: 16px; /* Field-to-field gap, card padding on mobile, content padding on mobile. `gap-4`, `p-4`. */
+  --space-5: 20px; /* Card header padding. `p-5`. */
+  --space-6: 24px; /* Card padding, content padding on desktop, grid gutters. `p-6`, `gap-6`. */
+  --space-8: 32px; /* Between page sections. `gap-8`. */
+  --space-10: 40px; /* Between major page blocks; website section padding on mobile. `py-10`. */
+  --space-12: 48px; /* Website section rhythm. `py-12`. */
+  --space-16: 64px; /* Website section padding on desktop. `py-16`. */
+  --radius-lg: 8px; /* Buttons, inputs, selects, small cards, table action buttons. Tailwind `rounded-lg`. */
+  --radius-xl: 12px; /* Cards, dialogs, popovers, dropdown menus. Tailwind `rounded-xl`. */
+  --radius-full: 9999px; /* Badges, avatars, switches, status dots. Tailwind `rounded-full`. */
+  --button-sm: 32px; /* Small buttons and table action buttons (`h-8`). */
+  --button-md: 36px; /* Default buttons (`h-9`). Pad the hit area to 40px on touch. */
+  --button-lg: 40px; /* Large buttons, primary form submits (`h-10`). */
+  --input-height: 40px; /* Inputs and selects (`h-10`). */
+  --table-header: 44px; /* Table header row (`h-11`). */
+  --table-row: 52px; /* Table body rows (`h-13`). */
+  --avatar-table: 32px; /* Avatars in table rows (`size-8`). */
+  --avatar-topbar: 36px; /* Avatar in the top bar (`size-9`). */
+  --avatar-profile: 96px; /* Profile header avatar (`size-24`). */
+  --icon-sm: 16px; /* Lucide icons in buttons, inputs, table actions (`size-4`). */
+  --icon-nav: 20px; /* Lucide icons in navigation (`size-5`). */
+  --icon-stroke: 1.75; /* Lucide stroke width everywhere (`strokeWidth={1.75}`). */
+  --touch-target: 40px; /* Minimum hit area for anything tappable. */
+  --ring-width: 2px; /* Focus ring width (`ring-2`). */
+  --ring-offset: 2px; /* Focus ring offset (`ring-offset-2`). */
+  --sidebar-width: 264px; /* Expanded sidebar (`w-66`). */
+  --sidebar-rail: 76px; /* Collapsed icon rail (`w-19`). */
+  --topbar-height: 64px; /* Top bar (`h-16`). */
+  --content-padding: 24px; /* Page content padding, desktop (`p-6`). */
+  --content-padding-mobile: 16px; /* Page content padding, mobile (`p-4`). */
+  --grid-columns: 12; /* Page grid columns (`grid-cols-12`). */
+  --grid-gutter: 24px; /* Page grid gutter (`gap-6`). */
+  --form-max: 960px; /* Maximum width of a full-page form (`max-w-240`). */
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --text-hero: 800 48px/1.1 var(--font-display); /* Website hero, desktop only. `font-display text-5xl/[1.1] font-extrabold tracking-[-0.01em]`. */
+  --text-h1: 800 36px/40px var(--font-display); /* Website H1, and the hero below `md`. `text-4xl font-extrabold`. */
+  --text-h2: 700 30px/36px var(--font-display); /* Website section headings. `text-3xl font-bold`. */
+  --text-kpi: 700 30px/36px var(--font-display); /* KPI numbers on stat cards, always with `tabular-nums`. `text-3xl font-bold tabular-nums`. */
+  --text-page-title: 700 24px/32px var(--font-display); /* Portal page titles, one per page. `text-2xl font-bold`. */
+  --text-section-title: 600 20px/28px var(--font-display); /* Form sections and page sections. `text-xl font-semibold`. */
+  --text-card-title: 600 18px/28px var(--font-display); /* Card and dialog titles. `text-lg font-semibold`. */
+  --text-body: 400 16px/24px var(--font-sans); /* Paragraphs: website copy, notices, long descriptions. `text-base`. */
+  --text-ui: 400 14px/20px var(--font-sans); /* Default UI text: table cells, inputs, nav items, helper text. `text-sm`. */
+  --text-ui-medium: 500 14px/20px var(--font-sans); /* Buttons, form labels, table headers, nav items. `text-sm font-medium`. */
+  --text-ui-semibold: 600 14px/20px var(--font-sans); /* Emphasis inside UI text: names in table rows, totals. `text-sm font-semibold`. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Captions, timestamps, KPI sublabels, chart axes. `text-xs`. */
+  --text-badge: 500 12px/16px var(--font-sans); /* Status badges and counters. `text-xs font-medium`. */
+  --text-overline: 600 11px/16px var(--font-sans); /* Sidebar group labels, set uppercase. `text-[11px]/4 font-semibold uppercase tracking-[0.08em]`. */
+}
+.hero {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.h1 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.kpi {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.page-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ui {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ui-medium {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ui-semibold {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.badge {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.overline {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

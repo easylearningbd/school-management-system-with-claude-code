@@ -1,0 +1,60 @@
+// End-to-end tests: a production build on port 3100 that talks to the TEST
+// database only (CLAUDE.md §2: tests never use the dev database).
+import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
+import { defineConfig } from "@playwright/test";
+
+const PORT = 3100;
+const BASE_URL = `http://localhost:${PORT}`;
+const TEST_DATABASE = "school_test";
+
+// .env.test is copied over process.env before the server starts. `next start`
+// also reads .env (the dev database), but never overrides a variable that is
+// already set, so these values win.
+Object.assign(process.env, parseEnv(readFileSync(".env.test", "utf8")));
+
+const databaseName = new URL(
+  process.env.DATABASE_URL ?? "mysql://missing/",
+).pathname.slice(1);
+if (databaseName !== TEST_DATABASE) {
+  throw new Error(
+    `e2e tests run only against the ${TEST_DATABASE} database; .env.test names "${databaseName}".`,
+  );
+}
+if (process.env.BETTER_AUTH_URL !== BASE_URL) {
+  throw new Error(`BETTER_AUTH_URL in .env.test must be ${BASE_URL}.`);
+}
+for (const key of ["SEED_ADMIN_PASSWORD", "SEED_TEACHER_PASSWORD"]) {
+  if (!process.env[key]) throw new Error(`${key} is missing from .env.test.`);
+}
+
+// One new student per run, registered by the setup project. Workers inherit
+// these from the runner, so every worker sees the same account.
+process.env.E2E_RUN_ID ??= Date.now().toString(36);
+process.env.E2E_STUDENT_PASSWORD ??= `Pw${randomBytes(9).toString("hex")}7`;
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  fullyParallel: true,
+  workers: 4,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: {
+    baseURL: BASE_URL,
+    // The installed Chrome, so no Playwright browser download is needed.
+    channel: "chrome",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "setup", testMatch: /\.setup\.ts$/ },
+    { name: "chrome", dependencies: ["setup"] },
+  ],
+  webServer: {
+    command: `npm run build && npm run start -- --port ${PORT}`,
+    url: `${BASE_URL}/login`,
+    // Always a fresh server with the settings above, never one already running.
+    reuseExistingServer: false,
+    timeout: 300_000,
+  },
+});

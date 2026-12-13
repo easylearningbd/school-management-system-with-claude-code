@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-dc-design-system-vars="">@layer{
+:root{
+--sunrise-50:#fff7ed;
+--sunrise-100:#ffedd5;
+--sunrise-200:#fed7aa;
+--sunrise-300:#fdba74;
+--sunrise-400:#fb923c;
+--sunrise-500:#f97316;
+--sunrise-600:#ea580c;
+--sunrise-700:#c2410c;
+--sunrise-800:#9a3412;
+--sunrise-900:#7c2d12;
+--sunrise-950:#431407;
+--slate-50:#f8fafc;
+--slate-100:#f1f5f9;
+--slate-200:#e2e8f0;
+--slate-300:#cbd5e1;
+--slate-400:#94a3b8;
+--slate-500:#64748b;
+--slate-600:#475569;
+--slate-700:#334155;
+--slate-800:#1e293b;
+--slate-900:#0f172a;
+--slate-950:#020617;
+--background:#f8fafc;
+--card:#ffffff;
+--card-foreground:#334155;
+--popover:#ffffff;
+--popover-foreground:#334155;
+--heading:#0f172a;
+--foreground:#334155;
+--muted-foreground:#64748b;
+--placeholder:#94a3b8;
+--muted:#f1f5f9;
+--secondary:#f1f5f9;
+--secondary-foreground:#0f172a;
+--accent:#f1f5f9;
+--accent-foreground:#0f172a;
+--border:#e2e8f0;
+--input:#e2e8f0;
+--ring:#f97316;
+--brand:#f97316;
+--primary:#c2410c;
+--primary-hover:#9a3412;
+--primary-foreground:#ffffff;
+--primary-soft:#fff7ed;
+--link:#c2410c;
+--link-hover:#9a3412;
+--destructive:#dc2626;
+--destructive-foreground:#ffffff;
+--sidebar:#0f172a;
+--sidebar-foreground:#cbd5e1;
+--sidebar-icon:#94a3b8;
+--sidebar-accent:#1e293b;
+--sidebar-accent-foreground:#cbd5e1;
+--sidebar-active:#1e293b;
+--sidebar-active-foreground:#ffffff;
+--sidebar-active-icon:#fb923c;
+--sidebar-primary:#f97316;
+--sidebar-label:#64748b;
+--sidebar-border:#1e293b;
+--sidebar-ring:#f97316;
+--success-text:#047857;
+--success-bg:#ecfdf5;
+--success-border:#a7f3d0;
+--success:#059669;
+--warning-text:#b45309;
+--warning-bg:#fffbeb;
+--warning-border:#fde68a;
+--warning:#f59e0b;
+--danger-text:#b91c1c;
+--danger-bg:#fef2f2;
+--danger-border:#fecaca;
+--danger:#dc2626;
+--info-text:#0369a1;
+--info-bg:#f0f9ff;
+--info-border:#bae6fd;
+--info:#0284c7;
+--leave-text:#4338ca;
+--leave-bg:#eef2ff;
+--leave-border:#c7d2fe;
+--leave:#4f46e5;
+--chart-1:#f97316;
+--chart-2:#0ea5e9;
+--chart-3:#10b981;
+--chart-4:#6366f1;
+--chart-5:#f43f5e;
+--chart-6:#eab308;
+--chart-grid:#e2e8f0;
+--chart-axis:#64748b;
+--shadow-card:0 1px 2px rgba(15,23,42,0.06);
+--shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+--shadow-xl:0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+--space-0\.5:2px;
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-5:20px;
+--space-6:24px;
+--space-8:32px;
+--space-10:40px;
+--space-12:48px;
+--space-16:64px;
+--radius-lg:8px;
+--radius-xl:12px;
+--radius-full:9999px;
+--button-sm:32px;
+--button-md:36px;
+--button-lg:40px;
+--input-height:40px;
+--table-header:44px;
+--table-row:52px;
+--avatar-table:32px;
+--avatar-topbar:36px;
+--avatar-profile:96px;
+--icon-sm:16px;
+--icon-nav:20px;
+--icon-stroke:1.75;
+--touch-target:40px;
+--ring-width:2px;
+--ring-offset:2px;
+--sidebar-width:264px;
+--sidebar-rail:76px;
+--topbar-height:64px;
+--content-padding:24px;
+--content-padding-mobile:16px;
+--grid-columns:12;
+--grid-gutter:24px;
+--form-max:960px;
+--font-display:"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+--font-sans:Inter, ui-sans-serif, system-ui, sans-serif;
+--text-hero:800 48px/1.1 var(--font-display);
+--text-h1:800 36px/40px var(--font-display);
+--text-h2:700 30px/36px var(--font-display);
+--text-kpi:700 30px/36px var(--font-display);
+--text-page-title:700 24px/32px var(--font-display);
+--text-section-title:600 20px/28px var(--font-display);
+--text-card-title:600 18px/28px var(--font-display);
+--text-body:400 16px/24px var(--font-sans);
+--text-ui:400 14px/20px var(--font-sans);
+--text-ui-medium:500 14px/20px var(--font-sans);
+--text-ui-semibold:600 14px/20px var(--font-sans);
+--text-caption:400 12px/16px var(--font-sans);
+--text-badge:500 12px/16px var(--font-sans);
+--text-overline:600 11px/16px var(--font-sans);
+}
+}
+</style>
+<meta charset="utf-8">
+<title>Screen index</title>
+
+<style>/* Sunrise School — generated from tokens.json */
+:root, [data-theme="light"] {
+  --sunrise-50: #fff7ed;
+  --sunrise-100: #ffedd5;
+  --sunrise-200: #fed7aa;
+  --sunrise-300: #fdba74;
+  --sunrise-400: #fb923c;
+  --sunrise-500: #f97316;
+  --sunrise-600: #ea580c;
+  --sunrise-700: #c2410c;
+  --sunrise-800: #9a3412;
+  --sunrise-900: #7c2d12;
+  --sunrise-950: #431407;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
+  --background: var(--slate-50);
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --heading: var(--slate-900);
+  --foreground: var(--slate-700);
+  --muted-foreground: var(--slate-500);
+  --placeholder: var(--slate-400);
+  --muted: var(--slate-100);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--heading);
+  --accent: var(--muted);
+  --accent-foreground: var(--heading);
+  --border: var(--slate-200);
+  --input: var(--slate-200);
+  --ring: var(--sunrise-500);
+  --brand: var(--sunrise-500);
+  --primary: var(--sunrise-700);
+  --primary-hover: var(--sunrise-800);
+  --primary-foreground: #ffffff;
+  --primary-soft: var(--sunrise-50);
+  --link: var(--sunrise-700);
+  --link-hover: var(--sunrise-800);
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --sidebar: var(--slate-900);
+  --sidebar-foreground: var(--slate-300);
+  --sidebar-icon: var(--slate-400);
+  --sidebar-accent: var(--slate-800);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-active: var(--slate-800);
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-active-icon: var(--sunrise-400);
+  --sidebar-primary: var(--sunrise-500);
+  --sidebar-label: var(--slate-500);
+  --sidebar-border: var(--slate-800);
+  --sidebar-ring: var(--ring);
+  --success-text: #047857;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success: #059669;
+  --warning-text: #b45309;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --warning: #f59e0b;
+  --danger-text: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger: #dc2626;
+  --info-text: #0369a1;
+  --info-bg: #f0f9ff;
+  --info-border: #bae6fd;
+  --info: #0284c7;
+  --leave-text: #4338ca;
+  --leave-bg: #eef2ff;
+  --leave-border: #c7d2fe;
+  --leave: #4f46e5;
+  --chart-1: #f97316;
+  --chart-2: #0ea5e9;
+  --chart-3: #10b981;
+  --chart-4: #6366f1;
+  --chart-5: #f43f5e;
+  --chart-6: #eab308;
+  --chart-grid: var(--slate-200);
+  --chart-axis: var(--slate-500);
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+}
+[data-theme="dark"] {
+  --background: var(--slate-950);
+  --card: var(--slate-900);
+  --card-foreground: var(--foreground);
+  --popover: var(--slate-800);
+  --popover-foreground: var(--foreground);
+  --heading: var(--slate-100);
+  --foreground: var(--slate-300);
+  --muted-foreground: var(--slate-400);
+  --placeholder: var(--slate-400);
+  --muted: var(--slate-800);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--heading);
+  --accent: var(--muted);
+  --accent-foreground: var(--heading);
+  --border: var(--slate-800);
+  --input: var(--slate-700);
+  --ring: var(--sunrise-500);
+  --brand: var(--sunrise-500);
+  --primary: var(--sunrise-500);
+  --primary-hover: var(--sunrise-400);
+  --primary-foreground: var(--slate-900);
+  --primary-soft: var(--sunrise-950);
+  --link: var(--sunrise-400);
+  --link-hover: var(--sunrise-300);
+  --sidebar: var(--slate-950);
+  --sidebar-foreground: var(--slate-300);
+  --sidebar-icon: var(--slate-400);
+  --sidebar-accent: var(--slate-900);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-active: var(--slate-900);
+  --sidebar-active-icon: var(--sunrise-400);
+  --sidebar-primary: var(--sunrise-500);
+  --sidebar-label: var(--slate-500);
+  --sidebar-border: var(--slate-900);
+  --sidebar-ring: var(--ring);
+  --success-text: #34d399;
+  --success-bg: #022c22;
+  --success-border: #065f46;
+  --success: #10b981;
+  --warning-text: #fbbf24;
+  --warning-bg: #451a03;
+  --warning-border: #92400e;
+  --danger-text: #f87171;
+  --danger-bg: #450a0a;
+  --danger-border: #991b1b;
+  --danger: #ef4444;
+  --info-text: #38bdf8;
+  --info-bg: #082f49;
+  --info-border: #075985;
+  --info: #0ea5e9;
+  --leave-text: #818cf8;
+  --leave-bg: #1e1b4b;
+  --leave-border: #3730a3;
+  --leave: #6366f1;
+  --chart-grid: var(--slate-800);
+  --chart-axis: var(--slate-400);
+}
+:root {
+  --space-0\.5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+  --button-sm: 32px;
+  --button-md: 36px;
+  --button-lg: 40px;
+  --input-height: 40px;
+  --table-header: 44px;
+  --table-row: 52px;
+  --avatar-table: 32px;
+  --avatar-topbar: 36px;
+  --avatar-profile: 96px;
+  --icon-sm: 16px;
+  --icon-nav: 20px;
+  --icon-stroke: 1.75;
+  --touch-target: 40px;
+  --ring-width: 2px;
+  --ring-offset: 2px;
+  --sidebar-width: 264px;
+  --sidebar-rail: 76px;
+  --topbar-height: 64px;
+  --content-padding: 24px;
+  --content-padding-mobile: 16px;
+  --grid-columns: 12;
+  --grid-gutter: 24px;
+  --form-max: 960px;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.hero {
+ font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+ font-size: 48px;
+ line-height: 1.1;
+ font-weight: 800;
+ letter-spacing: -0.01em;
+ }
+.h1 {
+ font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+ font-size: 36px;
+ line-height: 40px;
+ font-weight: 800;
+ letter-spacing: -0.01em;
+ }
+.h2 {
+ font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+ font-size: 30px;
+ line-height: 36px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.kpi {
+ font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+ font-size: 30px;
+ line-height: 36px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.page-title {
+ font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+ font-size: 24px;
+ line-height: 32px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.section-title {
+ font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+ font-size: 20px;
+ line-height: 28px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ }
+.card-title {
+ font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+ font-size: 18px;
+ line-height: 28px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ }
+.body {
+ font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+ font-size: 16px;
+ line-height: 24px;
+ font-weight: 400;
+ }
+.ui {
+ font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 400;
+ }
+.ui-medium {
+ font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 500;
+ }
+.ui-semibold {
+ font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 600;
+ }
+.caption {
+ font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+ font-size: 12px;
+ line-height: 16px;
+ font-weight: 400;
+ }
+.badge {
+ font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+ font-size: 12px;
+ line-height: 16px;
+ font-weight: 500;
+ }
+.overline {
+ font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+ font-size: 11px;
+ line-height: 16px;
+ font-weight: 600;
+ letter-spacing: 0.08em;
+ }
+@font-face {
+ font-family: "Plus Jakarta Sans";
+ src: url("../system/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+ font-weight: 200 800;
+ font-style: normal;
+ font-display: swap;
+ }
+@font-face {
+ font-family: "Inter";
+ src: url("../system/fonts/Inter-Variable.woff2") format("woff2");
+ font-weight: 100 900;
+ font-style: normal;
+ font-display: swap;
+ }
+</style>
+<meta name="hz:slide-selector" content="[data-canvas-width]">
+<meta name="hz:canvas-width" content="1440">
+<meta name="hz:canvas-height" content="4980">
+<style>
+@font-face{
+font-family:"Inter";
+src:url("../system/fonts/Inter-Variable.woff2") format("woff2");
+font-weight:100 900;
+font-style:normal;
+font-display:swap
+}
+@font-face{
+font-family:"Plus Jakarta Sans";
+src:url("../system/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+font-weight:200 800;
+font-style:normal;
+font-display:swap
+}
+body{
+margin:0
+}
+a{
+color:var(--link)
+}
+a:hover{
+color:var(--link-hover)
+}
+input::placeholder,textarea::placeholder{
+color:var(--muted-foreground)
+}
+:focus-visible{
+outline:2px solid var(--primary);
+outline-offset:2px
+}
+.on-dark :focus-visible{
+outline-color:var(--ring)
+}
+.fld:focus-within{
+outline:2px solid var(--primary);
+outline-offset:2px
+}
+.fld input:focus-visible{
+outline:none
+}
+.hit{
+position:relative
+}
+.hit::after{
+content:"";
+position:absolute;
+inset:-4px
+}
+.t{
+width:100%;
+border-collapse:separate;
+border-spacing:0;
+overflow:clip
+}
+.t th,.t td{
+border-bottom:1px solid var(--border)
+}
+.t tbody tr:last-child td,.t tbody tr:last-child th{
+border-bottom:0
+}
+
+</style>
+</head>
+<body>
+<div id="dc-root">
+
+<div data-theme="light" style="min-height: 100vh; padding: 48px; box-sizing: border-box; background: var(--background); font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--foreground);" data-canvas-width="1440" data-canvas-height="4980" data-document-role="page" data-label="Screen index">
+<div style="max-width: 1344px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px;">
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<h1 class="page-title" style="margin: 0; color: var(--heading);">Screen index</h1>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">57 screens across three canvas pages, built with the Sunrise School design system. Select a screen name to open it in Play.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px;">
+<div style="flex: 5 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; flex: 1;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Page patterns</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Every screen is built from one of these</p>
+</div>
+</header>
+<div style="overflow-x: auto;">
+<table class="t">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 24%; height: 44px; padding: 0 16px 0 24px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Code</th>
+<th class="ui-medium" scope="col" style="width: 30%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Pattern</th>
+<th class="ui-medium" scope="col" style="width: 46%; height: 44px; padding: 0 24px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P1</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Inline CRUD</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Form card beside a table; the same card switches to edit</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P2</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">List and full-page form</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Table page with a separate create or edit page</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P3</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Filter and data table</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Filters, search, toolbar, selection and bulk actions</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P4</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Long form</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Section cards with a sticky action bar</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P5</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Repeater rows</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Header fields plus rows you add and remove</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P6</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Printable document</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">A4 or A5 preview with Print and Download PDF</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P7</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Stats, filters and entry grid</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Filter card, stat chips, editable grid, sticky save bar</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P8</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Calendar</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Days by periods, with empty slots, drag and clashes</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Portal dashboard</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">KPI cards, charts, timelines and the portal shell</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Sign in</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Sign in, errors and password reset</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Public website</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Marketing pages and the online admission form</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">State</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">State</span>
+</th>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Empty, loading, error, 404, dialogs, toasts and validation</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<div style="flex: 7 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; flex: 1;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Status badges</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Colour always comes with the status word</p>
+</div>
+</header>
+<div style="overflow-x: auto;">
+<table class="t">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 30%; height: 44px; padding: 0 16px 0 24px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Status</th>
+<th class="ui-medium" scope="col" style="width: 20%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Tone</th>
+<th class="ui-medium" scope="col" style="width: 50%; height: 44px; padding: 0 24px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Used on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Active</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Success</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Fees groups, subjects, students</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--muted); margin: 0; color: var(--foreground); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--muted-foreground); flex: none;">
+</span>Inactive</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Neutral</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Fees groups, subjects, students</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Present</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Success</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Daily attendance, student routine</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Late</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Warning</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Daily attendance, homework submissions</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--danger-border); background: var(--danger-bg); margin: 0; color: var(--danger-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--danger); flex: none;">
+</span>Absent</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Danger</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Daily attendance, marks register</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--info-border); background: var(--info-bg); margin: 0; color: var(--info-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--info); flex: none;">
+</span>Half day</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Info</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Daily attendance</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--leave-border); background: var(--leave-bg); margin: 0; color: var(--leave-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--leave); flex: none;">
+</span>Leave</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Leave</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Daily attendance</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Paid</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Success</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Online admission, collect fees</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Unpaid</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Warning</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Online admission</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Due</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Warning</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Collect fees</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--danger-border); background: var(--danger-bg); margin: 0; color: var(--danger-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--danger); flex: none;">
+</span>Overdue</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Danger</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Collect fees, student homework</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--info-border); background: var(--info-bg); margin: 0; color: var(--info-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--info); flex: none;">
+</span>Pending</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Info</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Applications</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--info-border); background: var(--info-bg); margin: 0; color: var(--info-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--info); flex: none;">
+</span>To review</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Info</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Homework submissions</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Evaluated</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Success</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Homework submissions</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>On time</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Success</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Homework submissions</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Attendance taken</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Success</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Teacher dashboard</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Attendance pending</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Warning</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Teacher dashboard</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Due tomorrow</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Warning</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Student homework</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--info-border); background: var(--info-bg); margin: 0; color: var(--info-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--info); flex: none;">
+</span>In progress</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Info</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Student homework</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--muted); margin: 0; color: var(--foreground); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--muted-foreground); flex: none;">
+</span>Not started</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Neutral</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Student homework</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Pass</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Success</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Marksheet</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Current</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Success</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Session switcher</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--info-border); background: var(--info-bg); margin: 0; color: var(--info-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--info); flex: none;">
+</span>Upcoming</span>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Info</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Session switcher</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Admin</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">24 screens</p>
+</div>
+</header>
+<div style="overflow-x: auto;">
+<table class="t" style="min-width: 900px;">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 6%; height: 44px; padding: 0 16px 0 24px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">No.</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Screen</th>
+<th class="ui-medium" scope="col" style="width: 16%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Portal</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Route</th>
+<th class="ui-medium" scope="col" style="width: 14%; height: 44px; padding: 0 24px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">1</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admin-dashboard.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admin dashboard</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/dashboard</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">2</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admin-dashboard-mobile.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admin dashboard, mobile</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/dashboard</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">3</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admin-dashboard-dark.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admin dashboard, dark</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/dashboard</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">4</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admin-shell-navigation-and-menus.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admin shell, navigation and menus</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/*</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">5</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="fees-groups.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Fees groups</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/fees/groups</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P1</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">6</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="fees-groups-edit-state.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Fees groups, edit state</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/fees/groups/3/edit</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P1</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">7</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="subjects.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Subjects</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/academic/subjects</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P2</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">8</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="create-subject.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Create subject</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/academic/subjects/create</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P2</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">9</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="students.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Students, 3 selected</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/students</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P3</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">10</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="students-dark.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Students, dark</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/students</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P3</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">11</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="collect-fees.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Collect fees</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/fees/collect</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P3</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">12</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="collect-fees-payment-dialog.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Collect fees, payment dialog</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/fees/collect</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P3</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">13</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="online-admission-applications.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Online admission applications</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/online-admission/applications</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P3</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">14</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="add-student.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Add student</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/students/create</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P4</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">15</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="subject-assign.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Subject assign</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/academic/subject-assign/create</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P5</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">16</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="add-class-routine.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Add class routine, conflict</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/routines/class/create</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P5</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">17</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="marksheet-a4-preview.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Marksheet, A4 preview</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/examination/marksheet/2024-0187</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P6</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">18</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="fee-receipt-a5-preview.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Fee receipt, A5 preview</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/fees/receipts/RCPT-2026-08412</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P6</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">19</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="daily-attendance.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Daily attendance</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/attendance/daily</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P7</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">20</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="daily-attendance-dark.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Daily attendance, dark</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/attendance/daily</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P7</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">21</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="daily-attendance-tablet.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Daily attendance, tablet</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/attendance/daily</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P7</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">22</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="marks-register-entry.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Marks register entry</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/examination/marks-register</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P7</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">23</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="class-routine-weekly-view.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Class routine, weekly view</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/routines/class</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P8</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">24</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="collect-fees-payment-collected.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Collect fees, payment collected</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/fees/collect</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">State</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Teacher</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">4 screens</p>
+</div>
+</header>
+<div style="overflow-x: auto;">
+<table class="t" style="min-width: 900px;">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 6%; height: 44px; padding: 0 16px 0 24px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">No.</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Screen</th>
+<th class="ui-medium" scope="col" style="width: 16%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Portal</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Route</th>
+<th class="ui-medium" scope="col" style="width: 14%; height: 44px; padding: 0 24px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">25</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="teacher-dashboard.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Teacher dashboard</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/teacher/dashboard</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">26</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="teacher-dashboard-mobile.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Teacher dashboard, mobile</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/teacher/dashboard</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">27</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="teacher-shell-navigation-and-menus.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Teacher shell, navigation and menus</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/teacher/*</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">28</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="teacher-homework-submissions.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Homework submissions</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/teacher/homework/submissions</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">P1</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Student</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">4 screens</p>
+</div>
+</header>
+<div style="overflow-x: auto;">
+<table class="t" style="min-width: 900px;">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 6%; height: 44px; padding: 0 16px 0 24px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">No.</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Screen</th>
+<th class="ui-medium" scope="col" style="width: 16%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Portal</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Route</th>
+<th class="ui-medium" scope="col" style="width: 14%; height: 44px; padding: 0 24px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">29</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="student-dashboard.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Student dashboard</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Student</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/student/dashboard</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">30</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="student-dashboard-mobile.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Student dashboard, mobile</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Student</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/student/dashboard</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">31</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="student-dashboard-dark.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Student dashboard, dark</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Student</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/student/dashboard</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">32</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="student-shell-menus-and-mobile-more-sheet.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Student shell, menus and More sheet</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Student</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/student/*</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Dashboard</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Sign in</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">9 screens</p>
+</div>
+</header>
+<div style="overflow-x: auto;">
+<table class="t" style="min-width: 900px;">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 6%; height: 44px; padding: 0 16px 0 24px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">No.</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Screen</th>
+<th class="ui-medium" scope="col" style="width: 16%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Portal</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Route</th>
+<th class="ui-medium" scope="col" style="width: 14%; height: 44px; padding: 0 24px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">33</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="staff-sign-in.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Staff sign in</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin and teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/login</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">34</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="staff-sign-in-invalid-details.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Staff sign in, invalid details</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin and teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/login</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">35</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="staff-sign-in-student-used-staff-login.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Staff sign in, student used staff login</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin and teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/login</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">36</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="staff-sign-in-mobile.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Staff sign in, mobile</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin and teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/login</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">37</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="forgot-password.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Forgot password</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin and teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/forgot-password</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">38</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="forgot-password-check-your-inbox.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Forgot password, check your inbox</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin and teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/forgot-password</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">39</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="forgot-password-check-your-inbox-mobile.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Forgot password, check your inbox, mobile</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin and teacher</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/forgot-password</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">40</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="student-sign-in.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Student sign in</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Student</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/login</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">41</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="student-sign-in-mobile.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Student sign in, mobile</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Student</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/login</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Auth</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Public website</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">9 screens</p>
+</div>
+</header>
+<div style="overflow-x: auto;">
+<table class="t" style="min-width: 900px;">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 6%; height: 44px; padding: 0 16px 0 24px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">No.</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Screen</th>
+<th class="ui-medium" scope="col" style="width: 16%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Portal</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Route</th>
+<th class="ui-medium" scope="col" style="width: 14%; height: 44px; padding: 0 24px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">42</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="home.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Home</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Website</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">43</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="about.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">About</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Website</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/about</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">44</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admission-step-1-of-5.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admission, step 1 Student</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Website</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admission</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">45</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admission-step-2-of-5.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admission, step 2 Academic</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Website</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admission?step=2</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">46</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admission-step-3-of-5.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admission, step 3 Parents</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Website</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admission?step=3</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">47</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admission-step-4-of-5.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admission, step 4 Documents</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Website</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admission?step=4</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">48</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admission-step-5-of-5.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admission, step 5 Review and submit</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Website</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admission?step=5</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">49</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admission-application-submitted.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admission, application submitted</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Website</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admission/success</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">50</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="admission-step-1-mobile.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Admission, step 1, mobile</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Website</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admission</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Website</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">States</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">7 screens</p>
+</div>
+</header>
+<div style="overflow-x: auto;">
+<table class="t" style="min-width: 900px;">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 6%; height: 44px; padding: 0 16px 0 24px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">No.</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Screen</th>
+<th class="ui-medium" scope="col" style="width: 16%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Portal</th>
+<th class="ui-medium" scope="col" style="width: 32%; height: 44px; padding: 0 16px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Route</th>
+<th class="ui-medium" scope="col" style="width: 14%; height: 44px; padding: 0 24px 0 16px; text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">51</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="empty-table.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Empty table</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/students?class=ten§ion=b</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">State</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">52</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="loading-skeleton.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Loading skeleton</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/students</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">State</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">53</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="error-page.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Error page</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/fees/collect</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">State</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">54</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="page-not-found.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Page not found</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/anything-unknown</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">State</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">55</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="confirm-delete-dialog.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Confirm delete dialog</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/fees/groups</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">State</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">56</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="success-toast.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Success toast</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/fees/groups</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">State</span>
+</td>
+</tr>
+<tr>
+<td style="padding: 12px 16px 12px 24px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">57</span>
+</td>
+<th scope="row" style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<a class="ui-medium" href="create-subject-validation-errors.html" style="margin: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">Form with validation errors</a>
+</th>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Admin</span>
+</td>
+<td style="padding: 12px 16px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">/admin/academic/subjects/create</span>
+</td>
+<td style="padding: 12px 24px 12px 16px; text-align: left; vertical-align: middle; font-weight: 400;">
+<span class="badge" style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">State</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</div>
+
+
+
+</body>
+</html>

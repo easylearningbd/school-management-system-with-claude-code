@@ -1,0 +1,267 @@
+/* Sunrise School design tokens: docs/design/system (README "Building it" and
+   tokens.css). Base rules follow the screen files in docs/design/screens. */
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #f8fafc;
+  --card: #ffffff;
+  --card-foreground: #334155;
+  --popover: #ffffff;
+  --popover-foreground: #334155;
+  --heading: #0f172a;
+  --foreground: #334155;
+  --muted-foreground: #64748b;
+  --placeholder: #94a3b8;
+  --muted: #f1f5f9;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #f97316;
+  --brand: #f97316;
+  --primary: #c2410c;
+  --primary-hover: #9a3412;
+  --primary-foreground: #ffffff;
+  --primary-soft: #fff7ed;
+  --link: #c2410c;
+  --link-hover: #9a3412;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --sidebar: #0f172a;
+  --sidebar-foreground: #cbd5e1;
+  --sidebar-icon: #94a3b8;
+  --sidebar-accent: #1e293b;
+  --sidebar-accent-foreground: #cbd5e1;
+  --sidebar-active: #1e293b;
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-active-icon: #fb923c;
+  --sidebar-primary: #f97316;
+  --sidebar-label: #64748b;
+  --sidebar-border: #1e293b;
+  --sidebar-ring: #f97316;
+  --success-text: #047857;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success: #059669;
+  --warning-text: #b45309;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --warning: #f59e0b;
+  --danger-text: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger: #dc2626;
+  --info-text: #0369a1;
+  --info-bg: #f0f9ff;
+  --info-border: #bae6fd;
+  --info: #0284c7;
+  --leave-text: #4338ca;
+  --leave-bg: #eef2ff;
+  --leave-border: #c7d2fe;
+  --leave: #4f46e5;
+  --chart-1: #f97316;
+  --chart-2: #0ea5e9;
+  --chart-3: #10b981;
+  --chart-4: #6366f1;
+  --chart-5: #f43f5e;
+  --chart-6: #eab308;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+}
+
+.dark {
+  --background: #020617;
+  --card: #0f172a;
+  --card-foreground: #cbd5e1;
+  --popover: #1e293b;
+  --popover-foreground: #cbd5e1;
+  --heading: #f1f5f9;
+  --foreground: #cbd5e1;
+  --muted-foreground: #94a3b8;
+  --muted: #1e293b;
+  --secondary: #1e293b;
+  --secondary-foreground: #f1f5f9;
+  --accent: #1e293b;
+  --accent-foreground: #f1f5f9;
+  --border: #1e293b;
+  --input: #334155;
+  --primary: #f97316;
+  --primary-hover: #fb923c;
+  --primary-foreground: #0f172a;
+  --primary-soft: #431407;
+  --link: #fb923c;
+  --link-hover: #fdba74;
+  --sidebar: #020617;
+  --sidebar-accent: #0f172a;
+  --sidebar-active: #0f172a;
+  --sidebar-border: #0f172a;
+  --success-text: #34d399;
+  --success-bg: #022c22;
+  --success-border: #065f46;
+  --success: #10b981;
+  --warning-text: #fbbf24;
+  --warning-bg: #451a03;
+  --warning-border: #92400e;
+  --danger-text: #f87171;
+  --danger-bg: #450a0a;
+  --danger-border: #991b1b;
+  --danger: #ef4444;
+  --info-text: #38bdf8;
+  --info-bg: #082f49;
+  --info-border: #075985;
+  --info: #0ea5e9;
+  --leave-text: #818cf8;
+  --leave-bg: #1e1b4b;
+  --leave-border: #3730a3;
+  --leave: #6366f1;
+  --chart-grid: #1e293b;
+  --chart-axis: #94a3b8;
+}
+
+@theme inline {
+  /* Pinned hex scales: Tailwind's built-in orange and slate are oklch values
+     that render differently. */
+  --color-sunrise-50: #fff7ed;
+  --color-sunrise-100: #ffedd5;
+  --color-sunrise-200: #fed7aa;
+  --color-sunrise-300: #fdba74;
+  --color-sunrise-400: #fb923c;
+  --color-sunrise-500: #f97316;
+  --color-sunrise-600: #ea580c;
+  --color-sunrise-700: #c2410c;
+  --color-sunrise-800: #9a3412;
+  --color-sunrise-900: #7c2d12;
+  --color-sunrise-950: #431407;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+  --font-display:
+    var(--font-plus-jakarta-sans), "Plus Jakarta Sans", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-sans: var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-lg:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-xl:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-[-0.01em] text-heading;
+  }
+  a {
+    @apply text-link hover:text-link-hover;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-muted-foreground;
+  }
+  /* The screens draw focus as a 2px primary outline with a 2px offset; on
+     dark surfaces (.on-dark) it switches to the brighter ring color. */
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--ring);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

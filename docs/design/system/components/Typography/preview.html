@@ -1,0 +1,233 @@
+<!-- @dsCard group="Foundations" height=1692 width=1120 page subtitle="Families, the full type scale with real examples, tabular figures" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typography — Sunrise School</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+@theme inline {
+  --color-sunrise-50: var(--sunrise-50);
+  --color-sunrise-100: var(--sunrise-100);
+  --color-sunrise-200: var(--sunrise-200);
+  --color-sunrise-300: var(--sunrise-300);
+  --color-sunrise-400: var(--sunrise-400);
+  --color-sunrise-500: var(--sunrise-500);
+  --color-sunrise-600: var(--sunrise-600);
+  --color-sunrise-700: var(--sunrise-700);
+  --color-sunrise-800: var(--sunrise-800);
+  --color-sunrise-900: var(--sunrise-900);
+  --color-sunrise-950: var(--sunrise-950);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+}
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body { background: var(--background); }
+}
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<main class="mx-auto max-w-[1120px] p-8">
+<header class="mb-6">
+  <p class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-link">Foundations · 06</p>
+  <h1 class="mt-1 font-display text-2xl font-bold tracking-[-0.01em] text-heading">Typography</h1>
+  <p class="mt-1 max-w-3xl text-sm text-muted-foreground">Plus Jakarta Sans gives headings their warmth; Inter keeps dense screens readable. Headings track at −0.01em. Tables, KPIs, marks and money use tabular figures.</p>
+</header><div class="grid grid-cols-2 gap-6">
+  <div class="rounded-xl border border-border bg-card p-6 shadow-card">
+    <div class="flex items-start justify-between"><div><p class="text-xs font-medium text-muted-foreground">Headings & display</p><p class="font-display text-xl font-bold tracking-[-0.01em] text-heading">Plus Jakarta Sans</p></div><p class="font-display text-7xl/none font-extrabold tracking-[-0.01em] text-brand">Aa</p></div>
+    <div class="mt-4 space-y-1 border-t border-border pt-4">
+      <p class="font-display text-lg font-semibold tracking-[-0.01em] text-heading"><span class="inline-block w-12 text-xs font-sans font-normal text-muted-foreground">600</span>Today's attendance</p>
+      <p class="font-display text-lg font-bold tracking-[-0.01em] text-heading"><span class="inline-block w-12 text-xs font-sans font-normal text-muted-foreground">700</span>Student list</p>
+      <p class="font-display text-lg font-extrabold tracking-[-0.01em] text-heading"><span class="inline-block w-12 text-xs font-sans font-normal text-muted-foreground">800</span>A new day of learning</p>
+    </div>
+  </div>
+  <div class="rounded-xl border border-border bg-card p-6 shadow-card">
+    <div class="flex items-start justify-between"><div><p class="text-xs font-medium text-muted-foreground">UI & body</p><p class="font-display text-xl font-bold tracking-[-0.01em] text-heading">Inter</p></div><p class="text-7xl/none font-medium text-heading">Aa</p></div>
+    <div class="mt-4 space-y-1 border-t border-border pt-4">
+      <p class="text-base text-foreground"><span class="inline-block w-12 text-xs text-muted-foreground">400</span>Classes begin at 8:00 each morning.</p>
+      <p class="text-base font-medium text-heading"><span class="inline-block w-12 text-xs font-normal text-muted-foreground">500</span>Save student</p>
+      <p class="text-base font-semibold text-heading"><span class="inline-block w-12 text-xs font-normal text-muted-foreground">600</span>Total due 12,500.00</p>
+    </div>
+  </div>
+</div>
+<div class="mt-6 overflow-hidden rounded-xl border border-border bg-card shadow-card">
+  <table class="w-full">
+    <thead><tr class="h-11 text-left text-xs font-medium text-muted-foreground"><th class="px-4">Style</th><th class="px-4">Size / line</th><th class="px-4">Weight</th><th class="px-4">Example</th></tr></thead>
+    <tbody><tr><td colspan="4" class="bg-muted px-4 py-2 text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-heading">Display · Plus Jakarta Sans</td></tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">hero</p><p class="text-[11px]/4 text-muted-foreground">Website hero · desktop</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">48 / 1.1</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">800</td>
+  <td class="px-4 py-3"><span class="font-display text-5xl/[1.1] font-extrabold tracking-[-0.01em] text-heading">A new day of learning</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">h1</p><p class="text-[11px]/4 text-muted-foreground">Website H1 · mobile hero</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">36 / 40</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">800</td>
+  <td class="px-4 py-3"><span class="font-display text-4xl font-extrabold tracking-[-0.01em] text-heading">Admissions are open for 2027</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">h2</p><p class="text-[11px]/4 text-muted-foreground">Website H2</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">30 / 36</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">700</td>
+  <td class="px-4 py-3"><span class="font-display text-3xl font-bold tracking-[-0.01em] text-heading">Why families choose Sunrise</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">kpi</p><p class="text-[11px]/4 text-muted-foreground">KPI numbers · tabular</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">30 / 36</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">700</td>
+  <td class="px-4 py-3"><span class="font-display text-3xl font-bold tracking-[-0.01em] tabular-nums text-heading">1,248</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">page-title</p><p class="text-[11px]/4 text-muted-foreground">Portal page titles</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">24 / 32</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">700</td>
+  <td class="px-4 py-3"><span class="font-display text-2xl font-bold tracking-[-0.01em] text-heading">Student list</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">section-title</p><p class="text-[11px]/4 text-muted-foreground">Section titles</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">20 / 28</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">600</td>
+  <td class="px-4 py-3"><span class="font-display text-xl font-semibold tracking-[-0.01em] text-heading">Academic information</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">card-title</p><p class="text-[11px]/4 text-muted-foreground">Card and dialog titles</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">18 / 28</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">600</td>
+  <td class="px-4 py-3"><span class="font-display text-lg font-semibold tracking-[-0.01em] text-heading">Today&#x27;s attendance</span></td>
+</tr><tr><td colspan="4" class="bg-muted px-4 py-2 text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-heading">Text · Inter</td></tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">body</p><p class="text-[11px]/4 text-muted-foreground">Paragraphs</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">16 / 24</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">400</td>
+  <td class="px-4 py-3"><span class="text-base text-foreground">Classes begin at 8:00 each morning. Bring your planner and a water bottle.</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">ui</p><p class="text-[11px]/4 text-muted-foreground">Default UI · tables, inputs, nav</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">14 / 20</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">400</td>
+  <td class="px-4 py-3"><span class="text-sm text-foreground">Class 7 · Section B · Roll 12</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">ui-medium</p><p class="text-[11px]/4 text-muted-foreground">Buttons, labels, headers</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">14 / 20</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">500</td>
+  <td class="px-4 py-3"><span class="text-sm font-medium text-heading">Save student</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">ui-semibold</p><p class="text-[11px]/4 text-muted-foreground">Names, totals</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">14 / 20</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">600</td>
+  <td class="px-4 py-3"><span class="text-sm font-semibold tabular-nums text-heading">Total due 12,500.00</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">caption</p><p class="text-[11px]/4 text-muted-foreground">Captions, timestamps</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">12 / 16</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">400</td>
+  <td class="px-4 py-3"><span class="text-xs text-muted-foreground">Updated 5 minutes ago</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">badge</p><p class="text-[11px]/4 text-muted-foreground">Status badges</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">12 / 16</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">500</td>
+  <td class="px-4 py-3"><span class="inline-flex h-6 items-center gap-1 rounded-full border border-success-border bg-success-bg px-2.5 text-xs font-medium text-success-text"><i data-lucide="circle-check" class="size-3.5"></i>Present</span></td>
+</tr><tr class="border-t border-border align-middle">
+  <td class="w-52 px-4 py-3"><p class="text-sm font-semibold text-heading">overline</p><p class="text-[11px]/4 text-muted-foreground">Sidebar group labels</p></td>
+  <td class="w-24 px-4 py-3 text-sm tabular-nums text-foreground">11 / 16</td>
+  <td class="w-20 px-4 py-3 text-sm tabular-nums text-foreground">600</td>
+  <td class="px-4 py-3"><span class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-muted-foreground">ACADEMICS</span></td>
+</tr></tbody>
+  </table>
+</div>
+<div class="mt-6 grid grid-cols-2 gap-6">
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card"><p class="text-xs font-medium text-heading">tabular-nums <span class="font-normal text-success-text">· use</span></p><div class="mt-2"><table class="w-full text-sm text-foreground"><thead><tr class="text-[11px]/4 text-muted-foreground"><th class="pb-1.5 text-left font-medium">Student</th><th class="pb-1.5 text-right font-medium">Maths</th><th class="pb-1.5 text-right font-medium">Science</th><th class="pb-1.5 text-right font-medium">Total</th></tr></thead><tbody><tr class="border-t border-border"><td class="py-1.5 pr-3 text-heading">Nusrat Jahan</td><td class="py-1.5 pl-3 text-right tabular-nums">88.5</td><td class="py-1.5 pl-3 text-right tabular-nums">92.0</td><td class="py-1.5 pl-3 text-right tabular-nums">180.5</td></tr><tr class="border-t border-border"><td class="py-1.5 pr-3 text-heading">Daniel Okafor</td><td class="py-1.5 pl-3 text-right tabular-nums">71.0</td><td class="py-1.5 pl-3 text-right tabular-nums">68.5</td><td class="py-1.5 pl-3 text-right tabular-nums">139.5</td></tr><tr class="border-t border-border"><td class="py-1.5 pr-3 text-heading">Mei Lin Tan</td><td class="py-1.5 pl-3 text-right tabular-nums">94.0</td><td class="py-1.5 pl-3 text-right tabular-nums">100.0</td><td class="py-1.5 pl-3 text-right tabular-nums">194.0</td></tr><tr class="border-t border-border"><td class="py-1.5 pr-3 text-heading">Arif Hossain</td><td class="py-1.5 pl-3 text-right tabular-nums">65.5</td><td class="py-1.5 pl-3 text-right tabular-nums">77.0</td><td class="py-1.5 pl-3 text-right tabular-nums">142.5</td></tr></tbody></table></div></div>
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card"><p class="text-xs font-medium text-heading">proportional figures <span class="font-normal text-danger-text">· avoid in columns</span></p><div class="mt-2"><table class="w-full text-sm text-foreground"><thead><tr class="text-[11px]/4 text-muted-foreground"><th class="pb-1.5 text-left font-medium">Student</th><th class="pb-1.5 text-right font-medium">Maths</th><th class="pb-1.5 text-right font-medium">Science</th><th class="pb-1.5 text-right font-medium">Total</th></tr></thead><tbody><tr class="border-t border-border"><td class="py-1.5 pr-3 text-heading">Nusrat Jahan</td><td class="py-1.5 pl-3 text-right proportional-nums">88.5</td><td class="py-1.5 pl-3 text-right proportional-nums">92.0</td><td class="py-1.5 pl-3 text-right proportional-nums">180.5</td></tr><tr class="border-t border-border"><td class="py-1.5 pr-3 text-heading">Daniel Okafor</td><td class="py-1.5 pl-3 text-right proportional-nums">71.0</td><td class="py-1.5 pl-3 text-right proportional-nums">68.5</td><td class="py-1.5 pl-3 text-right proportional-nums">139.5</td></tr><tr class="border-t border-border"><td class="py-1.5 pr-3 text-heading">Mei Lin Tan</td><td class="py-1.5 pl-3 text-right proportional-nums">94.0</td><td class="py-1.5 pl-3 text-right proportional-nums">100.0</td><td class="py-1.5 pl-3 text-right proportional-nums">194.0</td></tr><tr class="border-t border-border"><td class="py-1.5 pr-3 text-heading">Arif Hossain</td><td class="py-1.5 pl-3 text-right proportional-nums">65.5</td><td class="py-1.5 pl-3 text-right proportional-nums">77.0</td><td class="py-1.5 pl-3 text-right proportional-nums">142.5</td></tr></tbody></table></div></div>
+</div>
+</main>
+<script>
+  (function () {
+    function draw() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+    document.querySelectorAll('[data-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = document.getElementById(b.getAttribute('data-toggle'));
+        var open = m.getAttribute('data-open') === 'true';
+        m.setAttribute('data-open', open ? 'false' : 'true');
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    });
+  })();
+</script>
+</body>
+</html>

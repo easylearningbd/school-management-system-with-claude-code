@@ -1,0 +1,165 @@
+<!-- @dsCard group="Components" height=1112 width=1120 page subtitle="Image and initials avatars, fallbacks, groups and two-line cells" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatars — Sunrise School</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+@theme inline {
+  --color-sunrise-50: var(--sunrise-50);
+  --color-sunrise-100: var(--sunrise-100);
+  --color-sunrise-200: var(--sunrise-200);
+  --color-sunrise-300: var(--sunrise-300);
+  --color-sunrise-400: var(--sunrise-400);
+  --color-sunrise-500: var(--sunrise-500);
+  --color-sunrise-600: var(--sunrise-600);
+  --color-sunrise-700: var(--sunrise-700);
+  --color-sunrise-800: var(--sunrise-800);
+  --color-sunrise-900: var(--sunrise-900);
+  --color-sunrise-950: var(--sunrise-950);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+}
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body { background: var(--background); }
+}
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<main class="mx-auto max-w-[1120px] p-8">
+<header class="mb-6">
+  <p class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-link">Components · 07</p>
+  <h1 class="mt-1 font-display text-2xl font-bold tracking-[-0.01em] text-heading">Avatars<span class="ml-2 inline-flex h-6 items-center rounded-full border border-border bg-muted px-2.5 align-middle font-sans text-xs font-medium text-foreground">shadcn/ui · Avatar</span></h1>
+  <p class="mt-1 max-w-3xl text-sm text-muted-foreground">Round, three sizes. A photo when there is one; otherwise initials on a soft tone picked from the person's id, so the same person always gets the same color.</p>
+</header>
+<div class="grid grid-cols-[1.25fr_1fr] gap-6"><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Sizes · image and initials</p><div class="flex items-end gap-6">
+  <div class="min-w-0 "><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRURENSIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiNDMjQxMEMiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGREJBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGREJBNzQiLz48cGF0aCBkPSJNMjYgNTBjMC0xNyAxMC0yOCAyNC0yOHMyNCAxMSAyNCAyOGMwIDYtMSAxMi00IDE2LTItMTAtNC0xOC00LTIyLTQtNS0xMC03LTE2LTdzLTEyIDItMTYgN2MwIDQtMiAxMi00IDIyLTMtNC00LTEwLTQtMTZ6IiBmaWxsPSIjMUUyOTNCIi8+PC9zdmc+" alt="" class="aspect-square size-full object-cover"></span><p class="mt-2 text-[11px]/4 text-muted-foreground">32 · table</p></div><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0UyRThGMCIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiMzMzQxNTUiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGRUQ3QUEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGRUQ3QUEiLz48cGF0aCBkPSJNMzAgNDRjMC0xNCA4LTIyIDIwLTIyczIwIDggMjAgMjJjLTMtNi05LTktMjAtOXMtMTcgMy0yMCA5eiIgZmlsbD0iIzBGMTcyQSIvPjwvc3ZnPg==" alt="" class="aspect-square size-full object-cover"></span><p class="mt-2 text-[11px]/4 text-muted-foreground">36 · top bar</p></div><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-24 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRjdFRCIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiM0NzU1NjkiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGQjkyM0MiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGQjkyM0MiLz48cGF0aCBkPSJNMjcgNjRWNDRjMC0xNSA5LTIzIDIzLTIzczIzIDggMjMgMjN2MjBjLTMtMi01LTYtNS0xMFY0NWMtNC00LTEwLTYtMTgtNnMtMTQgMi0xOCA2djljMCA0LTIgOC01IDEweiIgZmlsbD0iIzdDMkQxMiIvPjwvc3ZnPg==" alt="" class="aspect-square size-full object-cover"></span><p class="mt-2 text-[11px]/4 text-muted-foreground">96 · profile</p></div>
+  <span class="mx-2 h-24 w-px bg-border"></span>
+  <div class="min-w-0 "><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-primary-soft text-link text-xs font-semibold">NJ</span></span><p class="mt-2 text-[11px]/4 text-muted-foreground">32</p></div><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-heading text-sm font-semibold">AH</span></span><p class="mt-2 text-[11px]/4 text-muted-foreground">36</p></div><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-24 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-primary-soft text-link font-display text-3xl font-bold font-semibold">MT</span></span><p class="mt-2 text-[11px]/4 text-muted-foreground">96</p></div>
+</div></section><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Fallback tones</p><div class="flex gap-5"><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-primary-soft text-link text-sm font-semibold">NJ</span></span><p class="mt-2 text-[11px]/4 text-muted-foreground">primary-soft</p></div><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-heading text-sm font-semibold">DO</span></span><p class="mt-2 text-[11px]/4 text-muted-foreground">muted</p></div><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-info-bg text-info-text text-sm font-semibold">MT</span></span><p class="mt-2 text-[11px]/4 text-muted-foreground">info</p></div><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-success-bg text-success-text text-sm font-semibold">AH</span></span><p class="mt-2 text-[11px]/4 text-muted-foreground">success</p></div><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-leave-bg text-leave-text text-sm font-semibold">PN</span></span><p class="mt-2 text-[11px]/4 text-muted-foreground">leave</p></div></div><p class="mt-4 text-[11px]/4 text-muted-foreground">Tone = hash(id) % 5. Initials: first letter of the first and last name, 12–14 px semibold.</p></section></div>
+<div class="mt-6 grid grid-cols-[1.25fr_1fr] gap-6"><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Loading and fallback</p><div class="flex items-end gap-6"><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-12 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0UyRThGMCIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiMzMzQxNTUiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGRUQ3QUEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGRUQ3QUEiLz48cGF0aCBkPSJNMzAgNDRjMC0xNCA4LTIyIDIwLTIyczIwIDggMjAgMjJjLTMtNi05LTktMjAtOXMtMTcgMy0yMCA5eiIgZmlsbD0iIzBGMTcyQSIvPjwvc3ZnPg==" alt="" class="aspect-square size-full object-cover"></span><p class="mt-2 text-[11px]/4 text-muted-foreground">Loaded</p></div><div class="min-w-0 "><span data-slot="avatar" class="flex size-12 animate-pulse rounded-full bg-muted motion-reduce:animate-none"></span><p class="mt-2 text-[11px]/4 text-muted-foreground">Loading</p></div><div class="min-w-0 "><span data-slot="avatar" class="relative flex size-12 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-heading text-base font-semibold">AH</span></span><p class="mt-2 text-[11px]/4 text-muted-foreground">Failed → initials</p></div><div class="min-w-0 "><span data-slot="avatar" class="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="user-round" class="size-5"></i></span><p class="mt-2 text-[11px]/4 text-muted-foreground">No name → icon</p></div></div></section><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Group</p><div class="flex items-center gap-8">
+  <div class="flex -space-x-2"><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full ring-2 ring-card "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRURENSIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiNDMjQxMEMiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGREJBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGREJBNzQiLz48cGF0aCBkPSJNMjYgNTBjMC0xNyAxMC0yOCAyNC0yOHMyNCAxMSAyNCAyOGMwIDYtMSAxMi00IDE2LTItMTAtNC0xOC00LTIyLTQtNS0xMC03LTE2LTdzLTEyIDItMTYgN2MwIDQtMiAxMi00IDIyLTMtNC00LTEwLTQtMTZ6IiBmaWxsPSIjMUUyOTNCIi8+PC9zdmc+" alt="" class="aspect-square size-full object-cover"></span><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full ring-2 ring-card "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0UyRThGMCIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiMzMzQxNTUiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGRUQ3QUEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGRUQ3QUEiLz48cGF0aCBkPSJNMzAgNDRjMC0xNCA4LTIyIDIwLTIyczIwIDggMjAgMjJjLTMtNi05LTktMjAtOXMtMTcgMy0yMCA5eiIgZmlsbD0iIzBGMTcyQSIvPjwvc3ZnPg==" alt="" class="aspect-square size-full object-cover"></span><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full ring-2 ring-card "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-info-bg text-info-text text-xs font-semibold">MT</span></span><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full ring-2 ring-card "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRjdFRCIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiM0NzU1NjkiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGQjkyM0MiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGQjkyM0MiLz48cGF0aCBkPSJNMjcgNjRWNDRjMC0xNSA5LTIzIDIzLTIzczIzIDggMjMgMjN2MjBjLTMtMi01LTYtNS0xMFY0NWMtNC00LTEwLTYtMTgtNnMtMTQgMi0xOCA2djljMCA0LTIgOC01IDEweiIgZmlsbD0iIzdDMkQxMiIvPjwvc3ZnPg==" alt="" class="aspect-square size-full object-cover"></span><span class="relative flex size-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-heading ring-2 ring-card">+12</span></div>
+  <p class="text-xs text-muted-foreground">Overlap 8 px with a 2 px ring in the surface color; after four, a +N counter.</p>
+</div></section></div>
+<div class="mt-6 grid grid-cols-3 gap-6"><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Two-line cell <span class="font-normal text-muted-foreground">· name + sub-label; hover on row 2</span></p><div class="grid gap-1">
+  <div class="flex min-w-0 items-center gap-3 rounded-lg px-2 py-2"><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRURENSIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiNDMjQxMEMiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGREJBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGREJBNzQiLz48cGF0aCBkPSJNMjYgNTBjMC0xNyAxMC0yOCAyNC0yOHMyNCAxMSAyNCAyOGMwIDYtMSAxMi00IDE2LTItMTAtNC0xOC00LTIyLTQtNS0xMC03LTE2LTdzLTEyIDItMTYgN2MwIDQtMiAxMi00IDIyLTMtNC00LTEwLTQtMTZ6IiBmaWxsPSIjMUUyOTNCIi8+PC9zdmc+" alt="" class="aspect-square size-full object-cover"></span><div class="min-w-0"><p class="truncate text-sm font-semibold text-heading">Nusrat Jahan</p><p class="truncate text-xs text-muted-foreground">Roll 12 · Class 7 B</p></div></div>
+  <div class="flex min-w-0 items-center gap-3 rounded-lg bg-muted/60 px-2 py-2"><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-heading text-xs font-semibold">DO</span></span><div class="min-w-0"><p class="truncate text-sm font-semibold text-heading">Daniel Okafor</p><p class="truncate text-xs text-muted-foreground">Admission 2026-0142</p></div></div>
+  <div class="flex min-w-0 items-center gap-3 rounded-lg px-2 py-2"><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRjdFRCIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiM0NzU1NjkiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGQjkyM0MiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGQjkyM0MiLz48cGF0aCBkPSJNMjcgNjRWNDRjMC0xNSA5LTIzIDIzLTIzczIzIDggMjMgMjN2MjBjLTMtMi01LTYtNS0xMFY0NWMtNC00LTEwLTYtMTgtNnMtMTQgMi0xOCA2djljMCA0LTIgOC01IDEweiIgZmlsbD0iIzdDMkQxMiIvPjwvc3ZnPg==" alt="" class="aspect-square size-full object-cover"></span><div class="min-w-0"><p class="truncate text-sm font-semibold text-heading">Farhana Akter</p><p class="truncate text-xs text-muted-foreground">Mathematics · Senior teacher</p></div></div>
+  <div class="flex min-w-0 items-center gap-3 rounded-lg px-2 py-2"><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-info-bg text-info-text text-xs font-semibold">RK</span></span><div class="min-w-0"><p class="truncate text-sm font-semibold text-heading">Rafiq Karim</p><p class="truncate text-xs text-muted-foreground">Guardian of Nusrat · Father</p></div></div>
+</div></section><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Account button</p><div class="flex flex-col gap-3">
+  <button class="flex items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-accent outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0UyRThGMCIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiMzMzQxNTUiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGRUQ3QUEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGRUQ3QUEiLz48cGF0aCBkPSJNMzAgNDRjMC0xNCA4LTIyIDIwLTIyczIwIDggMjAgMjJjLTMtNi05LTktMjAtOXMtMTcgMy0yMCA5eiIgZmlsbD0iIzBGMTcyQSIvPjwvc3ZnPg==" alt="" class="aspect-square size-full object-cover"></span><span class="min-w-0"><span class="block text-sm font-semibold text-heading">Shirin Sultana</span><span class="block text-xs text-muted-foreground">Admin</span></span><i data-lucide="chevron-down" class="ml-2 size-4 text-muted-foreground"></i></button>
+  <button class="flex items-center gap-3 rounded-lg bg-accent px-2 py-1.5 text-left ring-2 ring-ring ring-offset-2 ring-offset-card"><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-primary-soft text-link text-sm font-semibold">SS</span></span><span class="min-w-0"><span class="block text-sm font-semibold text-heading">Shirin Sultana</span><span class="block text-xs text-muted-foreground">Admin</span></span><i data-lucide="chevron-down" class="ml-2 size-4 text-muted-foreground"></i></button>
+  <p class="text-[11px]/4 text-muted-foreground">Top-bar account button · default and hover + focus-visible</p>
+</div></section><section data-theme="light" class="rounded-xl border border-border bg-card p-5 text-foreground shadow-card "><p class="mb-4 text-sm font-semibold text-heading">Profile header</p><div class="overflow-hidden rounded-xl border border-border">
+  <div class="h-16 bg-sidebar"></div>
+  <div class="px-5 pb-4"><div class="-mt-12"><span data-slot="avatar" class="relative flex size-24 shrink-0 overflow-hidden rounded-full ring-4 ring-card"><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRURENSIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiNDMjQxMEMiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGREJBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGREJBNzQiLz48cGF0aCBkPSJNMjYgNTBjMC0xNyAxMC0yOCAyNC0yOHMyNCAxMSAyNCAyOGMwIDYtMSAxMi00IDE2LTItMTAtNC0xOC00LTIyLTQtNS0xMC03LTE2LTdzLTEyIDItMTYgN2MwIDQtMiAxMi00IDIyLTMtNC00LTEwLTQtMTZ6IiBmaWxsPSIjMUUyOTNCIi8+PC9zdmc+" alt="" class="aspect-square size-full object-cover"></span></div><p class="mt-3 font-display text-xl font-bold tracking-[-0.01em] text-heading">Nusrat Jahan</p><p class="text-sm text-muted-foreground">Class 7 B · Roll 12 · Admission 2026-0142</p></div>
+</div></section></div><section data-theme="dark" class="mt-6 rounded-xl border border-border bg-card p-5 text-foreground">
+  <div class="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground"><i data-lucide="moon" class="size-4"></i>Dark mode</div>
+<div class="grid grid-cols-3 items-start gap-6"><div class="flex items-end gap-4"><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRURENSIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiNDMjQxMEMiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGREJBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGREJBNzQiLz48cGF0aCBkPSJNMjYgNTBjMC0xNyAxMC0yOCAyNC0yOHMyNCAxMSAyNCAyOGMwIDYtMSAxMi00IDE2LTItMTAtNC0xOC00LTIyLTQtNS0xMC03LTE2LTdzLTEyIDItMTYgN2MwIDQtMiAxMi00IDIyLTMtNC00LTEwLTQtMTZ6IiBmaWxsPSIjMUUyOTNCIi8+PC9zdmc+" alt="" class="aspect-square size-full object-cover"></span><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-heading text-sm font-semibold">AH</span></span><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-info-bg text-info-text text-sm font-semibold">MT</span></span><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-leave-bg text-leave-text text-sm font-semibold">PN</span></span><span data-slot="avatar" class="relative flex size-9 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-primary-soft text-link text-sm font-semibold">NJ</span></span></div><div class="grid gap-1"><div class="flex min-w-0 items-center gap-3 px-2 py-2"><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRURENSIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiNDMjQxMEMiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGREJBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGREJBNzQiLz48cGF0aCBkPSJNMjYgNTBjMC0xNyAxMC0yOCAyNC0yOHMyNCAxMSAyNCAyOGMwIDYtMSAxMi00IDE2LTItMTAtNC0xOC00LTIyLTQtNS0xMC03LTE2LTdzLTEyIDItMTYgN2MwIDQtMiAxMi00IDIyLTMtNC00LTEwLTQtMTZ6IiBmaWxsPSIjMUUyOTNCIi8+PC9zdmc+" alt="" class="aspect-square size-full object-cover"></span><div class="min-w-0"><p class="truncate text-sm font-semibold text-heading">Nusrat Jahan</p><p class="truncate text-xs text-muted-foreground">Roll 12 · Class 7 B</p></div></div><div class="flex min-w-0 items-center gap-3 rounded-lg bg-muted/60 px-2 py-2"><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-heading text-xs font-semibold">DO</span></span><div class="min-w-0"><p class="truncate text-sm font-semibold text-heading">Daniel Okafor</p><p class="truncate text-xs text-muted-foreground">Admission 2026-0142</p></div></div></div><div class="flex -space-x-2"><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full ring-2 ring-card "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0ZGRURENSIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiNDMjQxMEMiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGREJBNzQiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGREJBNzQiLz48cGF0aCBkPSJNMjYgNTBjMC0xNyAxMC0yOCAyNC0yOHMyNCAxMSAyNCAyOGMwIDYtMSAxMi00IDE2LTItMTAtNC0xOC00LTIyLTQtNS0xMC03LTE2LTdzLTEyIDItMTYgN2MwIDQtMiAxMi00IDIyLTMtNC00LTEwLTQtMTZ6IiBmaWxsPSIjMUUyOTNCIi8+PC9zdmc+" alt="" class="aspect-square size-full object-cover"></span><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full ring-2 ring-card "><img data-slot="avatar-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0UyRThGMCIvPjxwYXRoIGQ9Ik0xNiAxMDBjMi0xOCAxNi0yOCAzNC0yOHMzMiAxMCAzNCAyOHoiIGZpbGw9IiMzMzQxNTUiLz48cmVjdCB4PSI0MyIgeT0iNTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNGRUQ3QUEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI0NiIgcng9IjE3IiByeT0iMTkiIGZpbGw9IiNGRUQ3QUEiLz48cGF0aCBkPSJNMzAgNDRjMC0xNCA4LTIyIDIwLTIyczIwIDggMjAgMjJjLTMtNi05LTktMjAtOXMtMTcgMy0yMCA5eiIgZmlsbD0iIzBGMTcyQSIvPjwvc3ZnPg==" alt="" class="aspect-square size-full object-cover"></span><span data-slot="avatar" class="relative flex size-8 shrink-0 overflow-hidden rounded-full ring-2 ring-card "><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-info-bg text-info-text text-xs font-semibold">MT</span></span><span class="relative flex size-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-heading ring-2 ring-card">+12</span></div></div>
+</section>
+</main>
+<script>
+  (function () {
+    function draw() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-password-toggle]');
+      if (t) { var box = t.closest('[data-slot=input-group]'); var i = box.querySelector('input'); var show = i.type === 'password';
+        i.type = show ? 'text' : 'password'; t.setAttribute('aria-pressed', show); box.querySelectorAll('[data-eye]').forEach(function (s) { s.classList.toggle('hidden'); }); return; }
+      var sw = e.target.closest('[role=switch]:not([disabled])');
+      if (sw) { var on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', on); sw.dataset.state = on ? 'checked' : 'unchecked';
+        sw.querySelectorAll('[data-slot=switch-thumb]').forEach(function (th) { th.dataset.state = sw.dataset.state; }); return; }
+      var cb = e.target.closest('button[role=checkbox]:not([disabled])');
+      if (cb) { var c = cb.getAttribute('aria-checked') !== 'true'; cb.setAttribute('aria-checked', c); cb.dataset.state = c ? 'checked' : 'unchecked'; return; }
+      var tab = e.target.closest('[role=tab]:not([disabled])');
+      if (tab) { tab.parentElement.querySelectorAll('[role=tab]').forEach(function (b) { var a = b === tab; b.dataset.state = a ? 'active' : 'inactive'; b.setAttribute('aria-selected', a); }); return; }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-dc-design-system-vars="">@layer{
+:root{
+--sunrise-50:#fff7ed;
+--sunrise-100:#ffedd5;
+--sunrise-200:#fed7aa;
+--sunrise-300:#fdba74;
+--sunrise-400:#fb923c;
+--sunrise-500:#f97316;
+--sunrise-600:#ea580c;
+--sunrise-700:#c2410c;
+--sunrise-800:#9a3412;
+--sunrise-900:#7c2d12;
+--sunrise-950:#431407;
+--slate-50:#f8fafc;
+--slate-100:#f1f5f9;
+--slate-200:#e2e8f0;
+--slate-300:#cbd5e1;
+--slate-400:#94a3b8;
+--slate-500:#64748b;
+--slate-600:#475569;
+--slate-700:#334155;
+--slate-800:#1e293b;
+--slate-900:#0f172a;
+--slate-950:#020617;
+--background:#f8fafc;
+--card:#ffffff;
+--card-foreground:#334155;
+--popover:#ffffff;
+--popover-foreground:#334155;
+--heading:#0f172a;
+--foreground:#334155;
+--muted-foreground:#64748b;
+--placeholder:#94a3b8;
+--muted:#f1f5f9;
+--secondary:#f1f5f9;
+--secondary-foreground:#0f172a;
+--accent:#f1f5f9;
+--accent-foreground:#0f172a;
+--border:#e2e8f0;
+--input:#e2e8f0;
+--ring:#f97316;
+--brand:#f97316;
+--primary:#c2410c;
+--primary-hover:#9a3412;
+--primary-foreground:#ffffff;
+--primary-soft:#fff7ed;
+--link:#c2410c;
+--link-hover:#9a3412;
+--destructive:#dc2626;
+--destructive-foreground:#ffffff;
+--sidebar:#0f172a;
+--sidebar-foreground:#cbd5e1;
+--sidebar-icon:#94a3b8;
+--sidebar-accent:#1e293b;
+--sidebar-accent-foreground:#cbd5e1;
+--sidebar-active:#1e293b;
+--sidebar-active-foreground:#ffffff;
+--sidebar-active-icon:#fb923c;
+--sidebar-primary:#f97316;
+--sidebar-label:#64748b;
+--sidebar-border:#1e293b;
+--sidebar-ring:#f97316;
+--success-text:#047857;
+--success-bg:#ecfdf5;
+--success-border:#a7f3d0;
+--success:#059669;
+--warning-text:#b45309;
+--warning-bg:#fffbeb;
+--warning-border:#fde68a;
+--warning:#f59e0b;
+--danger-text:#b91c1c;
+--danger-bg:#fef2f2;
+--danger-border:#fecaca;
+--danger:#dc2626;
+--info-text:#0369a1;
+--info-bg:#f0f9ff;
+--info-border:#bae6fd;
+--info:#0284c7;
+--leave-text:#4338ca;
+--leave-bg:#eef2ff;
+--leave-border:#c7d2fe;
+--leave:#4f46e5;
+--chart-1:#f97316;
+--chart-2:#0ea5e9;
+--chart-3:#10b981;
+--chart-4:#6366f1;
+--chart-5:#f43f5e;
+--chart-6:#eab308;
+--chart-grid:#e2e8f0;
+--chart-axis:#64748b;
+--shadow-card:0 1px 2px rgba(15,23,42,0.06);
+--shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+--shadow-xl:0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+--space-0\.5:2px;
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-5:20px;
+--space-6:24px;
+--space-8:32px;
+--space-10:40px;
+--space-12:48px;
+--space-16:64px;
+--radius-lg:8px;
+--radius-xl:12px;
+--radius-full:9999px;
+--button-sm:32px;
+--button-md:36px;
+--button-lg:40px;
+--input-height:40px;
+--table-header:44px;
+--table-row:52px;
+--avatar-table:32px;
+--avatar-topbar:36px;
+--avatar-profile:96px;
+--icon-sm:16px;
+--icon-nav:20px;
+--icon-stroke:1.75;
+--touch-target:40px;
+--ring-width:2px;
+--ring-offset:2px;
+--sidebar-width:264px;
+--sidebar-rail:76px;
+--topbar-height:64px;
+--content-padding:24px;
+--content-padding-mobile:16px;
+--grid-columns:12;
+--grid-gutter:24px;
+--form-max:960px;
+--font-display:"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+--font-sans:Inter, ui-sans-serif, system-ui, sans-serif;
+--text-hero:800 48px/1.1 var(--font-display);
+--text-h1:800 36px/40px var(--font-display);
+--text-h2:700 30px/36px var(--font-display);
+--text-kpi:700 30px/36px var(--font-display);
+--text-page-title:700 24px/32px var(--font-display);
+--text-section-title:600 20px/28px var(--font-display);
+--text-card-title:600 18px/28px var(--font-display);
+--text-body:400 16px/24px var(--font-sans);
+--text-ui:400 14px/20px var(--font-sans);
+--text-ui-medium:500 14px/20px var(--font-sans);
+--text-ui-semibold:600 14px/20px var(--font-sans);
+--text-caption:400 12px/16px var(--font-sans);
+--text-badge:500 12px/16px var(--font-sans);
+--text-overline:600 11px/16px var(--font-sans);
+}
+}
+</style>
+
+
+<meta charset="utf-8">
+<title>Student dashboard</title>
+
+<style>/* Sunrise School — generated from tokens.json */
+:root, [data-theme="light"] {
+  --sunrise-50: #fff7ed;
+  --sunrise-100: #ffedd5;
+  --sunrise-200: #fed7aa;
+  --sunrise-300: #fdba74;
+  --sunrise-400: #fb923c;
+  --sunrise-500: #f97316;
+  --sunrise-600: #ea580c;
+  --sunrise-700: #c2410c;
+  --sunrise-800: #9a3412;
+  --sunrise-900: #7c2d12;
+  --sunrise-950: #431407;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
+  --background: var(--slate-50);
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --heading: var(--slate-900);
+  --foreground: var(--slate-700);
+  --muted-foreground: var(--slate-500);
+  --placeholder: var(--slate-400);
+  --muted: var(--slate-100);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--heading);
+  --accent: var(--muted);
+  --accent-foreground: var(--heading);
+  --border: var(--slate-200);
+  --input: var(--slate-200);
+  --ring: var(--sunrise-500);
+  --brand: var(--sunrise-500);
+  --primary: var(--sunrise-700);
+  --primary-hover: var(--sunrise-800);
+  --primary-foreground: #ffffff;
+  --primary-soft: var(--sunrise-50);
+  --link: var(--sunrise-700);
+  --link-hover: var(--sunrise-800);
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --sidebar: var(--slate-900);
+  --sidebar-foreground: var(--slate-300);
+  --sidebar-icon: var(--slate-400);
+  --sidebar-accent: var(--slate-800);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-active: var(--slate-800);
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-active-icon: var(--sunrise-400);
+  --sidebar-primary: var(--sunrise-500);
+  --sidebar-label: var(--slate-500);
+  --sidebar-border: var(--slate-800);
+  --sidebar-ring: var(--ring);
+  --success-text: #047857;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success: #059669;
+  --warning-text: #b45309;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --warning: #f59e0b;
+  --danger-text: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger: #dc2626;
+  --info-text: #0369a1;
+  --info-bg: #f0f9ff;
+  --info-border: #bae6fd;
+  --info: #0284c7;
+  --leave-text: #4338ca;
+  --leave-bg: #eef2ff;
+  --leave-border: #c7d2fe;
+  --leave: #4f46e5;
+  --chart-1: #f97316;
+  --chart-2: #0ea5e9;
+  --chart-3: #10b981;
+  --chart-4: #6366f1;
+  --chart-5: #f43f5e;
+  --chart-6: #eab308;
+  --chart-grid: var(--slate-200);
+  --chart-axis: var(--slate-500);
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+}
+[data-theme="dark"] {
+  --background: var(--slate-950);
+  --card: var(--slate-900);
+  --card-foreground: var(--foreground);
+  --popover: var(--slate-800);
+  --popover-foreground: var(--foreground);
+  --heading: var(--slate-100);
+  --foreground: var(--slate-300);
+  --muted-foreground: var(--slate-400);
+  --placeholder: var(--slate-400);
+  --muted: var(--slate-800);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--heading);
+  --accent: var(--muted);
+  --accent-foreground: var(--heading);
+  --border: var(--slate-800);
+  --input: var(--slate-700);
+  --ring: var(--sunrise-500);
+  --brand: var(--sunrise-500);
+  --primary: var(--sunrise-500);
+  --primary-hover: var(--sunrise-400);
+  --primary-foreground: var(--slate-900);
+  --primary-soft: var(--sunrise-950);
+  --link: var(--sunrise-400);
+  --link-hover: var(--sunrise-300);
+  --sidebar: var(--slate-950);
+  --sidebar-foreground: var(--slate-300);
+  --sidebar-icon: var(--slate-400);
+  --sidebar-accent: var(--slate-900);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-active: var(--slate-900);
+  --sidebar-active-icon: var(--sunrise-400);
+  --sidebar-primary: var(--sunrise-500);
+  --sidebar-label: var(--slate-500);
+  --sidebar-border: var(--slate-900);
+  --sidebar-ring: var(--ring);
+  --success-text: #34d399;
+  --success-bg: #022c22;
+  --success-border: #065f46;
+  --success: #10b981;
+  --warning-text: #fbbf24;
+  --warning-bg: #451a03;
+  --warning-border: #92400e;
+  --danger-text: #f87171;
+  --danger-bg: #450a0a;
+  --danger-border: #991b1b;
+  --danger: #ef4444;
+  --info-text: #38bdf8;
+  --info-bg: #082f49;
+  --info-border: #075985;
+  --info: #0ea5e9;
+  --leave-text: #818cf8;
+  --leave-bg: #1e1b4b;
+  --leave-border: #3730a3;
+  --leave: #6366f1;
+  --chart-grid: var(--slate-800);
+  --chart-axis: var(--slate-400);
+}
+:root {
+  --space-0\.5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+  --button-sm: 32px;
+  --button-md: 36px;
+  --button-lg: 40px;
+  --input-height: 40px;
+  --table-header: 44px;
+  --table-row: 52px;
+  --avatar-table: 32px;
+  --avatar-topbar: 36px;
+  --avatar-profile: 96px;
+  --icon-sm: 16px;
+  --icon-nav: 20px;
+  --icon-stroke: 1.75;
+  --touch-target: 40px;
+  --ring-width: 2px;
+  --ring-offset: 2px;
+  --sidebar-width: 264px;
+  --sidebar-rail: 76px;
+  --topbar-height: 64px;
+  --content-padding: 24px;
+  --content-padding-mobile: 16px;
+  --grid-columns: 12;
+  --grid-gutter: 24px;
+  --form-max: 960px;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.hero {
+ font-family: var(--font-display);
+ font-size: 48px;
+ line-height: 1.1;
+ font-weight: 800;
+ letter-spacing: -0.01em;
+ }
+.h1 {
+ font-family: var(--font-display);
+ font-size: 36px;
+ line-height: 40px;
+ font-weight: 800;
+ letter-spacing: -0.01em;
+ }
+.h2 {
+ font-family: var(--font-display);
+ font-size: 30px;
+ line-height: 36px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.kpi {
+ font-family: var(--font-display);
+ font-size: 30px;
+ line-height: 36px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.page-title {
+ font-family: var(--font-display);
+ font-size: 24px;
+ line-height: 32px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.section-title {
+ font-family: var(--font-display);
+ font-size: 20px;
+ line-height: 28px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ }
+.card-title {
+ font-family: var(--font-display);
+ font-size: 18px;
+ line-height: 28px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ }
+.body {
+ font-family: var(--font-sans);
+ font-size: 16px;
+ line-height: 24px;
+ font-weight: 400;
+ }
+.ui {
+ font-family: var(--font-sans);
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 400;
+ }
+.ui-medium {
+ font-family: var(--font-sans);
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 500;
+ }
+.ui-semibold {
+ font-family: var(--font-sans);
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 600;
+ }
+.caption {
+ font-family: var(--font-sans);
+ font-size: 12px;
+ line-height: 16px;
+ font-weight: 400;
+ }
+.badge {
+ font-family: var(--font-sans);
+ font-size: 12px;
+ line-height: 16px;
+ font-weight: 500;
+ }
+.overline {
+ font-family: var(--font-sans);
+ font-size: 11px;
+ line-height: 16px;
+ font-weight: 600;
+ letter-spacing: 0.08em;
+ }
+@font-face {
+ font-family: "Plus Jakarta Sans";
+ src: url("../system/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+ font-weight: 200 800;
+ font-style: normal;
+ font-display: swap;
+ }
+@font-face {
+ font-family: "Inter";
+ src: url("../system/fonts/Inter-Variable.woff2") format("woff2");
+ font-weight: 100 900;
+ font-style: normal;
+ font-display: swap;
+ }
+</style>
+<style>
+@font-face{
+font-family:"Inter";
+src:url("../system/fonts/Inter-Variable.woff2") format("woff2");
+font-weight:100 900;
+font-style:normal;
+font-display:swap
+}
+@font-face{
+font-family:"Plus Jakarta Sans";
+src:url("../system/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+font-weight:200 800;
+font-style:normal;
+font-display:swap
+}
+body{
+margin:0
+}
+a{
+color:var(--link)
+}
+a:hover{
+color:var(--link-hover)
+}
+input::placeholder,textarea::placeholder{
+color:var(--muted-foreground)
+}
+:focus-visible{
+outline:2px solid var(--primary);
+outline-offset:2px
+}
+.on-dark :focus-visible{
+outline-color:var(--ring)
+}
+.fld:focus-within{
+outline:2px solid var(--primary);
+outline-offset:2px
+}
+.fld input:focus-visible{
+outline:none
+}
+.hit{
+position:relative
+}
+.hit::after{
+content:"";
+position:absolute;
+inset:-4px
+}
+.t{
+width:100%;
+border-collapse:separate;
+border-spacing:0;
+overflow:clip
+}
+.t th,.t td{
+border-bottom:1px solid var(--border)
+}
+.t tbody tr:last-child td,.t tbody tr:last-child th{
+border-bottom:0
+}
+
+</style>
+</head>
+<body>
+<div id="dc-root">
+
+<div data-theme="light" style="position: relative; display: flex; flex-wrap: wrap; align-items: stretch; min-height: 100vh; background: var(--background); font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--foreground);">
+<nav aria-label="Main navigation" class="on-dark" style="display: flex; flex-direction: column; width: 264px; flex: none; box-sizing: border-box; background: var(--sidebar); border-right: 1px solid var(--sidebar-border);">
+<div style="display: flex; align-items: center; height: 64px; padding: 0 var(--space-5); flex: none; border-bottom: 1px solid var(--sidebar-border);">
+<img src="assets/sunrise-school-logo-white.svg" alt="Sunrise School" style="display: block; height: 26px; width: auto;">
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: var(--space-3);">
+<a class="ui-medium" href="#" aria-current="page" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: var(--sidebar-active); color: var(--sidebar-active-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<span aria-hidden="true" style="position: absolute; left: 0; top: 8px; width: 3px; height: 24px; border-radius: 0 3px 3px 0; background: var(--sidebar-primary);">
+</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-active-icon);">
+<rect width="7" height="9" x="3" y="3" rx="1">
+</rect> <rect width="7" height="5" x="14" y="3" rx="1">
+</rect> <rect width="7" height="9" x="14" y="12" rx="1">
+</rect> <rect width="7" height="5" x="3" y="16" rx="1">
+</rect>
+</svg>
+<span style="white-space: nowrap;">Dashboard</span>
+</a>
+<a class="ui" href="#" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--sidebar-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M12 5v16">
+</path> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z">
+</path>
+</svg>
+<span style="white-space: nowrap;">My subjects</span>
+</a>
+<a class="ui" href="#" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--sidebar-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M16 2v3">
+</path> <path d="M17 15.5v1.7l1 .625">
+</path> <path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935">
+</path> <path d="M3 9h9.873">
+</path> <path d="M8 2v3">
+</path> <circle cx="17" cy="17" r="5">
+</circle>
+</svg>
+<span style="white-space: nowrap;">Class routine</span>
+</a>
+<a class="ui" href="#" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--sidebar-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M8 2v3">
+</path> <path d="M16 2v3">
+</path> <rect x="3" y="3" width="18" height="18" rx="2">
+</rect> <path d="M3 9h18">
+</path> <path d="m9 15 2 2 4-4">
+</path>
+</svg>
+<span style="white-space: nowrap;">Attendance</span>
+</a>
+<a class="ui" href="#" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--sidebar-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4">
+</path> <path d="M2 6h4">
+</path> <path d="M2 10h4">
+</path> <path d="M2 14h4">
+</path> <path d="M2 18h4">
+</path> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z">
+</path>
+</svg>
+<span style="white-space: nowrap;">Homework</span>
+</a>
+<a class="ui" href="#" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--sidebar-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M8 2v3">
+</path> <path d="M16 2v3">
+</path> <rect x="3" y="3" width="18" height="18" rx="2">
+</rect> <path d="M3 9h18">
+</path> <path d="M8 13h.01">
+</path> <path d="M12 13h.01">
+</path> <path d="M16 13h.01">
+</path> <path d="M8 17h.01">
+</path> <path d="M12 17h.01">
+</path> <path d="M16 17h.01">
+</path>
+</svg>
+<span style="white-space: nowrap;">Exam routine</span>
+</a>
+<a class="ui" href="#" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--sidebar-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path> <path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path> <path d="M10 9H8">
+</path> <path d="M16 13H8">
+</path> <path d="M16 17H8">
+</path>
+</svg>
+<span style="white-space: nowrap;">Marksheet</span>
+</a>
+<a class="ui" href="#" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--sidebar-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1">
+</path> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4">
+</path>
+</svg>
+<span style="white-space: nowrap;">Fees</span>
+</a>
+<a class="ui" href="#" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--sidebar-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M8 2v3">
+</path> <path d="M16 2v3">
+</path> <rect x="3" y="3" width="18" height="18" rx="2">
+</rect> <path d="M3 9h18">
+</path> <path d="m14 13-4 4">
+</path> <path d="m10 13 4 4">
+</path>
+</svg>
+<span style="white-space: nowrap;">Leave</span>
+</a>
+<a class="ui" href="#" style="position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--sidebar-foreground); text-align: left; text-decoration: none; cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2">
+</path> <circle cx="12" cy="7" r="4">
+</circle>
+</svg>
+<span style="white-space: nowrap;">Profile</span>
+</a>
+</div>
+</nav>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 64px; padding: 0 var(--space-6); box-sizing: border-box; background: var(--card); border-bottom: 1px solid var(--border);">
+<div style="display: flex; align-items: center; gap: var(--space-3); min-width: 0;">
+<button type="button" aria-label="Collapse sidebar" style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--foreground); cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<rect width="18" height="18" x="3" y="3" rx="2">
+</rect> <path d="M9 3v18">
+</path>
+</svg>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: var(--space-2);">
+<button type="button" aria-label="Switch to dark theme" style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--foreground); cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401">
+</path>
+</svg>
+</button>
+<button type="button" aria-label="Notifications, 2 unread" style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--foreground); cursor: pointer;">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M10.268 21a2 2 0 0 0 3.464 0">
+</path> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+</path>
+</svg>
+<span class="badge" aria-hidden="true" style="position: absolute; top: 5px; right: 5px; min-width: 16px; height: 16px; padding: 0 var(--space-1); box-sizing: border-box; border-radius: 9999px; background: var(--danger); color: var(--destructive-foreground); text-align: center; box-shadow: 0 0 0 2px var(--card);">2</span>
+</button>
+<button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu, Nafisa Karim" style="display: inline-flex; align-items: center; gap: var(--space-2); height: 44px; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1); box-sizing: border-box; border-radius: 9999px; border: 1px solid transparent; background: transparent; cursor: pointer;">
+<span class="ui-semibold" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border-radius: 9999px; background: var(--primary-soft); color: var(--link);">NK</span>
+<span class="ui-medium" style="margin: 0; color: var(--heading); white-space: nowrap;">Nafisa Karim</span>
+<span class="badge" style="display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); margin: 0; color: var(--secondary-foreground); white-space: nowrap;">Student</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--muted-foreground);">
+<path d="m6 9 6 6 6-6">
+</path>
+</svg>
+</button>
+</div>
+</header>
+<main style="flex: 1; padding: var(--space-6); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-6);">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4);">
+<div style="display: flex; flex-direction: column; gap: var(--space-1);">
+<h1 class="page-title" style="margin: 0; color: var(--heading);">Dashboard</h1>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Thursday, 10 Dec 2026 · Session 2026</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-6);">
+<div style="flex: 8 1 480px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; flex: 1;">
+<div style="flex: 1; padding: var(--space-6); display: flex; align-items: center; gap: var(--space-6);">
+<div class="caption" data-picture-slot="" style="width: 96px; height: 96px; flex: none; border-radius: 9999px; background: var(--muted); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; box-sizing: border-box; margin: 0; color: var(--foreground); text-align: center;">Student photo</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4);">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4);">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<h2 class="section-title" style="margin: 0; color: var(--heading);">Nafisa Karim</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Admission no 2024-0187</p>
+</div>
+<a class="ui-medium" href="#" style="display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; margin: 0; color: var(--link); text-decoration: none; white-space: nowrap; min-height: 28px;">View profile</a>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<dt class="caption" style="margin: 0; color: var(--muted-foreground);">Class and section</dt>
+<dd class="ui-semibold" style="margin: 0; margin: 0; color: var(--heading); font-variant-numeric: tabular-nums; white-space: nowrap;">Eight A</dd>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<dt class="caption" style="margin: 0; color: var(--muted-foreground);">Roll</dt>
+<dd class="ui-semibold" style="margin: 0; margin: 0; color: var(--heading); font-variant-numeric: tabular-nums; white-space: nowrap;">12</dd>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<dt class="caption" style="margin: 0; color: var(--muted-foreground);">Father’s name</dt>
+<dd class="ui-semibold" style="margin: 0; margin: 0; color: var(--heading); font-variant-numeric: tabular-nums; white-space: nowrap;">Abdul Karim</dd>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<dt class="caption" style="margin: 0; color: var(--muted-foreground);">Guardian phone</dt>
+<dd class="ui-semibold" style="margin: 0; margin: 0; color: var(--heading); font-variant-numeric: tabular-nums; white-space: nowrap;">+880 1712-345678</dd>
+</div>
+</dl>
+</div>
+</div>
+</section>
+</div>
+<div style="flex: 4 1 240px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; flex: 1;">
+<div style="flex: 1; padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4);">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Latest result</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Half-yearly examination 2026, out of 5.00</p>
+</div>
+<div style="display: flex; align-items: center; gap: var(--space-3);">
+<span style="display: inline-flex; align-items: baseline; gap: 6px; height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); line-height: 38px; white-space: nowrap;">
+<span style="margin: 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--success-text); line-height: 38px;">GPA</span>
+<span class="section-title" style="margin: 0; color: var(--success-text); font-variant-numeric: tabular-nums;">4.83</span>
+</span>
+<div style="display: flex; flex-direction: column;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Grade A</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">Position 4 of 62 in Eight A</span>
+</div>
+</div>
+<div style="margin-top: auto;">
+<button class="ui-medium" type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-4); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); color: var(--heading); border: 1px solid var(--border); white-space: nowrap; cursor: pointer;">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path> <path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path> <path d="M10 9H8">
+</path> <path d="M16 13H8">
+</path> <path d="M16 17H8">
+</path>
+</svg>View marksheet</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-6);">
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5) var(--space-6);">
+<p class="ui-medium" style="margin: 0; color: var(--muted-foreground);">Classes this week</p>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);">
+<p class="kpi" style="margin: 0; font-variant-numeric: tabular-nums; color: var(--heading);">32</p>
+<span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: var(--radius-lg); background: var(--primary-soft); color: var(--link);">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M16 2v3">
+</path> <path d="M17 15.5v1.7l1 .625">
+</path> <path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935">
+</path> <path d="M3 9h9.873">
+</path> <path d="M8 2v3">
+</path> <circle cx="17" cy="17" r="5">
+</circle>
+</svg>
+</span>
+</div>
+<div style="display: flex; align-items: center; min-height: 22px;">
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Sunday to Thursday</span>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5) var(--space-6);">
+<p class="ui-medium" style="margin: 0; color: var(--muted-foreground);">Subjects</p>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);">
+<p class="kpi" style="margin: 0; font-variant-numeric: tabular-nums; color: var(--heading);">9</p>
+<span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: var(--radius-lg); background: var(--primary-soft); color: var(--link);">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M12 5v16">
+</path> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z">
+</path>
+</svg>
+</span>
+</div>
+<div style="display: flex; align-items: center; min-height: 22px;">
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">8 core, 1 optional</span>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5) var(--space-6);">
+<p class="ui-medium" style="margin: 0; color: var(--muted-foreground);">Attendance</p>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);">
+<p class="kpi" style="margin: 0; font-variant-numeric: tabular-nums; color: var(--heading);">96%</p>
+<span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: var(--radius-lg); background: var(--primary-soft); color: var(--link);">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M8 2v3">
+</path> <path d="M16 2v3">
+</path> <rect x="3" y="3" width="18" height="18" rx="2">
+</rect> <path d="M3 9h18">
+</path> <path d="m9 15 2 2 4-4">
+</path>
+</svg>
+</span>
+</div>
+<div style="display: flex; align-items: center; min-height: 22px;">
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">175 of 182 school days</span>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5) var(--space-6);">
+<p class="ui-medium" style="margin: 0; color: var(--muted-foreground);">Due fees</p>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);">
+<p class="kpi" style="margin: 0; font-variant-numeric: tabular-nums; color: var(--heading);">$120</p>
+<span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: var(--radius-lg); background: var(--primary-soft); color: var(--link);">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1">
+</path> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4">
+</path>
+</svg>
+</span>
+</div>
+<div style="display: flex; align-items: center; min-height: 22px;">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Pay by 15 Dec</span>
+</div>
+</div>
+</section>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-6);">
+<div style="flex: 5 1 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; flex: 1;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Today's routine</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Thursday, 10 Dec 2026 · Class Eight A</p>
+</div>
+<a class="ui-medium" href="#" style="display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; margin: 0; color: var(--link); text-decoration: none; white-space: nowrap;">Class routine</a>
+</header>
+<div style="flex: 1; padding: var(--space-4) var(--space-6) var(--space-2);">
+<ol style="list-style: none; margin: 0; padding: 0;">
+<li style="display: flex; align-items: stretch; gap: var(--space-2);">
+<div style="width: 56px; flex: none; display: flex; flex-direction: column; padding-top: var(--space-3);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">08:00</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">08:45</span>
+</div>
+<div style="position: relative; width: 20px; flex: none;">
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 22px; bottom: 0; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 4px; top: 16px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 9999px; background: var(--muted-foreground); box-shadow: 0 0 0 3px var(--card);">
+</span>
+</div>
+<div style="flex: 1; min-width: 0; padding-bottom: var(--space-2);">
+<div style="padding: 11px 15px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border);">
+<div style="display: flex; align-items: center; gap: var(--space-2);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Bangla</span>
+</div>
+<p class="caption" style="margin: 0; color: var(--muted-foreground); margin-top: 2px;">Period 1 · Mr. Habibur Rahman · Room 210</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-2);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Present</span>
+</div>
+</div>
+</div>
+</li>
+<li style="display: flex; align-items: stretch; gap: var(--space-2);">
+<div style="width: 56px; flex: none; display: flex; flex-direction: column; padding-top: var(--space-3);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">08:50</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">09:35</span>
+</div>
+<div style="position: relative; width: 20px; flex: none;">
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 0; height: 22px; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 22px; bottom: 0; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 4px; top: 16px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 9999px; background: var(--muted-foreground); box-shadow: 0 0 0 3px var(--card);">
+</span>
+</div>
+<div style="flex: 1; min-width: 0; padding-bottom: var(--space-2);">
+<div style="padding: 11px 15px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border);">
+<div style="display: flex; align-items: center; gap: var(--space-2);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Mathematics</span>
+</div>
+<p class="caption" style="margin: 0; color: var(--muted-foreground); margin-top: 2px;">Period 2 · Ms. Farzana Rahman · Room 210</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-2);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Present</span>
+</div>
+</div>
+</div>
+</li>
+<li style="display: flex; align-items: stretch; gap: var(--space-2);">
+<div style="width: 56px; flex: none; display: flex; flex-direction: column; padding-top: var(--space-3);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">09:40</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">10:25</span>
+</div>
+<div style="position: relative; width: 20px; flex: none;">
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 0; height: 22px; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 22px; bottom: 0; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 3px; top: 15px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 9999px; background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft);">
+</span>
+</div>
+<div style="flex: 1; min-width: 0; padding-bottom: var(--space-2);">
+<div style="padding: 11px 15px; border-radius: var(--radius-lg); background: var(--primary-soft); border: 1px solid var(--primary-soft);">
+<div style="display: flex; align-items: center; gap: var(--space-2);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">English</span>
+<span class="badge" style="display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-2); border-radius: 9999px; background: var(--primary); margin: 0; color: var(--primary-foreground);">Now</span>
+</div>
+<p class="caption" style="margin: 0; color: var(--foreground); margin-top: 2px;">Period 3 · Ms. Tahmina Chowdhury · Room 210</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-2);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--success-border); background: var(--success-bg); margin: 0; color: var(--success-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--success); flex: none;">
+</span>Present</span>
+</div>
+</div>
+</div>
+</li>
+<li style="display: flex; align-items: stretch; gap: var(--space-2);">
+<div style="width: 56px; flex: none; padding-top: var(--space-2);">
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">10:25</span>
+</div>
+<div style="position: relative; width: 20px; flex: none;">
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 0; height: 22px; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 22px; bottom: 0; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 6px; top: 14px; width: 8px; height: 8px; border-radius: 9999px; background: var(--border);">
+</span>
+</div>
+<div style="flex: 1; min-width: 0; padding: var(--space-2) 0 var(--space-4);">
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Break · 20 minutes</span>
+</div>
+</li>
+<li style="display: flex; align-items: stretch; gap: var(--space-2);">
+<div style="width: 56px; flex: none; display: flex; flex-direction: column; padding-top: var(--space-3);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">10:45</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">11:30</span>
+</div>
+<div style="position: relative; width: 20px; flex: none;">
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 0; height: 22px; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 22px; bottom: 0; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 4px; top: 16px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 9999px; background: var(--card); border: 2px solid var(--muted-foreground);">
+</span>
+</div>
+<div style="flex: 1; min-width: 0; padding-bottom: var(--space-2);">
+<div style="padding: 11px 15px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border);">
+<div style="display: flex; align-items: center; gap: var(--space-2);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Science</span>
+</div>
+<p class="caption" style="margin: 0; color: var(--muted-foreground); margin-top: 2px;">Period 4 · Mr. Shafiqul Islam · Science lab 2</p>
+</div>
+</div>
+</li>
+<li style="display: flex; align-items: stretch; gap: var(--space-2);">
+<div style="width: 56px; flex: none; display: flex; flex-direction: column; padding-top: var(--space-3);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">11:35</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">12:20</span>
+</div>
+<div style="position: relative; width: 20px; flex: none;">
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 0; height: 22px; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 22px; bottom: 0; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 4px; top: 16px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 9999px; background: var(--card); border: 2px solid var(--muted-foreground);">
+</span>
+</div>
+<div style="flex: 1; min-width: 0; padding-bottom: var(--space-2);">
+<div style="padding: 11px 15px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border);">
+<div style="display: flex; align-items: center; gap: var(--space-2);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Bangladesh and global studies</span>
+</div>
+<p class="caption" style="margin: 0; color: var(--muted-foreground); margin-top: 2px;">Period 5 · Ms. Nasrin Sultana · Room 210</p>
+</div>
+</div>
+</li>
+<li style="display: flex; align-items: stretch; gap: var(--space-2);">
+<div style="width: 56px; flex: none; display: flex; flex-direction: column; padding-top: var(--space-3);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading); font-variant-numeric: tabular-nums;">12:25</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums;">13:10</span>
+</div>
+<div style="position: relative; width: 20px; flex: none;">
+<span aria-hidden="true" style="position: absolute; left: 9px; top: 0; height: 22px; width: 2px; background: var(--border);">
+</span>
+<span aria-hidden="true" style="position: absolute; left: 4px; top: 16px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 9999px; background: var(--card); border: 2px solid var(--muted-foreground);">
+</span>
+</div>
+<div style="flex: 1; min-width: 0; padding-bottom: var(--space-2);">
+<div style="padding: 11px 15px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border);">
+<div style="display: flex; align-items: center; gap: var(--space-2);">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">ICT</span>
+</div>
+<p class="caption" style="margin: 0; color: var(--muted-foreground); margin-top: 2px;">Period 6 · Mr. Mahmudul Hasan · Computer lab</p>
+</div>
+</div>
+</li>
+</ol>
+</div>
+<div style="padding: var(--space-4) var(--space-6); border-top: 1px solid var(--border);">
+<p class="caption" style="margin: 0; color: var(--muted-foreground);">6 periods today · school ends at 13:10</p>
+</div>
+</section>
+</div>
+<div style="flex: 7 1 420px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Upcoming exams</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">Annual examination 2026</p>
+</div>
+<a class="ui-medium" href="#" style="display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; margin: 0; color: var(--link); text-decoration: none; white-space: nowrap;">Exam routine</a>
+</header>
+<div style="overflow-x: auto;">
+<table class="t" style="min-width: 520px;">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 34%; height: 44px; padding: 0 var(--space-3); text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card); padding-left: var(--space-5);">Exam</th>
+<th class="ui-medium" scope="col" style="width: 26%; height: 44px; padding: 0 var(--space-3); text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Date</th>
+<th class="ui-medium" scope="col" style="width: 20%; height: 44px; padding: 0 var(--space-3); text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Time</th>
+<th class="ui-medium" scope="col" style="width: 20%; height: 44px; padding: 0 var(--space-3); text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card); padding-right: var(--space-5);">Room</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="padding: 10px var(--space-3); vertical-align: middle; padding-left: var(--space-5); text-align: left; font-weight: 400;">
+<div style="display: flex; flex-direction: column;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Bangla</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Annual examination</span>
+</div>
+</th>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">Sun, 13 Dec 2026</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">09:00–12:00</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle; padding-right: var(--space-5);">
+<span class="ui" style="margin: 0; color: var(--foreground); white-space: nowrap;">Room 210</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 10px var(--space-3); vertical-align: middle; padding-left: var(--space-5); text-align: left; font-weight: 400;">
+<div style="display: flex; flex-direction: column;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">English</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Annual examination</span>
+</div>
+</th>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">Mon, 14 Dec 2026</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">09:00–12:00</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle; padding-right: var(--space-5);">
+<span class="ui" style="margin: 0; color: var(--foreground); white-space: nowrap;">Room 210</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 10px var(--space-3); vertical-align: middle; padding-left: var(--space-5); text-align: left; font-weight: 400;">
+<div style="display: flex; flex-direction: column;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Mathematics</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Annual examination</span>
+</div>
+</th>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">Tue, 15 Dec 2026</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">09:00–12:00</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle; padding-right: var(--space-5);">
+<span class="ui" style="margin: 0; color: var(--foreground); white-space: nowrap;">Room 210</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 10px var(--space-3); vertical-align: middle; padding-left: var(--space-5); text-align: left; font-weight: 400;">
+<div style="display: flex; flex-direction: column;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Science</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Annual examination</span>
+</div>
+</th>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">Thu, 17 Dec 2026</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">09:00–12:00</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle; padding-right: var(--space-5);">
+<span class="ui" style="margin: 0; color: var(--foreground); white-space: nowrap;">Room 210</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; flex: 1;">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">Pending homework</h2>
+<p class="ui" style="margin: 0; color: var(--muted-foreground);">4 tasks not yet submitted</p>
+</div>
+<a class="ui-medium" href="#" style="display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; margin: 0; color: var(--link); text-decoration: none; white-space: nowrap;">All homework</a>
+</header>
+<div style="overflow-x: auto;">
+<table class="t" style="min-width: 520px;">
+<thead>
+<tr>
+<th class="ui-medium" scope="col" style="width: 50%; height: 44px; padding: 0 var(--space-3); text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card); padding-left: var(--space-5);">Homework</th>
+<th class="ui-medium" scope="col" style="width: 24%; height: 44px; padding: 0 var(--space-3); text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card);">Due date</th>
+<th class="ui-medium" scope="col" style="width: 26%; height: 44px; padding: 0 var(--space-3); text-align: left; vertical-align: middle; margin: 0; color: var(--muted-foreground); white-space: nowrap; background: var(--card); padding-right: var(--space-5);">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="padding: 10px var(--space-3); vertical-align: middle; padding-left: var(--space-5); text-align: left; font-weight: 400;">
+<div style="display: flex; flex-direction: column;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Science</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Label the parts of a plant cell</span>
+</div>
+</th>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">09 Dec 2026</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle; padding-right: var(--space-5);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--danger-border); background: var(--danger-bg); margin: 0; color: var(--danger-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--danger); flex: none;">
+</span>Overdue</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 10px var(--space-3); vertical-align: middle; padding-left: var(--space-5); text-align: left; font-weight: 400;">
+<div style="display: flex; flex-direction: column;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Mathematics</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Algebraic expressions, set C</span>
+</div>
+</th>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">11 Dec 2026</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle; padding-right: var(--space-5);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--warning-border); background: var(--warning-bg); margin: 0; color: var(--warning-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning); flex: none;">
+</span>Due tomorrow</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 10px var(--space-3); vertical-align: middle; padding-left: var(--space-5); text-align: left; font-weight: 400;">
+<div style="display: flex; flex-direction: column;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">English</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Paragraph: a winter morning</span>
+</div>
+</th>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">13 Dec 2026</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle; padding-right: var(--space-5);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--border); background: var(--muted); margin: 0; color: var(--foreground); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--muted-foreground); flex: none;">
+</span>Not started</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="padding: 10px var(--space-3); vertical-align: middle; padding-left: var(--space-5); text-align: left; font-weight: 400;">
+<div style="display: flex; flex-direction: column;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">ICT</span>
+<span class="caption" style="margin: 0; color: var(--muted-foreground);">Draw a flowchart for a bus ticket machine</span>
+</div>
+</th>
+<td style="padding: 10px var(--space-3); vertical-align: middle;">
+<span class="ui" style="margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap;">14 Dec 2026</span>
+</td>
+<td style="padding: 10px var(--space-3); vertical-align: middle; padding-right: var(--space-5);">
+<span class="badge" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: 9999px; border: 1px solid var(--info-border); background: var(--info-bg); margin: 0; color: var(--info-text); white-space: nowrap;">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--info); flex: none;">
+</span>In progress</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+
+
+
+</body>
+</html>

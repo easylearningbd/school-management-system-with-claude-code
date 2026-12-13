@@ -1,0 +1,213 @@
+<!-- @dsCard group="Foundations" height=980 width=1120 page subtitle="4 px spacing scale, app shell dimensions and the 12-column grid" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spacing and layout — Sunrise School</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+@theme inline {
+  --color-sunrise-50: var(--sunrise-50);
+  --color-sunrise-100: var(--sunrise-100);
+  --color-sunrise-200: var(--sunrise-200);
+  --color-sunrise-300: var(--sunrise-300);
+  --color-sunrise-400: var(--sunrise-400);
+  --color-sunrise-500: var(--sunrise-500);
+  --color-sunrise-600: var(--sunrise-600);
+  --color-sunrise-700: var(--sunrise-700);
+  --color-sunrise-800: var(--sunrise-800);
+  --color-sunrise-900: var(--sunrise-900);
+  --color-sunrise-950: var(--sunrise-950);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+}
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body { background: var(--background); }
+}
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<main class="mx-auto max-w-[1120px] p-8">
+<header class="mb-6">
+  <p class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-link">Foundations · 07</p>
+  <h1 class="mt-1 font-display text-2xl font-bold tracking-[-0.01em] text-heading">Spacing and layout</h1>
+  <p class="mt-1 max-w-3xl text-sm text-muted-foreground">Everything sits on a 4 px grid. The shell is a 264 px sidebar (76 px collapsed), a 64 px top bar and a 12-column content grid with 24 px gutters.</p>
+</header>
+<div class="grid grid-cols-[1fr_1.15fr] gap-6">
+  <div class="flex flex-col gap-6">
+    <div class="rounded-xl border border-border bg-card p-5 shadow-card">
+      <p class="text-xs font-medium text-heading">4 px spacing scale <span class="font-normal text-muted-foreground">· token, px, actual size</span></p>
+      <div class="mt-3"><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-0.5</span>
+  <span class="text-xs tabular-nums text-muted-foreground">2px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[2px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Hairline gaps: badge dot to label</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-1</span>
+  <span class="text-xs tabular-nums text-muted-foreground">4px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[4px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">The base unit; icon-to-text inside badges</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-2</span>
+  <span class="text-xs tabular-nums text-muted-foreground">8px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[8px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Icon to label in buttons; label to field; tight stacks</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-3</span>
+  <span class="text-xs tabular-nums text-muted-foreground">12px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[12px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Input and nav item horizontal padding; icon to label in nav items</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-4</span>
+  <span class="text-xs tabular-nums text-muted-foreground">16px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[16px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Field-to-field gap, card padding on mobile, content padding on mobile</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-5</span>
+  <span class="text-xs tabular-nums text-muted-foreground">20px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[20px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Card header padding</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-6</span>
+  <span class="text-xs tabular-nums text-muted-foreground">24px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[24px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Card padding, content padding on desktop, grid gutters</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-8</span>
+  <span class="text-xs tabular-nums text-muted-foreground">32px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[32px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Between page sections</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-10</span>
+  <span class="text-xs tabular-nums text-muted-foreground">40px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[40px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Between major page blocks; website section padding on mobile</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-12</span>
+  <span class="text-xs tabular-nums text-muted-foreground">48px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[48px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Website section rhythm</span></div>
+</div><div class="grid grid-cols-[84px_44px_1fr] items-center gap-3 py-1.5">
+  <span class="text-xs font-semibold tabular-nums text-heading">space-16</span>
+  <span class="text-xs tabular-nums text-muted-foreground">64px</span>
+  <div class="flex items-center gap-3"><span class="h-4 w-[64px] shrink-0 rounded-sm bg-brand"></span><span class="text-[11px]/4 text-muted-foreground">Website section padding on desktop</span></div>
+</div></div>
+    </div>
+    <div class="rounded-xl border border-border bg-card p-5 shadow-card"><p class="mb-2 text-xs font-medium text-heading">Layout values</p><div class="flex items-baseline justify-between border-t border-border py-1.5 first:border-t-0"><span class="text-xs text-heading">Expanded sidebar</span><span class="text-xs font-semibold tabular-nums text-heading">264px</span></div><div class="flex items-baseline justify-between border-t border-border py-1.5 first:border-t-0"><span class="text-xs text-heading">Collapsed icon rail</span><span class="text-xs font-semibold tabular-nums text-heading">76px</span></div><div class="flex items-baseline justify-between border-t border-border py-1.5 first:border-t-0"><span class="text-xs text-heading">Top bar</span><span class="text-xs font-semibold tabular-nums text-heading">64px</span></div><div class="flex items-baseline justify-between border-t border-border py-1.5 first:border-t-0"><span class="text-xs text-heading">Page content padding, desktop</span><span class="text-xs font-semibold tabular-nums text-heading">24px</span></div><div class="flex items-baseline justify-between border-t border-border py-1.5 first:border-t-0"><span class="text-xs text-heading">Page content padding, mobile</span><span class="text-xs font-semibold tabular-nums text-heading">16px</span></div><div class="flex items-baseline justify-between border-t border-border py-1.5 first:border-t-0"><span class="text-xs text-heading">Page grid columns</span><span class="text-xs font-semibold tabular-nums text-heading">12</span></div><div class="flex items-baseline justify-between border-t border-border py-1.5 first:border-t-0"><span class="text-xs text-heading">Page grid gutter</span><span class="text-xs font-semibold tabular-nums text-heading">24px</span></div><div class="flex items-baseline justify-between border-t border-border py-1.5 first:border-t-0"><span class="text-xs text-heading">Maximum width of a full-page form</span><span class="text-xs font-semibold tabular-nums text-heading">960px</span></div><p class="mt-2 text-[11px]/4 text-muted-foreground">Content padding drops to 16 px below <code>md</code>; the sidebar becomes a sheet.</p></div>
+  </div>
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card"><p class="mb-3 text-xs font-medium text-heading">App shell <span class="font-normal text-muted-foreground">· drawn at half scale</span></p><div class="relative h-[560px] overflow-hidden rounded-xl border border-border bg-background">
+  <div class="absolute inset-y-0 left-0 flex w-[132px] flex-col bg-sidebar p-2">
+    <div class="h-4 w-16 rounded-sm bg-sidebar-active"></div>
+    <div class="mt-4 space-y-1.5"><div class="h-4 rounded-sm bg-sidebar-active"></div><div class="h-4 rounded-sm bg-sidebar-accent/60"></div><div class="h-4 rounded-sm bg-sidebar-accent/60"></div><div class="h-4 rounded-sm bg-sidebar-accent/60"></div></div>
+    <span class="mt-auto text-center text-[11px]/4 font-semibold tabular-nums text-white">264 · rail 76</span>
+  </div>
+  <div class="absolute left-[132px] right-0 top-0 flex h-8 items-center justify-end border-b border-border bg-card px-3"><span class="text-[11px]/4 font-semibold tabular-nums text-heading">Top bar 64</span></div>
+  <div class="absolute bottom-0 left-[132px] right-0 top-8 p-3">
+    <div class="pointer-events-none absolute inset-3 grid grid-cols-12 gap-3"><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div><div class="h-full rounded-sm bg-brand/15"></div></div>
+    <div class="relative flex h-full flex-col gap-3">
+      <div class="h-5 w-40 rounded-sm bg-heading/80"></div>
+      <div class="grid grid-cols-12 gap-3"><div class="col-span-3 h-14 rounded-md border border-border bg-card shadow-card"></div><div class="col-span-3 h-14 rounded-md border border-border bg-card shadow-card"></div><div class="col-span-3 h-14 rounded-md border border-border bg-card shadow-card"></div><div class="col-span-3 h-14 rounded-md border border-border bg-card shadow-card"></div></div>
+      <div class="relative h-full max-w-[480px] rounded-md border border-border bg-card p-3 shadow-card"><span class="absolute right-3 top-2 text-[11px]/4 font-semibold tabular-nums text-heading">Form · max 960</span></div>
+    </div>
+    <span class="absolute bottom-1 left-3 text-[11px]/4 font-semibold tabular-nums text-link">Padding 24 · 12 columns · gutter 24</span>
+  </div>
+</div>
+    <ul class="mt-4 space-y-1.5 text-xs text-foreground">
+      <li><span class="font-semibold text-heading">Sidebar</span> 264 px, collapses to a 76 px icon rail.</li>
+      <li><span class="font-semibold text-heading">Top bar</span> 64 px, sticky, <code>bg-card</code> with a bottom <code>border</code>.</li>
+      <li><span class="font-semibold text-heading">Content</span> <code>p-6</code> on a 12-column grid, <code>gap-6</code>.</li>
+      <li><span class="font-semibold text-heading">Forms</span> full-page forms stop at <code>max-w-240</code> (960 px).</li>
+    </ul>
+  </div>
+</div>
+</main>
+<script>
+  (function () {
+    function draw() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+    document.querySelectorAll('[data-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = document.getElementById(b.getAttribute('data-toggle'));
+        var open = m.getAttribute('data-open') === 'true';
+        m.setAttribute('data-open', open ? 'false' : 'true');
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    });
+  })();
+</script>
+</body>
+</html>

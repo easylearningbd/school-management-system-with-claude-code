@@ -1,0 +1,1486 @@
+# Product Requirements Document: School Management System
+
+| | |
+|---|---|
+| **Document** | PRD v1.1 (v1.1: Phase 1 decisions in 2.1, 3, 5 and OQ-1/OQ-24) |
+| **Date** | 2026-12-13 |
+| **Status** | Draft for review. Open questions in Section 10.2 must be answered before the affected phases start. |
+| **Main reference** | `PROJECT_OVERVIEW.md` (screen-by-screen notes from all 78 design screenshots). Section numbers like "Overview 2.4.3" point there. |
+| **Stack** | Next.js (App Router, TypeScript), MySQL, Better Auth |
+| **Roles** | Admin, Teacher, Student |
+
+### How to read this document
+- **Screen IDs** (`P-xx` public, `A-xx` admin, `T-xx` teacher, `S-xx` student, `X-xx` system) are used throughout and listed in the Screen Inventory (Section 5).
+- **MUST / SHOULD / MAY** follow the usual meaning: MUST = required for the release, SHOULD = expected unless there is a good reason, MAY = optional.
+- **(no design)** = the screen or element is needed but no screenshot exists. Its requirements are limited to what other screens depend on.
+- **OQ-n** = an open question in Section 10.2. Any requirement tagged with an OQ is provisional until the question is answered.
+- **"As designed"** means the behaviour is taken directly from the screenshots, even where it may need a product decision.
+
+---
+
+## 1. Product overview
+
+### 1.1 Summary
+A web-based School Management System for a single school. It has:
+- a **public website** (home, about, online admission form),
+- a **staff login** (Admin and Teacher) and a **student login**, and
+- **three role-based dashboards** (Admin, Teacher, Student).
+
+It covers academic setup, class and exam routines, attendance, examinations and results, homework, students and staff, online admission, leave and fees. All academic data is organised by **academic session** (year).
+
+The designs come from a ready-made template, "NESTSCHOOL" v2.3.2. The website copy uses the name "Radar School" and printouts say "School Management System"; the final school name is OQ-33.
+
+### 1.2 Problem
+School administration, attendance, exam results, homework and fee tracking are often handled on paper or in disconnected spreadsheets. Teachers repeat the same entry work. Students and families have no single place to see routines, results, attendance and fees.
+
+### 1.3 Goals
+| # | Goal | How we will know |
+|---|---|---|
+| G1 | One system for school setup, students, staff, academics and fees | Every designed admin screen (Section 4.3) works end to end against MySQL |
+| G2 | Fast daily work for teachers | A teacher can take attendance for a class-section, or enter marks for a subject, in one screen with one submit |
+| G3 | Self-service for students | A student can see their subjects, routines, homework, marksheet, attendance and fees, and apply for leave, without asking the office |
+| G4 | Secure role separation | Every route and every server action checks the user's role; students can only ever see their own records |
+| G5 | Accurate results | Marks → grade → GPA → pass/fail follow the Marks Grade table and Exam Settings exactly (Section 7.6) |
+| G6 | Public face and admissions | Parents can read about the school and submit an online admission application, which appears in the admin list |
+
+### 1.4 Non-goals (for this release)
+Guardian login, online payment gateway, live classes, library, chat/forums, accounting, multi-language, and every other menu item without a design. See Section 10.1.
+
+### 1.5 Target users
+| User | Who they are | Main needs | Device |
+|---|---|---|---|
+| **Admin** ("Super Admin" in the design) | School office / principal / IT person | Set up the school year, classes, subjects, staff, students and fees; approve leave; review admissions; see school-wide stats | Desktop |
+| **Teacher** | Teaching staff (a staff record with role = Teacher) | Take attendance, enter marks, post homework, view and edit routines, run reports | Desktop, sometimes tablet |
+| **Student** | Enrolled student (account created by Admin) | View own subjects, routines, homework, marksheet, attendance, fees; request leave | Phone and desktop |
+| **Public visitor / parent** | Anyone, no login | Read about the school; submit online admission | Phone and desktop |
+
+---
+
+## 2. User roles and permissions
+
+### 2.1 Roles
+| Role | How the account is created | Logs in at | Lands on | Avatar |
+|---|---|---|---|---|
+| **Admin** | Seeded (`npm run db:seed`). Later also created as Staff with Role = Admin (A-48). | Staff login `/admin/login` (P-04) | `/admin/dashboard` | Initials (design: "SA") |
+| **Teacher** | Seeded for now. Later created by Admin as Staff with Role = Teacher (A-48). | Staff login `/admin/login` (P-04) | `/teacher/dashboard` | Initials (design: "T") |
+| **Student** | Registers at `/register` (P-06). Later also created by Admin in Student Create (A-32). | Student login `/login` (P-05) | `/dashboard` | Initials (design: "AB") |
+
+- **Students may register themselves** at `/register`. Registration always creates a student: the browser can never set or change a role. Admin and teacher accounts come only from the seed until Create Staff (A-48) is built.
+- A self-registered student has no Student record (class, roll, guardian) yet. How such accounts link to Student records is decided with the Student module.
+- Each user has **exactly one role**. A user's role is stored on the auth user record.
+- **Guardian** exists only as a **data record** linked to students (needed by Student Create, A-32). There is no guardian login in this release (OQ-7).
+- The design's "Super Admin" label is treated as the Admin role. Whether a separate Super Admin level is needed is OQ-38.
+
+### 2.2 Permissions matrix
+Legend:
+- **V** = view, **C** = create, **E** = edit, **D** = delete.
+- **own** = only records that belong to the logged-in student.
+- **—** = no access.
+- Teacher permissions are **as designed**. Whether teachers are limited to their assigned classes and subjects is OQ-2; the matrix will be updated once that is answered.
+
+| Area / entity | Admin | Teacher | Student | Screens |
+|---|---|---|---|---|
+| Dashboard stats & charts | V (all widgets) | V (subset, school-wide as designed; OQ-4) | V (own info, counts, events) | A-01, T-01, S-01 |
+| Academic session (current session) | V, switch (C/E/D: no design, OQ-26) | V (fixed) | — | Top bar |
+| Class, Section, Shift | V C E D | — | — | A-02–A-04 |
+| Class Setup (class ↔ sections) | V C E D | — | — | A-05, A-06 |
+| Subject | V C E D | — | V own (via Subject page) | A-07, A-08, S-02 |
+| Subject Assign (subject + teacher per class-section) | V C E D | — | V own (subject + teacher names) | A-09, A-10, S-02 |
+| Optional Subject Assign | V C E | — | — | A-11 |
+| Time Schedule, Class Room | V C E D | — | — | A-12, A-13 |
+| Class Routine | V C E D | V C E D (as designed; OQ-3) | V own class-section, print/PDF | A-14, A-15, T-04, T-05, S-03 |
+| Exam Routine | V C E D | V C E D (as designed; OQ-3) | V own class-section, print/PDF | A-16, A-17, T-06, T-07, S-05 |
+| Exam Type, Marks Grade, Exam Assign, Exam Settings | V C E D (Settings: V E) | — (exam type, grade names visible in dropdowns) | — | A-18–A-22, A-25 |
+| Marks Register (enter marks) | V C E D | V C E D | — | A-23, A-24, T-08, T-09 |
+| Marksheet | V (report, no admin design; OQ-20) | V (report) | V own | T-12, S-09 |
+| Merit List | V (no admin design; OQ-20) | V | — | T-13 |
+| Homework | V C E D | V C E D | V own class-section (submit: OQ-10) | A-26, A-27, T-10, T-11, S-06 |
+| Question Group, Question | V C E D | — (menu exists, no design; OQ-11) | — | A-28–A-30 |
+| Student (profile, enrollment, login) | V C E D, Export, Promote | V (read-only list), Export | V own info (dashboard) | A-31, A-32, A-34, T-02, S-01 |
+| Student Category | V C E D | — | — | A-33 |
+| Guardian | V C E D (screen: no design; OQ-7) | — (menu exists, no design) | V own guardian name + phone | A-32, S-01 |
+| Online Admission application | V E D (approve: OQ-8) | — | — | A-35 (public C via P-03) |
+| Admission Fees | V C E D | — | — | A-36 |
+| Daily Attendance | V C E | V C E | V own | A-37, T-03, S-10 |
+| Subject Attendance | V C E | — (menu exists, no teacher design) | — | A-38 |
+| Attendance Report | V | V | V own | A-39, T-15, S-10 |
+| Leave Type | V C E D | — | — (used in own leave form) | A-40 |
+| Leave Request | V C E D, approve/reject | — (no Leave menu; OQ-6) | V C own; E D own while Pending | A-41, A-42, S-07, S-08 |
+| Fees Group, Fees Type, Fees Master | V C E D | — | — | A-43–A-46 |
+| Fees Assign / Collect / Discount | (no design; OQ-12) | — | — | — |
+| Student fees (my fees) | V (via Due Fees / collection; OQ-12) | V Due Fees report | V own | T-14, S-04 |
+| Staff (incl. teacher accounts) | V C E D | — | — | A-47, A-48 |
+| Department, Designation | V C E D | — | — | A-49, A-50 |
+| Events (calendar, upcoming) | V (management: no design; OQ-29) | V | V | A-01, T-01, S-01 |
+| Own profile & password | V E | V E | V E | A-51, A-52, T-16, S-11 |
+
+### 2.3 Authorization rules (apply to every role)
+1. Permissions are enforced **on the server** in every page, server action and route handler. Hiding a menu item or button is never the only protection.
+2. A **student's identity comes from the session**, never from the URL, query string or form. No student request can read or change another student's data.
+3. A **teacher** uses the teacher screens only. Teacher pages call the same server logic as admin pages with the teacher's permission set applied.
+4. Records with status **Inactive** stay visible in admin lists but are hidden from dropdowns on create/edit forms.
+5. A user whose staff or student record is **Inactive** cannot log in, and their open sessions are ended when the status changes.
+
+---
+
+## 3. Authentication (Better Auth)
+
+### 3.1 Identity model
+- One Better Auth **user** per person, with a **role** field (`admin`, `teacher`, `student`).
+- The password hash is kept by Better Auth (credential account). Sessions are stored in MySQL.
+- Admin and Teacher users link 1:1 to a **Staff** record. Student users link 1:1 to a **Student** record.
+- Login identifiers:
+  - **Staff:** email only for now, although the field keeps the design's label "Email or username". Mobile-number login comes with the Staff module.
+  - **Student:** email (OQ-24).
+- Email is unique across all users, ignoring case. Staff mobile numbers are unique among staff.
+- Email verification is off until an email provider exists (OQ-25).
+
+### 3.2 Login
+The HTML designs in `docs/design/screens/` are the source of truth for these pages.
+
+**Staff login: `/admin/login` (P-04, `staff-sign-in.html`)**
+
+| Element | Requirement |
+|---|---|
+| Title | "Staff sign in", subtitle "For admins and teachers. Use your school email or username." |
+| Email or username * | Required, must be a valid email (3.1) |
+| Password * | Required, with show/hide toggle |
+| Remember me on this device | Checked → 7-day session, renewed while in use. Unchecked → session ends when the browser closes, with a 1-day server-side maximum. |
+| Forgot password? | Shown disabled until X-01 is built |
+| Sign in button | Shows a spinner and is disabled while submitting |
+| "Student? Sign in here" | Link to `/login` |
+
+- Only users with role **admin** or **teacher** can sign in here, checked on the server.
+- Wrong password, unknown email and wrong portal all get one generic message: "Invalid email or password" ("Check both and try again."). A refused sign-in leaves no session and no cookie. The message never reveals whether the account exists.
+
+**Student login: `/login` (P-05, `student-sign-in.html`)**
+- Title "Student sign in". Fields **Email *** and **Password *** (show/hide), Remember me, Sign in button, the same messages as P-04.
+- Links: "New student? Create an account" (`/register`) and "Are you a teacher? Staff login" (`/admin/login`).
+- No self-service password reset (OQ-24): the page says "Forgot your password? Ask your class teacher or the school office to reset it."
+- Only role **student** can sign in here.
+
+**Student register: `/register` (P-06, built from `student-sign-in.html`)**
+- Fields: **Full name *** (2–100 characters), **Email *** (valid; if taken: "An account with this email already exists"), **Password *** (3.5 policy, at most 128 characters), **Confirm password *** (must match).
+- **Create account** signs the student in and opens `/dashboard`. Link: "Already registered? Sign in" (`/login`).
+- The same Zod schemas validate the forms in the browser and every request on the server. Errors show under each field.
+
+**Rate limiting:** Better Auth's built-in limit, on in every environment: at most 3 sign-in or register requests per IP per 10 seconds. Then the user sees "Too many attempts. Please try again later." The counters live in server memory. A per-account limit (5 failed attempts per identifier per 15 minutes) is not built yet.
+
+### 3.3 Redirects
+| Situation | Result |
+|---|---|
+| Successful login or register, no return URL | Admin → `/admin/dashboard`, Teacher → `/teacher/dashboard`, Student → `/dashboard` |
+| Successful login with a `callbackUrl` | Go there only if it is a same-site path under the user's own area (for example `/teacher/...` for a teacher, `/dashboard/...` for a student); otherwise go to the dashboard |
+| Logged-in user opens `/login`, `/admin/login` or `/register` | Redirect to their own dashboard |
+| Not logged in, opens `/admin/*` or `/teacher/*` (except `/admin/login`) | Redirect to `/admin/login?callbackUrl=<path>` |
+| Not logged in, opens the student area `/dashboard/*` | Redirect to `/login?callbackUrl=<path>` |
+| Logged in, opens another role's area (for example a student opens `/admin/...`) | Redirect to **their own dashboard** |
+| `/`, `/admin`, `/teacher` | `/` → `/login` until the public website (P-01) is built; `/admin` → `/admin/dashboard`; `/teacher` → `/teacher/dashboard` |
+| Session expired during use | Next request redirects to the right login page with `callbackUrl`. Unsaved form input is lost. (The message "Your session expired, please log in again." is not built yet.) |
+| Unknown route | 404 page (X-04; the Next.js default until X-04 is built) |
+
+### 3.4 Logout
+- Available from the **account menu** (the avatar in the top bar) on every dashboard page. Its items are Profile, Change password (both shown disabled until A-51/A-52 are built) and **Sign out**.
+- Sign out ends the session on the server, clears the cookie, and redirects to `/admin/login` (Admin, Teacher) or `/login` (Student).
+- After logout, the browser Back button must not show protected data. Protected pages are never cached.
+
+### 3.5 Password reset and change
+**Forgot password (staff): `/forgot-password` (X-01, no design) → `/reset-password` (X-02, no design)**
+1. The user enters their **email**.
+2. The page always shows the same message: "If an account exists for this email, a reset link has been sent."
+3. If the email belongs to an active admin or teacher, the system emails a **single-use link valid for 60 minutes**.
+4. `/reset-password?token=…` asks for **New Password *** and **Confirm Password ***. On success, **all of that user's sessions are ended** and the user is sent to `/login` with a success message.
+5. Expired or used tokens show "This link is invalid or has expired" and a link back to `/forgot-password`.
+6. Needs an email provider (SMTP). Which provider is OQ-25.
+
+**Students**
+- No self-service reset (OQ-24). **An admin resets a student's password** from the student edit form (Account Information section): back to the default or to a custom password.
+- Until the Student module exists there is no way to reset a forgotten student password.
+
+**Change password while logged in** (A-52 "Update Password" tab; the same screen for every role, T-16, S-11)
+- Fields: **Current Password ***, **New Password ***, **Confirm Password ***, each with show/hide. **Update** button.
+- The current password must be correct, and New and Confirm must match.
+- On success, all **other** sessions of the user are ended.
+
+**Password policy:** at least 8 characters (at most 128), with at least one letter and one number. Self-registered students choose their own password under this policy. The student default password "123456" from the A-32 design does not meet it. Whether to keep it and force a change at first login, or replace it with a generated password, is still open (OQ-24).
+
+**Initial staff password:** Create Staff (A-48) has no password section (OQ-23). Until that is answered, A-48 gets the same **Account Information** block as Student Create: Default Password or Custom Password.
+
+### 3.6 Route protection
+- **Area layouts:** the admin (`/admin`), teacher (`/teacher`) and student (`/dashboard`) areas each have a protected layout that loads the session on the server and checks the role with `requireRole()`. Every page calls it again. A missing session redirects to the login page (3.3). A wrong role redirects to the user's own dashboard.
+- **Proxy (`src/proxy.ts`):** a fast check that the session cookie exists, for `/admin/*`, `/teacher/*` and `/dashboard/*`. This is a convenience only; the layout, page and action checks are the real protection.
+- **Server actions and route handlers:** every one checks the session and the role again, and loads the record scope (for example "this student only") before reading or writing data.
+- **Public routes:** `/` (redirects to `/login` for now), `/login`, `/register`, `/admin/login`, and `/api/auth/*` (Better Auth). Later also `/about`, `/online-admission`, `/forgot-password` and `/reset-password`.
+- **Session cookie:** HTTP-only, SameSite=Lax, Secure when the site runs on HTTPS. Session lifetime is 7 days, renewed while in use. Without Remember me the cookie ends when the browser closes, and the session after 1 day.
+
+---
+
+## 4. Modules and features
+
+Every designed screen is described below with its screen ID, its source screenshot and its route. The routes are also in the inventory (Section 5).
+
+### 4.1 Dashboard shell (shared by Admin, Teacher and Student)
+_Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, `Teacher Dashboard/Teacher Dashboard.png`, `Student Dashboard/Student Dashboard.png` (Overview 5.1)_
+
+**Top bar**
+
+| Element | Admin | Teacher | Student |
+|---|---|---|---|
+| "Website" button (opens the public home page in a new tab) | ✅ | ✅ | ✅ |
+| Session selector | "2026" dropdown: switches the **working session** for all session-based screens | Shows the current session, **read-only** | Not shown |
+| Language selector ("English") | Shown; English only until OQ-32 is answered | same | same |
+| Theme toggle (light/dark) | ✅ (dark mode is in the last phase; OQ-32) | ✅ | ✅ |
+| Fullscreen toggle | ✅ | ✅ | ✅ |
+| Notifications bell, messages icon | Hidden until OQ-31 is answered (no design behind them) | same | same |
+| Extra arrow-into-circle icon | — | — | Not built until its meaning is confirmed (OQ-31) |
+| Avatar (initials) → menu: My Profile, Logout | ✅ | ✅ | ✅ |
+
+**Sidebar**
+- NESTSCHOOL logo and a hamburger button that collapses the sidebar.
+- **"Search Page" box (⌘K / Ctrl+K):** filters and jumps to the menu pages that the current role can open.
+- **Menu items in this release.** Only designed modules are shown; items for undesigned modules are hidden (Section 10.1).
+  - **Admin:**
+    - Dashboard
+    - **Academics:**
+      - Academic ▸ (Class, Section, Shift, Class Setup, Subject, Subject Assign, Optional Subject, Time Schedule, Class Room)
+      - Routines ▸ (Class Routine, Exam Routine)
+      - Examination ▸ (Type, Marks Grade, Exam Assign, Marks Register, Settings)
+      - Homeworks ▸ (Homeworks, Question Group, Question List)
+    - **Students:**
+      - Student Info ▸ (Students, Guardian [OQ-7], Student Category, Promote Students)
+      - Online Admission ▸ (Online Admission, Admission Fees)
+      - Attendance ▸ (Daily Attendance, Subject Attendance, Daily Attendance Report)
+      - Leave ▸ (Type, Request Log)
+    - **Finance:** Fees ▸ (Group, Type, Master)
+    - **Staff:** Staff Manage ▸ (Staff, Department, Designation)
+  - **Teacher:**
+    - Dashboard
+    - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks)
+    - **Students:** Student Info ▸ (Students), Attendance ▸ (Daily Attendance)
+    - **Reports:** Report ▸ (Marksheet, Merit List, Due Fees, Attendance)
+    - The designed teacher sidebar also has Website Setup and Gallery; they are hidden (OQ-5).
+  - **Student** (flat list): Dashboard, Subject, Class Routine, Fees, Exam Routine, Homeworks, Leave, Marksheet, Attendance.
+- The active item is highlighted and its group stays open.
+
+**Page header and footer**
+- Page title and breadcrumb (`Home > Page`, `Home > Page > Add New` on add pages, `Home > Page > Edit` on edit pages).
+- Footer: "© {current year} School. All rights reserved." and the app version. The "All Systems Operational" pill MAY be left out because nothing feeds it.
+
+**Common behaviour (all list and form screens)**
+
+*Lists*
+- **Pagination:** "Show 10 Per Page" (options 10 / 25 / 50 / 100) with page buttons. Pagination, filtering and search all run **on the server**.
+- **Filters** sit in the table card header. **Section dropdowns depend on Class**: they list only the sections linked to that class in Class Setup.
+- **Keyword search** ("Enter Keyword") is debounced and searches the main text columns of that table.
+- **Empty state:** icon + "No Data Available" + "Please Add New Entity Regarding This Table".
+- **Status** shows as a pill (green dot "Active", grey "Inactive").
+
+*Row actions and forms*
+- **Edit** (pencil) opens the edit page or loads the record into the left-hand form on two-panel pages. Edit pages reuse the add form, prefilled (no design for edit; OQ-28).
+- **Delete** (trash) asks for confirmation ("Delete this {item}? This cannot be undone."). Delete is **blocked with a clear message** when other records use the item (for example a class that has students).
+- **Forms:** required fields have a red `*`. Errors show under each field and are checked again on the server. Submit shows a loading state and prevents double submission.
+- **Toasts:** "{Item} created / updated / deleted" on success; a readable error message on failure.
+- **Two-panel setup pages:** "Add X" form on the left, list on the right. After saving, the form clears and the list refreshes.
+
+---
+
+### 4.2 Public website
+_Source: `Frontend/homepage.png`, `Frontend/aboutus page.png`, `Frontend/onlineadmission.png` (Overview 1.0–1.5)_
+
+**Public layout** (all public pages)
+- **Top bar (dark purple):** phone, email, theme toggle, language dropdown, social icons, **Login** link (→ `/login`).
+- **Main nav:**
+  - Logo, links **Home, About**, and the pink **Online Admission** button.
+  - The **News, Events, Notices and Contact Us** links have no designed pages. They stay hidden until OQ-30 is answered.
+- **Inner-page banner:** purple photo banner with the page title and a breadcrumb.
+- **Footer:**
+  - logo and description
+  - Menus (Home, About, News, Events)
+  - Pages (Privacy Policy, Support Policy, Terms & Conditions, Our Missions)
+  - newsletter subscribe box
+  - social icons, copyright, back-to-top button
+  - Links to undesigned pages, and the newsletter box, depend on OQ-30.
+- **Brand colours:** dark purple and pink/coral; serif headings.
+
+**P-01 Home: `/`** (`Frontend/homepage.png`)
+1. Hero slider (3 slides): heading, text, **Contact Us** and **Read More** buttons.
+2. Stats bar: 20+ Curriculum, 1200+ Students, 85+ Expert Teachers, 1500+ Users. Static or live counts: OQ-30.
+3. "Statement Of Radar School": Mission and Vision text, **Learn More**, image.
+4. "Study at Radar School": intro + 3 feature cards (Qualified Teachers, Modern Facilities, Holistic Development).
+5. "Explore Radar School": image, quote, **tabs** Campus Life / Academic / Athletics / School.
+6. "Excellence In Teaching And Learning": 4 highlight cards.
+7. "What's Coming Up?": **upcoming events** (date badge, time range, title) read from the **Events** table. This is the same data as the dashboards.
+8. "Latest From Our Blog": 2×2 news cards (image, title, excerpt, Read More, date).
+9. "Our Gallery": filter buttons All / Admission / Annual Program / Awards / Curriculum + image grid.
+- **Content source in this release:** text, slides, news and gallery items come from **seed data in the database**, because the admin content screens (Website Setup, Gallery) have no design (OQ-30). Events come from the Events table (OQ-29).
+
+**P-02 About: `/about`** (`Frontend/aboutus page.png`)
+- Banner "About US".
+- Statement card (Mission; the design shows vision text by mistake, to be fixed).
+- "Study at Radar School" + 3 cards.
+- About items: Special Campus Tour, Graduation, Powerful Alumni (icon, title, text, image, alternating sides).
+- "Our Featured Teachers" appears only as loading skeletons in the design, so the card is unknown. **This section is hidden until OQ-30 is answered.**
+
+**P-03 Online Admission: `/online-admission`** (`Frontend/onlineadmission.png`)
+- Heading "Please Fill Out The Form For Admission Guidance And Information." Two-column form and a full-width **SUBMIT** button.
+
+| Field | Type | Required | Rule |
+|---|---|---|---|
+| First Name | text | ✅ | 1–50 chars |
+| Last Name | text | ✅ | 1–50 chars |
+| Email Address | email | ✅ | valid email |
+| Date Of Birth | date | ✅ | in the past |
+| Student Image | image (100×100 px suggested) | | jpg/png/webp, ≤ 2 MB |
+| Academic Year Session | select (active sessions) | ✅ | |
+| Class | select | ✅ | |
+| Section | select (depends on Class) | ✅ | |
+| Shift | select | | |
+| Gender | select | ✅ | |
+| Religion | select | ✅ | |
+| Attend School Previously | checkbox "Yes" | | |
+| Place Of Birth, Student Nationality, Student Spoken Language At Home, Residence Address | text | | |
+| Document Name + Document | text + file | | file: pdf/jpg/png, ≤ 5 MB; name required if a file is given |
+| Guardian Name | text | ✅ | |
+| Guardian Phone | text | ✅ | valid phone |
+| Guardian Image, Guardian Profession | file, text | | |
+| Father Name / Phone / Nationality / Profession / Image | text, file | | |
+| Mother Name / Phone / Profession / **Image** | text, file | | The design repeats "Guardian Image" here and its Mother Phone placeholder says "Guardian Phone"; both are fixed to the Mother fields |
+
+- On submit, the system creates an **Online Admission application** with an application number in the format `ADM-{YYYY}-{NNNN}` and shows a success message with that number. The form then clears.
+- **Spam protection:** a hidden honeypot field, and a limit of 5 submissions per IP per hour.
+- What happens next (approve, reject, convert to student, track status, pay fee) is **not designed** (OQ-8).
+
+**P-04 Staff Login: `/admin/login`**, **P-05 Student Login: `/login`** and **P-06 Student Register: `/register`**: see Section 3.2.
+
+---
+
+### 4.3 Admin dashboard (`/admin/...`)
+
+#### A-01 Dashboard: `/admin/dashboard`
+_Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are for the **working session** unless stated.
+
+| Widget | Definition |
+|---|---|
+| **Students** "Enrolled This Session" | Count of active student enrollments in the working session |
+| **Teachers** "Teaching Staff" | Count of active staff with role Teacher |
+| **Other Staff** "Non Teaching Staff" | Count of active staff with any other role |
+| **Parents Guardians** "Guardians Registered" | Count of guardians |
+| **Sessions** "Active Sessions" | Count of sessions with status Active |
+| **Total Attendance Report** (line, Jan–Dec) | Per month: count of Present vs Absent daily-attendance records |
+| **Fee Collection** (donut) | Paid total vs Due total for the session (needs fee collection, OQ-12; shows $0 / $0 until then) |
+| **Income and Expense** (bar, days 01–31) | Needs the Accounts module, which is out of scope. Shows the empty state (OQ-40). |
+| **Today's Attendance** (bar, by class) | Today's Present vs Absent per class |
+| **Enrollment** (line, Jan–Dec) | New students per month by admission date |
+| **Upcoming Events** | Next events from today: date header, title, date, time |
+| **Fees By Type** "Category Wise Collection" | Collected amount grouped by fees group. Exact definition is OQ-40; shows the empty state until fee collection exists. |
+| **Academic Calendar** "Events And Examination Dates" | Month / Week / Day / List views, prev/next, Today. Shows **events** and **exam routine dates**. |
+
+#### Academic ▸
+
+**A-02 Class: `/admin/academic/classes`** (`Admin Dashboard/Class.png`)
+- Two-panel page.
+- **Add Class:** Name *, Status * (Active/Inactive), Submit.
+- **Table:** select checkbox, Sr No, Name, Status, Action (Edit, Delete). The bulk action for the checkboxes is OQ-28.
+
+**A-03 Section: `/admin/academic/sections`** (`Admin Dashboard/Section.png`)
+- Same as A-02. **Add Section:** Name *, Status *.
+
+**A-04 Shift: `/admin/academic/shifts`** (`Admin Dashboard/Shift.png`)
+- Same as A-02, without checkboxes. **Add Shift:** Name *, Status *. Example data: 1st, 2nd, 3rd.
+
+**A-05 Class Setup list: `/admin/academic/class-setup`** (`Admin Dashboard/Class Setup.png`)
+- **+ Add** button.
+- **Table:** Sr No, Class, Sections (comma list), Status, Action.
+
+**A-06 Class Setup add: `/admin/academic/class-setup/new`** (`Admin Dashboard/Class Setup Add.png`)
+- Fields: Class * (select), **Sections *** (multi-select), Status *. Cancel / Submit.
+- In the design the Sections field is hidden behind an open dropdown (OQ-17).
+- This link between class and sections drives **every Section dropdown in the system**.
+
+**A-07 Subject list: `/admin/academic/subjects`** (`Admin Dashboard/Subject.png`)
+- **+ Add** button.
+- **Table:** Sr No, Name, Code, Type, Status, Action. Paginated.
+
+**A-08 Create Subject: `/admin/academic/subjects/new`** (`Admin Dashboard/Subject Add.png`)
+- Fields: Name *, Code *, Category * (**Mandatory / Optional**), Type * (**Theory / Practical**), Status *. Cancel / Submit.
+
+**A-09 Subject Assign list: `/admin/academic/subject-assign`** (`Admin Dashboard/Subject Assign.png`)
+- **+ Add** button.
+- **Table:** Sr No, Class (Section), Subject / Teacher (list of pairs), Status, Action.
+
+**A-10 Subject Assign add: `/admin/academic/subject-assign/new`** (`Admin Dashboard/Subject Assign Add.png`)
+- Fields: Class *, Section *, Status *.
+- "Add Subject And Teacher" block with a **+** button. Each row: Subject * and Teacher * (active staff with role Teacher), plus a trash button. At least one row is required.
+- This is the **source of truth for which teacher teaches which subject to which class-section**. Student Subject (S-02), routines and the teacher scope (OQ-2) all use it.
+
+**A-11 Optional Subject Assign: `/admin/academic/optional-subjects`** (`Admin Dashboard/Optional Subject Assign.png`)
+- Filters: Class, Section, keyword.
+- **Table:** Sr No, Admission No, Name, Gender, **Optional Subject** (dropdown per student).
+- The dropdown lists subjects with Category = Optional that are assigned to that class-section.
+- Each student can have **one** optional subject per session.
+- How changes are saved (a Save button or saving on each change) is not shown (OQ-28).
+
+**A-12 Time Schedule: `/admin/academic/time-schedules`** (`Admin Dashboard/Time Schedule.png`)
+- Two-panel page.
+- **Add Time Schedule:** Type * (**Class / Exam**), Status *, Start Time *, End Time *.
+- **Table:** Sr No, Type (pill), Start Time, End Time, Status, Action.
+- Slots of type Class are used by Class Routine; slots of type Exam are used by Exam Routine.
+
+**A-13 Class Room: `/admin/academic/class-rooms`** (`Admin Dashboard/Class Room.png`)
+- Two-panel page.
+- **Add Class Room:** Room No *, Capacity * (number), Status *.
+- **Table:** Sr No, Room No, Capacity, Status, Action.
+
+#### Routines ▸
+
+**A-14 Class Routine (timetable): `/admin/routines/class-routine`** (no admin design)
+- Uses the teacher timetable view T-04 with full admin rights (OQ-19).
+
+**A-15 Class Routine add: `/admin/routines/class-routine/new`** (`Admin Dashboard/Class Routine.png`)
+- Fields: Class *, Section *, Shift (optional), Day * (Saturday … Friday).
+- "Add Subject Teacher Time Room" block with **+**. Each row: Subject *, Teacher *, Time * (slot of type Class), Room * (Class Room).
+- The row inputs are not visible in the design (OQ-18). Cancel / Submit.
+
+**A-16 Exam Routine list: `/admin/routines/exam-routine`** (no admin design)
+- Uses the teacher list T-06 (OQ-19).
+
+**A-17 Exam Routine add: `/admin/routines/exam-routine/new`** (`Admin Dashboard/Exam Routine.png`)
+- Fields: Class *, Section *, Type * (Exam Type), Date *.
+- "Add Subject Time Room" block with **+**. Each row: Subject *, Time * (slot of type Exam), Room *. Cancel / Submit.
+
+#### Examination ▸
+
+**A-18 Exam Type: `/admin/examination/exam-types`** (`Admin Dashboard/Exam Type.png`)
+- Two-panel page. **Add Exam Type:** Name *, Status *. The sidebar label is "Type".
+- Seed data: First Term Exam, Mid Term Exam, Final Exam.
+
+**A-19 Marks Grade list: `/admin/examination/marks-grades`** (`Admin Dashboard/Marks Grade.png`)
+- **+ Add Marks Grade** button, keyword search.
+- **Table:** Sr No, Name, Point, Percent From, Percent Upto, Remarks, Status, Action.
+- Seed data (the design's scale):
+
+  | Grade | Point | % from–upto |
+  |---|---|---|
+  | A+ | 5.00 | 80–100 |
+  | A | 4.50 | 70–79 |
+  | A- | 4.00 | 60–69 |
+  | B | 3.00 | 50–59 |
+  | C | 2.00 | 40–49 |
+  | D | 1.00 | 33–39 |
+  | F | 0.00 | 0–32 |
+
+**A-20 Marks Grade add: `/admin/examination/marks-grades/new`** (`Admin Dashboard/Marks Grade Add.png`)
+- Fields: Name *, Point *, Percent From *, Percent Upto *, Remarks, Status *. Cancel / Submit.
+
+**A-21 Exam Assign list: `/admin/examination/exam-assign`** (`Admin Dashboard/Exam Assign.png`)
+- **+ Add Exam Assign** button.
+- Filters: Class, Section, Exam Type, Subject, keyword.
+- **Table:** Sr No, Exam Title, Class (Section), Subjects, Total Mark, Mark Distribution (for example "Written 100"), Action.
+
+**A-22 Exam Assign add: `/admin/examination/exam-assign/new`** (`Admin Dashboard/Exam Assign Add.png`)
+- Fields: Exam Type * (multi-select chips), Class *, Section *, Subjects * (multi-select).
+- **Mark distribution:** for each subject, one or more parts (name + mark). Total Mark = sum of the parts.
+- The design does not show the section control or the distribution inputs (OQ-15). Cancel / Submit.
+- Saving creates one exam-assign record per **exam type × section × subject**.
+
+**A-23 Marks Register list: `/admin/examination/marks-register`** (`Admin Dashboard/Marks Register.png`)
+- **+ Add Marks Register** button.
+- Filters: Class, Section, Exam Type, Subject, keyword.
+- **Table:** Sr No, Exam Type, Class (Section), Subject, Action (Edit, Delete).
+
+**A-24 Marks Register add: `/admin/examination/marks-register/new`** (`Admin Dashboard/Marks Register Add.png`)
+- Fields: Class *, Section *, Exam Type *, Subject *.
+- After all four are chosen, a grid loads with one row per student enrolled in that class-section in the session.
+- **Grid columns:** **Student - (Admission No)**, **Total Mark** (from Exam Assign), **Mark Distribution** (one number input per part, limited to that part's maximum), **Absent** (checkbox; when ticked, the mark inputs are cleared and disabled). Cancel / Submit.
+- If there is no Exam Assign for that combination, the grid shows: "No exam assigned for this class, section, exam type and subject."
+- Only one marks register can exist per class-section + exam type + subject. Editing reopens the same grid.
+
+**A-25 Examination Settings: `/admin/examination/settings`** (`Admin Dashboard/Examination Settings.png`)
+- Field: **Average Pass Marks Percentage *** (default 33). **Update** button.
+
+#### Homeworks ▸
+
+**A-26 Homework list: `/admin/homework`** (`Admin Dashboard/Homework.png`)
+- **+ Add Homework** button.
+- Filters: Class, Section, Subject, keyword.
+- **Table:** Sr No, Type, Class (Section), Subject, Date, Submission Date, Marks, Document (download link), Action.
+
+**A-27 Homework add: `/admin/homework/new`** (`Admin Dashboard/Homework add.png`)
+- Section title: "Select Class, Subject, And Homework Details".
+- Fields:
+  - Class *, Section *, Subject *
+  - Homework Type * (options unknown, OQ-10)
+  - Marks (number, default 0), Status *
+  - Date * and Submission Date
+  - Description (textarea)
+  - Document (drag & drop; pdf/doc/docx/jpg/png, ≤ 10 MB)
+- Cancel / Submit.
+
+**A-28 Question Group: `/admin/homework/question-groups`** (`Admin Dashboard/Question Group.png`)
+- Two-panel page. **Add Question Group:** Name *, Status *.
+- Example data: Class test, Quiz test, General test, Online test, MCQ test.
+
+**A-29 Question List: `/admin/homework/questions`** (`Admin Dashboard/Question List.png`)
+- **+ Add Question** button, keyword search.
+- **Table:** Sr No, Question Group, Question Type, Question, Mark, Status, Action.
+
+**A-30 Question Create: `/admin/homework/questions/new`** (`Admin Dashboard/Question Create.png`)
+- **Question card:** Question Type * (**Single Choice, Multiple Choice, True / False, Descriptive**), Question Group *, Status *, Mark *, Question *.
+- **Answer card:** Total Option * (2–6) → Option 1 … Option n *, and Answer * (which option is correct). Cancel / Submit.
+- Only Single Choice is shown in the design. The answer inputs for Multiple Choice, True/False and Descriptive, and how questions are used, are OQ-11.
+
+#### Students ▸ Student Info
+
+**A-31 Student List: `/admin/students`** (`Admin Dashboard/Student List.png`)
+- Buttons: **Export**, **Bulk Update** (OQ-28), **+ Add Student**.
+- Filters: Class, Section, Department, keyword (name, admission no, mobile).
+- **Table:** select checkbox, Sr No, Name (avatar + name + admission no), Roll No, Department, Class (Section), Guardian, Gender, Mobile, Status, Action (Edit, Delete).
+- Export downloads the **current filtered list**. The file format is OQ-28.
+
+**A-32 Student Create: `/admin/students/new`** (`Admin Dashboard/Student Create.png`); edit at `/admin/students/[id]/edit`
+- **+ Import** button: bulk import, no design (OQ-28).
+- **Basic Information:** Admission No *, Roll No *, First Name *, Last Name *, Arabic Name (OQ-32), Date Of Birth *, Gender, Religion, Blood (group), Category (Student Category), Status *, Image (100×100 px).
+- **Academic Information:**
+  - Department *, Class *, Section *, Shift, Admission Date *
+  - **Attend School Previously** (checkbox) → shows Previous School Information (textarea) and Previous School Documents (file).
+- **Guardian:** Select Guardian * (existing guardian; guardians are managed under Student Info ▸ Guardian, OQ-7).
+- **Contact Information:** Mobile, Email, Residence Address, Emergency Contact.
+- **Other Information:**
+  - Place Of Birth, Student Nationality, CPR Number (OQ-32), Student Spoken Language At Home
+  - ID Certificate, Health Status
+  - Rank In Family (default 1), Number Of Brothers/Sisters (default 0)
+- **Account Information:** Username *; Password: **Default Password** or **Custom Password** (password field shown when Custom is selected; see 3.5 and OQ-24).
+- **Upload Documents:** **+ Add** rows of Name * + Document (file) + delete.
+- Cancel / Submit.
+- **Saving** creates in one transaction: the student, the auth user (role = student), and the enrollment for the working session (class, section, shift, roll no).
+
+**A-33 Student Category ("Category List"): `/admin/students/categories`** (`Admin Dashboard/Student Category.png`)
+- Two-panel page. **Add Student Category:** Name *, Status *.
+
+**A-34 Promote Students ("Promote List"): `/admin/students/promote`** (`Admin Dashboard/Promote Students.png`)
+- Current: Class *, Section *.
+- **Promote Students In Next Session:** Promote Session *, Promote Class *, Promote Section *. **Search** button.
+- Search loads the students of the current class-section, each with a checkbox (all ticked by default). **Promote** creates their enrollment in the target session, class and section.
+- The result list is not designed. Roll numbers and pass/fail rules for promotion are OQ-37.
+
+**Guardian: `/admin/guardians`** (no design; OQ-7)
+- Needed because A-32 requires an existing guardian.
+- The fields known from other screens: Guardian Name, Phone, Image, Profession; Father and Mother Name / Phone / Profession / Image; Father Nationality.
+
+#### Online Admission ▸
+
+**A-35 Online Admission list: `/admin/online-admission`** (`Admin Dashboard/Online Admission.png`)
+- Filters: Class, Section, keyword.
+- **Table:** Sr No, Student Name (photo + name + application no), Class (Section), Date Of Birth, Mobile, Guardian Name, Guardian Mobile, Action (Edit, Delete).
+- Edit opens the application fields from P-03 (no design).
+- Approve, reject and convert to student: OQ-8.
+
+**A-36 Admission Fees: `/admin/online-admission/fees`** (`Admin Dashboard/Admission Fees.png`)
+- Two-panel page. Card titles are fixed to "Add Admission Fee" and "Admission Fees".
+- Form: Fees Group * (only groups flagged Online Admission Fees), Class *, Section *, Description.
+- **Table:** Sr No, Name, Class, Section, Amount ($), Action.
+- Where Amount comes from is OQ-9.
+
+#### Attendance ▸
+
+**A-37 Daily Attendance: `/admin/attendance/daily`** (`Admin Dashboard/Daily Attendance.png`)
+- **Attendance Statistics** cards for the selected class-section and date: Total Students, Present Today, Absent Today, Late Today, Half Day Today.
+- **Filtering:** Class *, Section *, Department (optional), Date * (default today) → **Search**.
+- After Search, an **entry grid** shows one row per enrolled student: Roll, Name, Admission No, and status choices **Present / Absent / Late / Half Day / Leave**. Rows default to the saved status, or to Present if none is saved yet. Submit.
+- The grid itself is not designed (OQ-21).
+
+**A-38 Subject Attendance: `/admin/attendance/subject`** (`Admin Dashboard/Subject Attendance.png`)
+- Same as A-37, with an extra **Leave Today** card.
+- Filtering: Date *, Class *, Section *, Subject * → Search → entry grid per student for that subject on that date.
+- How subject attendance relates to daily attendance is OQ-39.
+
+**A-39 Daily Attendance Report: `/admin/attendance/report`** (`Admin Dashboard/Daily Attendance Report.png`)
+- Filtering: View * (**Details View / Short View**), Class *, Section *, Month (YYYY-MM), Date, Roll Number → Search.
+- The result layout is not designed (OQ-20). Proposed meaning:
+  - **Short View:** per-student totals (P / A / L / HD / Leave) for the month.
+  - **Details View:** a day-by-day grid.
+
+#### Leave ▸
+
+**A-40 Leave Type: `/admin/leave/types`** (`Admin Dashboard/Leave Type.png`)
+- Two-panel page.
+- **Add Leave Type:** Name *, Status *, Description, **Role *** (Student / Teacher). Role is added because the table shows it but the designed form lacks it (OQ-22).
+- **Table:** Sr No, Name, Short Desc, Role, Status, Action.
+
+**A-41 Leave Request list ("Request Log"): `/admin/leave/requests`** (`Admin Dashboard/Leave Request.png`)
+- **+ Add Leave Request** button.
+- **Table:**
+  - Sl No, Student / requester name
+  - Date (range + "(n Days)"), Leave Type
+  - Status pill (**PENDING / APPROVED / REJECTED**)
+  - Requested By, Approved By
+  - Attachment (link or "No Attachment")
+  - Action: Edit, Delete, and **Approve / Reject** (pending requests only)
+
+**A-42 Leave Request add: `/admin/leave/requests/new`** (`Admin Dashboard/Leave Request add.png`)
+- Fields:
+  - Select Role *
+  - Select Class *, Select Section, Select Student (shown when Role = Student)
+  - Leave Type * (filtered by role)
+  - Start Date *, End Date *
+  - Select Status * (Pending / Approved / Rejected)
+  - Description, Attachment
+- Cancel / Submit.
+- When Role = Teacher, a staff selector replaces class/section/student (OQ-6, OQ-22).
+
+#### Finance ▸ Fees
+
+**A-43 Fees Group: `/admin/fees/groups`** (`Admin Dashboard/Fees Group.png`)
+- Two-panel page.
+- **Add Fees Group:** Name *, Status *, Description, **Online Admission Fees** checkbox (marks the group as an admission fee).
+- **Table:** Sr No, Name, Description, Status, Action.
+
+**A-44 Fees Type: `/admin/fees/types`** (`Admin Dashboard/Fees Type.png`)
+- Two-panel page. **Add Fees Type:** Name *, Code, Description, Status *.
+- **Table:** Sr No, Name, Code, Description, Status, Action.
+
+**A-45 Fees Master list: `/admin/fees/masters`** (`Admin Dashboard/Fees Master.png`)
+- **+ Add** button, search.
+- **Table:** Sr No, Group, Type, Due Date, Amount ($), Fine Type, Percentage, Fine Amount ($), Status, Action.
+
+**A-46 Fees Master add: `/admin/fees/masters/new`** (`Admin Dashboard/Fees Master add.png`)
+- Fields: Fees Group *, Fees Type * (the placeholder is fixed to "Select Fees Type"), Due Date *, Amount ($) *, Fine Type * (None; other options OQ-14), Percentage / Fine Amount (shown when Fine Type ≠ None), Status *.
+- Cancel / Submit.
+
+#### Staff ▸ Staff Manage
+
+**A-47 Staff list: `/admin/staff`** (`Admin Dashboard/Staff.png`)
+- **+ Add** button.
+- Filters: Role, Department, Designation, **Clear**, search ("Name Or Email Or Phone").
+- **Table:** select checkbox, Sr No, Staff Id, Name (avatar + name), Roles, Departments, Designation, Email, Phone, Status, Action (Edit, Delete).
+- The shield and gear icons have no labels and are not built until OQ-23 is answered.
+
+**A-48 Create Staff: `/admin/staff/new`** (`Admin Dashboard/Staff Add.png`); edit at `/admin/staff/[id]/edit`
+- **+ Import** button (OQ-28).
+- **Basic Information:**
+  - Staff Id *, Roles * (Admin / Teacher; OQ-23), Designations *, Departments *
+  - First Name *, Last Name, Father Name, Mother Name
+  - Genders *, Date Of Birth *, Joining Date, Marital Status, Status *
+  - Image (95×95 px)
+- **Contact Information:** Email *, Phone *, Emergency Contact, Basic Salary * (number), Current Address, Permanent Address.
+- **Account Information** (added, see 3.5): Default / Custom Password.
+- **Upload Documents:** + Add rows (Name, Document, Action).
+- Cancel / Submit.
+- **Saving** creates the staff record and the auth user (role from Roles) in one transaction.
+
+**A-49 Department: `/admin/staff/departments`** (`Admin Dashboard/Staff Department.png`)
+- Two-panel page.
+- **Add Department:** Name *, Status *, Select Manager (staff).
+- **Table:** Sr No, Name, Manager, Status, Action.
+- The same department list is used for students (OQ-27).
+
+**A-50 Designation: `/admin/staff/designations`** (`Admin Dashboard/Staff Designation.png`)
+- Two-panel page. **Add Designation:** Name *, Status *.
+
+#### Profile
+
+**A-51 My Profile: `/admin/profile`** (`Admin Dashboard/Admin Profile.png`)
+- Purple cover banner, avatar, name, role, email, phone, **Edit** button.
+- Tabs: **My Profile** (read-only Name, E Mail Address, Phone, Date Of Birth) and **Update Password**.
+- The Edit form is not designed. It MAY allow changing name, phone, date of birth and image; email changes are done by an admin.
+
+**A-52 Update Password: `/admin/profile/password`** (`Admin Dashboard/Admin Password Update.png`)
+- See Section 3.5.
+
+---
+
+### 4.4 Teacher dashboard (`/teacher/...`)
+Teacher screens are the same as the admin versions unless a difference is listed. Data scope is **as designed (all classes)** until OQ-2 is answered.
+
+**T-01 Dashboard: `/teacher/dashboard`** (`Teacher Dashboard/Teacher Dashboard.png`)
+- The same 5 stat cards as A-01.
+- Widgets: Total Attendance Report, Fee Collection, Enrollment, Academic Calendar.
+- Not shown to teachers: Income and Expense, Today's Attendance, Upcoming Events, Fees By Type.
+- The numbers are school-wide, as designed (OQ-4).
+
+**T-02 Student List: `/teacher/students`** (`Teacher Dashboard/Student List.png`)
+- **Export** button only.
+- Filters: Class, Section, Department, keyword.
+- **Table:** Sr No, Name (avatar + name + admission no), Roll No, Department, Class (Section), Guardian, Gender, Mobile, Status.
+- **Read-only:** no checkboxes, no Action column, no Add or Bulk Update.
+
+**T-03 Daily Attendance: `/teacher/attendance/daily`** (`Teacher Dashboard/Attendance.png`)
+- Same as A-37 (statistics cards, Class, Section, Department, Date → Search → entry grid → Submit).
+- This is the teacher's main daily task.
+
+**T-04 Class Routine (weekly timetable): `/teacher/routines/class-routine`** (`Teacher Dashboard/Class Routine.png`)
+- Buttons: **+ Add**, **Bulk Update** (OQ-28), **Export**.
+- Filters: Class *, Section *, Shift, View (**Weekly**), and a week navigator ("Dec 05 2026 – Dec 11 2026", prev/next arrows, calendar picker).
+- Empty state: "Select Class And Section To View The Routine".
+- **Interactive grid:** days × Class-type time slots. Each card shows Subject, Teacher and Room.
+  - **Click an empty slot** → opens the add form prefilled with class, section, day and slot.
+  - **Open a card** → edit or delete it.
+  - **Drag a card** to another slot → moves it, after the clash checks in Section 7.4.
+  - The design's hint text reads "Click an empty slot to add a class, open a card to edit, or drag a card to another slot".
+- Teacher edit rights are as designed (OQ-3).
+- Export downloads the visible routine (format OQ-28).
+
+**T-05 Class Routine add: `/teacher/routines/class-routine/new`** (`Teacher Dashboard/Class Routine add.png`)
+- Same as A-15.
+
+**T-06 Exam Routine list: `/teacher/routines/exam-routine`** (`Teacher Dashboard/Exam Routine.png`)
+- **+ Add** button.
+- **Table:** Sr No, Class (Section), Type (exam type), Date, Action (Edit, Delete).
+
+**T-07 Exam Routine add: `/teacher/routines/exam-routine/new`** (`Teacher Dashboard/Exam Routine Add.png`)
+- Same as A-17.
+
+**T-08 Marks Register list: `/teacher/examination/marks-register`** (`Teacher Dashboard/Marks Register.png`)
+- Same as A-23. Examination ▸ has **only** this item for teachers.
+
+**T-09 Marks Register add: `/teacher/examination/marks-register/new`** (`Teacher Dashboard/Marks Register Add.png`)
+- Same as A-24.
+
+**T-10 Homework list: `/teacher/homework`** (`Teacher Dashboard/Homework.png`)
+- Same as A-26.
+- The Homeworks ▸ menu also lists Question Group and Question List, which have no teacher design (OQ-11). They are hidden for teachers in this release.
+
+**T-11 Homework add: `/teacher/homework/new`** (no teacher design)
+- Same form as A-27.
+
+**Reports ▸** All report pages share one layout:
+- a **"Filtering"** card with dropdowns and a **Search** button;
+- the result appears below;
+- results are printable and downloadable as PDF, in the same style as S-03.
+
+None of the result layouts are designed (OQ-20). The expected content is listed for each report.
+
+**T-12 Marksheet: `/teacher/reports/marksheet`** (`Teacher Dashboard/Marksheet.png`)
+- Filters: Class *, Section *, Exam Type *, Student * → Search.
+- **Expected result:** the student's details; per subject: total mark, obtained mark (by part), percentage, grade, point; and overall: total, average percentage, GPA, result (Pass/Fail). Calculation rules are in Section 7.6.
+
+**T-13 Merit List: `/teacher/reports/merit-list`** (`Teacher Dashboard/Merit List.png`)
+- Filters: Class *, Section *, Exam Type *, Shift → Search.
+- **Expected result:** students ranked by GPA, then total marks. Columns: rank, name, admission no, roll, total, GPA, grade, result. Tie-break is OQ-16.
+
+**T-14 Due Fees: `/teacher/reports/due-fees`** (`Teacher Dashboard/Due Fees.png`)
+- Filters: Class *, Section *, Fees Type → Search.
+- **Expected result:** students with an unpaid balance for the selected fees type. Columns: name, admission no, fees type, due date, amount, fine, discount, paid, balance.
+- Depends on fee assignment and collection (OQ-12).
+
+**T-15 Attendance (report): `/teacher/reports/attendance`** (`Teacher Dashboard/Attendance Report.png`)
+- Same filters as A-39. View defaults to **Short View**.
+
+**T-16 My Profile / Update Password: `/teacher/profile`, `/teacher/profile/password`** (no teacher design)
+- Same as A-51 / A-52.
+
+**Teacher menu items with a design elsewhere but not for teachers:**
+- Subject Attendance and Daily Attendance Report under Attendance ▸ (the admin designs exist).
+- Hidden for teachers until OQ-21 is answered.
+
+---
+
+### 4.5 Student dashboard (`/dashboard`; other routes: see 5.4)
+Every student screen shows **only the logged-in student's data**, for the current session. Their class and section come from their enrollment. The student never picks a class or section.
+
+**S-01 Dashboard: `/dashboard`** (`Student Dashboard/Student Dashboard.png`)
+- **4 stat cards** (exact definitions: OQ-35):
+  - **Week Class**: number of class-routine periods for the student's class-section in a week.
+  - **Subject**: number of subjects assigned, including their optional subject.
+  - **Teacher**: number of distinct teachers.
+  - **Event**: number of upcoming events.
+- **Student Info card:** photo, full name, Admission No, Class (Section), Roll No, Guardian Name, Mobile Number.
+- **Upcoming Events:** a date header (today) and the next events. Each row has a date tile (day + weekday), title, and date/time; today's event shows "Today".
+
+**S-02 Subject: `/student/subjects`** (`Student Dashboard/Subject.png`)
+- Read-only **table:** Sr No, Name, Code, Type, Teacher.
+- Source: Subject Assign for the student's class-section, plus their optional subject.
+
+**S-03 Class Routine: `/student/class-routine`** (`Student Dashboard/Class Routine.png`)
+- **Print Now** and **Pdf Download** buttons.
+- **Printable header:** logo, "School Management System" (school name, OQ-33), school address, title **CLASS ROUTINE**, "Class · Section · Printed At {date time}".
+- **Table:** rows Saturday → Friday, columns = Class-type time slots. Each cell shows Subject, Teacher and Room, or "-".
+
+**S-04 Fees: `/student/fees`** (`Student Dashboard/Fees.png`)
+- Read-only **table:**
+  - Type, Due Date
+  - **Amount ($) + Tax + Fine Amount**, Amount
+  - Status, Percentage, Fine Amount ($)
+  - Discount, **Payable ($)**
+  - Details, Action
+- Paginated.
+- Depends on fee assignment (OQ-12).
+- **Tax** has no source (OQ-13).
+- **Action** (pay online?) is not built until OQ-13 is answered.
+- **Details** opens a breakdown of the fee and any payments (no design).
+
+**S-05 Exam Routine: `/student/exam-routine`** (`Student Dashboard/Exam Routine.png`)
+- **Filtering:** Exam Type * (First Term Exam, Mid Term Exam, Final Exam) → Search.
+- **Result:** printable routine with the same header as S-03, title **EXAM ROUTINE**, "Exam Type · Printed At". **Table:** date/day rows × Exam-type slots; each cell shows Subject and Room. Print Now / Pdf Download.
+
+**S-06 Homework: `/student/homework`** (`Student Dashboard/homework.png`)
+- Page title fixed to "Homework".
+- Filter: Subject.
+- **Table:** Sr No, Type, Subject, Date, Submission Date, Marks, Document (download), Status, Action.
+- Shows homework for the student's class-section with status Active.
+- Submission, and the meaning of **Status / Action**, are OQ-10. Until then the Action column only offers **View** (the description and the document).
+
+**S-07 Leave Request list: `/student/leave`** (`Student Dashboard/Leave Request.png`)
+- **+ Add Leave Request** button.
+- **Table:** Sl No, Student, Leave Date, Leave Type, Status, Requested By, Attachment, Action.
+- Action: **Edit** and **Delete** while the request is PENDING; **View** after it is decided.
+
+**S-08 Add Leave Request: `/student/leave/new`** (`Student Dashboard/Add Leave Request.png`)
+- Fields: **Leave Type *** (active types with Role = Student), **Start Date ***, **End Date ***, Description, Attachment (drag & drop). Cancel / Submit.
+- There is no role, class, student or status field. The request is for the logged-in student and always starts as **PENDING**.
+
+**S-09 Marksheet: `/student/marksheet`** (`Student Dashboard/Marksheet.png`)
+- **Filtering:** Exam Type * → Search.
+- **Result:** the student's own marksheet, with the same content as T-12. Printable / PDF.
+- Shown only when marks exist for that exam. Whether results need to be "published" first is OQ-16.
+
+**S-10 Attendance: `/student/attendance`** (`Student Dashboard/Attendance.png`)
+- **Filtering:** View (Short View / Details View), Month (YYYY-MM), Date → Search.
+- **Result:** the student's own attendance. Short View shows monthly totals; Details View shows a day-by-day list (no design, OQ-20).
+
+**S-11 My Profile / Update Password: `/student/profile`, `/student/profile/password`** (no student design)
+- Same as A-51 / A-52, read-only except the password.
+
+---
+
+### 4.6 System screens (no design)
+| ID | Route | Purpose |
+|---|---|---|
+| X-01 | `/forgot-password` | Request a reset link (3.5). Same card style as P-04. |
+| X-02 | `/reset-password` | Set a new password from the emailed link (3.5) |
+| X-03 | 403 (rendered inside the area layout) | "You don't have access to this page" + "Go to my dashboard" |
+| X-04 | 404 | "Page not found" + link home |
+| X-05 | Error boundary | "Something went wrong" + Try again. The error is logged on the server (8.5). |
+
+---
+
+## 5. Screen inventory
+
+All **78 screenshots** are listed. Rows marked "— (no design)" are screens the system needs but that have no screenshot.
+
+### 5.1 Public and auth
+| ID | Screen | Role | Route | Purpose | Source screenshot |
+|---|---|---|---|---|---|
+| P-01 | Home | Public | `/` | School website home | `Frontend/homepage.png` |
+| P-02 | About Us | Public | `/about` | About the school | `Frontend/aboutus page.png` |
+| P-03 | Online Admission | Public | `/online-admission` | Submit an admission application | `Frontend/onlineadmission.png` |
+| P-04 | Staff Login | Admin, Teacher | `/admin/login` | Staff sign-in | `Admin Dashboard/Admin Login.png` (built from `staff-sign-in.html`) |
+| P-05 | Student Login | Student | `/login` | Student sign-in | — (built from `student-sign-in.html`) |
+| P-06 | Student Register | Public (creates a Student) | `/register` | Student self-registration | — (built from `student-sign-in.html`) |
+| X-01 | Forgot Password | Admin, Teacher | `/forgot-password` | Request reset link | — (no design) |
+| X-02 | Reset Password | Admin, Teacher | `/reset-password` | Set new password | — (no design) |
+| X-03 | Access denied | All | (403) | Wrong-role access. Not used for pages: those redirect to the user's own dashboard (3.3). | — (no design) |
+| X-04 | Not found | All | (404) | Unknown route | — (no design) |
+| X-05 | Error | All | (error boundary) | Unexpected error | — (no design) |
+
+### 5.2 Admin
+| ID | Screen | Role | Route | Purpose | Source screenshot |
+|---|---|---|---|---|---|
+| A-01 | Dashboard | Admin | `/admin/dashboard` | School-wide stats, charts, calendar | `Admin Dashboard/Admin Dashboard.png` |
+| A-02 | Class | Admin | `/admin/academic/classes` | Manage classes | `Admin Dashboard/Class.png` |
+| A-03 | Section | Admin | `/admin/academic/sections` | Manage sections | `Admin Dashboard/Section.png` |
+| A-04 | Shift | Admin | `/admin/academic/shifts` | Manage shifts | `Admin Dashboard/Shift.png` |
+| A-05 | Class Setup list | Admin | `/admin/academic/class-setup` | Class ↔ sections links | `Admin Dashboard/Class Setup.png` |
+| A-06 | Class Setup add | Admin | `/admin/academic/class-setup/new` | Link sections to a class | `Admin Dashboard/Class Setup Add.png` |
+| A-07 | Subject list | Admin | `/admin/academic/subjects` | Manage subjects | `Admin Dashboard/Subject.png` |
+| A-08 | Create Subject | Admin | `/admin/academic/subjects/new` | Add a subject | `Admin Dashboard/Subject Add.png` |
+| A-09 | Subject Assign list | Admin | `/admin/academic/subject-assign` | Subjects + teachers per class-section | `Admin Dashboard/Subject Assign.png` |
+| A-10 | Subject Assign add | Admin | `/admin/academic/subject-assign/new` | Assign subjects and teachers | `Admin Dashboard/Subject Assign Add.png` |
+| A-11 | Optional Subject Assign | Admin | `/admin/academic/optional-subjects` | Choose each student's optional subject | `Admin Dashboard/Optional Subject Assign.png` |
+| A-12 | Time Schedule | Admin | `/admin/academic/time-schedules` | Class / exam time slots | `Admin Dashboard/Time Schedule.png` |
+| A-13 | Class Room | Admin | `/admin/academic/class-rooms` | Rooms and capacity | `Admin Dashboard/Class Room.png` |
+| A-14 | Class Routine (timetable) | Admin | `/admin/routines/class-routine` | View/edit weekly routine | — (no design; uses T-04) |
+| A-15 | Class Routine add | Admin | `/admin/routines/class-routine/new` | Add a day's periods | `Admin Dashboard/Class Routine.png` |
+| A-16 | Exam Routine list | Admin | `/admin/routines/exam-routine` | List exam routines | — (no design; uses T-06) |
+| A-17 | Exam Routine add | Admin | `/admin/routines/exam-routine/new` | Add an exam day | `Admin Dashboard/Exam Routine.png` |
+| A-18 | Exam Type | Admin | `/admin/examination/exam-types` | Manage exam types | `Admin Dashboard/Exam Type.png` |
+| A-19 | Marks Grade list | Admin | `/admin/examination/marks-grades` | Grading scale | `Admin Dashboard/Marks Grade.png` |
+| A-20 | Marks Grade add | Admin | `/admin/examination/marks-grades/new` | Add a grade band | `Admin Dashboard/Marks Grade Add.png` |
+| A-21 | Exam Assign list | Admin | `/admin/examination/exam-assign` | Examined subjects + mark split | `Admin Dashboard/Exam Assign.png` |
+| A-22 | Exam Assign add | Admin | `/admin/examination/exam-assign/new` | Assign exams to subjects | `Admin Dashboard/Exam Assign Add.png` |
+| A-23 | Marks Register list | Admin | `/admin/examination/marks-register` | Entered mark sheets | `Admin Dashboard/Marks Register.png` |
+| A-24 | Marks Register add | Admin | `/admin/examination/marks-register/new` | Enter marks | `Admin Dashboard/Marks Register Add.png` |
+| A-25 | Examination Settings | Admin | `/admin/examination/settings` | Pass mark % | `Admin Dashboard/Examination Settings.png` |
+| A-26 | Homework list | Admin | `/admin/homework` | Manage homework | `Admin Dashboard/Homework.png` |
+| A-27 | Homework add | Admin | `/admin/homework/new` | Post homework | `Admin Dashboard/Homework add.png` |
+| A-28 | Question Group | Admin | `/admin/homework/question-groups` | Question bank groups | `Admin Dashboard/Question Group.png` |
+| A-29 | Question List | Admin | `/admin/homework/questions` | Question bank | `Admin Dashboard/Question List.png` |
+| A-30 | Question Create | Admin | `/admin/homework/questions/new` | Add a question | `Admin Dashboard/Question Create.png` |
+| A-31 | Student List | Admin | `/admin/students` | Manage students | `Admin Dashboard/Student List.png` |
+| A-32 | Student Create | Admin | `/admin/students/new` | Add student + login | `Admin Dashboard/Student Create.png` |
+| A-33 | Student Category | Admin | `/admin/students/categories` | Student categories | `Admin Dashboard/Student Category.png` |
+| A-34 | Promote Students | Admin | `/admin/students/promote` | Move students to next session | `Admin Dashboard/Promote Students.png` |
+| A-35 | Online Admission list | Admin | `/admin/online-admission` | Review applications | `Admin Dashboard/Online Admission.png` |
+| A-36 | Admission Fees | Admin | `/admin/online-admission/fees` | Admission fee per class-section | `Admin Dashboard/Admission Fees.png` |
+| A-37 | Daily Attendance | Admin | `/admin/attendance/daily` | Take daily attendance | `Admin Dashboard/Daily Attendance.png` |
+| A-38 | Subject Attendance | Admin | `/admin/attendance/subject` | Take subject attendance | `Admin Dashboard/Subject Attendance.png` |
+| A-39 | Daily Attendance Report | Admin | `/admin/attendance/report` | Attendance report | `Admin Dashboard/Daily Attendance Report.png` |
+| A-40 | Leave Type | Admin | `/admin/leave/types` | Leave types per role | `Admin Dashboard/Leave Type.png` |
+| A-41 | Leave Request list | Admin | `/admin/leave/requests` | Review and approve leave | `Admin Dashboard/Leave Request.png` |
+| A-42 | Leave Request add | Admin | `/admin/leave/requests/new` | Add leave for someone | `Admin Dashboard/Leave Request add.png` |
+| A-43 | Fees Group | Admin | `/admin/fees/groups` | Fee groups | `Admin Dashboard/Fees Group.png` |
+| A-44 | Fees Type | Admin | `/admin/fees/types` | Fee types | `Admin Dashboard/Fees Type.png` |
+| A-45 | Fees Master list | Admin | `/admin/fees/masters` | Fee amounts and due dates | `Admin Dashboard/Fees Master.png` |
+| A-46 | Fees Master add | Admin | `/admin/fees/masters/new` | Add a fee master | `Admin Dashboard/Fees Master add.png` |
+| A-47 | Staff list | Admin | `/admin/staff` | Manage staff | `Admin Dashboard/Staff.png` |
+| A-48 | Create Staff | Admin | `/admin/staff/new` | Add staff + login | `Admin Dashboard/Staff Add.png` |
+| A-49 | Department | Admin | `/admin/staff/departments` | Departments | `Admin Dashboard/Staff Department.png` |
+| A-50 | Designation | Admin | `/admin/staff/designations` | Designations | `Admin Dashboard/Staff Designation.png` |
+| A-51 | My Profile | Admin | `/admin/profile` | Own profile | `Admin Dashboard/Admin Profile.png` |
+| A-52 | Update Password | Admin | `/admin/profile/password` | Change own password | `Admin Dashboard/Admin Password Update.png` |
+| — | Guardian | Admin | `/admin/guardians` | Guardian records for Student Create | — (no design; OQ-7) |
+
+### 5.3 Teacher
+| ID | Screen | Role | Route | Purpose | Source screenshot |
+|---|---|---|---|---|---|
+| T-01 | Dashboard | Teacher | `/teacher/dashboard` | Stats, charts, calendar | `Teacher Dashboard/Teacher Dashboard.png` |
+| T-02 | Student List | Teacher | `/teacher/students` | Read-only student list | `Teacher Dashboard/Student List.png` |
+| T-03 | Daily Attendance | Teacher | `/teacher/attendance/daily` | Take attendance | `Teacher Dashboard/Attendance.png` |
+| T-04 | Class Routine (timetable) | Teacher | `/teacher/routines/class-routine` | Weekly drag-and-drop timetable | `Teacher Dashboard/Class Routine.png` |
+| T-05 | Class Routine add | Teacher | `/teacher/routines/class-routine/new` | Add periods | `Teacher Dashboard/Class Routine add.png` |
+| T-06 | Exam Routine list | Teacher | `/teacher/routines/exam-routine` | List exam routines | `Teacher Dashboard/Exam Routine.png` |
+| T-07 | Exam Routine add | Teacher | `/teacher/routines/exam-routine/new` | Add an exam day | `Teacher Dashboard/Exam Routine Add.png` |
+| T-08 | Marks Register list | Teacher | `/teacher/examination/marks-register` | Entered mark sheets | `Teacher Dashboard/Marks Register.png` |
+| T-09 | Marks Register add | Teacher | `/teacher/examination/marks-register/new` | Enter marks | `Teacher Dashboard/Marks Register Add.png` |
+| T-10 | Homework list | Teacher | `/teacher/homework` | Manage homework | `Teacher Dashboard/Homework.png` |
+| T-11 | Homework add | Teacher | `/teacher/homework/new` | Post homework | — (no design; uses A-27) |
+| T-12 | Marksheet | Teacher | `/teacher/reports/marksheet` | Student marksheet report | `Teacher Dashboard/Marksheet.png` |
+| T-13 | Merit List | Teacher | `/teacher/reports/merit-list` | Ranked results | `Teacher Dashboard/Merit List.png` |
+| T-14 | Due Fees | Teacher | `/teacher/reports/due-fees` | Unpaid fees report | `Teacher Dashboard/Due Fees.png` |
+| T-15 | Attendance report | Teacher | `/teacher/reports/attendance` | Attendance report | `Teacher Dashboard/Attendance Report.png` |
+| T-16 | Profile / Password | Teacher | `/teacher/profile` | Own profile and password | — (no design; uses A-51/A-52) |
+
+### 5.4 Student
+| ID | Screen | Role | Route | Purpose | Source screenshot |
+|---|---|---|---|---|---|
+| S-01 | Dashboard | Student | `/dashboard` | Own info, counts, events | `Student Dashboard/Student Dashboard.png` |
+| S-02 | Subject | Student | `/student/subjects` | Own subjects + teachers | `Student Dashboard/Subject.png` |
+| S-03 | Class Routine | Student | `/student/class-routine` | Printable weekly routine | `Student Dashboard/Class Routine.png` |
+| S-04 | Fees | Student | `/student/fees` | Own fees, dues, payable | `Student Dashboard/Fees.png` |
+| S-05 | Exam Routine | Student | `/student/exam-routine` | Printable exam routine | `Student Dashboard/Exam Routine.png` |
+| S-06 | Homework | Student | `/student/homework` | Own homework | `Student Dashboard/homework.png` |
+| S-07 | Leave Request list | Student | `/student/leave` | Own leave requests + status | `Student Dashboard/Leave Request.png` |
+| S-08 | Add Leave Request | Student | `/student/leave/new` | Apply for leave | `Student Dashboard/Add Leave Request.png` |
+| S-09 | Marksheet | Student | `/student/marksheet` | Own marksheet | `Student Dashboard/Marksheet.png` |
+| S-10 | Attendance | Student | `/student/attendance` | Own attendance | `Student Dashboard/Attendance.png` |
+| S-11 | Profile / Password | Student | `/student/profile` | Own profile and password | — (no design; uses A-51/A-52) |
+
+- Phase 1 moved S-01 to `/dashboard`, and the protected student area is `/dashboard/*`. The routes of S-02–S-11 above are not built yet. They are fixed when built: either moved under `/dashboard/...`, or `/student` is added to the student area in `src/features/auth/rules.ts`.
+
+**Count check:** 3 Frontend + 51 Admin (A-01–A-52 without A-14 and A-16, plus P-04) + 14 Teacher + 10 Student = **78 screenshots**.
+
+---
+
+## 6. Data model
+
+### 6.1 Conventions
+- **Database:** MySQL 8, InnoDB, utf8mb4. All foreign keys are enforced.
+- **IDs:** Better Auth tables use Better Auth's string IDs. Domain tables use auto-increment integer IDs.
+- **Timestamps:** every table has `created_at` and `updated_at`. Tables that record school activity (attendance, marks, homework, leave, fees, admissions) also have `created_by` / `updated_by` (user ID).
+- **Status:** `ACTIVE` / `INACTIVE` on every setup table (as designed).
+- **Data types:**
+  - money: `DECIMAL(12,2)`
+  - marks and percentages: `DECIMAL(6,2)`
+  - grade points: `DECIMAL(3,2)`
+  - dates: `DATE`; times of day: `TIME`
+- **Session-scoped** tables have a `session_id`. They are marked **[S]** below.
+- **Delete rules:**
+  - Parent records cannot be deleted while other records use them (RESTRICT).
+  - Child rows of a form (routine periods, assign items, mark parts, documents) are deleted with their parent (CASCADE).
+- **Files:** uploads are stored in file storage (OQ-36). The database keeps only a `file` row.
+
+### 6.2 Entities
+
+**Auth (Better Auth)**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `user` | id, name, email (unique), email_verified, image, **role** (`admin`/`teacher`/`student`), **username** (unique, students), created_at | 1–1 `staff` or `student`; 1–n `session`, `account` |
+| `session` | id, user_id, token, expires_at, ip_address, user_agent | n–1 `user` |
+| `account` | id, user_id, provider_id (`credential`), password (hash) | n–1 `user` |
+| `verification` | id, identifier, value, expires_at | Password reset tokens |
+
+Note: Better Auth requires an email on every user. A student without an email gets a generated, non-deliverable placeholder address that is never shown or used for mail.
+
+**School settings and sessions**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `academic_session` | id, name (e.g. "2026", unique), is_current (exactly one true), status. Start and end dates: OQ-26 | Referenced by every [S] table |
+| `setting` | key (unique), value | Keys: school_name, school_address, school_phone, school_email, currency_symbol ("$"), **average_pass_mark** (33) |
+| `file` | id, storage_key, original_name, mime_type, size_bytes, uploaded_by | Referenced by any table with an upload |
+
+**Academic setup**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `class` | id, name (unique), status | |
+| `section` | id, name (unique), status | |
+| `shift` | id, name (unique), status | |
+| `class_setup` | id, class_id (unique), status | n–n `section` via `class_setup_section` (class_setup_id, section_id, unique pair). Whether it is per session: OQ-17 |
+| `subject` | id, name, code (unique), category (`MANDATORY`/`OPTIONAL`), type (`THEORY`/`PRACTICAL`), status | |
+| `subject_assign` [S] | id, session_id, class_id, section_id, status. Unique (session, class, section) | 1–n `subject_assign_item` |
+| `subject_assign_item` | id, subject_assign_id, subject_id, teacher_id (→ `staff`). Unique (subject_assign_id, subject_id) | |
+| `student_optional_subject` [S] | id, session_id, student_id, subject_id. Unique (session, student) | Subject must be category OPTIONAL |
+| `time_schedule` | id, type (`CLASS`/`EXAM`), start_time, end_time, status | |
+| `class_room` | id, room_no (unique), capacity, status | |
+
+**Routines**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `class_routine` [S] | id, session_id, class_id, section_id, shift_id (nullable), day (`SAT`…`FRI`). Unique (session, class, section, shift, day) | 1–n `class_routine_period` |
+| `class_routine_period` | id, class_routine_id, subject_id, teacher_id (→ `staff`), time_schedule_id (type CLASS), class_room_id. Unique (class_routine_id, time_schedule_id) | |
+| `exam_routine` [S] | id, session_id, class_id, section_id, exam_type_id, date. Unique (session, class, section, exam_type, date) | 1–n `exam_routine_paper` |
+| `exam_routine_paper` | id, exam_routine_id, subject_id, time_schedule_id (type EXAM), class_room_id | |
+
+**Examinations**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `exam_type` | id, name (unique), status | |
+| `marks_grade` | id, name, point, percent_from, percent_upto, remarks, status | |
+| `exam_assign` [S] | id, session_id, exam_type_id, class_id, section_id, subject_id, total_mark. Unique (session, exam_type, class, section, subject) | 1–n `exam_assign_part` |
+| `exam_assign_part` | id, exam_assign_id, title (e.g. "Written"), mark, sort_order | Mark distribution (OQ-15) |
+| `marks_register` [S] | id, session_id, exam_assign_id (gives exam type, class, section, subject). Unique (exam_assign_id) | 1–n `marks_register_entry` |
+| `marks_register_entry` | id, marks_register_id, student_id, is_absent, obtained_total. Unique (marks_register_id, student_id) | 1–n `marks_register_entry_part` |
+| `marks_register_entry_part` | id, entry_id, exam_assign_part_id, mark | |
+
+**Homework and question bank**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `homework` [S] | id, session_id, class_id, section_id, subject_id, homework_type (OQ-10), marks, date, submission_date, description, document_file_id, status, created_by | |
+| `question_group` | id, name (unique), status | 1–n `question` |
+| `question` | id, question_group_id, type (`SINGLE_CHOICE`/`MULTIPLE_CHOICE`/`TRUE_FALSE`/`DESCRIPTIVE`), question_text, mark, status | 1–n `question_option` |
+| `question_option` | id, question_id, option_text, sort_order, is_correct | |
+
+**People**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `department` | id, name (unique), manager_staff_id (nullable), status | Used by staff and students (OQ-27) |
+| `designation` | id, name (unique), status | |
+| `staff` | id, user_id (unique), staff_code (unique, "Staff Id"), designation_id, department_id, first_name, last_name, father_name, mother_name, gender, date_of_birth, joining_date, marital_status, email (unique), phone (unique), emergency_contact, basic_salary, current_address, permanent_address, image_file_id, status | Role is read from `user.role`; 1–n `staff_document` |
+| `staff_document` | id, staff_id, name, file_id | |
+| `guardian` | id, name, phone, profession, image_file_id, father_name, father_phone, father_nationality, father_profession, father_image_file_id, mother_name, mother_phone, mother_profession, mother_image_file_id (full field list: OQ-7) | 1–n `student` |
+| `student_category` | id, name (unique), status | |
+| `student` | id, user_id (unique), admission_no (unique), first_name, last_name, arabic_name, date_of_birth, gender, religion, blood_group, student_category_id, department_id, guardian_id, admission_date, attended_previously, previous_school_info, mobile, email, residence_address, emergency_contact, place_of_birth, nationality, cpr_number, spoken_language, id_certificate, health_status, rank_in_family, siblings_count, image_file_id, status | 1–n `student_enrollment`, `student_document` |
+| `student_enrollment` [S] | id, student_id, session_id, class_id, section_id, shift_id, roll_no, status. Unique (student, session); unique (session, class, section, roll_no) | The student's class for a session. Promotion creates a new row. |
+| `student_document` | id, student_id, name, file_id, kind (`GENERAL`/`PREVIOUS_SCHOOL`) | |
+
+**Admission**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `online_admission` | id, application_no (unique, `ADM-YYYY-NNNN`), session_id, class_id, section_id, shift_id, all P-03 fields (student, guardian, father, mother), document_name, document_file_id, student_image_file_id, submitted_ip. Status: OQ-8 | May later link to a created `student` (OQ-8) |
+| `admission_fee` | id, fees_group_id (group with is_online_admission_fee = true), class_id, section_id, description. Amount source: OQ-9 | |
+
+**Attendance and leave**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `attendance` [S] (daily) | id, session_id, student_id, class_id, section_id, date, status (`PRESENT`/`ABSENT`/`LATE`/`HALF_DAY`/`LEAVE`), taken_by. Unique (student_id, date) | |
+| `subject_attendance` [S] | id, session_id, student_id, class_id, section_id, subject_id, date, status (same set), taken_by. Unique (student_id, subject_id, date) | OQ-39 |
+| `leave_type` | id, name, description, role (`STUDENT`/`TEACHER`), status | |
+| `leave_request` | id, requester_role, student_id (nullable), staff_id (nullable; exactly one is set), leave_type_id, start_date, end_date, days, description, attachment_file_id, status (`PENDING`/`APPROVED`/`REJECTED`), requested_by (user), decided_by (user, nullable), decided_at | |
+
+**Fees**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `fees_group` | id, name (unique), description, is_online_admission_fee, status | |
+| `fees_type` | id, name (unique), code, description, status | |
+| `fees_master` [S] | id, session_id, fees_group_id, fees_type_id, due_date, amount, fine_type (`NONE` + OQ-14), fine_percentage, fine_amount, status. Unique (session, group, type) | |
+| `student_fee` (fees assign; no design, OQ-12) | id, student_id, fees_master_id, discount_amount, tax_amount (OQ-13), status (`UNPAID`/`PARTIAL`/`PAID`, OQ-12). Unique (student, fees_master) | 1–n `fee_payment` |
+| `fee_payment` (fees collect; no design, OQ-12) | id, student_fee_id, amount, paid_on, method, reference, collected_by | |
+
+**Content (public site and calendar)**
+
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `event` | id, title, description, date, start_time, end_time, image_file_id | Management screen: OQ-29 |
+| `news_post` | id, title, excerpt, body, image_file_id, published_on | Seeded (OQ-30) |
+| `gallery_item` | id, category (Admission / Annual Program / Awards / Curriculum), image_file_id, title | Seeded (OQ-30) |
+| `site_content` | key (unique), value (JSON) | Hero slides, stats, statements, feature cards, tabs, about items. Seeded (OQ-30). |
+
+### 6.3 Key relationships at a glance
+- **Accounts:**
+  - `user` 1–1 `staff` (admin, teacher) or 1–1 `student`.
+  - `student` n–1 `guardian`.
+  - `staff` n–1 `department`, n–1 `designation`.
+  - `student` n–1 `department`, n–1 `student_category`.
+- **Enrollment:** `student` 1–n `student_enrollment` (one per session). It links the student to class, section, shift and roll no for that session. **Every student-facing query uses the enrollment for the current session.**
+- **Class and section:** `class` n–n `section` (through `class_setup`). This set of valid class-section pairs is used by subject assign, routines, exam assign, marks, homework, attendance, admission fees and enrollment.
+- **Subjects and teachers:** `subject_assign` (class-section, session) 1–n items (subject + teacher). This defines a student's subjects, the subjects available in routines, exams and homework, and teachers' assignments (OQ-2).
+- **Results:** `exam_assign` (exam type + class-section + subject + mark parts) → `marks_register` → entries per student → marksheet, merit list, student marksheet.
+- **Fees:** `fees_group` + `fees_type` → `fees_master` → `student_fee` → `fee_payment`.
+- **Leave:** `leave_type` (per role) → `leave_request` (student or staff). An approved student request is expected to mark attendance as Leave (OQ-22).
+
+---
+
+## 7. Business rules and validations
+
+Rules marked **(confirm OQ-n)** are the proposed default until that question is answered. Everything else follows directly from the designs or is a standard data-integrity rule. Every rule is checked **on the server**; the browser only shows errors earlier.
+
+### 7.1 General
+- **BR-G1** Names of Class, Section, Shift, Exam Type, Student Category, Question Group, Department, Designation, Fees Group and Fees Type are required, 1–100 characters, trimmed, and unique (ignoring case).
+- **BR-G2** Inactive records are not offered in dropdowns. Existing records that use them still display correctly.
+- **BR-G3** A record cannot be deleted while other records use it. The message names what uses it (for example "This class has 32 enrolled students").
+- **BR-G4** All session-scoped data is read and written for the **working session**:
+  - **Admin:** the session chosen in the top bar.
+  - **Teacher and student:** the current session (`is_current`).
+- **BR-G5** **Uploads**:
+  - **Images:** jpg, png or webp, at most 2 MB. Student and guardian images are shown at 100×100 px, staff images at 95×95.
+  - **Documents:** pdf, doc, docx, jpg or png, at most 10 MB (5 MB on the public admission form).
+  - The file type is checked from the file content, not only the extension.
+- **BR-G6** Dates are shown as "05 Dec 2026" and times as "5:12 AM". The week runs **Saturday → Friday**, as designed (confirm OQ-32).
+
+### 7.2 Class, section and subject setup
+- **BR-A1** Each class has **one** Class Setup listing its sections (confirm OQ-17 for per-session). Every class/section pair used anywhere must exist in Class Setup.
+- **BR-A2** Subject Code is unique. Category is Mandatory or Optional. Type is Theory or Practical.
+- **BR-A3** Subject Assign: one per class-section per session. Each subject can appear only once in an assign. The teacher must be an **active staff member with role Teacher**. At least one subject row is required.
+- **BR-A4** Optional Subject Assign: only subjects with category **Optional** that are in the class-section's Subject Assign. A student has at most **one** optional subject per session.
+- **BR-A5** Time Schedule: Start Time must be before End Time. Slots of the same type must not overlap.
+- **BR-A6** Class Room: Room No is unique; Capacity is a whole number from 1 to 1000.
+
+### 7.3 Students, guardians, staff
+- **BR-P1** Admission No is unique across all students. Roll No is unique within the class-section-session.
+- **BR-P2** Date of birth is in the past. Admission date is not in the future.
+- **BR-P3** Every student must have a guardian (Select Guardian * in A-32).
+- **BR-P4** Username is unique. Student email and staff email, if given, are unique among users. Staff phone is unique among staff.
+- **BR-P5** Creating a student or staff member creates its login account in the **same transaction**. If either step fails, nothing is saved.
+- **BR-P6** Setting a student or staff member to Inactive blocks login and ends their sessions. Reactivating restores login.
+- **BR-P7** Staff Id is unique. Basic Salary is ≥ 0. A staff member's role is Admin or Teacher (confirm OQ-23).
+- **BR-P8** The **last active admin cannot be deactivated, deleted or changed to another role.**
+- **BR-P9** Promotion:
+  - The target session must differ from the source session.
+  - The target class-section must exist in Class Setup.
+  - A student who already has an enrollment in the target session is skipped and reported.
+  - Roll numbers carry over unless they clash (confirm OQ-37).
+  - Promotion never changes past-session data.
+
+### 7.4 Routines
+- **BR-R1** Class Routine: one record per class-section-shift-day. A slot (time schedule of type **Class**) can be used once per routine day.
+- **BR-R2** Clash checks on save and on drag-and-drop, for the same day and slot in the same session:
+  - a **teacher** cannot be in two places at once;
+  - a **room** cannot be booked twice;
+  - a **class-section** cannot have two periods.
+- **BR-R3** The routine subject must be in that class-section's Subject Assign. The teacher **defaults** to the assigned teacher (confirm OQ-18 whether another teacher is allowed).
+- **BR-R4** Exam Routine: the slot must be of type **Exam**. Room and class-section clash checks apply as in BR-R2 for that date and slot. The subject must be in Subject Assign.
+
+### 7.5 Attendance
+- **BR-T1** Daily attendance: one status per student per date. Subject attendance: one status per student per subject per date. Statuses: Present, Absent, Late, Half Day, Leave.
+- **BR-T2** The attendance date cannot be in the future. Only students actively enrolled in the class-section for the session are listed.
+- **BR-T3** Submitting again for the same class-section and date **updates** the existing records. It never creates duplicates. Whether teachers can change past dates is OQ-21; until answered, admins can edit any date and teachers can edit up to 7 days back.
+- **BR-T4** Statistics cards count the saved records for the selected class-section and date: Total = enrolled students; Present / Absent / Late / Half Day / Leave = count per status.
+- **BR-T5** When a student leave request is **approved**, days in its range that have no saved attendance are pre-filled as **Leave** in the entry grid (confirm OQ-22).
+
+### 7.6 Examinations and results
+- **BR-E1** Marks Grade bands:
+  - percent_from ≤ percent_upto, both between 0 and 100;
+  - bands must not overlap;
+  - the active bands should cover 0–100 (a warning is shown if there are gaps);
+  - point ≥ 0.
+- **BR-E2** Exam Assign: total_mark > 0 and equal to the sum of its parts. Each part has a name and a mark > 0. Unique per session + exam type + class-section + subject.
+- **BR-E3** Marks Register:
+  - Needs an Exam Assign for the chosen combination.
+  - Each part mark is between 0 and that part's maximum, with up to 2 decimals.
+  - **Absent** students have no part marks; they count as 0 and **fail** that subject (confirm OQ-16).
+  - One register per Exam Assign.
+- **BR-E4** **Subject result:** percentage = obtained ÷ total_mark × 100. The grade and point come from the active Marks Grade band containing that percentage. The subject is **passed** if the percentage ≥ **Average Pass Marks Percentage** (Exam Settings, default 33).
+- **BR-E5** **Overall result for an exam** (confirm OQ-16):
+  - total = sum of obtained marks;
+  - GPA = average point of the subjects, to 2 decimals, capped at the top grade point;
+  - result = **Fail** if any subject is failed or absent (GPA then shown as 0.00 / F), otherwise **Pass**;
+  - how the optional subject affects GPA is OQ-16.
+- **BR-E6** Merit List ranking: GPA (high to low), then total marks (high to low). Equal values share a rank (confirm OQ-16).
+- **BR-E7** Average Pass Marks Percentage is between 0 and 100. Changing it changes results on screen from then on; nothing is stored per student.
+
+### 7.7 Homework
+- **BR-H1** Class, Section, Subject, Homework Type, Status and Date are required. The subject must be in the class-section's Subject Assign.
+- **BR-H2** Submission Date (if set) is on or after Date. Marks ≥ 0.
+- **BR-H3** Students see only homework with status Active for their own class-section and the current session.
+
+### 7.8 Leave
+- **BR-L1** End Date ≥ Start Date. Days = calendar days including both ends (the design shows "06 Dec – 08 Dec (3 Days)").
+- **BR-L2** The leave type's role must match the requester (Student types for students).
+- **BR-L3** A requester cannot have two Pending or Approved requests with overlapping dates.
+- **BR-L4** Students create requests as **PENDING** only. They can edit or delete a request only while it is PENDING. Admin can approve, reject or set any status (as designed; confirm OQ-22). The approver and the time are recorded.
+- **BR-L5** The attachment is optional (BR-G5 limits).
+
+### 7.9 Fees
+- **BR-F1** Fees Master: unique per session + group + type. Amount > 0. Due Date is required.
+  - Fine Type **None** → percentage and fine amount are 0.
+  - Other fine types (confirm OQ-14) → fine is either a percentage of the amount or a fixed amount.
+- **BR-F2** A fine applies only **after** the due date while the fee is not fully paid (confirm OQ-14).
+- **BR-F3** Payable = Amount + Tax + Fine − Discount, and never below 0 (Tax: OQ-13).
+- **BR-F4** Status:
+  - **PAID** when payments ≥ payable;
+  - **PARTIAL** when 0 < payments < payable;
+  - otherwise **UNPAID** (confirm OQ-12).
+- **BR-F5** Due Fees report lists student fees that are UNPAID or PARTIAL, for the chosen class-section (and fees type), in the working session.
+- **BR-F6** A fees group flagged **Online Admission Fees** is used only for Admission Fees (A-36). It is not assigned to enrolled students.
+
+### 7.10 Online admission
+- **BR-O1** All required P-03 fields must be present and valid (4.2). Class-section must be valid for the selected session.
+- **BR-O2** The application number is generated by the server, unique, in the format `ADM-{year}-{4-digit sequence}`, and the sequence restarts each year.
+- **BR-O3** Rate limit and honeypot as in 4.2. Every submission is stored. No email is sent (confirm OQ-8).
+
+---
+
+## 8. Non-functional requirements
+
+### 8.1 Security
+- **Authentication:** Better Auth with database sessions. The password hash is Better Auth's default (scrypt). There is no client-side token storage.
+- **Authorization:** server-side role and record-scope checks on every page, server action and route handler (2.3, 3.6).
+- **Input validation:** a shared validation schema for every form, run on the server. Values like role, student ID or session ID are never taken from the client when the server already knows them.
+- **Database access** only through parameterised queries or the ORM. No raw string-built SQL.
+- **Cross-site attacks:** Next.js server actions with same-origin checks; SameSite=Lax cookies; React output escaping. User HTML is never rendered without sanitising.
+- **Rate limits:** login, forgot password and the public admission form (3.2, 4.2).
+- **File uploads:**
+  - type and size checks;
+  - random storage names;
+  - files served only through an authorised route (public files: only website content and admission images the admin chooses to show);
+  - no execution of uploaded files.
+- **Secrets** live in environment variables only and are never committed. Separate settings for development and production.
+- **Security headers:** HSTS in production, `X-Content-Type-Options: nosniff`, a frame-ancestors restriction, and a basic Content-Security-Policy.
+- **Personal data:** student and guardian details are personal data. They are visible only to the roles in 2.2. Exports are admin and teacher only.
+- **Audit:** `created_by` / `updated_by` on school activity records. Logins, failed logins, password resets, role changes and leave decisions are logged on the server.
+
+### 8.2 Performance
+- Target scale: up to 5,000 students, 300 staff, 10 sessions of history.
+- List pages: server-side pagination (default 10 rows). Response time ≤ 500 ms at the 95th percentile for list queries at target scale.
+- Dashboard: first content within 2 s on a normal broadband connection. Chart queries are aggregated in SQL, not in JavaScript.
+- Indexes on every foreign key and on common filters: (session, class, section), (student, date), admission_no, username, email, application_no.
+- Marks and attendance grids save a whole class in **one request and one transaction**.
+
+### 8.3 Responsive design and accessibility
+- The designs are desktop. The layout MUST also work from **360 px wide phones** up to large desktops.
+- **Below 1024 px** the sidebar collapses to an overlay opened by the hamburger. Wide tables scroll sideways inside their card. Form columns stack to one column.
+- **Student pages are mobile-first**, because students use phones.
+- **Printable pages** (routines, marksheet, reports):
+  - The print layout hides the sidebar, top bar and buttons and fits A4 portrait. Wide routines may use A4 landscape.
+  - "Pdf Download" produces the same layout.
+- **Accessibility:** every input has a label; keyboard navigation works for menus, dropdowns, dialogs and the timetable (with a non-drag alternative for moving a card); visible focus; colour contrast meets WCAG 2.1 AA; status is shown by text, not colour alone.
+- The look follows the screenshots: purple primary colour, rounded cards, subtle striped page background, purple Submit buttons with a check icon.
+
+### 8.4 Error handling and feedback
+- **Field errors** appear under the field. A form-level summary appears at the top for errors from the server.
+- **Toasts** show the outcome of every create, update and delete.
+- **Empty states** use the designed "No Data Available" block. Report pages show "Select filters and press Search" before the first search.
+- **Loading:** skeletons for tables and cards; spinners on buttons.
+- **401 / 403 / 404 / 500** go to the pages in 4.6. Error messages never show stack traces or SQL.
+- **Destructive actions** need confirmation. Unsaved changes in large forms (Student Create, Create Staff, the marks and attendance grids) trigger a "Leave without saving?" prompt.
+- **Conflicts:** when two people edit the same record, the last save wins. Grids (attendance, marks) re-read data before saving and warn if someone else changed it in the meantime.
+
+### 8.5 Reliability and operations
+- Environments: local development, staging, production.
+- Database schema changes go through migrations that are kept in the repository. Seed scripts provide the first admin, the default Marks Grade scale, exam types, settings and demo content for the public site.
+- Daily database backups, kept for 14 days (hosting decision).
+- Server logs include a request ID. Unexpected errors are logged with their context.
+- Time zone: one school time zone setting (confirm OQ-32). "Today" in attendance and events uses this time zone.
+
+### 8.6 Quality
+- TypeScript strict mode. Lint and format checks run in CI.
+- **Tests:**
+  - unit tests for the business rules in Section 7 (results calculation, fees, leave days, clash checks);
+  - integration tests for authorization (each role against each area);
+  - end-to-end tests for login, taking attendance, entering marks, a student viewing their marksheet, and the leave request → approval flow.
+
+---
+
+## 9. Development phases (build order)
+
+Each phase builds on the previous one and ends with working, tested screens. "Blocked by" lists the open questions that must be answered before the affected part of that phase starts; the rest of the phase can go ahead.
+
+| Phase | Scope | Screens | Done when | Blocked by |
+|---|---|---|---|---|
+| **0. Foundation** | Next.js App Router + TypeScript project; MySQL; ORM and migrations; lint, format, test setup; environment config; design tokens; dashboard shell (4.1) and public layout; shared components (table with server pagination, form fields, cascading Class → Section select, date/time/month pickers, file drop zone, dialogs, toasts, empty state, print layout) | Shells only | App runs locally and on staging; shells render with the right sidebars | OQ-36 (ORM, file storage) |
+| **1. Authentication and access** | Better Auth (role, username, sessions in MySQL); first admin seed; staff and student login; logout; route protection; 403/404/error pages; profile and change password; forgot/reset password | P-04, P-05, X-01–X-05, A-51, A-52, T-16, S-11 | Each role logs in and lands on its (empty) dashboard; automated tests prove every role is blocked from other areas | OQ-1, OQ-24, OQ-25 |
+| **2. Core data and school setup** | Academic session + settings (session selector; sessions seeded until OQ-26); simple two-panel setup screens | A-02–A-08, A-12, A-13, A-18, A-33, A-40, A-43, A-44, A-49, A-50 | Admin can fully set up classes, sections, shifts, class setup, subjects, slots, rooms, exam types, categories, leave types, fee groups/types, departments, designations | OQ-17, OQ-22 (Role field), OQ-26, OQ-27 |
+| **3. People and accounts** | Staff + teacher/admin accounts; Guardian records; Students + student accounts + enrollment; teacher student list; Subject Assign; Optional Subject Assign; student Subject page; Export | A-47, A-48, Guardian, A-31, A-32, T-02, A-09, A-10, A-11, S-02 | Admin creates a teacher and a student; both can log in; the student sees their subjects and teachers | OQ-7, OQ-23, OQ-28 |
+| **4. Routines** | Class routine add + weekly timetable with drag-and-drop and clash checks; exam routine list/add; printable student routines with Print / PDF | A-14, A-15, T-04, T-05, A-16, A-17, T-06, T-07, S-03, S-05 | A full week's routine and an exam routine can be built; the student prints both | OQ-3, OQ-18, OQ-19 |
+| **5. Attendance** | Daily and subject attendance entry with statistics; reports (Short/Details view); student attendance page | A-37, A-38, A-39, T-03, T-15, S-10 | A teacher takes attendance for a class; admin and student see it in reports | OQ-2, OQ-20, OQ-21, OQ-39 |
+| **6. Examinations and results** | Marks Grade; Exam Assign with mark distribution; Exam Settings; Marks Register (admin + teacher); Marksheet (teacher + student); Merit List | A-19–A-25, T-08, T-09, T-12, T-13, S-09 | Marks entered for a class produce correct marksheets and a merit list (unit-tested against Section 7.6) | OQ-15, OQ-16, OQ-20 |
+| **7. Homework and question bank** | Homework (admin, teacher, student view); Question Group, Question List, Question Create | A-26, A-27, T-10, T-11, S-06, A-28, A-29, A-30 | Teacher posts homework with a document; the student sees and downloads it | OQ-10, OQ-11 |
+| **8. Leave** | Student leave requests; admin request log with approve/reject; admin add; link to attendance | S-07, S-08, A-41, A-42 | Student applies → admin approves → student sees APPROVED; attendance pre-fills Leave | OQ-6, OQ-22 |
+| **9. Fees** | Fees Master; fee assignment and collection (minimal, once OQ-12 is answered); student Fees page; Due Fees report; Admission Fees | A-45, A-46, S-04, T-14, A-36 | Fees assigned to a class show correctly as payable / due; Due Fees lists unpaid students | OQ-9, OQ-12, OQ-13, OQ-14 |
+| **10. Public website and online admission** | Public layout; Home; About; Online Admission form; admin application list; seeded site content, news, gallery, events | P-01, P-02, P-03, A-35 | A visitor submits an application and it appears in the admin list | OQ-8, OQ-30, OQ-33 |
+| **11. Dashboards and calendar** | All dashboard widgets and charts; Academic Calendar (events + exam dates); Upcoming Events | A-01, T-01, S-01 | Every widget shows correct numbers for the working session | OQ-4, OQ-29, OQ-35, OQ-40 |
+| **12. Promotion, polish and launch** | Promote Students; dark mode; full responsive and accessibility pass; performance indexes and load test; security review; backups; handover docs | A-34 (+ all) | Launch checklist in Section 8 passes on staging | OQ-32, OQ-37 |
+
+---
+
+## 10. Out of scope and open questions
+
+### 10.1 Out of scope for this release
+These items appear in the template menus or icons but have **no design**. They are not built. Their menu items are hidden. Each can be added later as a separate scope decision (OQ-34).
+
+| Item | Where it appears | Note |
+|---|---|---|
+| Guardian login and guardian dashboard | "Student · Guardian" link on login | The guardian stays as a data record (OQ-7) |
+| Live Class | All three sidebars | |
+| Library, Id Cards, Certificates | Admin "Campus"; student Library | |
+| Communication, Chat, Forums, Memories, Notice Board | Admin, teacher and student sidebars | |
+| Notifications bell and messages icon | Every top bar | OQ-31 |
+| Accounts (income and expense) | Admin Finance; teacher Report ▸ Accounts | The Income and Expense widget shows the empty state (OQ-40) |
+| Fees Discount Setup, Special Discount, Discount Report | Admin Fees menu | `discount_amount` exists on `student_fee` for later use |
+| Online payment gateway | Student Fees "Action" (OQ-13) | |
+| Staff Roles and permission editor | Admin Staff Manage ▸ Roles | Roles are fixed: Admin, Teacher, Student |
+| Inactive Students page, Online Admission ▸ Setting | Admin Student Info, Online Admission | OQ-28, OQ-8 |
+| Reports without a design: Progress Card, Fees Collection, Accounts, Class Routine, Exam Routine, Homework, Exam | Teacher Report ▸ (and Admin Report ▸) | OQ-20 |
+| Website Setup, Gallery management, Subscribers, Contact Message | Admin and teacher Website menus | Public content is seeded (OQ-30) |
+| Public News, Events, Notices, Contact Us pages; footer policy pages; newsletter subscribe | Public nav and footer | Links hidden (OQ-30) |
+| Language, App Settings, Settings screens; multi-language content | Admin System menu; language selector | English only (OQ-32) |
+| Bulk Update, bulk Import, bulk checkbox actions | Student List, Class Routine, Student Create, Create Staff | OQ-28 |
+| Demo login buttons, "Components" menu | Login page, admin sidebar | Template leftovers |
+| Mobile apps, SMS/email notifications (except password reset), multi-school | — | |
+
+### 10.2 Open questions
+Each question lists what it affects and, where there is one, the default used until it is answered.
+
+**Roles, logins and access**
+- **OQ-1 Login pages.** The design has **one shared "Admin or Teacher Login"** plus a student login link. You originally said each role has its own login. Keep one staff login + one student login, or build three separate pages?
+  - *Affects:* P-04, P-05, 3.2.
+  - **Answered (Phase 1):** one staff login at `/admin/login` (admins and teachers) and one student login at `/login`. Each accepts only its own roles, checked on the server.
+- **OQ-2 Teacher data scope.** Should teachers see and work only with the class-sections and subjects assigned to them in Subject Assign?
+  - *Affects:* T-02–T-15, 2.2.
+  - *Default:* as designed, all classes.
+- **OQ-3 Teacher routine rights.** The design lets teachers add, bulk update, drag-and-drop and delete class routines, and add exam routines. Keep that, or make routines read-only for teachers?
+  - *Affects:* T-04–T-07.
+- **OQ-4 Teacher dashboard.** Teachers see school-wide totals and Fee Collection. Keep, or limit to their own classes and hide fees?
+  - *Affects:* T-01.
+- **OQ-5 Teacher Website menus.** The teacher sidebar has Website Setup and Gallery. Should teachers manage website content?
+  - *Default:* hidden (out of scope).
+- **OQ-6 Teacher leave.** Teachers have leave types but no Leave menu. Should teachers apply for leave from their dashboard (like S-07/S-08)?
+  - *Default:* admin enters teacher leave in A-42.
+- **OQ-7 Guardian.** Confirm there is no guardian login in this release. Student Create requires selecting an existing guardian, but the Guardian screen is not designed.
+  - Which fields does a guardian have (the admission form suggests guardian + father + mother details)?
+  - Can one guardian have several students?
+- **OQ-23 Staff accounts.**
+  - Create Staff has no username or password section; how should a staff password be set? (*Default:* add Default/Custom Password, as in Student Create.)
+  - What do the shield and gear icons on the Staff list do?
+  - Which roles can Create Staff choose: only Admin and Teacher, or also non-teaching roles without a login (the dashboard counts "Other Staff")?
+- **OQ-24 Student login.**
+  - Is the login identifier the username only, or also email / admission no?
+  - Can students reset their own password, or only through the admin?
+  - Keep the default password "123456" (then force a change at first login), or generate one?
+  - **Answered (Phase 1):** students sign in with **email**. They may also **register themselves** at `/register` (P-06), always as role student, choosing their own password (3.5 policy). There is no self-service reset: the student login page says "Ask your class teacher or the school office to reset it".
+  - *Still open:* the default password for students an admin creates in A-32. It is decided with the Student module.
+- **OQ-25 Email.** Which email provider (SMTP) should password-reset emails use?
+- **OQ-38 Super Admin.** Is "Super Admin" just the Admin role, or is a separate higher level needed (for example to manage other admins)?
+  - *Default:* the same as Admin.
+
+**Admission**
+- **OQ-8 Online admission workflow.** None of the following is in the designs:
+  - an application status (Pending / Approved / Rejected);
+  - approve / reject buttons;
+  - "convert to student";
+  - a public "track my application" page (mentioned in a news post);
+  - email to the applicant;
+  - admission fee payment.
+
+  Which of these are needed?
+- **OQ-9 Admission Fees.** The form has no Amount field, but the table shows Amount. Is the amount taken from Fees Master for that group, or entered here? The page and card titles in the design are also mismatched.
+
+**Academics and routines**
+- **OQ-17 Class Setup.** The add form hides a field behind the open dropdown (assumed Sections, multi-select). Is Class Setup fixed for all years, or per session?
+- **OQ-18 Routine rows.**
+  - The per-row inputs of Class and Exam Routine add forms are not visible. Confirm: Subject, Teacher, Time slot, Room (exam: Subject, Time slot, Room).
+  - Must the routine teacher be the teacher from Subject Assign?
+- **OQ-19 Admin routine views.** Admin has only the add forms. Should admin use the same weekly timetable (T-04) and exam routine list (T-06)?
+  - *Default:* yes.
+- **OQ-26 Sessions.** There is no screen to create or close an academic session.
+  - Where should that live?
+  - What fields does a session have (start and end dates)?
+  - Who sets the "current" session?
+- **OQ-27 Departments for students.** History / Science / Business are used for both staff departments and student "departments". Should students have a separate "Group / Stream" list?
+- **OQ-37 Promotion.** How are roll numbers set in the new class? Are failed students excluded, or held back, automatically?
+
+**Examinations**
+- **OQ-15 Exam Assign.** The section control and the mark distribution inputs are not visible.
+  - Can one assign cover several sections at once?
+  - What are the distribution part names (Written, MCQ, Practical, …)? Are they free text or a fixed list?
+- **OQ-16 Result rules.** Confirm:
+  - GPA = average subject point;
+  - any failed or absent subject → overall Fail / F;
+  - how the optional subject counts (for example only points above 2.00 are added);
+  - merit list order and tie-break;
+  - whether results must be "published" before students can see their marksheet.
+- **OQ-20 Report outputs.** No result layout is designed for Marksheet, Merit List, Due Fees or the Attendance reports (Short View / Details View). The admin "Report" menu is also not designed.
+  - Approve the expected content in 4.4.
+  - Should admin use the same report screens?
+
+**Attendance**
+- **OQ-21 Attendance entry.** The student grid after Search is not designed.
+  - Confirm: radio buttons per student, a "mark all present" button, an optional note.
+  - How many past days can a teacher edit?
+  - Is Department a required or an optional filter?
+  - Should teachers also have Subject Attendance and the Daily Attendance Report?
+- **OQ-39 Subject vs daily attendance.** Are both needed? Should subject attendance roll up into daily attendance?
+
+**Homework and question bank**
+- **OQ-10 Homework.**
+  - What are the Homework Type options?
+  - The student page has Status and Action columns: do students submit homework online (file upload / text)? Do teachers grade submissions?
+- **OQ-11 Question bank.**
+  - How are questions used: online tests for students, printed tests, or attached to homework?
+  - What answer formats do Multiple Choice, True/False and Descriptive use?
+  - Do teachers manage questions?
+
+**Leave**
+- **OQ-22 Leave rules.**
+  - Add the Role field to the Leave Type form (the table shows it)?
+  - Should admin set the status directly when adding a request (as designed)?
+  - Should an approved student leave automatically mark attendance as "Leave"?
+
+**Fees**
+- **OQ-12 Fee assignment and collection.** Fees Assign and Fees Collect are in the admin menu but not designed, and the student Fees page, the Due Fees report and the dashboard fee charts all depend on them.
+  - How are fees assigned (per class, per student)?
+  - How are payments recorded (cash at office, partial payments, receipts)?
+- **OQ-13 Payment and tax.**
+  - Does the student Fees "Action" column mean pay online? If so, which payment gateway?
+  - Where does "Tax" come from?
+- **OQ-14 Fines.** What Fine Types exist besides None (Percentage, Fixed?), and when does a fine start (the day after the due date)?
+
+**Content, events and notifications**
+- **OQ-29 Events.** Events appear on the admin, teacher and student dashboards and on the public site, but there is no screen to create them. Where should events be managed?
+  - *Default:* seeded only.
+- **OQ-30 Public website content.** Website Setup, Gallery, News, Notices, Contact Us, the policy pages, the newsletter and "Our Featured Teachers" are not designed.
+  - Is seeded content acceptable for this release?
+  - Are the home page stats static numbers or live counts?
+- **OQ-31 Notifications and messages.** The bell, the messages icon and the unlabeled student icon have no screens. Are notifications needed, and for which events (leave decided, new homework, new notice)?
+- **OQ-40 Dashboard widgets without data.** Income and Expense needs an Accounts module (out of scope). Confirm the "Fees By Type / Category Wise Collection" definition.
+- **OQ-35 Student dashboard counts.** Confirm: Week Class = periods per week, Subject = number of subjects, Teacher = number of distinct teachers, Event = number of upcoming events.
+
+**Localization, brand and technical**
+- **OQ-32 Localization.**
+  - Currency is **$**, while phone numbers are +880 / +62, the address is in Dhaka, and the week starts Saturday. Which country, currency, time zone and date format?
+  - Are "Arabic Name" and "CPR Number" needed?
+  - Are multi-language and dark mode required?
+- **OQ-33 Brand.** The designs use "NESTSCHOOL", "Radar School", "School Management System" and an onesttech email. What is the school name, logo, address and contact details for the site and printouts?
+- **OQ-34 Scope of undesigned menus.** Which items in 10.1, if any, should be added to this release? Each one needs a design or written requirements first.
+- **OQ-36 Technical choices.**
+  - **ORM:** Prisma or Drizzle (both work with Better Auth and MySQL).
+  - **File storage:** local disk or S3-compatible.
+  - **Hosting target.**
+- **OQ-28 List and form details.**
+  - **Bulk and import:** what do Bulk Update (student list, class routine), + Import (student, staff) and the row checkboxes do?
+  - **Exports:** what format, CSV, Excel or PDF?
+  - **Optional Subject Assign:** how does it save?
+  - **Inactive Students:** what does this page show?
+  - **Student details:** is there a student profile/detail page?
+  - **Edit pages:** confirm they reuse the add forms.
+
+### 10.3 Known design errors to correct during the build (not questions)
+- **Typos:** "Sponken" → "Spoken", "Residance" → "Residence", "Eregular" → "Irregular". The student page title "homework" → "Homework".
+- **Fees Master:** the Fees Type placeholder says "Select Section".
+- **Admission Fees:** the card says "Add Online Admission" and the table says "Fees Master".
+- **Public admission form:**
+  - the Mother Phone placeholder says "Enter Guardian Phone";
+  - a second "Guardian Image" sits where "Mother Image" belongs;
+  - the First / Last Name inputs look collapsed.
+- **About page:** the Mission block shows the vision text.
+- **Student dashboard sample data:** the Event card says 6 while the list shows 5, and the Subject and Teacher counts show 0 for an enrolled student. The live data will fix both.
+

@@ -1,0 +1,299 @@
+<!-- @dsCard group="Foundations" height=1002 width=1120 page subtitle="Every role token resolved side by side in both themes" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light and dark — Sunrise School</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+@theme inline {
+  --color-sunrise-50: var(--sunrise-50);
+  --color-sunrise-100: var(--sunrise-100);
+  --color-sunrise-200: var(--sunrise-200);
+  --color-sunrise-300: var(--sunrise-300);
+  --color-sunrise-400: var(--sunrise-400);
+  --color-sunrise-500: var(--sunrise-500);
+  --color-sunrise-600: var(--sunrise-600);
+  --color-sunrise-700: var(--sunrise-700);
+  --color-sunrise-800: var(--sunrise-800);
+  --color-sunrise-900: var(--sunrise-900);
+  --color-sunrise-950: var(--sunrise-950);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+}
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body { background: var(--background); }
+}
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<main class="mx-auto max-w-[1120px] p-8">
+<header class="mb-6">
+  <p class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-link">Foundations · 12</p>
+  <h1 class="mt-1 font-display text-2xl font-bold tracking-[-0.01em] text-heading">Light and dark</h1>
+  <p class="mt-1 max-w-3xl text-sm text-muted-foreground">The same tokens resolved in both themes. Components never hard-code a hex: they use the token utilities below, and the theme swaps the values.</p>
+</header><div class="grid grid-cols-2 gap-6">
+<section data-theme="light" class="rounded-xl border border-border bg-background p-5 text-foreground ">
+  <div class="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground"><i data-lucide="sun" class="size-4"></i>Light</div>
+<div class="grid grid-cols-3 gap-3">
+  <div class="rounded-lg border border-border bg-background p-3"><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-background ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">background</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#F8FAFC</span></span>
+</div></div>
+  <div class="rounded-lg border border-border bg-card p-3 shadow-card"><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-card ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">card</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#FFFFFF</span></span>
+</div></div>
+  <div class="rounded-lg border border-border bg-popover p-3 shadow-lg"><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-popover ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">popover</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#FFFFFF</span></span>
+</div></div>
+</div>
+<div class="mt-4 rounded-xl border border-border bg-card p-5 shadow-card">
+  <p class="font-display text-lg font-semibold tracking-[-0.01em] text-heading">Today's attendance</p>
+  <p class="mt-1 text-sm text-foreground">Class 7 · Section B has 38 of 41 students present. Three are marked late.</p>
+  <p class="mt-1 text-xs text-muted-foreground">Updated 5 minutes ago · <a class="font-medium text-link">View register</a></p>
+  <div class="mt-4 flex h-10 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm text-placeholder"><i data-lucide="search" class="size-4 text-muted-foreground"></i>Search by name or roll</div>
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <button class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"><i data-lucide="check" class="size-4"></i>Save register</button>
+    <button class="inline-flex h-9 items-center rounded-lg bg-primary-hover px-4 text-sm font-medium text-primary-foreground">Hover</button>
+    <button class="inline-flex h-9 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-heading ring-2 ring-ring ring-offset-2 ring-offset-card">Focused</button>
+    <span class="inline-flex h-7 items-center rounded-full bg-primary-soft px-3 text-xs font-medium text-link">Selected · Class 7</span>
+  </div>
+  <div class="mt-4 flex flex-wrap gap-2"><span class="inline-flex h-6 items-center gap-1 rounded-full border border-success-border bg-success-bg px-2.5 text-xs font-medium text-success-text"><i data-lucide="circle-check" class="size-3.5"></i>Present</span><span class="inline-flex h-6 items-center gap-1 rounded-full border border-warning-border bg-warning-bg px-2.5 text-xs font-medium text-warning-text"><i data-lucide="clock" class="size-3.5"></i>Late</span><span class="inline-flex h-6 items-center gap-1 rounded-full border border-danger-border bg-danger-bg px-2.5 text-xs font-medium text-danger-text"><i data-lucide="circle-x" class="size-3.5"></i>Absent</span><span class="inline-flex h-6 items-center gap-1 rounded-full border border-info-border bg-info-bg px-2.5 text-xs font-medium text-info-text"><i data-lucide="info" class="size-3.5"></i>Half day</span><span class="inline-flex h-6 items-center gap-1 rounded-full border border-leave-border bg-leave-bg px-2.5 text-xs font-medium text-leave-text"><i data-lucide="calendar-off" class="size-3.5"></i>On leave</span></div>
+</div>
+<div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-heading ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">heading</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#0F172A</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-foreground ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">foreground · body</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#334155</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-muted-foreground ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">muted-foreground</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#64748B</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-placeholder ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">placeholder</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#94A3B8</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-border ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">border</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#E2E8F0</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-input ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">input</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#E2E8F0</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-primary ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">primary</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#C2410C</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-primary-foreground ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">primary-foreground</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#FFFFFF</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-primary-hover ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">primary-hover</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#9A3412</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-primary-soft ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">primary-soft</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#FFF7ED</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-link ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">link</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#C2410C</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-ring ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">ring</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#F97316</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-sidebar ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">sidebar</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#0F172A</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-sidebar-active ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">sidebar-active</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#1E293B</span></span>
+</div>
+</div>
+</section>
+<section data-theme="dark" class="rounded-xl border border-border bg-background p-5 text-foreground ">
+  <div class="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground"><i data-lucide="moon" class="size-4"></i>Dark</div>
+<div class="grid grid-cols-3 gap-3">
+  <div class="rounded-lg border border-border bg-background p-3"><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-background ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">background</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#020617</span></span>
+</div></div>
+  <div class="rounded-lg border border-border bg-card p-3 shadow-card"><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-card ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">card</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#0F172A</span></span>
+</div></div>
+  <div class="rounded-lg border border-border bg-popover p-3 shadow-lg"><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-popover ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">popover</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#1E293B</span></span>
+</div></div>
+</div>
+<div class="mt-4 rounded-xl border border-border bg-card p-5 shadow-card">
+  <p class="font-display text-lg font-semibold tracking-[-0.01em] text-heading">Today's attendance</p>
+  <p class="mt-1 text-sm text-foreground">Class 7 · Section B has 38 of 41 students present. Three are marked late.</p>
+  <p class="mt-1 text-xs text-muted-foreground">Updated 5 minutes ago · <a class="font-medium text-link">View register</a></p>
+  <div class="mt-4 flex h-10 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm text-placeholder"><i data-lucide="search" class="size-4 text-muted-foreground"></i>Search by name or roll</div>
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <button class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"><i data-lucide="check" class="size-4"></i>Save register</button>
+    <button class="inline-flex h-9 items-center rounded-lg bg-primary-hover px-4 text-sm font-medium text-primary-foreground">Hover</button>
+    <button class="inline-flex h-9 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-heading ring-2 ring-ring ring-offset-2 ring-offset-card">Focused</button>
+    <span class="inline-flex h-7 items-center rounded-full bg-primary-soft px-3 text-xs font-medium text-link">Selected · Class 7</span>
+  </div>
+  <div class="mt-4 flex flex-wrap gap-2"><span class="inline-flex h-6 items-center gap-1 rounded-full border border-success-border bg-success-bg px-2.5 text-xs font-medium text-success-text"><i data-lucide="circle-check" class="size-3.5"></i>Present</span><span class="inline-flex h-6 items-center gap-1 rounded-full border border-warning-border bg-warning-bg px-2.5 text-xs font-medium text-warning-text"><i data-lucide="clock" class="size-3.5"></i>Late</span><span class="inline-flex h-6 items-center gap-1 rounded-full border border-danger-border bg-danger-bg px-2.5 text-xs font-medium text-danger-text"><i data-lucide="circle-x" class="size-3.5"></i>Absent</span><span class="inline-flex h-6 items-center gap-1 rounded-full border border-info-border bg-info-bg px-2.5 text-xs font-medium text-info-text"><i data-lucide="info" class="size-3.5"></i>Half day</span><span class="inline-flex h-6 items-center gap-1 rounded-full border border-leave-border bg-leave-bg px-2.5 text-xs font-medium text-leave-text"><i data-lucide="calendar-off" class="size-3.5"></i>On leave</span></div>
+</div>
+<div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-heading ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">heading</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#F1F5F9</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-foreground ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">foreground · body</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#CBD5E1</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-muted-foreground ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">muted-foreground</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#94A3B8</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-placeholder ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">placeholder</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#94A3B8</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-border ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">border</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#1E293B</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-input ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">input</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#334155</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-primary ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">primary</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#F97316</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-primary-foreground ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">primary-foreground</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#0F172A</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-primary-hover ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">primary-hover</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#FB923C</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-primary-soft ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">primary-soft</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#431407</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-link ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">link</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#FB923C</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-ring ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">ring</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#F97316</span></span>
+</div>
+  <div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-sidebar ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">sidebar</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#020617</span></span>
+</div><div class="flex items-center gap-2">
+  <span class="size-7 shrink-0 rounded-lg bg-sidebar-active ring-1 ring-inset ring-foreground/15"></span>
+  <span class="min-w-0"><span class="block text-xs font-medium text-heading">sidebar-active</span><span class="block text-[11px]/4 tabular-nums text-muted-foreground">#0F172A</span></span>
+</div>
+</div>
+</section>
+</div>
+</main>
+<script>
+  (function () {
+    function draw() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+    document.querySelectorAll('[data-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = document.getElementById(b.getAttribute('data-toggle'));
+        var open = m.getAttribute('data-open') === 'true';
+        m.setAttribute('data-open', open ? 'false' : 'true');
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    });
+  })();
+</script>
+</body>
+</html>

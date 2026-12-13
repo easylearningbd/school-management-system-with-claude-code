@@ -1,0 +1,40 @@
+import { CircleAlert, Info } from "lucide-react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+// Feedback spec: an inline alert with an icon, a title and optional detail.
+const TONES = {
+  danger: {
+    box: "border-danger-border bg-danger-bg text-danger-text",
+    Icon: CircleAlert,
+  },
+  info: { box: "border-info-border bg-info-bg text-info-text", Icon: Info },
+} as const;
+
+type AlertProps = {
+  tone: keyof typeof TONES;
+  title: ReactNode;
+  children?: ReactNode;
+};
+
+export function Alert({ tone, title, children }: AlertProps) {
+  const { box, Icon } = TONES[tone];
+  return (
+    <div
+      data-slot="alert"
+      // Errors are announced as they appear; info notes are not urgent.
+      role={tone === "danger" ? "alert" : undefined}
+      className={cn("flex items-start gap-3 rounded-lg border px-4 py-3", box)}
+    >
+      <Icon
+        className="size-5 flex-none"
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-sm font-semibold">{title}</p>
+        {children ? <div className="text-sm">{children}</div> : null}
+      </div>
+    </div>
+  );
+}

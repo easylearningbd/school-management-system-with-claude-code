@@ -1,0 +1,324 @@
+{
+  "manifestVersion": 3,
+  "name": "Sunrise School",
+  "namespace": "SunriseSchool",
+  "files": [
+    "assets/Logos/README.md",
+    "components/Avatars/README.md",
+    "components/Buttons/README.md",
+    "components/Cards/README.md",
+    "components/ChartPalette/README.md",
+    "components/Charts/README.md",
+    "components/ChoiceControls/README.md",
+    "components/ColorScales/README.md",
+    "components/DataTable/README.md",
+    "components/Dialogs/README.md",
+    "components/Elevation/README.md",
+    "components/Feedback/README.md",
+    "components/FileUpload/README.md",
+    "components/Iconography/README.md",
+    "components/LightDark/README.md",
+    "components/Logo/README.md",
+    "components/MenusPopovers/README.md",
+    "components/PageNavigation/README.md",
+    "components/PrintDocument/README.md",
+    "components/RadiusSizes/README.md",
+    "components/SelectsPickers/README.md",
+    "components/SemanticColors/README.md",
+    "components/SidebarColors/README.md",
+    "components/SidebarNav/README.md",
+    "components/SpacingLayout/README.md",
+    "components/StatesMotion/README.md",
+    "components/StatusBadges/README.md",
+    "components/TextInputs/README.md",
+    "components/Typography/README.md",
+    "fonts/Inter-Variable.woff2",
+    "fonts/PlusJakartaSans-Variable.woff2",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Avatars",
+      "group": "Components",
+      "summary": "Round avatars at 32, 36 and 96 px, with initials fallback, groups and two-line cells.",
+      "page": true
+    },
+    {
+      "name": "Buttons",
+      "group": "Components",
+      "summary": "Six button variants in three sizes, with icon-only, icon and loading forms.",
+      "page": true
+    },
+    {
+      "name": "Cards",
+      "group": "Components",
+      "summary": "Base card, KPI stat card and list cards.",
+      "page": true
+    },
+    {
+      "name": "ChartPalette",
+      "group": "Foundations",
+      "summary": "The six chart series, in assignment order, plus gridline and axis colors for Recharts.",
+      "page": true
+    },
+    {
+      "name": "Charts",
+      "group": "Components",
+      "summary": "Line, area, grouped bar, donut and sparkline charts with the legend and tooltip styles.",
+      "page": true
+    },
+    {
+      "name": "ChoiceControls",
+      "group": "Components",
+      "summary": "Checkbox, radio group, switch and radio tiles in every state.",
+      "page": true
+    },
+    {
+      "name": "ColorScales",
+      "group": "Foundations",
+      "summary": "Sunrise Orange and Slate, 50–950, with each step's role and its text contrast.",
+      "page": true
+    },
+    {
+      "name": "DataTable",
+      "group": "Components",
+      "summary": "The list table used for students, staff, fees and attendance.",
+      "page": true
+    },
+    {
+      "name": "Dialogs",
+      "group": "Components",
+      "summary": "Dialog, confirm-delete alert dialog and right-side sheet.",
+      "page": true
+    },
+    {
+      "name": "Elevation",
+      "group": "Foundations",
+      "summary": "Three elevation levels: card, dropdown and dialog.",
+      "page": true
+    },
+    {
+      "name": "Feedback",
+      "group": "Components",
+      "summary": "Toasts, inline alert banners, empty states with their illustration style, and skeleton loaders.",
+      "page": true
+    },
+    {
+      "name": "FileUpload",
+      "group": "Components",
+      "summary": "Dropzone, per-file upload rows and the round photo uploader.",
+      "page": true
+    },
+    {
+      "name": "Iconography",
+      "group": "Foundations",
+      "summary": "Lucide icons at stroke 1.75: the core set and the sizes they take in context.",
+      "page": true
+    },
+    {
+      "name": "LightDark",
+      "group": "Foundations",
+      "summary": "Every role token resolved side by side in the light and dark themes.",
+      "page": true
+    },
+    {
+      "name": "Logo",
+      "group": "Foundations",
+      "summary": "The Sunrise School logo set: full lockup for light and dark surfaces, the icon-only mark and the favicon.",
+      "page": true
+    },
+    {
+      "name": "MenusPopovers",
+      "group": "Components",
+      "summary": "Dropdown menu, popover and tooltip.",
+      "page": true
+    },
+    {
+      "name": "PageNavigation",
+      "group": "Components",
+      "summary": "Breadcrumb, underline and segmented tabs, page headers and the multi-step form stepper.",
+      "page": true
+    },
+    {
+      "name": "PrintDocument",
+      "group": "Components",
+      "summary": "Printable school document: header, table and signature lines.",
+      "page": true
+    },
+    {
+      "name": "RadiusSizes",
+      "group": "Foundations",
+      "summary": "Corner radii and the fixed sizes of controls, tables and avatars.",
+      "page": true
+    },
+    {
+      "name": "SelectsPickers",
+      "group": "Components",
+      "summary": "Select, searchable combobox, multi-select chips and date, month and time pickers.",
+      "page": true
+    },
+    {
+      "name": "SemanticColors",
+      "group": "Foundations",
+      "summary": "Success, warning, danger, info and leave, each as text, background, border and solid, in light and dark.",
+      "page": true
+    },
+    {
+      "name": "SidebarColors",
+      "group": "Foundations",
+      "summary": "The navigation colors shared by the Admin, Teacher and Student portals.",
+      "page": true
+    },
+    {
+      "name": "SidebarNav",
+      "group": "Components",
+      "summary": "Sidebar items in every state, collapsible groups and the collapsed icon rail with tooltips.",
+      "page": true
+    },
+    {
+      "name": "SpacingLayout",
+      "group": "Foundations",
+      "summary": "The 4 px spacing scale and the app shell dimensions.",
+      "page": true
+    },
+    {
+      "name": "StatesMotion",
+      "group": "Foundations",
+      "summary": "Hover, focus, disabled and motion rules, plus the accessibility floor.",
+      "page": true
+    },
+    {
+      "name": "StatusBadges",
+      "group": "Components",
+      "summary": "Every status in the product mapped to one of six tones, shown as a pill with an optional dot.",
+      "page": true
+    },
+    {
+      "name": "TextInputs",
+      "group": "Components",
+      "summary": "Text, password, search and textarea inputs, and the anatomy every form field follows.",
+      "page": true
+    },
+    {
+      "name": "Typography",
+      "group": "Foundations",
+      "summary": "Plus Jakarta Sans for headings and display numbers, Inter for UI and body, with the full size scale.",
+      "page": true
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "sunrise-school-logo.svg",
+        "sunrise-school-logo-white.svg",
+        "sunrise-school-mark.svg",
+        "sunrise-school-mark-white.svg",
+        "favicon.svg",
+        "favicon-32.png",
+        "favicon-16.png",
+        "apple-icon.png",
+        "icon-512.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/sunrise-school-logo.svg",
+          "id": "8228765821084dfe6005c31b79f32fbd"
+        },
+        {
+          "path": "assets/Logos/sunrise-school-logo-white.svg",
+          "id": "0592c0e47d9b4e323f9bcd8200e34c5b"
+        },
+        {
+          "path": "assets/Logos/sunrise-school-mark.svg",
+          "id": "defb4e5dbc5e7721d040cbcbffbf4c0e"
+        },
+        {
+          "path": "assets/Logos/sunrise-school-mark-white.svg",
+          "id": "fa507a659c3c914ea5e97cfcdd5fbe7d"
+        },
+        {
+          "path": "assets/Logos/favicon.svg",
+          "id": "054e1b8e1074056e2ff4d05fac0c0291"
+        },
+        {
+          "path": "assets/Logos/favicon-32.png",
+          "id": "1f31e1b46b63e7920f99eac91a74e8f1"
+        },
+        {
+          "path": "assets/Logos/favicon-16.png",
+          "id": "2ed03f47b0cc6d827c160cd524f32f6e"
+        },
+        {
+          "path": "assets/Logos/apple-icon.png",
+          "id": "b47b8c8b5a9ddbcbacdad0a0fa85310a"
+        },
+        {
+          "path": "assets/Logos/icon-512.png",
+          "id": "abcac5872c35720eba72ad02dabc1f6d"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Logos/apple-icon.png": {
+        "store": "blob",
+        "id": "b47b8c8b5a9ddbcbacdad0a0fa85310a",
+        "bytes": 3003,
+        "type": "image/png"
+      },
+      "assets/Logos/favicon-16.png": {
+        "store": "blob",
+        "id": "2ed03f47b0cc6d827c160cd524f32f6e",
+        "bytes": 402,
+        "type": "image/png"
+      },
+      "assets/Logos/favicon-32.png": {
+        "store": "blob",
+        "id": "1f31e1b46b63e7920f99eac91a74e8f1",
+        "bytes": 799,
+        "type": "image/png"
+      },
+      "assets/Logos/favicon.svg": {
+        "store": "blob",
+        "id": "054e1b8e1074056e2ff4d05fac0c0291",
+        "bytes": 570,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/icon-512.png": {
+        "store": "blob",
+        "id": "abcac5872c35720eba72ad02dabc1f6d",
+        "bytes": 14315,
+        "type": "image/png"
+      },
+      "assets/Logos/sunrise-school-logo-white.svg": {
+        "store": "blob",
+        "id": "0592c0e47d9b4e323f9bcd8200e34c5b",
+        "bytes": 6771,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/sunrise-school-logo.svg": {
+        "store": "blob",
+        "id": "8228765821084dfe6005c31b79f32fbd",
+        "bytes": 6771,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/sunrise-school-mark-white.svg": {
+        "store": "blob",
+        "id": "fa507a659c3c914ea5e97cfcdd5fbe7d",
+        "bytes": 560,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/sunrise-school-mark.svg": {
+        "store": "blob",
+        "id": "defb4e5dbc5e7721d040cbcbffbf4c0e",
+        "bytes": 560,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 33751
+  }
+}

@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-dc-design-system-vars="">@layer{
+:root{
+--sunrise-50:#fff7ed;
+--sunrise-100:#ffedd5;
+--sunrise-200:#fed7aa;
+--sunrise-300:#fdba74;
+--sunrise-400:#fb923c;
+--sunrise-500:#f97316;
+--sunrise-600:#ea580c;
+--sunrise-700:#c2410c;
+--sunrise-800:#9a3412;
+--sunrise-900:#7c2d12;
+--sunrise-950:#431407;
+--slate-50:#f8fafc;
+--slate-100:#f1f5f9;
+--slate-200:#e2e8f0;
+--slate-300:#cbd5e1;
+--slate-400:#94a3b8;
+--slate-500:#64748b;
+--slate-600:#475569;
+--slate-700:#334155;
+--slate-800:#1e293b;
+--slate-900:#0f172a;
+--slate-950:#020617;
+--background:#f8fafc;
+--card:#ffffff;
+--card-foreground:#334155;
+--popover:#ffffff;
+--popover-foreground:#334155;
+--heading:#0f172a;
+--foreground:#334155;
+--muted-foreground:#64748b;
+--placeholder:#94a3b8;
+--muted:#f1f5f9;
+--secondary:#f1f5f9;
+--secondary-foreground:#0f172a;
+--accent:#f1f5f9;
+--accent-foreground:#0f172a;
+--border:#e2e8f0;
+--input:#e2e8f0;
+--ring:#f97316;
+--brand:#f97316;
+--primary:#c2410c;
+--primary-hover:#9a3412;
+--primary-foreground:#ffffff;
+--primary-soft:#fff7ed;
+--link:#c2410c;
+--link-hover:#9a3412;
+--destructive:#dc2626;
+--destructive-foreground:#ffffff;
+--sidebar:#0f172a;
+--sidebar-foreground:#cbd5e1;
+--sidebar-icon:#94a3b8;
+--sidebar-accent:#1e293b;
+--sidebar-accent-foreground:#cbd5e1;
+--sidebar-active:#1e293b;
+--sidebar-active-foreground:#ffffff;
+--sidebar-active-icon:#fb923c;
+--sidebar-primary:#f97316;
+--sidebar-label:#64748b;
+--sidebar-border:#1e293b;
+--sidebar-ring:#f97316;
+--success-text:#047857;
+--success-bg:#ecfdf5;
+--success-border:#a7f3d0;
+--success:#059669;
+--warning-text:#b45309;
+--warning-bg:#fffbeb;
+--warning-border:#fde68a;
+--warning:#f59e0b;
+--danger-text:#b91c1c;
+--danger-bg:#fef2f2;
+--danger-border:#fecaca;
+--danger:#dc2626;
+--info-text:#0369a1;
+--info-bg:#f0f9ff;
+--info-border:#bae6fd;
+--info:#0284c7;
+--leave-text:#4338ca;
+--leave-bg:#eef2ff;
+--leave-border:#c7d2fe;
+--leave:#4f46e5;
+--chart-1:#f97316;
+--chart-2:#0ea5e9;
+--chart-3:#10b981;
+--chart-4:#6366f1;
+--chart-5:#f43f5e;
+--chart-6:#eab308;
+--chart-grid:#e2e8f0;
+--chart-axis:#64748b;
+--shadow-card:0 1px 2px rgba(15,23,42,0.06);
+--shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+--shadow-xl:0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+--space-0\.5:2px;
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-5:20px;
+--space-6:24px;
+--space-8:32px;
+--space-10:40px;
+--space-12:48px;
+--space-16:64px;
+--radius-lg:8px;
+--radius-xl:12px;
+--radius-full:9999px;
+--button-sm:32px;
+--button-md:36px;
+--button-lg:40px;
+--input-height:40px;
+--table-header:44px;
+--table-row:52px;
+--avatar-table:32px;
+--avatar-topbar:36px;
+--avatar-profile:96px;
+--icon-sm:16px;
+--icon-nav:20px;
+--icon-stroke:1.75;
+--touch-target:40px;
+--ring-width:2px;
+--ring-offset:2px;
+--sidebar-width:264px;
+--sidebar-rail:76px;
+--topbar-height:64px;
+--content-padding:24px;
+--content-padding-mobile:16px;
+--grid-columns:12;
+--grid-gutter:24px;
+--form-max:960px;
+--font-display:"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+--font-sans:Inter, ui-sans-serif, system-ui, sans-serif;
+--text-hero:800 48px/1.1 var(--font-display);
+--text-h1:800 36px/40px var(--font-display);
+--text-h2:700 30px/36px var(--font-display);
+--text-kpi:700 30px/36px var(--font-display);
+--text-page-title:700 24px/32px var(--font-display);
+--text-section-title:600 20px/28px var(--font-display);
+--text-card-title:600 18px/28px var(--font-display);
+--text-body:400 16px/24px var(--font-sans);
+--text-ui:400 14px/20px var(--font-sans);
+--text-ui-medium:500 14px/20px var(--font-sans);
+--text-ui-semibold:600 14px/20px var(--font-sans);
+--text-caption:400 12px/16px var(--font-sans);
+--text-badge:500 12px/16px var(--font-sans);
+--text-overline:600 11px/16px var(--font-sans);
+}
+}
+</style>
+
+
+<meta charset="utf-8">
+<title>Admission, application submitted</title>
+
+<style>/* Sunrise School — generated from tokens.json */
+:root, [data-theme="light"] {
+  --sunrise-50: #fff7ed;
+  --sunrise-100: #ffedd5;
+  --sunrise-200: #fed7aa;
+  --sunrise-300: #fdba74;
+  --sunrise-400: #fb923c;
+  --sunrise-500: #f97316;
+  --sunrise-600: #ea580c;
+  --sunrise-700: #c2410c;
+  --sunrise-800: #9a3412;
+  --sunrise-900: #7c2d12;
+  --sunrise-950: #431407;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
+  --background: var(--slate-50);
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --heading: var(--slate-900);
+  --foreground: var(--slate-700);
+  --muted-foreground: var(--slate-500);
+  --placeholder: var(--slate-400);
+  --muted: var(--slate-100);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--heading);
+  --accent: var(--muted);
+  --accent-foreground: var(--heading);
+  --border: var(--slate-200);
+  --input: var(--slate-200);
+  --ring: var(--sunrise-500);
+  --brand: var(--sunrise-500);
+  --primary: var(--sunrise-700);
+  --primary-hover: var(--sunrise-800);
+  --primary-foreground: #ffffff;
+  --primary-soft: var(--sunrise-50);
+  --link: var(--sunrise-700);
+  --link-hover: var(--sunrise-800);
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --sidebar: var(--slate-900);
+  --sidebar-foreground: var(--slate-300);
+  --sidebar-icon: var(--slate-400);
+  --sidebar-accent: var(--slate-800);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-active: var(--slate-800);
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-active-icon: var(--sunrise-400);
+  --sidebar-primary: var(--sunrise-500);
+  --sidebar-label: var(--slate-500);
+  --sidebar-border: var(--slate-800);
+  --sidebar-ring: var(--ring);
+  --success-text: #047857;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success: #059669;
+  --warning-text: #b45309;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --warning: #f59e0b;
+  --danger-text: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger: #dc2626;
+  --info-text: #0369a1;
+  --info-bg: #f0f9ff;
+  --info-border: #bae6fd;
+  --info: #0284c7;
+  --leave-text: #4338ca;
+  --leave-bg: #eef2ff;
+  --leave-border: #c7d2fe;
+  --leave: #4f46e5;
+  --chart-1: #f97316;
+  --chart-2: #0ea5e9;
+  --chart-3: #10b981;
+  --chart-4: #6366f1;
+  --chart-5: #f43f5e;
+  --chart-6: #eab308;
+  --chart-grid: var(--slate-200);
+  --chart-axis: var(--slate-500);
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+}
+[data-theme="dark"] {
+  --background: var(--slate-950);
+  --card: var(--slate-900);
+  --card-foreground: var(--foreground);
+  --popover: var(--slate-800);
+  --popover-foreground: var(--foreground);
+  --heading: var(--slate-100);
+  --foreground: var(--slate-300);
+  --muted-foreground: var(--slate-400);
+  --placeholder: var(--slate-400);
+  --muted: var(--slate-800);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--heading);
+  --accent: var(--muted);
+  --accent-foreground: var(--heading);
+  --border: var(--slate-800);
+  --input: var(--slate-700);
+  --ring: var(--sunrise-500);
+  --brand: var(--sunrise-500);
+  --primary: var(--sunrise-500);
+  --primary-hover: var(--sunrise-400);
+  --primary-foreground: var(--slate-900);
+  --primary-soft: var(--sunrise-950);
+  --link: var(--sunrise-400);
+  --link-hover: var(--sunrise-300);
+  --sidebar: var(--slate-950);
+  --sidebar-foreground: var(--slate-300);
+  --sidebar-icon: var(--slate-400);
+  --sidebar-accent: var(--slate-900);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-active: var(--slate-900);
+  --sidebar-active-icon: var(--sunrise-400);
+  --sidebar-primary: var(--sunrise-500);
+  --sidebar-label: var(--slate-500);
+  --sidebar-border: var(--slate-900);
+  --sidebar-ring: var(--ring);
+  --success-text: #34d399;
+  --success-bg: #022c22;
+  --success-border: #065f46;
+  --success: #10b981;
+  --warning-text: #fbbf24;
+  --warning-bg: #451a03;
+  --warning-border: #92400e;
+  --danger-text: #f87171;
+  --danger-bg: #450a0a;
+  --danger-border: #991b1b;
+  --danger: #ef4444;
+  --info-text: #38bdf8;
+  --info-bg: #082f49;
+  --info-border: #075985;
+  --info: #0ea5e9;
+  --leave-text: #818cf8;
+  --leave-bg: #1e1b4b;
+  --leave-border: #3730a3;
+  --leave: #6366f1;
+  --chart-grid: var(--slate-800);
+  --chart-axis: var(--slate-400);
+}
+:root {
+  --space-0\.5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+  --button-sm: 32px;
+  --button-md: 36px;
+  --button-lg: 40px;
+  --input-height: 40px;
+  --table-header: 44px;
+  --table-row: 52px;
+  --avatar-table: 32px;
+  --avatar-topbar: 36px;
+  --avatar-profile: 96px;
+  --icon-sm: 16px;
+  --icon-nav: 20px;
+  --icon-stroke: 1.75;
+  --touch-target: 40px;
+  --ring-width: 2px;
+  --ring-offset: 2px;
+  --sidebar-width: 264px;
+  --sidebar-rail: 76px;
+  --topbar-height: 64px;
+  --content-padding: 24px;
+  --content-padding-mobile: 16px;
+  --grid-columns: 12;
+  --grid-gutter: 24px;
+  --form-max: 960px;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.hero {
+ font-family: var(--font-display);
+ font-size: 48px;
+ line-height: 1.1;
+ font-weight: 800;
+ letter-spacing: -0.01em;
+ }
+.h1 {
+ font-family: var(--font-display);
+ font-size: 36px;
+ line-height: 40px;
+ font-weight: 800;
+ letter-spacing: -0.01em;
+ }
+.h2 {
+ font-family: var(--font-display);
+ font-size: 30px;
+ line-height: 36px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.kpi {
+ font-family: var(--font-display);
+ font-size: 30px;
+ line-height: 36px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.page-title {
+ font-family: var(--font-display);
+ font-size: 24px;
+ line-height: 32px;
+ font-weight: 700;
+ letter-spacing: -0.01em;
+ }
+.section-title {
+ font-family: var(--font-display);
+ font-size: 20px;
+ line-height: 28px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ }
+.card-title {
+ font-family: var(--font-display);
+ font-size: 18px;
+ line-height: 28px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ }
+.body {
+ font-family: var(--font-sans);
+ font-size: 16px;
+ line-height: 24px;
+ font-weight: 400;
+ }
+.ui {
+ font-family: var(--font-sans);
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 400;
+ }
+.ui-medium {
+ font-family: var(--font-sans);
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 500;
+ }
+.ui-semibold {
+ font-family: var(--font-sans);
+ font-size: 14px;
+ line-height: 20px;
+ font-weight: 600;
+ }
+.caption {
+ font-family: var(--font-sans);
+ font-size: 12px;
+ line-height: 16px;
+ font-weight: 400;
+ }
+.badge {
+ font-family: var(--font-sans);
+ font-size: 12px;
+ line-height: 16px;
+ font-weight: 500;
+ }
+.overline {
+ font-family: var(--font-sans);
+ font-size: 11px;
+ line-height: 16px;
+ font-weight: 600;
+ letter-spacing: 0.08em;
+ }
+@font-face {
+ font-family: "Plus Jakarta Sans";
+ src: url("../system/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+ font-weight: 200 800;
+ font-style: normal;
+ font-display: swap;
+ }
+@font-face {
+ font-family: "Inter";
+ src: url("../system/fonts/Inter-Variable.woff2") format("woff2");
+ font-weight: 100 900;
+ font-style: normal;
+ font-display: swap;
+ }
+</style>
+<style>
+@font-face{
+font-family:"Inter";
+src:url("../system/fonts/Inter-Variable.woff2") format("woff2");
+font-weight:100 900;
+font-style:normal;
+font-display:swap
+}
+@font-face{
+font-family:"Plus Jakarta Sans";
+src:url("../system/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+font-weight:200 800;
+font-style:normal;
+font-display:swap
+}
+body{
+margin:0
+}
+a{
+color:var(--link)
+}
+a:hover{
+color:var(--link-hover)
+}
+input::placeholder,textarea::placeholder{
+color:var(--muted-foreground)
+}
+:focus-visible{
+outline:2px solid var(--primary);
+outline-offset:2px
+}
+.on-dark :focus-visible{
+outline-color:var(--ring)
+}
+.fld:focus-within{
+outline:2px solid var(--primary);
+outline-offset:2px
+}
+.fld input:focus-visible{
+outline:none
+}
+.hit{
+position:relative
+}
+.hit::after{
+content:"";
+position:absolute;
+inset:-4px
+}
+.t{
+width:100%;
+border-collapse:separate;
+border-spacing:0;
+overflow:clip
+}
+.t th,.t td{
+border-bottom:1px solid var(--border)
+}
+.t tbody tr:last-child td,.t tbody tr:last-child th{
+border-bottom:0
+}
+
+</style>
+</head>
+<body>
+<div id="dc-root">
+
+<div data-theme="light" style="min-height: 100vh; display: flex; flex-direction: column; background: var(--card); font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--foreground);">
+<header style="position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--border);">
+<div style="max-width: 1248px; margin: 0 auto; padding: 0 var(--space-6); box-sizing: border-box;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-8); min-height: 72px;">
+<a href="#" aria-label="Sunrise School home" style="display: flex;">
+<img src="assets/sunrise-school-logo.svg" alt="Sunrise School" style="display: block; height: 30px; width: auto;">
+</a>
+<nav aria-label="Main" style="display: flex; align-items: center; gap: var(--space-8);">
+<ul style="display: flex; gap: var(--space-8); list-style: none; margin: 0; padding: 0;">
+<li>
+<a class="ui-medium" href="#" style="position: relative; display: flex; align-items: center; height: 72px; margin: 0; color: var(--foreground); text-decoration: none;">Home</a>
+</li>
+<li>
+<a class="ui-medium" href="#" style="position: relative; display: flex; align-items: center; height: 72px; margin: 0; color: var(--foreground); text-decoration: none;">About</a>
+</li>
+<li>
+<a class="ui-semibold" href="#" aria-current="page" style="position: relative; display: flex; align-items: center; height: 72px; margin: 0; color: var(--heading); text-decoration: none;">Admission<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--brand);">
+</span>
+</a>
+</li>
+<li>
+<a class="ui-medium" href="#" style="position: relative; display: flex; align-items: center; height: 72px; margin: 0; color: var(--foreground); text-decoration: none;">Contact</a>
+</li>
+</ul>
+</nav>
+<div style="display: flex; align-items: center; gap: var(--space-2);">
+<button class="ui-medium" type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); color: var(--heading); border: 1px solid var(--border); white-space: nowrap; cursor: pointer;">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="m10 17 5-5-5-5">
+</path> <path d="M15 12H3">
+</path> <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4">
+</path>
+</svg>Student login</button>
+<button class="ui-medium" type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--primary); color: var(--primary-foreground); border: 1px solid var(--primary); white-space: nowrap; cursor: pointer;">Apply now</button>
+</div>
+</div>
+</div>
+</header>
+<main style="flex: 1;">
+<section aria-label="Application submitted" style="background: var(--primary-soft); padding: var(--space-16) 0 88px;">
+<div style="max-width: 1248px; margin: 0 auto; padding: 0 var(--space-6); box-sizing: border-box;">
+<div style="max-width: 680px; margin: 0 auto;">
+<section style="display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border-radius: var(--radius-xl); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden;">
+<div style="padding: var(--space-10); display: flex; flex-direction: column; gap: 28px;">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;">
+<span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 9999px; background: var(--success-bg); color: var(--success-text);">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<circle cx="12" cy="12" r="10">
+</circle> <path d="m16 9-5.5 5.5L8 12">
+</path>
+</svg>
+</span>
+<h1 class="h1" style="margin: 0; color: var(--heading);">Application submitted</h1>
+<p class="body" style="margin: 0; color: var(--muted-foreground); max-width: 480px;">Thank you. We’ve received Tahmid Chowdhury’s application for Class Six, session 2027. A copy is on its way to tahmid.chowdhury@example.com.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--muted);">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<span class="ui" style="margin: 0; color: var(--foreground);">Application number</span>
+<span class="kpi" style="margin: 0; font-variant-numeric: tabular-nums; color: var(--heading);">SUN-2026-0042</span>
+</div>
+<button class="ui-medium" type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-4); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); color: var(--heading); border: 1px solid var(--border); white-space: nowrap; cursor: pointer;">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copy number</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--space-4);">
+<h2 class="card-title" style="margin: 0; color: var(--heading);">What happens next</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4);">
+<li style="display: flex; gap: 14px;">
+<span class="badge" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none; border-radius: 9999px; background: var(--primary-soft); margin: 0; color: var(--link); font-variant-numeric: tabular-nums;">1</span>
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">We review the application</span>
+<span class="ui" style="margin: 0; color: var(--muted-foreground);">Within three working days. We may call the previous school.</span>
+</div>
+</li>
+<li style="display: flex; gap: 14px;">
+<span class="badge" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none; border-radius: 9999px; background: var(--primary-soft); margin: 0; color: var(--link); font-variant-numeric: tabular-nums;">2</span>
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">We call you</span>
+<span class="ui" style="margin: 0; color: var(--muted-foreground);">On +880 1552-781943 to confirm the details and book a short meeting.</span>
+</div>
+</li>
+<li style="display: flex; gap: 14px;">
+<span class="badge" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none; border-radius: 9999px; background: var(--primary-soft); margin: 0; color: var(--link); font-variant-numeric: tabular-nums;">3</span>
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Pay the admission fee</span>
+<span class="ui" style="margin: 0; color: var(--muted-foreground);">$50.00 for Class Six, at the school office, after approval.</span>
+</div>
+</li>
+<li style="display: flex; gap: 14px;">
+<span class="badge" aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none; border-radius: 9999px; background: var(--primary-soft); margin: 0; color: var(--link); font-variant-numeric: tabular-nums;">4</span>
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<span class="ui-semibold" style="margin: 0; color: var(--heading);">Bring the originals</span>
+<span class="ui" style="margin: 0; color: var(--muted-foreground);">Birth certificate and report card, on the day you pay the fee.</span>
+</div>
+</li>
+</ol>
+</div>
+<div style="display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--info-border); background: var(--info-bg); color: var(--info-text);">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; margin-top: 0;">
+<circle cx="12" cy="12" r="10">
+</circle> <path d="M12 16v-4">
+</path> <path d="M12 8h.01">
+</path>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<p class="ui-semibold" style="margin: 0; color: var(--info-text);">The admission fee is paid at the school office</p>
+<div class="ui" style="margin: 0; color: var(--info-text);">For Class Six it is $50.00. You pay it only after we approve the application. We never ask for payment online.</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3);">
+<button class="ui-medium" type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); color: var(--heading); border: 1px solid var(--border); white-space: nowrap; cursor: pointer;">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none;">
+<path d="M12 15V3">
+</path> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4">
+</path> <path d="m7 10 5 5 5-5">
+</path>
+</svg>Download application (PDF)</button>
+<button class="ui-medium" type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); box-sizing: border-box; border-radius: var(--radius-lg); background: var(--primary); color: var(--primary-foreground); border: 1px solid var(--primary); white-space: nowrap; cursor: pointer;">Back to home</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</section>
+</main>
+<footer class="on-dark" style="background: var(--sidebar);">
+<div style="max-width: 1248px; margin: 0 auto; padding: 0 var(--space-6); box-sizing: border-box;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-10); padding: var(--space-16) 0 var(--space-12);">
+<div style="display: flex; flex-direction: column; gap: var(--space-4); grid-column: span 1;">
+<img src="assets/sunrise-school-logo-white.svg" alt="Sunrise School" style="display: block; height: 28px; width: auto; align-self: flex-start;">
+<p class="ui" style="margin: 0; color: var(--sidebar-foreground);">A school for classes One to Ten in Banani, Dhaka. Caring teachers, a safe campus and a calm start to every day since 2001.</p>
+<div aria-label="Social media" style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+<a class="ui-medium" href="#" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 40px; padding: 0 var(--space-3); border-radius: 9999px; border: 1px solid var(--sidebar-border); background: var(--sidebar-accent); margin: 0; color: var(--sidebar-foreground); text-decoration: none;">Facebook<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M7 7h10v10">
+</path> <path d="M7 17 17 7">
+</path>
+</svg>
+</a>
+<a class="ui-medium" href="#" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 40px; padding: 0 var(--space-3); border-radius: 9999px; border: 1px solid var(--sidebar-border); background: var(--sidebar-accent); margin: 0; color: var(--sidebar-foreground); text-decoration: none;">YouTube<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M7 7h10v10">
+</path> <path d="M7 17 17 7">
+</path>
+</svg>
+</a>
+<a class="ui-medium" href="#" style="display: inline-flex; align-items: center; gap: var(--space-1); height: 40px; padding: 0 var(--space-3); border-radius: 9999px; border: 1px solid var(--sidebar-border); background: var(--sidebar-accent); margin: 0; color: var(--sidebar-foreground); text-decoration: none;">Instagram<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon);">
+<path d="M7 7h10v10">
+</path> <path d="M7 17 17 7">
+</path>
+</svg>
+</a>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--space-4);">
+<h2 class="overline" style="margin: 0; text-transform: uppercase; color: var(--sidebar-icon);">Quick links</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+<li>
+<a class="ui" href="#" style="margin: 0; color: var(--sidebar-foreground); text-decoration: none;">Home</a>
+</li>
+<li>
+<a class="ui" href="#" style="margin: 0; color: var(--sidebar-foreground); text-decoration: none;">About</a>
+</li>
+<li>
+<a class="ui" href="#" style="margin: 0; color: var(--sidebar-foreground); text-decoration: none;">Admission</a>
+</li>
+<li>
+<a class="ui" href="#" style="margin: 0; color: var(--sidebar-foreground); text-decoration: none;">Contact</a>
+</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--space-4);">
+<h2 class="overline" style="margin: 0; text-transform: uppercase; color: var(--sidebar-icon);">Portals</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+<li>
+<a class="ui" href="#" style="margin: 0; color: var(--sidebar-foreground); text-decoration: none;">Student login</a>
+</li>
+<li>
+<a class="ui" href="#" style="margin: 0; color: var(--sidebar-foreground); text-decoration: none;">Staff login</a>
+</li>
+<li>
+<a class="ui" href="#" style="margin: 0; color: var(--sidebar-foreground); text-decoration: none;">Apply for admission</a>
+</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--space-4);">
+<h2 class="overline" style="margin: 0; text-transform: uppercase; color: var(--sidebar-icon);">Contact</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3);">
+<li style="display: flex; gap: 10px;">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon); margin-top: 2px;">
+<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0">
+</path> <circle cx="12" cy="10" r="3">
+</circle>
+</svg>
+<span class="ui" style="margin: 0; color: var(--sidebar-foreground);">House 148, Road 13/B, Block E, Banani, Dhaka 1213</span>
+</li>
+<li style="display: flex; gap: 10px;">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon); margin-top: 2px;">
+<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384">
+</path>
+</svg>
+<span class="ui" style="margin: 0; color: var(--sidebar-foreground);">+880 1700-000148</span>
+</li>
+<li style="display: flex; gap: 10px;">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon); margin-top: 2px;">
+<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7">
+</path> <rect x="2" y="4" width="20" height="16" rx="2">
+</rect>
+</svg>
+<span class="ui" style="margin: 0; color: var(--sidebar-foreground);">info@sunrise.school</span>
+</li>
+<li style="display: flex; gap: 10px;">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: none; color: var(--sidebar-icon); margin-top: 2px;">
+<circle cx="12" cy="12" r="10">
+</circle> <path d="M12 6v6l4 2">
+</path>
+</svg>
+<span class="ui" style="margin: 0; color: var(--sidebar-foreground);">Sunday to Thursday, 08:00 to 15:00</span>
+</li>
+</ul>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding: var(--space-5) 0; border-top: 1px solid var(--sidebar-border);">
+<p class="caption" style="margin: 0; color: var(--sidebar-icon);">© 2026 Sunrise School. All rights reserved.</p>
+<p class="caption" style="margin: 0; color: var(--sidebar-icon);">Banani, Dhaka</p>
+</div>
+</div>
+</footer>
+</div>
+</div>
+
+
+
+</body>
+</html>

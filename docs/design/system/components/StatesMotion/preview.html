@@ -1,0 +1,211 @@
+<!-- @dsCard group="Foundations" height=718 width=1120 page subtitle="Hover, focus, disabled, motion timing and accessibility rules" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States, focus and motion — Sunrise School</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">
+@theme inline {
+  --color-sunrise-50: var(--sunrise-50);
+  --color-sunrise-100: var(--sunrise-100);
+  --color-sunrise-200: var(--sunrise-200);
+  --color-sunrise-300: var(--sunrise-300);
+  --color-sunrise-400: var(--sunrise-400);
+  --color-sunrise-500: var(--sunrise-500);
+  --color-sunrise-600: var(--sunrise-600);
+  --color-sunrise-700: var(--sunrise-700);
+  --color-sunrise-800: var(--sunrise-800);
+  --color-sunrise-900: var(--sunrise-900);
+  --color-sunrise-950: var(--sunrise-950);
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-heading: var(--heading);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success: var(--success);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning: var(--warning);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger: var(--danger);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info: var(--info);
+  --color-leave-text: var(--leave-text);
+  --color-leave-bg: var(--leave-bg);
+  --color-leave-border: var(--leave-border);
+  --color-leave: var(--leave);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+}
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.06);
+}
+
+@layer base {
+  html, body { margin: 0; }
+  body { background: var(--background); }
+}
+</style>
+</head>
+<body class="bg-background font-sans text-foreground antialiased">
+<main class="mx-auto max-w-[1120px] p-8">
+<header class="mb-6">
+  <p class="text-[11px]/4 font-semibold uppercase tracking-[0.08em] text-link">Foundations · 11</p>
+  <h1 class="mt-1 font-display text-2xl font-bold tracking-[-0.01em] text-heading">States, focus and motion</h1>
+  <p class="mt-1 max-w-3xl text-sm text-muted-foreground">Hover darkens in light and brightens in dark. Focus is always a visible 2 px Sunrise ring with a 2 px offset. Motion is short and calm, and switches off for reduced motion.</p>
+</header><div class="grid grid-cols-2 gap-6">
+<section data-theme="light" class="rounded-xl border border-border bg-background p-5 text-foreground ">
+  <div class="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground"><i data-lucide="sun" class="size-4"></i>Light</div>
+<div class="grid grid-cols-4 gap-3 text-center">
+  <div><button class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground">Save</button><p class="mt-2 text-[11px]/4 text-muted-foreground">Default</p></div>
+  <div><button class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-primary-hover text-sm font-medium text-primary-foreground">Save</button><p class="mt-2 text-[11px]/4 text-muted-foreground">Hover</p></div>
+  <div><button class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground ring-2 ring-ring ring-offset-2 ring-offset-background">Save</button><p class="mt-2 text-[11px]/4 text-muted-foreground">Focus</p></div>
+  <div><button disabled class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground opacity-50">Save</button><p class="mt-2 text-[11px]/4 text-muted-foreground">Disabled</p></div>
+</div>
+<div class="mt-4 grid grid-cols-2 gap-3">
+  <div><div class="flex h-10 items-center rounded-lg border border-input bg-card px-3 text-sm text-placeholder">Enter first name</div><p class="mt-2 text-[11px]/4 text-muted-foreground">Input · rest</p></div>
+  <div><div class="flex h-10 items-center rounded-lg border border-input bg-card px-3 text-sm text-heading ring-2 ring-ring ring-offset-2 ring-offset-background">Nusrat</div><p class="mt-2 text-[11px]/4 text-muted-foreground">Input · focus</p></div>
+</div>
+<div class="mt-4 flex items-center gap-6 text-sm"><a class="font-medium text-link">View timetable</a><a class="font-medium text-link-hover underline underline-offset-4">View timetable</a><a class="rounded-sm font-medium text-link ring-2 ring-ring ring-offset-2 ring-offset-background">View timetable</a><span class="text-[11px]/4 text-muted-foreground">link · hover · focus</span></div>
+<div class="mt-5 flex items-center gap-3 border-t border-border pt-4">
+  <button class="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none">Hover me · 150 ms</button>
+  <div class="relative">
+    <button data-toggle="menu-light" aria-expanded="false" class="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-heading transition-colors duration-150 ease-out hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">Open menu · 200 ms<i data-lucide="chevron-down" class="size-4"></i></button>
+    <div id="menu-light" data-open="false" class="absolute left-0 top-11 z-10 w-48 origin-top-left rounded-xl border border-border bg-popover p-1 shadow-lg transition duration-200 ease-out data-[open=false]:pointer-events-none data-[open=false]:scale-95 data-[open=false]:opacity-0 motion-reduce:transition-none">
+      <div class="flex h-9 items-center gap-2 rounded-lg bg-accent px-2 text-sm text-accent-foreground"><i data-lucide="pencil" class="size-4"></i>Edit</div>
+      <div class="flex h-9 items-center gap-2 rounded-lg px-2 text-sm text-foreground"><i data-lucide="printer" class="size-4"></i>Print</div>
+    </div>
+  </div>
+</div>
+</section>
+<section data-theme="dark" class="rounded-xl border border-border bg-background p-5 text-foreground ">
+  <div class="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground"><i data-lucide="moon" class="size-4"></i>Dark</div>
+<div class="grid grid-cols-4 gap-3 text-center">
+  <div><button class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground">Save</button><p class="mt-2 text-[11px]/4 text-muted-foreground">Default</p></div>
+  <div><button class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-primary-hover text-sm font-medium text-primary-foreground">Save</button><p class="mt-2 text-[11px]/4 text-muted-foreground">Hover</p></div>
+  <div><button class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground ring-2 ring-ring ring-offset-2 ring-offset-background">Save</button><p class="mt-2 text-[11px]/4 text-muted-foreground">Focus</p></div>
+  <div><button disabled class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground opacity-50">Save</button><p class="mt-2 text-[11px]/4 text-muted-foreground">Disabled</p></div>
+</div>
+<div class="mt-4 grid grid-cols-2 gap-3">
+  <div><div class="flex h-10 items-center rounded-lg border border-input bg-card px-3 text-sm text-placeholder">Enter first name</div><p class="mt-2 text-[11px]/4 text-muted-foreground">Input · rest</p></div>
+  <div><div class="flex h-10 items-center rounded-lg border border-input bg-card px-3 text-sm text-heading ring-2 ring-ring ring-offset-2 ring-offset-background">Nusrat</div><p class="mt-2 text-[11px]/4 text-muted-foreground">Input · focus</p></div>
+</div>
+<div class="mt-4 flex items-center gap-6 text-sm"><a class="font-medium text-link">View timetable</a><a class="font-medium text-link-hover underline underline-offset-4">View timetable</a><a class="rounded-sm font-medium text-link ring-2 ring-ring ring-offset-2 ring-offset-background">View timetable</a><span class="text-[11px]/4 text-muted-foreground">link · hover · focus</span></div>
+<div class="mt-5 flex items-center gap-3 border-t border-border pt-4">
+  <button class="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none">Hover me · 150 ms</button>
+  <div class="relative">
+    <button data-toggle="menu-dark" aria-expanded="false" class="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-heading transition-colors duration-150 ease-out hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">Open menu · 200 ms<i data-lucide="chevron-down" class="size-4"></i></button>
+    <div id="menu-dark" data-open="false" class="absolute left-0 top-11 z-10 w-48 origin-top-left rounded-xl border border-border bg-popover p-1 shadow-lg transition duration-200 ease-out data-[open=false]:pointer-events-none data-[open=false]:scale-95 data-[open=false]:opacity-0 motion-reduce:transition-none">
+      <div class="flex h-9 items-center gap-2 rounded-lg bg-accent px-2 text-sm text-accent-foreground"><i data-lucide="pencil" class="size-4"></i>Edit</div>
+      <div class="flex h-9 items-center gap-2 rounded-lg px-2 text-sm text-foreground"><i data-lucide="printer" class="size-4"></i>Print</div>
+    </div>
+  </div>
+</div>
+</section>
+</div>
+<div class="mt-6 grid grid-cols-3 gap-6">
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card">
+    <p class="text-xs font-medium text-heading">Motion</p>
+    <dl class="mt-3 space-y-1.5 text-xs">
+      <div class="flex justify-between"><dt class="text-foreground">Hover, focus, colour</dt><dd class="font-semibold tabular-nums text-heading">150 ms ease-out</dd></div>
+      <div class="flex justify-between"><dt class="text-foreground">Menus, popovers, dialogs</dt><dd class="font-semibold tabular-nums text-heading">200 ms ease-out</dd></div>
+      <div class="flex justify-between"><dt class="text-foreground">prefers-reduced-motion</dt><dd class="font-semibold text-heading">off · motion-reduce:</dd></div>
+    </dl>
+  </div>
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card">
+    <p class="text-xs font-medium text-heading">Never color alone</p>
+    <div class="mt-3 flex items-center gap-3">
+      <span class="inline-flex h-6 items-center gap-1 rounded-full border border-danger-border bg-danger-bg px-2.5 text-xs font-medium text-danger-text"><i data-lucide="circle-x" class="size-3.5"></i>Absent</span><i data-lucide="check" class="size-4 text-success-text"></i>
+      <span class="ml-4 size-2.5 rounded-full bg-danger"></span><i data-lucide="x" class="size-4 text-danger-text"></i>
+    </div>
+    <p class="mt-3 text-[11px]/4 text-muted-foreground">A status carries its word; a dot alone is decoration.</p>
+  </div>
+  <div class="rounded-xl border border-border bg-card p-5 shadow-card">
+    <p class="text-xs font-medium text-heading">Touch targets ≥ 40 px</p>
+    <div class="mt-3 flex items-center gap-4">
+      <span class="relative inline-flex size-10 items-center justify-center rounded-lg border border-dashed border-link"><span class="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground"><i data-lucide="pencil" class="size-4"></i></span></span>
+      <p class="text-[11px]/4 text-muted-foreground">A 32 px table action keeps a 40 px hit area (padding or <code>after:absolute after:-inset-1</code>).</p>
+    </div>
+  </div>
+</div>
+<p class="mt-4 flex items-start gap-2 text-xs text-foreground"><i data-lucide="triangle-alert" class="size-4 shrink-0 text-warning-text"></i><span>The pinned ring (#F97316) is 2.8:1 on white and 2.7:1 on #F8FAFC, just under the 3:1 WCAG 2.2 asks of focus indicators; on dark surfaces it is 6.4–7.2:1. <code>ring</code> is one token, so moving it to sunrise-600 (3.6:1) is a one-line change if an audit asks.</span></p>
+</main>
+<script>
+  (function () {
+    function draw() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+    document.querySelectorAll('[data-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = document.getElementById(b.getAttribute('data-toggle'));
+        var open = m.getAttribute('data-open') === 'true';
+        m.setAttribute('data-open', open ? 'false' : 'true');
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    });
+  })();
+</script>
+</body>
+</html>
