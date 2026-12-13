@@ -56,8 +56,10 @@ export function portalAllowsRole(portal: Portal, role: Role): boolean {
 
 /**
  * Which roles may start a session through a Better Auth endpoint. Sign-up only
- * ever creates students; sign-in needs a known portal. Anything else (an
- * unknown path, a missing portal) is denied.
+ * ever creates students; sign-in needs a known portal. A password change ends
+ * every session of the signed-in user and starts a new one for that same
+ * user, so it crosses no portal and any role may. Anything else (an unknown
+ * path, a missing portal) is denied.
  */
 export function rolesAllowedToStartSession(
   path: string | undefined,
@@ -68,6 +70,7 @@ export function rolesAllowedToStartSession(
     const portal = parsePortal(portalHeader);
     return portal ? PORTAL_ROLES[portal] : [];
   }
+  if (path === "/change-password") return ROLES;
   return [];
 }
 

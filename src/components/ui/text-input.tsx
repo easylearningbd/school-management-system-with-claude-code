@@ -20,6 +20,8 @@ export function TextInput({
       data-slot="input"
       className={cn(
         "flex h-10 w-full items-center gap-2 rounded-lg border bg-card px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary",
+        // A disabled field reads as fixed: muted box, muted text.
+        "has-disabled:cursor-not-allowed has-disabled:bg-muted",
         invalid ? "border-danger" : "border-input",
         trailing ? "gap-1 pr-1" : null,
       )}
@@ -27,7 +29,7 @@ export function TextInput({
       <input
         aria-invalid={invalid || undefined}
         className={cn(
-          "h-9 min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-foreground outline-none focus-visible:outline-none",
+          "h-9 min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-foreground outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:text-muted-foreground",
           className,
         )}
         {...props}

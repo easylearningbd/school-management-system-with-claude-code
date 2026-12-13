@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatCalendarDate,
   formatDate,
   formatLongDate,
   formatWeekdayDate,
+  fromIsoDate,
   greetingFor,
   initialsOf,
+  todayAtSchool,
+  toIsoDate,
 } from "@/lib/format";
 
 // Instants are given in UTC; the school reads them in Asia/Dhaka (UTC+6).
@@ -47,15 +51,42 @@ describe("greetingFor", () => {
   });
 });
 
+// The first letters of the first two words (profile task decision).
 describe("initialsOf", () => {
   it.each([
     ["Kamal Hossain", "KH"],
-    ["Nusrat Jahan Mim", "NM"],
+    ["Nusrat Jahan Mim", "NJ"],
+    ["Md. Kamal Hossain", "MK"],
     ["farzana rahman", "FR"],
     ["Admin", "A"],
     ["  Rafia   Islam  ", "RI"],
     ["", ""],
   ])("%j → %j", (name, initials) => {
     expect(initialsOf(name)).toBe(initials);
+  });
+});
+
+// A DATE column (date of birth) is read back as midnight UTC.
+describe("calendar dates", () => {
+  it("are shown as their own day, whatever the time zone", () => {
+    expect(formatCalendarDate(at("2022-09-07T00:00:00Z"))).toBe("07 Sep 2022");
+    expect(formatCalendarDate(at("1999-12-31T00:00:00Z"))).toBe("31 Dec 1999");
+  });
+
+  it("go to and from the date input's value unchanged", () => {
+    expect(toIsoDate(fromIsoDate("2022-09-07"))).toBe("2022-09-07");
+    expect(fromIsoDate("2022-09-07").toISOString()).toBe(
+      "2022-09-07T00:00:00.000Z",
+    );
+  });
+});
+
+describe("todayAtSchool", () => {
+  it.each([
+    ["2026-12-13T17:59:00Z", "2026-12-13"], // 23:59 in Dhaka
+    ["2026-12-13T18:00:00Z", "2026-12-14"], // 00:00 in Dhaka
+    ["2026-01-05T03:00:00Z", "2026-01-05"],
+  ])("%s → %s", (iso, today) => {
+    expect(todayAtSchool(at(iso))).toBe(today);
   });
 });

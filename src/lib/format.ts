@@ -91,14 +91,50 @@ export function greetingFor(date: Date): string {
   return "Good evening";
 }
 
-/** "Kamal Hossain" → "KH"; a single word gives one letter. */
+/**
+ * The first letters of the first two words: "Kamal Hossain" → "KH",
+ * "Nusrat Jahan Mim" → "NJ"; a single word gives one letter.
+ */
 export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const first = words[0];
-  if (!first) return "";
-  const last = words.length > 1 ? words[words.length - 1] : undefined;
-  return [first, last]
-    .map((word) => (word ? Array.from(word)[0] : ""))
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0] ?? "")
     .join("")
     .toUpperCase();
+}
+
+// Calendar dates (a DATE column such as a date of birth) have no time of day.
+// Prisma reads them as midnight UTC, so they are read in UTC, never shifted
+// into a time zone.
+
+/** A calendar date: "07 Sep 2022". */
+export function formatCalendarDate(date: Date): string {
+  return dayMonthYear({
+    year: date.getUTCFullYear(),
+    month: date.getUTCMonth() + 1,
+    day: date.getUTCDate(),
+    weekday: date.getUTCDay(),
+    hour: 0,
+  });
+}
+
+/** A calendar date as a date input's value: "2022-09-07". */
+export function toIsoDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+/** "2022-09-07" → midnight UTC on that day, the form a DATE column stores. */
+export function fromIsoDate(value: string): Date {
+  return new Date(`${value}T00:00:00.000Z`);
+}
+
+/** Today's date at the school, as "2026-12-14". */
+export function todayAtSchool(now: Date = new Date()): string {
+  const { year, month, day } = zonedParts(now);
+  return [year, month, day]
+    .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0"))
+    .join("-");
 }

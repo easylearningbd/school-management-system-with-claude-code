@@ -196,7 +196,7 @@ describe("registerSchema", () => {
       "%j needs a letter and a number",
       (value) => {
         expect(password(value)).toEqual({
-          password: "Password must include at least one letter and one number",
+          password: "Password must contain at least one letter and one number",
         });
       },
     );

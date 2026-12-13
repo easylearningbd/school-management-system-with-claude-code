@@ -27,6 +27,11 @@ model User {
   // "admin" | "teacher" | "student". The database default is the least
   // privileged role, so a row inserted without one never gains access.
   role          String    @default("student") @db.VarChar(20)
+  // Profile (A-51, T-16, S-11). Only our server action writes them: they are
+  // Better Auth fields with input: false. The Staff and Student modules will
+  // read them from here.
+  phone         String?   @db.VarChar(20)
+  dateOfBirth   DateTime? @map("date_of_birth") @db.Date
   sessions      Session[]
   accounts      Account[]
 

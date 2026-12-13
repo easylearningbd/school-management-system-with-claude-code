@@ -1,9 +1,15 @@
 import type { ReactNode } from "react";
+import {
+  Breadcrumb,
+  type BreadcrumbItem,
+} from "@/components/layout/breadcrumb";
 import { cn } from "@/lib/utils";
 
 type PageHeaderProps = {
   title: ReactNode;
   description?: ReactNode;
+  /** "Home > Page", under the title as in the screenshots. */
+  breadcrumb?: readonly BreadcrumbItem[];
   /** Buttons on the right (wide screens) or under the title (phone). */
   actions?: ReactNode;
   compact?: boolean;
@@ -13,6 +19,7 @@ type PageHeaderProps = {
 export function PageHeader({
   title,
   description,
+  breadcrumb,
   actions,
   compact = false,
 }: PageHeaderProps) {
@@ -28,6 +35,7 @@ export function PageHeader({
         {description ? (
           <p className="text-sm text-muted-foreground">{description}</p>
         ) : null}
+        {breadcrumb ? <Breadcrumb items={breadcrumb} /> : null}
       </div>
       {actions}
     </div>

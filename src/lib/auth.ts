@@ -53,6 +53,10 @@ export const auth = betterAuth({
         // student. Admin and teacher accounts come from the seed.
         input: false,
       },
+      // Profile fields. The public /update-user endpoint must not write them:
+      // the profile server action validates and saves them.
+      phone: { type: "string", required: false, input: false },
+      dateOfBirth: { type: "date", required: false, input: false },
     },
   },
   hooks: {
@@ -113,6 +117,11 @@ export const auth = betterAuth({
     // everywhere so sign-in limits behave the same in development.
     enabled: true,
   },
+  // Profile changes go only through the profile server actions, which apply
+  // the form schemas and the per-account limit on wrong current passwords.
+  // These are the public HTTP routes for the same changes; switching them off
+  // leaves auth.api.changePassword working for the actions.
+  disabledPaths: ["/change-password", "/update-user"],
   // nextCookies must stay last: it lets server actions set the session cookie.
   plugins: [nextCookies()],
 });

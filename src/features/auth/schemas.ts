@@ -29,18 +29,29 @@ export const loginSchema = z.object({
 export type LoginInput = z.input<typeof loginSchema>;
 export type LoginValues = z.output<typeof loginSchema>;
 
-const newPassword = z
-  .string({ error: "Enter a password" })
-  .min(1, "Enter a password")
+/**
+ * The password policy (PRD §3.5), the one rule for every new password:
+ * register and Update Password. Use newPasswordField() in a form, so an empty
+ * field gets that form's own "required" message instead of these.
+ */
+export const passwordSchema = z
+  .string()
   .min(PASSWORD_MIN, `Password must be at least ${PASSWORD_MIN} characters`)
   .max(PASSWORD_MAX, `Password must be ${PASSWORD_MAX} characters or fewer`)
   .refine(
     (value) => /\p{L}/u.test(value) && /\p{Nd}/u.test(value),
-    "Password must include at least one letter and one number",
+    "Password must contain at least one letter and one number",
   );
 
+/** A new-password field: `required` when empty, otherwise the policy. */
+export function newPasswordField(required: string) {
+  // pipe() stops at the first schema's error, so an empty field shows only
+  // `required`, not the policy messages as well.
+  return z.string({ error: required }).min(1, required).pipe(passwordSchema);
+}
+
 const passwordPair = z.object({
-  password: newPassword,
+  password: newPasswordField("Enter a password"),
   confirmPassword: z
     .string({ error: "Confirm your password" })
     .min(1, "Confirm your password"),

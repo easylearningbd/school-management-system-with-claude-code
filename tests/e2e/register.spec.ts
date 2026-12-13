@@ -109,7 +109,7 @@ test.describe("validation", () => {
     }) => {
       await submitRegister(page, { password, confirmPassword: password });
       await expectFieldErrors(page, {
-        password: "Password must include at least one letter and one number",
+        password: "Password must contain at least one letter and one number",
       });
     });
   }
@@ -235,11 +235,11 @@ test.describe("roles cannot be chosen from the browser", () => {
 
   test("a student cannot change their own role", async ({ page }) => {
     await signInViaApi(page, ACCOUNTS.student);
+    // The public update-user route is switched off: profile changes go
+    // through the profile server action. (Were it on, Better Auth would also
+    // refuse the field: role has input: false.)
     const update = await authPost(page, "/update-user", { role: "admin" });
-    expect(update.status()).toBe(400);
-    expect(await update.json()).toMatchObject({
-      message: "role is not allowed to be set",
-    });
+    expect(update.status()).toBe(404);
 
     expect(await currentUser(page)).toMatchObject({ role: "student" });
     await page.goto("/admin/dashboard");

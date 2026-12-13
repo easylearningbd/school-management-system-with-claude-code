@@ -101,6 +101,16 @@ describe("rolesAllowedToStartSession", () => {
     }
   });
 
+  it("a password change renews the signed-in user's session, for any role", () => {
+    for (const portal of [null, "student", "staff"]) {
+      expect(rolesAllowedToStartSession("/change-password", portal)).toEqual([
+        "admin",
+        "teacher",
+        "student",
+      ]);
+    }
+  });
+
   it("any other endpoint admits nobody", () => {
     for (const path of [
       undefined,

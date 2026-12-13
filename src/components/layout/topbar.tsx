@@ -24,7 +24,7 @@ import {
   UnavailableLink,
 } from "@/components/shared/unavailable";
 import { Icon } from "@/components/ui/icon";
-import { ROLE_LABEL, type Role } from "@/features/auth/rules";
+import type { Role } from "@/features/auth/rules";
 import { cn } from "@/lib/utils";
 
 // Top bar: desktop (xl and up) from the dashboard designs, tablet (md) from
@@ -211,7 +211,7 @@ export function Topbar({
           unavailable
           badge={unread}
         />
-        <UserMenu user={user} roleLabel={ROLE_LABEL[role]} />
+        <UserMenu user={user} role={role} />
       </div>
     </header>
   );

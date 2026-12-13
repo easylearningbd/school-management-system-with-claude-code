@@ -10,7 +10,7 @@ Read this file at the start of every session. It holds the **rules and conventio
   - §9 build phases, §10 out of scope and open questions (`OQ-1`…`OQ-40`)
 - **`PROJECT_OVERVIEW.md`** holds screen-by-screen notes taken from the designs.
 - **`docs/reference/screenshots/`** holds the 78 design screenshots (git-ignored: never commit them). **`docs/design/screens/`** holds the HTML designs, the source of truth for the screens built so far. Both are reference only. Never move, rename or delete them.
-- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data) and sign out. Continue in PRD §9 order.
+- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Continue in PRD §9 order.
 
 ## 2. DATABASE SAFETY (NON-NEGOTIABLE)
 The database holds real data (students, teachers, marks, fees…). **Keeping it safe matters more than finishing any task.**
@@ -75,8 +75,9 @@ When asking, explain the risk in plain words and offer a safe alternative:
 - Wrong area → redirect to the user's **own dashboard**. `/` → `/login` (until the public website), `/admin` → `/admin/dashboard`, `/teacher` → `/teacher/dashboard`.
 - **Better Auth rules:**
   - Config lives in `src/lib/auth.ts`: Prisma adapter, email + password, built-in rate limit on, `nextCookies` plugin last. Email verification is off (no email server yet).
-  - `role` is an extra field users can never set themselves (`input: false`, default `"student"`).
-  - A `before` hook validates sign-in and sign-up bodies with the forms' Zod schemas. A session-create hook enforces the portal rule (`/login` students only, `/admin/login` admins and teachers only), so a refused sign-in leaves no session.
+  - `role` is an extra field users can never set themselves (`input: false`, default `"student"`). So are `phone` and `dateOfBirth`, which only the profile server action writes.
+  - A `before` hook validates sign-in and sign-up bodies with the forms' Zod schemas. A session-create hook enforces the portal rule (`/login` students only, `/admin/login` admins and teachers only), so a refused sign-in leaves no session. It also lets `/change-password` start the same user's new session.
+  - The public `/change-password` and `/update-user` routes are off (`disabledPaths`): profile changes go through `features/profile/actions.ts`, which calls `auth.api` (not covered by Better Auth's rate limit, so the action limits wrong current passwords per account).
   - Staff accounts come only from the seed for now. Later, Create Staff and Student Create make accounts in admin server actions, in the **same transaction** as the staff or student record.
 - **Guardian** is a data record with no login. Live Class, Library, Chat, Accounts and the other undesigned modules are **out of scope** (PRD §10.1). Do not build them.
 
@@ -131,11 +132,12 @@ src/
     api/auth/[...all]/     # Better Auth handler
     (public)/              # later: P-01 /, P-02 /about, P-03 /online-admission (/ → /login for now)
   components/
-    ui/                    # primitives restyled to the designs (button, text-input, badge, avatar…)
-    layout/                # DashboardShell, Sidebar, Topbar, UserMenu, PageHeader, nav-config
+    ui/                    # primitives restyled to the designs (button, text-input, badge, avatar,
+                           # sonner = toasts as in success-toast.html…)
+    layout/                # DashboardShell, Sidebar, Topbar, UserMenu, PageHeader, Breadcrumb, nav-config
     shared/                # FormField, Card, StatCard, Unavailable…; later DataTable, FilterBar,
                            # ClassSectionSelect, FileDropzone, EmptyState, StatusPill, ConfirmDialog…
-  features/<module>/       # auth, dashboard so far; later academic, routines, exams, homework,
+  features/<module>/       # auth, dashboard, profile so far; later academic, routines, exams, homework,
                            # students, staff, admission, attendance, leave, fees, website
     actions.ts             # "use server" mutations
     queries.ts             # server-only reads ("server-only" import)
@@ -144,7 +146,8 @@ src/
     components/            # module-specific UI
   generated/prisma/        # Prisma client from `prisma generate`, git-ignored
   lib/                     # auth.ts, auth-client.ts, db.ts (Prisma singleton), permissions.ts
-                           # (requireRole), format.ts (dates); later session.ts, errors.ts
+                           # (requireRole), format.ts (dates), action-result.ts ({ ok } results),
+                           # errors.ts (logActionError: no personal data); later session.ts
   proxy.ts                 # cookie-presence redirect only (the Next 16 name for middleware.ts)
 tests/unit/                # Vitest
 tests/e2e/                 # Playwright, school_test only
@@ -200,7 +203,8 @@ backups/                   # DB dumps, git-ignored
 
 **UI must match the screenshots**
 - Before building a screen, **open its screenshot** (path in PRD §5) and its PRD §4 entry.
-- Copy the labels, field order, required `*` marks, column order, button text and icons exactly: purple primary colour, rounded cards, striped page background, purple Submit button with a check icon.
+- Copy the labels, field order, required `*` marks, column order, button text and icons exactly.
+- Colours come from the HTML design system (orange primary `#c2410c`, rounded cards, primary Submit buttons). A screenshot's purple is drawn in the primary colour.
 - The only changes allowed are the known design errors listed in PRD §10.3.
 
 **Unclear behaviour**

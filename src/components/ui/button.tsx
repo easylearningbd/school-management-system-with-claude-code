@@ -1,4 +1,5 @@
 import { LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { UNAVAILABLE_TITLE } from "@/components/shared/unavailable";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,46 @@ const SIZES = {
   md: "h-9 px-4",
   lg: "h-10 px-4",
 } as const;
+
+const BASE =
+  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap";
+const INTERACTIVE =
+  "cursor-pointer transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none";
+
+type ButtonLinkProps = ComponentProps<typeof Link> & {
+  variant?: keyof typeof VARIANTS;
+  size?: keyof typeof SIZES;
+  /** Leading 16px Lucide icon. */
+  icon?: ReactNode;
+};
+
+/** A link that looks like a Button, for actions that open another page. */
+export function ButtonLink({
+  variant = "primary",
+  size = "md",
+  icon,
+  className,
+  children,
+  ...props
+}: ButtonLinkProps) {
+  return (
+    <Link
+      data-slot="button"
+      className={cn(
+        BASE,
+        VARIANTS[variant].base,
+        SIZES[size],
+        INTERACTIVE,
+        VARIANTS[variant].hover,
+        className,
+      )}
+      {...props}
+    >
+      {icon}
+      {children}
+    </Link>
+  );
+}
 
 type ButtonProps = ComponentProps<"button"> & {
   variant?: keyof typeof VARIANTS;
@@ -63,16 +104,13 @@ export function Button({
       aria-busy={loading || undefined}
       title={unavailable ? UNAVAILABLE_TITLE : title}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap",
+        BASE,
         VARIANTS[variant].base,
         SIZES[size],
         unavailable
           ? // pointer-events stay on so the tooltip shows.
             "cursor-not-allowed"
-          : [
-              "cursor-pointer transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none",
-              VARIANTS[variant].hover,
-            ],
+          : [INTERACTIVE, VARIANTS[variant].hover],
         // A loading button keeps full colour: the spinner says it is busy.
         loading && "disabled:opacity-100",
         className,

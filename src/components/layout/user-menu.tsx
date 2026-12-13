@@ -1,13 +1,15 @@
 "use client";
 
 import { ChevronDown, KeyRound, LogOut, User } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { ShellUser } from "@/components/layout/dashboard-shell";
-import { unavailableProps } from "@/components/shared/unavailable";
 import { InitialsAvatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { signOut } from "@/features/auth/actions";
+import { ROLE_LABEL, type Role } from "@/features/auth/rules";
+import { PASSWORD_PATH, PROFILE_PATH } from "@/features/profile/rules";
 import { cn } from "@/lib/utils";
 
 // Account menu: docs/design/screens/admin-shell-navigation-and-menus.html
@@ -16,14 +18,10 @@ import { cn } from "@/lib/utils";
 
 const ITEM =
   "flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm outline-none focus:bg-accent";
+const LINK_ITEM = "cursor-pointer text-popover-foreground hover:bg-accent";
 
-export function UserMenu({
-  user,
-  roleLabel,
-}: {
-  user: ShellUser;
-  roleLabel: string;
-}) {
+export function UserMenu({ user, role }: { user: ShellUser; role: Role }) {
+  const roleLabel = ROLE_LABEL[role];
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -152,24 +150,26 @@ export function UserMenu({
             </div>
           </div>
           <div aria-hidden="true" className="-mx-1 mb-1 h-px bg-border" />
-          <div
+          <Link
+            href={PROFILE_PATH[role]}
             role="menuitem"
             tabIndex={-1}
-            {...unavailableProps}
-            className={cn(ITEM, "cursor-not-allowed text-popover-foreground")}
+            onClick={() => closeMenu({ restoreFocus: false })}
+            className={cn(ITEM, LINK_ITEM)}
           >
             <Icon icon={User} size={16} />
-            Profile
-          </div>
-          <div
+            My Profile
+          </Link>
+          <Link
+            href={PASSWORD_PATH[role]}
             role="menuitem"
             tabIndex={-1}
-            {...unavailableProps}
-            className={cn(ITEM, "cursor-not-allowed text-popover-foreground")}
+            onClick={() => closeMenu({ restoreFocus: false })}
+            className={cn(ITEM, LINK_ITEM)}
           >
             <Icon icon={KeyRound} size={16} />
             Change password
-          </div>
+          </Link>
           <div aria-hidden="true" className="-mx-1 my-1 h-px bg-border" />
           <form action={signOut}>
             <button

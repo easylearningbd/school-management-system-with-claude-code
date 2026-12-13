@@ -37,3 +37,39 @@ export function sessionsFromIp(ip: string): Promise<number> {
     return Number(rows[0]?.n ?? 0);
   });
 }
+
+export type ProfileRow = {
+  name: string;
+  email: string;
+  phone: string | null;
+  /** "1990-05-17", or null. */
+  dateOfBirth: string | null;
+};
+
+/** The profile columns of the account with `email`, as stored. */
+export function profileRow(email: string): Promise<ProfileRow> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<ProfileRow[]>(
+      `SELECT name, email, phone,
+              DATE_FORMAT(date_of_birth, '%Y-%m-%d') AS dateOfBirth
+         FROM user WHERE email = ?`,
+      [email],
+    );
+    const row = rows[0];
+    if (!row) throw new Error(`no user ${email} in ${TEST_DATABASE}`);
+    return { ...row };
+  });
+}
+
+/** How many sessions the account with `email` has. */
+export function sessionsOfUser(email: string): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      `SELECT COUNT(*) AS n FROM session s
+         JOIN user u ON u.id = s.user_id
+        WHERE u.email = ?`,
+      [email],
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}

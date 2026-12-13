@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Document** | PRD v1.1 (v1.1: Phase 1 decisions in 2.1, 3, 5 and OQ-1/OQ-24) |
-| **Date** | 2026-12-13 |
+| **Document** | PRD v1.2 (v1.1: Phase 1 decisions in 2.1, 3, 5 and OQ-1/OQ-24; v1.2: profile and password pages, 3.4, 3.5, 4.3–4.5, 5, 6) |
+| **Date** | 2026-12-14 |
 | **Status** | Draft for review. Open questions in Section 10.2 must be answered before the affected phases start. |
 | **Main reference** | `PROJECT_OVERVIEW.md` (screen-by-screen notes from all 78 design screenshots). Section numbers like "Overview 2.4.3" point there. |
 | **Stack** | Next.js (App Router, TypeScript), MySQL, Better Auth |
@@ -180,7 +180,7 @@ The HTML designs in `docs/design/screens/` are the source of truth for these pag
 | Unknown route | 404 page (X-04; the Next.js default until X-04 is built) |
 
 ### 3.4 Logout
-- Available from the **account menu** (the avatar in the top bar) on every dashboard page. Its items are Profile, Change password (both shown disabled until A-51/A-52 are built) and **Sign out**.
+- Available from the **account menu** (the avatar in the top bar) on every dashboard page. Its items are **My Profile** and **Change password** (links to the user's own profile tabs, 4.3) and **Sign out**.
 - Sign out ends the session on the server, clears the cookie, and redirects to `/admin/login` (Admin, Teacher) or `/login` (Student).
 - After logout, the browser Back button must not show protected data. Protected pages are never cached.
 
@@ -199,8 +199,10 @@ The HTML designs in `docs/design/screens/` are the source of truth for these pag
 
 **Change password while logged in** (A-52 "Update Password" tab; the same screen for every role, T-16, S-11)
 - Fields: **Current Password ***, **New Password ***, **Confirm Password ***, each with show/hide. **Update** button.
-- The current password must be correct, and New and Confirm must match.
-- On success, all **other** sessions of the user are ended.
+- The current password must be correct, New and Confirm must match, and New must differ from the current password. Errors show under each field ("Current password is incorrect" comes from the server).
+- On success: the toast "Password updated successfully", the fields are cleared, and all **other** sessions of the user are ended. This browser stays signed in on a new session.
+- **Limit:** after 5 wrong current passwords for one account within 15 minutes, the form answers "Too many attempts. Please try again later." until the oldest of them is 15 minutes old. Counted per account in server memory (Better Auth's own limit does not cover server actions).
+- The change goes only through the profile server action. Better Auth's public `/api/auth/change-password` and `/api/auth/update-user` routes are switched off.
 
 **Password policy:** at least 8 characters (at most 128), with at least one letter and one number. Self-registered students choose their own password under this policy. The student default password "123456" from the A-32 design does not meet it. Whether to keep it and force a change at first login, or replace it with a generated password, is still open (OQ-24).
 
@@ -210,7 +212,7 @@ The HTML designs in `docs/design/screens/` are the source of truth for these pag
 - **Area layouts:** the admin (`/admin`), teacher (`/teacher`) and student (`/dashboard`) areas each have a protected layout that loads the session on the server and checks the role with `requireRole()`. Every page calls it again. A missing session redirects to the login page (3.3). A wrong role redirects to the user's own dashboard.
 - **Proxy (`src/proxy.ts`):** a fast check that the session cookie exists, for `/admin/*`, `/teacher/*` and `/dashboard/*`. This is a convenience only; the layout, page and action checks are the real protection.
 - **Server actions and route handlers:** every one checks the session and the role again, and loads the record scope (for example "this student only") before reading or writing data.
-- **Public routes:** `/` (redirects to `/login` for now), `/login`, `/register`, `/admin/login`, and `/api/auth/*` (Better Auth). Later also `/about`, `/online-admission`, `/forgot-password` and `/reset-password`.
+- **Public routes:** `/` (redirects to `/login` for now), `/login`, `/register`, `/admin/login`, and `/api/auth/*` (Better Auth; `change-password` and `update-user` are switched off, see 3.5). Later also `/about`, `/online-admission`, `/forgot-password` and `/reset-password`.
 - **Session cookie:** HTTP-only, SameSite=Lax, Secure when the site runs on HTTPS. Session lifetime is 7 days, renewed while in use. Without Remember me the cookie ends when the browser closes, and the session after 1 day.
 
 ---
@@ -680,9 +682,10 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 #### Profile
 
 **A-51 My Profile: `/admin/profile`** (`Admin Dashboard/Admin Profile.png`)
-- Purple cover banner, avatar, name, role, email, phone, **Edit** button.
-- Tabs: **My Profile** (read-only Name, E Mail Address, Phone, Date Of Birth) and **Update Password**.
-- The Edit form is not designed. It MAY allow changing name, phone, date of birth and image; email changes are done by an admin.
+- Cover banner (the theme's primary colour, not the screenshot's purple), round initials avatar (first letters of the first two words of the name), name, then role, email and phone ("—" when empty), **Edit** button.
+- Tabs: **My Profile** (read-only Name, E Mail Address, Phone, Date Of Birth) and **Update Password**. The tabs are links to the two routes, so refresh and Back keep the tab. Breadcrumb "Home > My Profile", Home → the role's dashboard.
+- **Edit** (not designed) opens `/admin/profile?edit=1`: the same two-column grid as inputs. **Name *** (2–100 characters), **Phone** (optional; digits, spaces, "+" and "-", 7–20 characters), **Date Of Birth** (optional date picker; in the past and after 01 Jan 1900); E Mail Address is shown disabled. **Cancel** and **Update** at the bottom right. On success: toast "Profile updated successfully", back to the read-only tab, and the top bar shows the new name at once.
+- No avatar upload. Email cannot be changed here (a later task: a login email change needs verification).
 
 **A-52 Update Password: `/admin/profile/password`** (`Admin Dashboard/Admin Password Update.png`)
 - See Section 3.5.
@@ -838,8 +841,8 @@ Every student screen shows **only the logged-in student's data**, for the curren
 - **Filtering:** View (Short View / Details View), Month (YYYY-MM), Date → Search.
 - **Result:** the student's own attendance. Short View shows monthly totals; Details View shows a day-by-day list (no design, OQ-20).
 
-**S-11 My Profile / Update Password: `/student/profile`, `/student/profile/password`** (no student design)
-- Same as A-51 / A-52, read-only except the password.
+**S-11 My Profile / Update Password: `/dashboard/profile`, `/dashboard/profile/password`** (no student design)
+- Same as A-51 / A-52: students also edit their own name, phone and date of birth.
 
 ---
 
@@ -963,9 +966,9 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | S-08 | Add Leave Request | Student | `/student/leave/new` | Apply for leave | `Student Dashboard/Add Leave Request.png` |
 | S-09 | Marksheet | Student | `/student/marksheet` | Own marksheet | `Student Dashboard/Marksheet.png` |
 | S-10 | Attendance | Student | `/student/attendance` | Own attendance | `Student Dashboard/Attendance.png` |
-| S-11 | Profile / Password | Student | `/student/profile` | Own profile and password | — (no design; uses A-51/A-52) |
+| S-11 | Profile / Password | Student | `/dashboard/profile`, `/dashboard/profile/password` | Own profile and password | — (no design; uses A-51/A-52) |
 
-- Phase 1 moved S-01 to `/dashboard`, and the protected student area is `/dashboard/*`. The routes of S-02–S-11 above are not built yet. They are fixed when built: either moved under `/dashboard/...`, or `/student` is added to the student area in `src/features/auth/rules.ts`.
+- Phase 1 moved S-01 to `/dashboard`, and the protected student area is `/dashboard/*`; S-11 is built there. The routes of S-02–S-10 above are not built yet. They are fixed when built: either moved under `/dashboard/...`, or `/student` is added to the student area in `src/features/auth/rules.ts`.
 
 **Count check:** 3 Frontend + 51 Admin (A-01–A-52 without A-14 and A-16, plus P-04) + 14 Teacher + 10 Student = **78 screenshots**.
 
@@ -995,7 +998,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `user` | id, name, email (unique), email_verified, image, **role** (`admin`/`teacher`/`student`), **username** (unique, students), created_at | 1–1 `staff` or `student`; 1–n `session`, `account` |
+| `user` | id, name, email (unique), email_verified, image, **role** (`admin`/`teacher`/`student`), **username** (unique, students), **phone** (nullable, up to 20), **date_of_birth** (nullable DATE), created_at. Phone and date of birth are edited on the profile pages; the Staff and Student modules will read them from here | 1–1 `staff` or `student`; 1–n `session`, `account` |
 | `session` | id, user_id, token, expires_at, ip_address, user_agent | n–1 `user` |
 | `account` | id, user_id, provider_id (`credential`), password (hash) | n–1 `user` |
 | `verification` | id, identifier, value, expires_at | Password reset tokens |
@@ -1263,7 +1266,7 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
   - The print layout hides the sidebar, top bar and buttons and fits A4 portrait. Wide routines may use A4 landscape.
   - "Pdf Download" produces the same layout.
 - **Accessibility:** every input has a label; keyboard navigation works for menus, dropdowns, dialogs and the timetable (with a non-drag alternative for moving a card); visible focus; colour contrast meets WCAG 2.1 AA; status is shown by text, not colour alone.
-- The look follows the screenshots: purple primary colour, rounded cards, subtle striped page background, purple Submit buttons with a check icon.
+- The look follows the HTML designs (`docs/design/screens/`): the orange primary colour of the design system, rounded cards and primary Submit buttons. Screens built from a screenshot alone keep its layout, labels and order, and draw its purple in the primary colour.
 
 ### 8.4 Error handling and feedback
 - **Field errors** appear under the field. A form-level summary appears at the top for errors from the server.
