@@ -10,7 +10,7 @@ Read this file at the start of every session. It holds the **rules and conventio
   - §9 build phases, §10 out of scope and open questions (`OQ-1`…`OQ-40`)
 - **`PROJECT_OVERVIEW.md`** holds screen-by-screen notes taken from the designs.
 - **`docs/reference/screenshots/`** holds the 78 design screenshots (git-ignored: never commit them). **`docs/design/screens/`** holds the HTML designs, the source of truth for the screens built so far. Both are reference only. Never move, rename or delete them.
-- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Continue in PRD §9 order.
+- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks). Continue in PRD §9 order.
 
 ## 2. DATABASE SAFETY (NON-NEGOTIABLE)
 The database holds real data (students, teachers, marks, fees…). **Keeping it safe matters more than finishing any task.**
@@ -135,10 +135,12 @@ src/
     ui/                    # primitives restyled to the designs (button, text-input, badge, avatar,
                            # sonner = toasts as in success-toast.html…)
     layout/                # DashboardShell, Sidebar, Topbar, UserMenu, PageHeader, Breadcrumb, nav-config
-    shared/                # FormField, Card, StatCard, Unavailable…; later DataTable, FilterBar,
-                           # ClassSectionSelect, FileDropzone, EmptyState, StatusPill, ConfirmDialog…
-  features/<module>/       # auth, dashboard, profile so far; later academic, routines, exams, homework,
-                           # students, staff, admission, attendance, leave, fees, website
+    shared/                # FormField, Card, StatCard, Unavailable, DataTable, TablePagination,
+                           # EmptyState, StatusPill, ConfirmDialog, TwoPanelPage, NameStatus*
+                           # (any BR-G1 name + status page)…; later FilterBar, ClassSectionSelect,
+                           # FileDropzone…
+  features/<module>/       # auth, dashboard, profile, academic so far; later routines, exams,
+                           # homework, students, staff, admission, attendance, leave, fees, website
     actions.ts             # "use server" mutations
     queries.ts             # server-only reads ("server-only" import)
     schemas.ts             # Zod schemas shared by form and action
@@ -147,7 +149,9 @@ src/
   generated/prisma/        # Prisma client from `prisma generate`, git-ignored
   lib/                     # auth.ts, auth-client.ts, db.ts (Prisma singleton), permissions.ts
                            # (requireRole), format.ts (dates), action-result.ts ({ ok } results),
-                           # errors.ts (logActionError: no personal data); later session.ts
+                           # errors.ts (logActionError: no personal data), pagination.ts
+                           # (?page=/?perPage=), name-status.ts + name-status-crud.ts (BR-G1
+                           # schema, messages, CRUD); later session.ts
   proxy.ts                 # cookie-presence redirect only (the Next 16 name for middleware.ts)
 tests/unit/                # Vitest
 tests/e2e/                 # Playwright, school_test only

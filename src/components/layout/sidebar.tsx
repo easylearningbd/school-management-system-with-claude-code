@@ -65,7 +65,12 @@ export function Sidebar({
             ) : null}
             {section.items.map((item) =>
               item.kind === "group" ? (
-                <SidebarGroup key={item.label} group={item} />
+                <SidebarGroup
+                  key={item.label}
+                  group={item}
+                  pathname={pathname}
+                  onNavigate={onNavigate}
+                />
               ) : (
                 <SidebarLink
                   key={item.label}
@@ -126,10 +131,29 @@ function SidebarLink({
   );
 }
 
-// A group opens and closes; its pages are not built yet, so every child is
-// disabled. When a child page exists, mark the group active as the design does.
-function SidebarGroup({ group }: { group: NavGroup }) {
-  const [open, setOpen] = useState(false);
+const CHILD =
+  "relative ml-8 flex h-10 items-center rounded-lg px-3 text-sm whitespace-nowrap";
+
+// A group opens and closes. Built pages are links; the rest stay disabled.
+// While one of its pages is open the group is drawn active and opens by
+// itself (admin-shell-navigation-and-menus.html).
+function SidebarGroup({
+  group,
+  pathname,
+  onNavigate,
+}: {
+  group: NavGroup;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const active = group.items.some((child) => child.href === pathname);
+  const [open, setOpen] = useState(active);
+  // Arriving on one of its pages opens the group; leaving keeps it as it is.
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (active) setOpen(true);
+  }
   const id = useId();
   return (
     <>
@@ -140,10 +164,16 @@ function SidebarGroup({ group }: { group: NavGroup }) {
         onClick={() => setOpen((value) => !value)}
         className={cn(
           ITEM,
-          "cursor-pointer text-sidebar-foreground transition-colors duration-150 ease-out hover:bg-sidebar-accent motion-reduce:transition-none",
+          "cursor-pointer transition-colors duration-150 ease-out hover:bg-sidebar-accent motion-reduce:transition-none",
+          active
+            ? "font-medium text-sidebar-active-foreground"
+            : "text-sidebar-foreground",
         )}
       >
-        <Icon icon={group.icon} className="text-sidebar-icon" />
+        <Icon
+          icon={group.icon}
+          className={active ? "text-sidebar-active-icon" : "text-sidebar-icon"}
+        />
         <span className="whitespace-nowrap">{group.label}</span>
         <Icon
           icon={ChevronRight}
@@ -157,14 +187,41 @@ function SidebarGroup({ group }: { group: NavGroup }) {
             aria-hidden="true"
             className="absolute top-1.5 bottom-1.5 left-[21px] w-px bg-sidebar-border"
           />
-          {group.items.map((child) => (
-            <UnavailableLink
-              key={child.label}
-              className="relative ml-8 flex h-10 items-center rounded-lg px-3 text-sm whitespace-nowrap text-sidebar-foreground"
-            >
-              {child.label}
-            </UnavailableLink>
-          ))}
+          {group.items.map((child) => {
+            if (!child.href) {
+              return (
+                <UnavailableLink
+                  key={child.label}
+                  className={cn(CHILD, "text-sidebar-foreground")}
+                >
+                  {child.label}
+                </UnavailableLink>
+              );
+            }
+            const current = child.href === pathname;
+            return (
+              <Link
+                key={child.label}
+                href={child.href}
+                aria-current={current ? "page" : undefined}
+                onClick={onNavigate}
+                className={cn(
+                  CHILD,
+                  current
+                    ? "bg-sidebar-active font-medium text-sidebar-active-foreground"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent",
+                )}
+              >
+                {current ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2.5 -left-3.25 h-5 w-[3px] rounded-[3px] bg-sidebar-primary"
+                  />
+                ) : null}
+                {child.label}
+              </Link>
+            );
+          })}
         </div>
       ) : null}
     </>
@@ -211,9 +268,13 @@ export function SidebarRail({
               />
             ) : null}
             {section.items.map((item) => {
-              const href = item.kind === "link" ? item.href : undefined;
+              // A group's icon opens its first built page, and is active
+              // while any of its pages is open.
+              const href =
+                item.kind === "link"
+                  ? item.href
+                  : item.items.find((child) => child.href)?.href;
               if (!href) {
-                // Groups land here too: none of their pages is built yet.
                 return (
                   <span
                     key={item.label}
@@ -231,7 +292,10 @@ export function SidebarRail({
                   </span>
                 );
               }
-              const active = href === pathname;
+              const active =
+                item.kind === "link"
+                  ? href === pathname
+                  : item.items.some((child) => child.href === pathname);
               return (
                 <Link
                   key={item.label}

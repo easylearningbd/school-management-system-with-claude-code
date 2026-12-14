@@ -4,9 +4,19 @@ import type * as z from "zod";
 /** One message per field, keyed by the form's field name. */
 export type FieldErrors = Partial<Record<string, string>>;
 
+/** Why an action failed, when the form has to react to it. */
+export type ActionErrorCode =
+  /** The record was deleted meanwhile (in another tab, by another admin). */
+  "NOT_FOUND";
+
 export type ActionResult<T = undefined> =
   | { ok: true; data?: T }
-  | { ok: false; error: string; fieldErrors?: FieldErrors };
+  | {
+      ok: false;
+      error: string;
+      fieldErrors?: FieldErrors;
+      code?: ActionErrorCode;
+    };
 
 /** The first message of each field, as the form shows it. */
 export function fieldErrorsOf(error: z.ZodError): FieldErrors {

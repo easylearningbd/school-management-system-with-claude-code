@@ -1,7 +1,9 @@
 // Seed: the first admin and teacher accounts (PRD §2.1). Run: npm run db:seed
 // Safe to rerun (CLAUDE.md §2): an email that already exists is skipped. Its
 // row is never updated and its password is never reset.
+// With SEED_DEMO=true it also inserts the designs' example data, insert-only.
 import { existsSync } from "node:fs";
+import type { PrismaClient } from "@/generated/prisma/client";
 
 type StaffRole = "admin" | "teacher";
 
@@ -39,8 +41,56 @@ const STAFF: readonly StaffSeed[] = [
   },
 ];
 
+// The example rows of Class.png, Section.png and Shift.png.
+const DEMO_CLASSES = ["One", "Two", "Three"] as const;
+const DEMO_SECTIONS = ["A", "B"] as const;
+const DEMO_SHIFTS = ["1st", "2nd", "3rd"] as const;
+
 // Expected problems (bad config) are reported without a stack trace.
 class SeedError extends Error {}
+
+/**
+ * Inserts the demo rows that are missing. update: {} leaves a row that
+ * already exists exactly as it is; the unique index ignores case, so an
+ * existing "one" also counts as "One".
+ */
+async function seedDemo(prisma: PrismaClient): Promise<void> {
+  const before = await demoCounts(prisma);
+  for (const name of DEMO_CLASSES) {
+    await prisma.schoolClass.upsert({
+      where: { name },
+      update: {},
+      create: { name },
+    });
+  }
+  for (const name of DEMO_SECTIONS) {
+    await prisma.section.upsert({
+      where: { name },
+      update: {},
+      create: { name },
+    });
+  }
+  for (const name of DEMO_SHIFTS) {
+    await prisma.shift.upsert({
+      where: { name },
+      update: {},
+      create: { name },
+    });
+  }
+  const after = await demoCounts(prisma);
+  for (const table of ["classes", "sections", "shifts"] as const) {
+    console.log(`demo ${table}: inserted ${after[table] - before[table]}`);
+  }
+}
+
+async function demoCounts(prisma: PrismaClient) {
+  const [classes, sections, shifts] = await Promise.all([
+    prisma.schoolClass.count(),
+    prisma.section.count(),
+    prisma.shift.count(),
+  ]);
+  return { classes, sections, shifts };
+}
 
 async function main(): Promise<void> {
   // auth.ts and db.ts read env vars when imported, so load .env first and
@@ -123,6 +173,9 @@ async function main(): Promise<void> {
     }
 
     console.log(`Seed finished: created ${created} / skipped ${skipped}`);
+
+    if (process.env.SEED_DEMO === "true") await seedDemo(prisma);
+    else console.log("Demo data skipped (set SEED_DEMO=true to add it)");
   } finally {
     // The MariaDB pool keeps Node running until it is closed.
     await prisma.$disconnect();

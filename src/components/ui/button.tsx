@@ -20,6 +20,16 @@ const VARIANTS = {
     hover: "hover:bg-accent",
   },
   ghost: { base: "text-heading", hover: "hover:bg-accent" },
+  /** The confirm button of a delete dialog. */
+  destructive: {
+    base: "border border-destructive bg-destructive text-destructive-foreground",
+    hover: "hover:border-destructive/90 hover:bg-destructive/90",
+  },
+  /** A delete that still asks first, e.g. "Delete Selected" (students.html). */
+  danger: {
+    base: "border border-danger-border bg-card text-danger-text",
+    hover: "hover:bg-danger-bg",
+  },
 } as const;
 
 const SIZES = {
@@ -65,6 +75,42 @@ export function ButtonLink({
       {icon}
       {children}
     </Link>
+  );
+}
+
+type IconButtonProps = Omit<ComponentProps<"button">, "children"> & {
+  /** What the button does, e.g. "Edit One": read out instead of the icon. */
+  label: string;
+  /** A 16px Lucide icon. */
+  icon: ReactNode;
+  tone?: "default" | "danger";
+};
+
+/** The 32px outlined icon button of table rows (fees-groups.html). */
+export function IconButton({
+  label,
+  icon,
+  tone = "default",
+  className,
+  type = "button",
+  ...props
+}: IconButtonProps) {
+  return (
+    <button
+      type={type}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "inline-flex size-8 flex-none items-center justify-center rounded-lg border border-border bg-card",
+        tone === "danger" ? "text-danger-text" : "text-foreground",
+        INTERACTIVE,
+        "hover:bg-accent",
+        className,
+      )}
+      {...props}
+    >
+      {icon}
+    </button>
   );
 }
 

@@ -61,6 +61,44 @@ export function profileRow(email: string): Promise<ProfileRow> {
   });
 }
 
+/** The name + status tables the setup pages edit. */
+const NAME_STATUS_TABLES = ["class", "section", "shift"] as const;
+export type NameStatusTableName = (typeof NAME_STATUS_TABLES)[number];
+
+export type NameStatusRecord = { id: number; name: string; status: string };
+
+// A table name can't be a query parameter, so only these three are allowed.
+function tableName(table: NameStatusTableName): string {
+  if (!NAME_STATUS_TABLES.includes(table)) {
+    throw new Error(`unknown table ${table}`);
+  }
+  return `\`${table}\``;
+}
+
+/** The rows of `table` whose name starts with `prefix`, oldest first. */
+export function recordsNamed(
+  table: NameStatusTableName,
+  prefix: string,
+): Promise<NameStatusRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<NameStatusRecord[]>(
+      `SELECT id, name, status FROM ${tableName(table)} WHERE name LIKE ? ORDER BY id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+/** How many rows `table` has. */
+export function recordCount(table: NameStatusTableName): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      `SELECT COUNT(*) AS n FROM ${tableName(table)}`,
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
 /** How many sessions the account with `email` has. */
 export function sessionsOfUser(email: string): Promise<number> {
   return withTestDatabase(async (connection) => {

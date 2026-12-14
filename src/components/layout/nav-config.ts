@@ -1,6 +1,7 @@
 // Sidebar navigation per role, as the shell designs list it
 // (docs/design/screens/*-shell-*.html). Only entries with an href are built;
-// the rest are shown as in the design but disabled until their phase.
+// the rest are shown as in the design but disabled until their phase. A group
+// item is built when it is given as [label, href].
 import {
   Award,
   BookOpen,
@@ -24,6 +25,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { ACADEMIC_PATH } from "@/features/academic/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
 
 export type NavLink = {
@@ -56,12 +58,16 @@ const link = (label: string, icon: LucideIcon, href?: string): NavLink => ({
 const group = (
   label: string,
   icon: LucideIcon,
-  items: readonly string[],
+  items: readonly (string | readonly [label: string, href: string])[],
 ): NavGroup => ({
   kind: "group",
   label,
   icon,
-  items: items.map((item) => ({ label: item })),
+  items: items.map((item) =>
+    typeof item === "string"
+      ? { label: item }
+      : { label: item[0], href: item[1] },
+  ),
 });
 
 export const NAV: Record<Role, readonly NavSection[]> = {
@@ -71,9 +77,9 @@ export const NAV: Record<Role, readonly NavSection[]> = {
       label: "Academics",
       items: [
         group("Academic", School, [
-          "Classes",
-          "Sections",
-          "Shifts",
+          ["Classes", ACADEMIC_PATH.classes],
+          ["Sections", ACADEMIC_PATH.sections],
+          ["Shifts", ACADEMIC_PATH.shifts],
           "Class rooms",
           "Class setup",
           "Subjects",

@@ -382,13 +382,18 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 **A-02 Class: `/admin/academic/classes`** (`Admin Dashboard/Class.png`)
 - Two-panel page.
 - **Add Class:** Name *, Status * (Active/Inactive), Submit.
-- **Table:** select checkbox, Sr No, Name, Status, Action (Edit, Delete). The bulk action for the checkboxes is OQ-28.
+- **Table:** select checkbox, Sr No, Name, Status, Action (Edit, Delete).
+- **List:** ordered by id, oldest first; 10 per page (10/25/50/100); `?page=` and `?perPage=` in the URL; Sr No runs on across pages. No keyword search.
+- **Edit** (no design; decided Dec 2026, part of OQ-28): the pencil loads the row into the left form, now titled **Edit Class**, with **Cancel** and **Update**. The row is highlighted. Cancel, or a successful update, returns the form to an empty **Add Class**.
+- **Delete:** confirm dialog "Delete this class?" / "This cannot be undone.", Cancel / Delete. It is a real delete; tables that point at class, section or shift later use `onDelete: Restrict` (BR-G3).
+- **Checkboxes** (decided Dec 2026, part of OQ-28): ticking rows shows **Delete Selected (n)** in the table card header. It uses the same dialog and rules ("Delete 2 classes?", toast "2 classes deleted successfully"). Select-all ticks the current page only, and ticks are cleared when the page or page size changes.
+- A record deleted meanwhile (another tab or admin) gives "This class no longer exists" and the list refreshes.
 
 **A-03 Section: `/admin/academic/sections`** (`Admin Dashboard/Section.png`)
-- Same as A-02. **Add Section:** Name *, Status *.
+- Same as A-02, including edit and bulk delete. **Add Section:** Name *, Status *.
 
 **A-04 Shift: `/admin/academic/shifts`** (`Admin Dashboard/Shift.png`)
-- Same as A-02, without checkboxes. **Add Shift:** Name *, Status *. Example data: 1st, 2nd, 3rd.
+- Same as A-02, without checkboxes, so no bulk delete. **Add Shift:** Name *, Status *. Example data: 1st, 2nd, 3rd.
 
 **A-05 Class Setup list: `/admin/academic/class-setup`** (`Admin Dashboard/Class Setup.png`)
 - **+ Add** button.
@@ -980,7 +985,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 - **Database:** MySQL 8, InnoDB, utf8mb4. All foreign keys are enforced.
 - **IDs:** Better Auth tables use Better Auth's string IDs. Domain tables use auto-increment integer IDs.
 - **Timestamps:** every table has `created_at` and `updated_at`. Tables that record school activity (attendance, marks, homework, leave, fees, admissions) also have `created_by` / `updated_by` (user ID).
-- **Status:** `ACTIVE` / `INACTIVE` on every setup table (as designed).
+- **Status:** `ACTIVE` / `INACTIVE` on every setup table (as designed), default `ACTIVE`. One shared Prisma enum, `RecordStatus`.
 - **Data types:**
   - money: `DECIMAL(12,2)`
   - marks and percentages: `DECIMAL(6,2)`
@@ -1017,9 +1022,9 @@ Note: Better Auth requires an email on every user. A student without an email ge
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `class` | id, name (unique), status | |
-| `section` | id, name (unique), status | |
-| `shift` | id, name (unique), status | |
+| `class` | id, name (unique), status | Prisma model **`SchoolClass`** ("Class" is a JavaScript keyword); the table keeps this name. Later tables point here with `onDelete: Restrict` (BR-G3) |
+| `section` | id, name (unique), status | Model `Section`; `onDelete: Restrict` as for `class` |
+| `shift` | id, name (unique), status | Model `Shift`; `onDelete: Restrict` as for `class` |
 | `class_setup` | id, class_id (unique), status | n–n `section` via `class_setup_section` (class_setup_id, section_id, unique pair). Whether it is per session: OQ-17 |
 | `subject` | id, name, code (unique), category (`MANDATORY`/`OPTIONAL`), type (`THEORY`/`PRACTICAL`), status | |
 | `subject_assign` [S] | id, session_id, class_id, section_id, status. Unique (session, class, section) | 1–n `subject_assign_item` |
@@ -1475,6 +1480,7 @@ Each question lists what it affects and, where there is one, the default used un
   - **Inactive Students:** what does this page show?
   - **Student details:** is there a student profile/detail page?
   - **Edit pages:** confirm they reuse the add forms.
+  - **Partly answered (Dec 2026), for A-02 Class, A-03 Section and A-04 Shift:** edit loads the row into the left form (Edit X, Cancel / Update), and the row checkboxes of Class and Section delete the ticked rows ("Delete Selected (n)"). See A-02. The other bulk actions, imports, exports and edit pages stay open.
 
 ### 10.3 Known design errors to correct during the build (not questions)
 - **Typos:** "Sponken" → "Spoken", "Residance" → "Residence", "Eregular" → "Irregular". The student page title "homework" → "Homework".

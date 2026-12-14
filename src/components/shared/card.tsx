@@ -29,14 +29,17 @@ export function Card({ children, className, ...props }: CardProps) {
 
 type CardHeaderProps = {
   title: string;
+  /** The title's id, so a form or table can be named by it. */
+  titleId?: string;
   description?: ReactNode;
-  /** A link to the full page, shown on the right. */
+  /** A link to the full page, or a button, shown on the right. */
   action?: ReactNode;
   compact?: boolean;
 };
 
 export function CardHeader({
   title,
+  titleId,
   description,
   action,
   compact = false,
@@ -49,7 +52,9 @@ export function CardHeader({
       )}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 id={titleId} className="text-lg font-semibold">
+          {title}
+        </h2>
         {description ? (
           <p className="text-sm text-muted-foreground">{description}</p>
         ) : null}

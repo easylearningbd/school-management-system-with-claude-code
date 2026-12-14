@@ -86,3 +86,48 @@ model Verification {
   @@index([identifier(length: 191)])
   @@map("verification")
 }
+
+// Status of every setup table (PRD §6.1).
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+}
+
+// Academic setup (PRD §6.2, A-02-A-04). Names are unique ignoring case
+// (BR-G1): the tables use utf8mb4_unicode_ci, so the unique index itself
+// treats "One" and "ONE" as the same name.
+// Tables that will point here later (class setup, enrollment, routines) must
+// use onDelete: Restrict, so a class, section or shift in use can't be deleted
+// (BR-G3).
+
+// "Class" is a JavaScript keyword, so the model is SchoolClass; the table
+// keeps the PRD's name.
+model SchoolClass {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.VarChar(100)
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@map("class")
+}
+
+model Section {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.VarChar(100)
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@map("section")
+}
+
+model Shift {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.VarChar(100)
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@map("shift")
+}
