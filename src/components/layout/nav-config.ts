@@ -70,6 +70,18 @@ const group = (
   ),
 });
 
+/**
+ * Whether `href` is the page shown, or a page under it: Class Setup stays
+ * current on /class-setup/new and /class-setup/7/edit.
+ */
+export function isCurrentPage(
+  href: string | undefined,
+  pathname: string,
+): boolean {
+  if (href === undefined) return false;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export const NAV: Record<Role, readonly NavSection[]> = {
   admin: [
     { items: [link("Dashboard", LayoutDashboard, DASHBOARD_PATH.admin)] },
@@ -80,9 +92,9 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Classes", ACADEMIC_PATH.classes],
           ["Sections", ACADEMIC_PATH.sections],
           ["Shifts", ACADEMIC_PATH.shifts],
-          "Class rooms",
-          "Class setup",
-          "Subjects",
+          ["Class rooms", ACADEMIC_PATH.classRooms],
+          ["Class setup", ACADEMIC_PATH.classSetup],
+          ["Subjects", ACADEMIC_PATH.subjects],
           "Subject assign",
           "Optional subjects",
           "Time schedule",

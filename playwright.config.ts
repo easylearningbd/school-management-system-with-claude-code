@@ -48,7 +48,19 @@ export default defineConfig({
   },
   projects: [
     { name: "setup", testMatch: /\.setup\.ts$/ },
-    { name: "chrome", dependencies: ["setup"] },
+    {
+      name: "chrome",
+      dependencies: ["setup"],
+      testIgnore: /class-setup\.spec\.ts$/,
+    },
+    // Class Setup adds and deletes classes and sections while the Class and
+    // Section checklists count those rows for their pagination checks, so it
+    // runs once they are done.
+    {
+      name: "chrome-after",
+      dependencies: ["chrome"],
+      testMatch: /class-setup\.spec\.ts$/,
+    },
   ],
   webServer: {
     command: `npm run build && npm run start -- --port ${PORT}`,

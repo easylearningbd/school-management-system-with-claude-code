@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { STATUS_LABEL, type RecordStatusValue } from "@/lib/name-status";
+import { STATUS_LABEL, type RecordStatusValue } from "@/lib/record";
 
 /** A record's status: green dot "Active", grey "Inactive" (PRD §4.1). */
 export function StatusPill({ status }: { status: RecordStatusValue }) {

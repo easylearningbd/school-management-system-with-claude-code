@@ -111,3 +111,119 @@ export function sessionsOfUser(email: string): Promise<number> {
     return Number(rows[0]?.n ?? 0);
   });
 }
+
+export type ClassSetupRecord = {
+  id: number;
+  status: string;
+  /** The linked sections' names, sorted. */
+  sections: string[];
+};
+
+/** The setup of the class named `className`, with its sections, or null. */
+export function classSetupOf(
+  className: string,
+): Promise<ClassSetupRecord | null> {
+  return withTestDatabase(async (connection) => {
+    const setups = await connection.query<{ id: number; status: string }[]>(
+      `SELECT cs.id, cs.status FROM class_setup cs
+         JOIN class c ON c.id = cs.class_id
+        WHERE c.name = ?`,
+      [className],
+    );
+    const setup = setups[0];
+    if (!setup) return null;
+    const sections = await connection.query<{ name: string }[]>(
+      `SELECT s.name FROM class_setup_section l
+         JOIN section s ON s.id = l.section_id
+        WHERE l.class_setup_id = ?
+        ORDER BY s.name`,
+      [setup.id],
+    );
+    return {
+      id: setup.id,
+      status: setup.status,
+      sections: sections.map((row) => row.name),
+    };
+  });
+}
+
+/** How many section links the setup `setupId` has (0 once it is deleted). */
+export function classSetupLinkCount(setupId: number): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      "SELECT COUNT(*) AS n FROM class_setup_section WHERE class_setup_id = ?",
+      [setupId],
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
+/** How many class setups there are. */
+export function classSetupCount(): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      "SELECT COUNT(*) AS n FROM class_setup",
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
+export type SubjectRecord = {
+  id: number;
+  name: string;
+  code: string;
+  category: string;
+  type: string;
+  status: string;
+};
+
+/** The subjects whose code starts with `prefix`, oldest first. */
+export function subjectsCoded(prefix: string): Promise<SubjectRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<SubjectRecord[]>(
+      `SELECT id, name, code, category, type, status FROM subject
+        WHERE code LIKE ? ORDER BY id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+/** How many subjects there are. */
+export function subjectCount(): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      "SELECT COUNT(*) AS n FROM subject",
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
+export type ClassRoomRecord = {
+  id: number;
+  roomNo: string;
+  capacity: number;
+  status: string;
+};
+
+/** The class rooms whose Room No starts with `prefix`, oldest first. */
+export function classRoomsNamed(prefix: string): Promise<ClassRoomRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<ClassRoomRecord[]>(
+      `SELECT id, room_no AS roomNo, capacity, status FROM class_room
+        WHERE room_no LIKE ? ORDER BY id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+/** How many class rooms there are. */
+export function classRoomCount(): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      "SELECT COUNT(*) AS n FROM class_room",
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}

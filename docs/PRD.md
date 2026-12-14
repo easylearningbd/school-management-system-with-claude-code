@@ -397,19 +397,28 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 
 **A-05 Class Setup list: `/admin/academic/class-setup`** (`Admin Dashboard/Class Setup.png`)
 - **+ Add** button.
-- **Table:** Sr No, Class, Sections (comma list), Status, Action.
+- **Table:** Sr No, Class, Sections (one pill per section, sorted by name; decided Dec 2026), Status, Action (Edit, Delete).
+- **List:** newest first; paginated as A-02. No checkboxes, no search.
+- **Delete:** "Delete this class setup?" / "This cannot be undone." It deletes the setup and its section links; the class and the sections stay.
 
 **A-06 Class Setup add: `/admin/academic/class-setup/new`** (`Admin Dashboard/Class Setup Add.png`)
-- Fields: Class * (select), **Sections *** (multi-select), Status *. Cancel / Submit.
-- In the design the Sections field is hidden behind an open dropdown (OQ-17).
+- Fields: Class * (select, "Select Class") | Status * (default Active), then **Section *** as one checkbox per section. Cancel / Submit.
+- The Section field was hidden behind an open dropdown in the design. `Class Setup Add 2.png` shows it as **checkboxes** (decided Dec 2026; answers the first half of OQ-17).
+- **Class** lists the active classes that have no setup yet, in the Class page order. **Section** lists the active sections by name. At least one section is required.
+- **Edit:** `/admin/academic/class-setup/[id]/edit` (no design; decided Dec 2026). The same form, filled in, titled **Edit Class Setup**, with **Update**. Class also offers the setup's own class. A linked section that was made inactive stays ticked and is labelled "(Inactive)" (BR-G2). An unknown or invalid id shows 404.
+- After a save the list opens, with the toast "Class setup created successfully" or "Class setup updated successfully". Two admins setting up the same class: the second gets "This class is already set up".
 - This link between class and sections drives **every Section dropdown in the system**.
 
 **A-07 Subject list: `/admin/academic/subjects`** (`Admin Dashboard/Subject.png`)
 - **+ Add** button.
-- **Table:** Sr No, Name, Code, Type, Status, Action. Paginated.
+- **Table:** Sr No, Name, Code, Type, Status, Action (Edit, Delete). Paginated, newest first. Category is on the form only.
+- `subjects.html` (Category column, search and filters) is not used; the page is built as `Subject.png` (decided Dec 2026).
 
 **A-08 Create Subject: `/admin/academic/subjects/new`** (`Admin Dashboard/Subject Add.png`)
-- Fields: Name *, Code *, Category * (**Mandatory / Optional**), Type * (**Theory / Practical**), Status *. Cancel / Submit.
+- Fields: Name * (wide), Code *, Category * (**Mandatory / Optional**, default Mandatory), then Type * (**Theory / Practical**, default Theory), Status *. All are selects except Name and Code. Cancel / Submit.
+- `create-subject.html` (radio buttons, "Save subject") is not used; the form is built as `Subject Add.png` (decided Dec 2026).
+- **Code** is trimmed and saved in upper case: letters, numbers and hyphens, at most 20 characters, unique ignoring case (BR-A2). Names may repeat.
+- **Edit:** `/admin/academic/subjects/[id]/edit` (no design; decided Dec 2026). The same form, filled in, titled **Edit Subject**, with **Update**. An unknown or invalid id shows 404.
 
 **A-09 Subject Assign list: `/admin/academic/subject-assign`** (`Admin Dashboard/Subject Assign.png`)
 - **+ Add** button.
@@ -436,7 +445,9 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 **A-13 Class Room: `/admin/academic/class-rooms`** (`Admin Dashboard/Class Room.png`)
 - Two-panel page.
 - **Add Class Room:** Room No *, Capacity * (number), Status *.
-- **Table:** Sr No, Room No, Capacity, Status, Action.
+- **Table:** Sr No, Room No, Capacity, Status, Action. Ordered by id, oldest first; paginated as A-02. No checkboxes.
+- **Edit and delete** work as on A-02 (**Edit Class Room**, Cancel / Update; "Delete this class room?").
+- Room No is trimmed, at most 20 characters, and unique ignoring case. Capacity is a whole number from 1 to 1000 (BR-A6). The field is plain text with a number keypad, so "abc" and "1.5" get "Capacity must be a whole number".
 
 #### Routines ▸
 
@@ -889,9 +900,9 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-03 | Section | Admin | `/admin/academic/sections` | Manage sections | `Admin Dashboard/Section.png` |
 | A-04 | Shift | Admin | `/admin/academic/shifts` | Manage shifts | `Admin Dashboard/Shift.png` |
 | A-05 | Class Setup list | Admin | `/admin/academic/class-setup` | Class ↔ sections links | `Admin Dashboard/Class Setup.png` |
-| A-06 | Class Setup add | Admin | `/admin/academic/class-setup/new` | Link sections to a class | `Admin Dashboard/Class Setup Add.png` |
+| A-06 | Class Setup add / edit | Admin | `/admin/academic/class-setup/new`, `/admin/academic/class-setup/[id]/edit` | Link sections to a class | `Admin Dashboard/Class Setup Add.png` (sections: `Class Setup Add 2.png`) |
 | A-07 | Subject list | Admin | `/admin/academic/subjects` | Manage subjects | `Admin Dashboard/Subject.png` |
-| A-08 | Create Subject | Admin | `/admin/academic/subjects/new` | Add a subject | `Admin Dashboard/Subject Add.png` |
+| A-08 | Create / Edit Subject | Admin | `/admin/academic/subjects/new`, `/admin/academic/subjects/[id]/edit` | Add or change a subject | `Admin Dashboard/Subject Add.png` |
 | A-09 | Subject Assign list | Admin | `/admin/academic/subject-assign` | Subjects + teachers per class-section | `Admin Dashboard/Subject Assign.png` |
 | A-10 | Subject Assign add | Admin | `/admin/academic/subject-assign/new` | Assign subjects and teachers | `Admin Dashboard/Subject Assign Add.png` |
 | A-11 | Optional Subject Assign | Admin | `/admin/academic/optional-subjects` | Choose each student's optional subject | `Admin Dashboard/Optional Subject Assign.png` |
@@ -1025,13 +1036,13 @@ Note: Better Auth requires an email on every user. A student without an email ge
 | `class` | id, name (unique), status | Prisma model **`SchoolClass`** ("Class" is a JavaScript keyword); the table keeps this name. Later tables point here with `onDelete: Restrict` (BR-G3) |
 | `section` | id, name (unique), status | Model `Section`; `onDelete: Restrict` as for `class` |
 | `shift` | id, name (unique), status | Model `Shift`; `onDelete: Restrict` as for `class` |
-| `class_setup` | id, class_id (unique), status | n–n `section` via `class_setup_section` (class_setup_id, section_id, unique pair). Whether it is per session: OQ-17 |
-| `subject` | id, name, code (unique), category (`MANDATORY`/`OPTIONAL`), type (`THEORY`/`PRACTICAL`), status | |
+| `class_setup` | id, class_id (unique), status | Model `ClassSetup`. n–n `section` via `class_setup_section` (model `ClassSetupSection`: class_setup_id, section_id, primary key on the pair). Deleting a setup deletes its links (`onDelete: Cascade`); class and section are `onDelete: Restrict`. No session column (OQ-17) |
+| `subject` | id, name, code (unique), category (`MANDATORY`/`OPTIONAL`), type (`THEORY`/`PRACTICAL`), status | Model `Subject` (enums `SubjectCategory`, `SubjectType`). Code stored in upper case. Later tables point here with `onDelete: Restrict` (BR-G3) |
 | `subject_assign` [S] | id, session_id, class_id, section_id, status. Unique (session, class, section) | 1–n `subject_assign_item` |
 | `subject_assign_item` | id, subject_assign_id, subject_id, teacher_id (→ `staff`). Unique (subject_assign_id, subject_id) | |
 | `student_optional_subject` [S] | id, session_id, student_id, subject_id. Unique (session, student) | Subject must be category OPTIONAL |
 | `time_schedule` | id, type (`CLASS`/`EXAM`), start_time, end_time, status | |
-| `class_room` | id, room_no (unique), capacity, status | |
+| `class_room` | id, room_no (unique), capacity, status | Model `ClassRoom`. Later tables point here with `onDelete: Restrict` (BR-G3) |
 
 **Routines**
 
@@ -1135,6 +1146,7 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 - **BR-G1** Names of Class, Section, Shift, Exam Type, Student Category, Question Group, Department, Designation, Fees Group and Fees Type are required, 1–100 characters, trimmed, and unique (ignoring case).
 - **BR-G2** Inactive records are not offered in dropdowns. Existing records that use them still display correctly.
 - **BR-G3** A record cannot be deleted while other records use it. The message names what uses it (for example "This class has 32 enrolled students").
+  - Built so far (Dec 2026): a class or section in a Class Setup can't be deleted: "This class is used in Class Setup and can't be deleted." (the same for a section). A bulk delete with one such row deletes nothing: "Some selected classes are used in Class Setup. Nothing was deleted." The foreign keys (`onDelete: Restrict`) refuse it too.
 - **BR-G4** All session-scoped data is read and written for the **working session**:
   - **Admin:** the session chosen in the top bar.
   - **Teacher and student:** the current session (`is_current`).
@@ -1145,7 +1157,7 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 - **BR-G6** Dates are shown as "05 Dec 2026" and times as "5:12 AM". The week runs **Saturday → Friday**, as designed (confirm OQ-32).
 
 ### 7.2 Class, section and subject setup
-- **BR-A1** Each class has **one** Class Setup listing its sections (confirm OQ-17 for per-session). Every class/section pair used anywhere must exist in Class Setup.
+- **BR-A1** Each class has **one** Class Setup listing its sections (built without a session; see OQ-17). Every class/section pair used anywhere must exist in Class Setup. Once later modules use the pairs, removing a pair in use, or deleting its setup, must be refused.
 - **BR-A2** Subject Code is unique. Category is Mandatory or Optional. Type is Theory or Practical.
 - **BR-A3** Subject Assign: one per class-section per session. Each subject can appear only once in an assign. The teacher must be an **active staff member with role Teacher**. At least one subject row is required.
 - **BR-A4** Optional Subject Assign: only subjects with category **Optional** that are in the class-section's Subject Assign. A student has at most **one** optional subject per session.
@@ -1394,6 +1406,8 @@ Each question lists what it affects and, where there is one, the default used un
 
 **Academics and routines**
 - **OQ-17 Class Setup.** The add form hides a field behind the open dropdown (assumed Sections, multi-select). Is Class Setup fixed for all years, or per session?
+  - **First half answered (Dec 2026):** the hidden field is **Section**, one checkbox per section (`Class Setup Add 2.png`).
+  - Built **without a session**: one setup per class for all years. Per session would be a later, additive change.
 - **OQ-18 Routine rows.**
   - The per-row inputs of Class and Exam Routine add forms are not visible. Confirm: Subject, Teacher, Time slot, Room (exam: Subject, Time slot, Room).
   - Must the routine teacher be the teacher from Subject Assign?

@@ -7,7 +7,9 @@ export type FieldErrors = Partial<Record<string, string>>;
 /** Why an action failed, when the form has to react to it. */
 export type ActionErrorCode =
   /** The record was deleted meanwhile (in another tab, by another admin). */
-  "NOT_FOUND";
+  | "NOT_FOUND"
+  /** Other records use it, so it can't be deleted (BR-G3). */
+  | "IN_USE";
 
 export type ActionResult<T = undefined> =
   | { ok: true; data?: T }

@@ -1,8 +1,8 @@
 "use client";
 
-import { Check, Minus } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { CheckboxMark } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 // The list table of every list page (PRD §4.1; Class.png for the look:
@@ -223,19 +223,7 @@ function TableCheckbox({
         onChange={onChange}
         className="absolute m-0 size-[18px] cursor-[inherit] opacity-0"
       />
-      <span
-        aria-hidden="true"
-        className="inline-flex size-[18px] flex-none items-center justify-center rounded-[4px] border border-primary bg-card text-primary-foreground group-has-checked:bg-primary group-has-indeterminate:bg-primary group-has-focus-visible:outline-2 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-primary"
-      >
-        <Check
-          className="hidden size-3.5 group-has-checked:block"
-          strokeWidth={1.75}
-        />
-        <Minus
-          className="hidden size-3.5 group-has-indeterminate:block"
-          strokeWidth={1.75}
-        />
-      </span>
+      <CheckboxMark />
     </label>
   );
 }

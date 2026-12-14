@@ -45,6 +45,29 @@ const STAFF: readonly StaffSeed[] = [
 const DEMO_CLASSES = ["One", "Two", "Three"] as const;
 const DEMO_SECTIONS = ["A", "B"] as const;
 const DEMO_SHIFTS = ["1st", "2nd", "3rd"] as const;
+// Class Setup.png: every demo class has sections A and B.
+const DEMO_CLASS_SETUP_SECTIONS = ["A", "B"] as const;
+// Two rows of Subject.png. The code is unique, so it is the upsert key.
+const DEMO_SUBJECTS = [
+  {
+    code: "MATH-101",
+    name: "Advanced Mathematics & Statistics",
+    category: "MANDATORY",
+    type: "THEORY",
+  },
+  {
+    code: "PHY-201",
+    name: "Physics: Mechanics & Thermodynamics",
+    category: "MANDATORY",
+    type: "PRACTICAL",
+  },
+] as const;
+// Three rows of Class Room.png. Room No is unique, so it is the upsert key.
+const DEMO_CLASS_ROOMS = [
+  { roomNo: "101", capacity: 45 },
+  { roomNo: "102", capacity: 45 },
+  { roomNo: "201", capacity: 35 },
+] as const;
 
 // Expected problems (bad config) are reported without a stack trace.
 class SeedError extends Error {}
@@ -77,19 +100,69 @@ async function seedDemo(prisma: PrismaClient): Promise<void> {
       create: { name },
     });
   }
+  await seedDemoClassSetups(prisma);
+  for (const subject of DEMO_SUBJECTS) {
+    await prisma.subject.upsert({
+      where: { code: subject.code },
+      update: {},
+      create: subject,
+    });
+  }
+  for (const room of DEMO_CLASS_ROOMS) {
+    await prisma.classRoom.upsert({
+      where: { roomNo: room.roomNo },
+      update: {},
+      create: room,
+    });
+  }
   const after = await demoCounts(prisma);
-  for (const table of ["classes", "sections", "shifts"] as const) {
+  for (const table of Object.keys(after) as (keyof typeof after)[]) {
     console.log(`demo ${table}: inserted ${after[table] - before[table]}`);
   }
 }
 
 async function demoCounts(prisma: PrismaClient) {
-  const [classes, sections, shifts] = await Promise.all([
-    prisma.schoolClass.count(),
-    prisma.section.count(),
-    prisma.shift.count(),
-  ]);
-  return { classes, sections, shifts };
+  const [classes, sections, shifts, classSetups, subjects, classRooms] =
+    await Promise.all([
+      prisma.schoolClass.count(),
+      prisma.section.count(),
+      prisma.shift.count(),
+      prisma.classSetup.count(),
+      prisma.subject.count(),
+      prisma.classRoom.count(),
+    ]);
+  return { classes, sections, shifts, classSetups, subjects, classRooms };
+}
+
+/**
+ * One, Two and Three get sections A and B, in that order, so the list
+ * (newest first) shows Three, Two, One as Class Setup.png does. A class that
+ * already has a setup keeps it as it is; a missing class or section is
+ * skipped.
+ */
+async function seedDemoClassSetups(prisma: PrismaClient): Promise<void> {
+  const sections = await prisma.section.findMany({
+    where: { name: { in: [...DEMO_CLASS_SETUP_SECTIONS] } },
+    select: { id: true },
+  });
+  if (sections.length !== DEMO_CLASS_SETUP_SECTIONS.length) return;
+  for (const name of DEMO_CLASSES) {
+    const schoolClass = await prisma.schoolClass.findUnique({
+      where: { name },
+      select: { id: true },
+    });
+    if (!schoolClass) continue;
+    await prisma.classSetup.upsert({
+      where: { classId: schoolClass.id },
+      update: {},
+      create: {
+        classId: schoolClass.id,
+        sections: {
+          create: sections.map((section) => ({ sectionId: section.id })),
+        },
+      },
+    });
+  }
 }
 
 async function main(): Promise<void> {

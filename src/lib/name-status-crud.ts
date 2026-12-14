@@ -4,29 +4,28 @@
 // calls them runs requireRole() first (CLAUDE.md §6).
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { Prisma } from "@/generated/prisma/client";
-import { fieldErrorsOf, type ActionResult } from "@/lib/action-result";
+import type { ActionResult } from "@/lib/action-result";
+import {
+  deleteRecord,
+  deleteRecords,
+  fieldRefused,
+  gone,
+  invalid,
+  listPage,
+  prismaCode,
+  type InUse,
+} from "@/lib/crud";
 import { logActionError } from "@/lib/errors";
 import {
   findDuplicateName,
   nameStatusMessages,
   nameStatusSchema,
-  recordIdSchema,
-  recordIdsSchema,
   type NameStatusMessages,
-  type NameStatusNouns,
   type NameStatusRow,
   type NameStatusValues,
 } from "@/lib/name-status";
-import {
-  pageCount,
-  pageHref,
-  parsePageRequest,
-  toSearchParams,
-  type ListPage,
-  type SearchParams,
-} from "@/lib/pagination";
+import type { ListPage, SearchParams } from "@/lib/pagination";
+import { recordIdSchema, type RecordNouns } from "@/lib/record";
 
 const ROW = { id: true, name: true, status: true } as const;
 const ID = { id: true } as const;
@@ -54,41 +53,33 @@ export type NameStatusTable = {
     select: typeof ID;
   }): PromiseLike<{ id: number }>;
   deleteMany(args: {
-    where: { id: number | { in: number[] } };
+    where: { id: { in: number[] } };
   }): PromiseLike<{ count: number }>;
 };
 
 export type NameStatusResource = {
   table: NameStatusTable;
-  nouns: NameStatusNouns;
+  nouns: RecordNouns;
   /** The list page, refreshed after every change. */
   path: string;
+  /** Records that use these (BR-G3): a class in Class Setup can't be deleted. */
+  inUse?: InUse;
 };
 
 export type NameStatusList = ListPage<NameStatusRow>;
 
 /** One page of rows, oldest first (by id), as ?page= and ?perPage= ask. */
-export async function listNameStatus(
+export function listNameStatus(
   { table, path }: NameStatusResource,
   searchParams: SearchParams,
 ): Promise<NameStatusList> {
-  const request = parsePageRequest(searchParams);
-  const total = await table.count();
-  const pages = pageCount(total, request.perPage);
-  // Past the end (the last row of the last page was deleted, or an old link):
-  // show the last page, with the URL saying so.
-  if (request.page > pages) {
-    redirect(
-      pageHref(path, toSearchParams(searchParams), { ...request, page: pages }),
-    );
-  }
-  const rows = await table.findMany({
-    select: ROW,
-    orderBy: { id: "asc" },
-    skip: (request.page - 1) * request.perPage,
-    take: request.perPage,
-  });
-  return { rows, total, ...request, pageCount: pages };
+  return listPage(
+    path,
+    searchParams,
+    () => table.count(),
+    ({ skip, take }) =>
+      table.findMany({ select: ROW, orderBy: { id: "asc" }, skip, take }),
+  );
 }
 
 export async function createNameStatus(
@@ -135,11 +126,8 @@ export async function updateNameStatus(
   } catch (error) {
     const code = prismaCode(error);
     if (code === "P2002") return duplicate(m);
-    if (code === "P2025") {
-      // Deleted meanwhile: refresh the list so the row disappears.
-      revalidatePath(path);
-      return { ok: false, error: m.notFound, code: "NOT_FOUND" };
-    }
+    // Deleted meanwhile: refresh the list so the row disappears.
+    if (code === "P2025") return gone(m, path);
     logActionError(`update ${nouns.singular}`, error);
     return { ok: false, error: m.saveFailed };
   }
@@ -147,57 +135,33 @@ export async function updateNameStatus(
   return { ok: true, data: { id: recordId.data } };
 }
 
-// Nothing references these tables yet, so delete is a real delete. Tables
-// that point here later (class setup, enrollment, routines) must use
-// onDelete: Restrict, so deleting a record in use fails (Prisma P2003) instead
-// of losing data. BR-G3 then wants a message that says what uses it ("This
-// class has 32 enrolled students"): check for that here before deleting.
+// Delete is a real delete. Tables that point here (class_setup, and later
+// enrollment, routines…) use onDelete: Restrict, and the resource's inUse
+// check says what uses a record before the database has to refuse (BR-G3).
 
-export async function deleteNameStatus(
-  { table, nouns, path }: NameStatusResource,
+export function deleteNameStatus(
+  resource: NameStatusResource,
   id: unknown,
 ): Promise<ActionResult> {
-  const m = nameStatusMessages(nouns);
-  const recordId = recordIdSchema.safeParse(id);
-  if (!recordId.success) return { ok: false, error: m.deleteFailed };
-
-  let count: number;
-  try {
-    ({ count } = await table.deleteMany({ where: { id: recordId.data } }));
-  } catch (error) {
-    logActionError(`delete ${nouns.singular}`, error);
-    return { ok: false, error: m.deleteFailed };
-  }
-  revalidatePath(path);
-  if (count === 0) return { ok: false, error: m.notFound, code: "NOT_FOUND" };
-  return { ok: true };
+  return deleteRecord(deleteTarget(resource), id);
 }
 
 /** Deletes the ticked rows in one statement: all of them or, on error, none. */
-export async function deleteManyNameStatus(
-  { table, nouns, path }: NameStatusResource,
+export function deleteManyNameStatus(
+  resource: NameStatusResource,
   ids: unknown,
 ): Promise<ActionResult<{ count: number }>> {
-  const m = nameStatusMessages(nouns);
-  const recordIds = recordIdsSchema.safeParse(ids);
-  if (!recordIds.success) return { ok: false, error: m.deleteManyFailed };
+  return deleteRecords(deleteTarget(resource), ids);
+}
 
-  let count: number;
-  try {
-    ({ count } = await table.deleteMany({
-      where: { id: { in: recordIds.data } },
-    }));
-  } catch (error) {
-    logActionError(`delete ${nouns.plural}`, error);
-    return { ok: false, error: m.deleteManyFailed };
-  }
-  revalidatePath(path);
-  if (count === 0) {
-    const error = recordIds.data.length === 1 ? m.notFound : m.notFoundMany;
-    return { ok: false, error, code: "NOT_FOUND" };
-  }
-  // Fewer than asked: some were deleted meanwhile. The rest are gone now.
-  return { ok: true, data: { count } };
+function deleteTarget({ table, nouns, path, inUse }: NameStatusResource) {
+  return {
+    nouns,
+    messages: nameStatusMessages(nouns),
+    path,
+    inUse,
+    remove: (ids: number[]) => table.deleteMany({ where: { id: { in: ids } } }),
+  };
 }
 
 /**
@@ -215,23 +179,6 @@ async function nameTaken(
   return findDuplicateName(name, candidates, exceptId) !== undefined;
 }
 
-function invalid(
-  m: NameStatusMessages,
-  error: Parameters<typeof fieldErrorsOf>[0],
-): ActionResult<never> {
-  return { ok: false, error: m.checkFields, fieldErrors: fieldErrorsOf(error) };
-}
-
 function duplicate(m: NameStatusMessages): ActionResult<never> {
-  return {
-    ok: false,
-    error: m.checkFields,
-    fieldErrors: { name: m.duplicate },
-  };
-}
-
-function prismaCode(error: unknown): string | undefined {
-  return error instanceof Prisma.PrismaClientKnownRequestError
-    ? error.code
-    : undefined;
+  return fieldRefused(m, "name", m.duplicate);
 }

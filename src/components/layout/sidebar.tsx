@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useId, useState, type ReactNode } from "react";
 import { Logo } from "@/components/layout/logo";
 import {
+  isCurrentPage,
   NAV,
   type NavGroup,
   type NavLink,
@@ -75,7 +76,7 @@ export function Sidebar({
                 <SidebarLink
                   key={item.label}
                   item={item}
-                  active={item.href === pathname}
+                  active={isCurrentPage(item.href, pathname)}
                   onNavigate={onNavigate}
                 />
               ),
@@ -146,7 +147,9 @@ function SidebarGroup({
   pathname: string;
   onNavigate?: () => void;
 }) {
-  const active = group.items.some((child) => child.href === pathname);
+  const active = group.items.some((child) =>
+    isCurrentPage(child.href, pathname),
+  );
   const [open, setOpen] = useState(active);
   // Arriving on one of its pages opens the group; leaving keeps it as it is.
   const [wasActive, setWasActive] = useState(active);
@@ -198,7 +201,7 @@ function SidebarGroup({
                 </UnavailableLink>
               );
             }
-            const current = child.href === pathname;
+            const current = isCurrentPage(child.href, pathname);
             return (
               <Link
                 key={child.label}
@@ -294,8 +297,10 @@ export function SidebarRail({
               }
               const active =
                 item.kind === "link"
-                  ? href === pathname
-                  : item.items.some((child) => child.href === pathname);
+                  ? isCurrentPage(href, pathname)
+                  : item.items.some((child) =>
+                      isCurrentPage(child.href, pathname),
+                    );
               return (
                 <Link
                   key={item.label}

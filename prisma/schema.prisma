@@ -109,6 +109,9 @@ model SchoolClass {
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
 
+  // Relation fields only: no column in this table.
+  classSetup ClassSetup?
+
   @@map("class")
 }
 
@@ -118,6 +121,9 @@ model Section {
   status    RecordStatus @default(ACTIVE)
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
+
+  // Relation fields only: no column in this table.
+  classSetups ClassSetupSection[]
 
   @@map("section")
 }
@@ -130,4 +136,76 @@ model Shift {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   @@map("shift")
+}
+
+// A-05/A-06 Class Setup: the sections each class has (BR-A1). One setup per
+// class, the same for every academic session until OQ-17 says otherwise.
+// Every class-section pair used anywhere comes from here, so a class or
+// section in a setup can't be deleted (onDelete: Restrict, BR-G3).
+model ClassSetup {
+  id        Int                 @id @default(autoincrement())
+  classId   Int                 @unique @map("class_id")
+  status    RecordStatus        @default(ACTIVE)
+  createdAt DateTime            @default(now()) @map("created_at")
+  updatedAt DateTime            @updatedAt @map("updated_at")
+  class     SchoolClass         @relation(fields: [classId], references: [id], onDelete: Restrict)
+  sections  ClassSetupSection[]
+
+  @@map("class_setup")
+}
+
+// The link table: deleting a setup removes its links (Cascade); a section
+// that is linked can't be deleted (Restrict).
+model ClassSetupSection {
+  classSetupId Int        @map("class_setup_id")
+  sectionId    Int        @map("section_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  classSetup   ClassSetup @relation(fields: [classSetupId], references: [id], onDelete: Cascade)
+  section      Section    @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+
+  @@id([classSetupId, sectionId])
+  @@index([sectionId])
+  @@map("class_setup_section")
+}
+
+// A-07/A-08 Subject (BR-A2). Code is stored in upper case and is unique; the
+// table's collation compares it without case. Later tables that point here
+// (Subject Assign, routines, exam assign…) use onDelete: Restrict (BR-G3).
+enum SubjectCategory {
+  MANDATORY
+  OPTIONAL
+}
+
+enum SubjectType {
+  THEORY
+  PRACTICAL
+}
+
+model Subject {
+  id        Int             @id @default(autoincrement())
+  name      String          @db.VarChar(100)
+  code      String          @unique @db.VarChar(20)
+  category  SubjectCategory
+  type      SubjectType
+  status    RecordStatus    @default(ACTIVE)
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@map("subject")
+}
+
+// A-13 Class Room (BR-A6): Room No is unique (the table's collation ignores
+// case); Capacity is a whole number from 1 to 1000, checked by the form's
+// schema. Later tables that point here (class routine, exam routine) use
+// onDelete: Restrict (BR-G3).
+model ClassRoom {
+  id        Int          @id @default(autoincrement())
+  roomNo    String       @unique @map("room_no") @db.VarChar(20)
+  capacity  Int
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@map("class_room")
 }

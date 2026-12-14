@@ -86,6 +86,16 @@ type IconButtonProps = Omit<ComponentProps<"button">, "children"> & {
   tone?: "default" | "danger";
 };
 
+function iconButtonClass(tone: "default" | "danger", className?: string) {
+  return cn(
+    "inline-flex size-8 flex-none items-center justify-center rounded-lg border border-border bg-card",
+    tone === "danger" ? "text-danger-text" : "text-foreground",
+    INTERACTIVE,
+    "hover:bg-accent",
+    className,
+  );
+}
+
 /** The 32px outlined icon button of table rows (fees-groups.html). */
 export function IconButton({
   label,
@@ -100,17 +110,32 @@ export function IconButton({
       type={type}
       aria-label={label}
       title={label}
-      className={cn(
-        "inline-flex size-8 flex-none items-center justify-center rounded-lg border border-border bg-card",
-        tone === "danger" ? "text-danger-text" : "text-foreground",
-        INTERACTIVE,
-        "hover:bg-accent",
-        className,
-      )}
+      className={iconButtonClass(tone, className)}
       {...props}
     >
       {icon}
     </button>
+  );
+}
+
+type IconLinkProps = Omit<ComponentProps<typeof Link>, "children"> & {
+  /** Where the link goes, e.g. "Edit One": read out instead of the icon. */
+  label: string;
+  /** A 16px Lucide icon. */
+  icon: ReactNode;
+};
+
+/** An IconButton that opens a page, e.g. a row's edit page. */
+export function IconLink({ label, icon, className, ...props }: IconLinkProps) {
+  return (
+    <Link
+      aria-label={label}
+      title={label}
+      className={iconButtonClass("default", className)}
+      {...props}
+    >
+      {icon}
+    </Link>
   );
 }
 

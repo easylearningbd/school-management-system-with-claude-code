@@ -338,3 +338,63 @@ describe("listNameStatus", () => {
     expect(list).toMatchObject({ rows: [], total: 0, page: 1, pageCount: 1 });
   });
 });
+
+describe("deleting a record that is in use (BR-G3)", () => {
+  const IN_USE = {
+    one: "This class is used in Class Setup and can't be deleted.",
+    many: "Some selected classes are used in Class Setup. Nothing was deleted.",
+  };
+  function usedBy(ids: number[]) {
+    return {
+      ...IN_USE,
+      find: vi.fn(async (asked: number[]) =>
+        asked.filter((id) => ids.includes(id)),
+      ),
+    };
+  }
+
+  it("refuses with the message that says what uses it", async () => {
+    const table = fakeTable([ONE, TWO]);
+    const resource = { ...resourceWith(table), inUse: usedBy([1]) };
+    expect(await crud.deleteNameStatus(resource, 1)).toEqual({
+      ok: false,
+      error: IN_USE.one,
+      code: "IN_USE",
+    });
+    expect(table.deleteMany).not.toHaveBeenCalled();
+    expect(table.rows()).toEqual([ONE, TWO]);
+  });
+
+  it("deletes none of the ticked records if one is in use", async () => {
+    const table = fakeTable([ONE, TWO]);
+    const resource = { ...resourceWith(table), inUse: usedBy([2]) };
+    expect(await crud.deleteManyNameStatus(resource, [1, 2])).toEqual({
+      ok: false,
+      error: IN_USE.many,
+      code: "IN_USE",
+    });
+    expect(table.rows()).toEqual([ONE, TWO]);
+  });
+
+  it("deletes a record nothing uses", async () => {
+    const table = fakeTable([ONE, TWO]);
+    const resource = { ...resourceWith(table), inUse: usedBy([2]) };
+    expect(await crud.deleteNameStatus(resource, 1)).toEqual({ ok: true });
+    expect(table.rows()).toEqual([TWO]);
+  });
+
+  it("says the same when the foreign key refuses (used meanwhile)", async () => {
+    const table = fakeTable([ONE, TWO]);
+    table.deleteMany.mockRejectedValue(prismaError("P2003"));
+    const resource = { ...resourceWith(table), inUse: usedBy([]) };
+    expect(await crud.deleteNameStatus(resource, 1)).toMatchObject({
+      error: IN_USE.one,
+      code: "IN_USE",
+    });
+    expect(await crud.deleteManyNameStatus(resource, [1, 2])).toMatchObject({
+      error: IN_USE.many,
+      code: "IN_USE",
+    });
+    expect(logActionError).not.toHaveBeenCalled();
+  });
+});

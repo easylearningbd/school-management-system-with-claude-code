@@ -1,13 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SquareCheckBig } from "lucide-react";
-import { useEffect, useId, useRef } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { Card, CardHeader } from "@/components/shared/card";
 import { FormField } from "@/components/shared/form-field";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
+import { RecordFormCard } from "@/components/shared/record-form-card";
+import {
+  showFieldErrors,
+  useSingleSubmit,
+} from "@/components/shared/record-form";
+import { StatusOptions } from "@/components/shared/status-options";
 import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/sonner";
 import { TextInput } from "@/components/ui/text-input";
@@ -15,28 +17,20 @@ import type { ActionResult } from "@/lib/action-result";
 import {
   nameStatusMessages,
   nameStatusSchema,
-  RECORD_STATUSES,
-  STATUS_LABEL,
   type NameStatusInput,
-  type NameStatusNouns,
   type NameStatusRow,
   type NameStatusValues,
 } from "@/lib/name-status";
+import type { RecordNouns } from "@/lib/record";
 
-// The left card of a two-panel setup page: "Add Class" (Class.png), or
-// "Edit Class" with Cancel and Update once a row's pencil is clicked (no
-// design; fees-groups-edit-state.html shows the same idea). The schema is the
-// one the server action runs again.
-
-export type SaveRecord = (
-  values: NameStatusValues,
-) => Promise<ActionResult<{ id: number }>>;
+// The left card of a name + status page (Class.png): Name and Status. The
+// schema is the one the server action runs again.
 
 type NameStatusFormProps = {
-  nouns: NameStatusNouns;
+  nouns: RecordNouns;
   /** The record open for editing, or null for the Add form. */
   editing: NameStatusRow | null;
-  onCreate: SaveRecord;
+  onCreate: (values: NameStatusValues) => Promise<ActionResult<{ id: number }>>;
   onUpdate: (
     id: number,
     values: NameStatusValues,
@@ -56,7 +50,6 @@ export function NameStatusForm({
   onExitEdit,
 }: NameStatusFormProps) {
   const m = nameStatusMessages(nouns);
-  const titleId = useId();
   const {
     register,
     handleSubmit,
@@ -70,12 +63,9 @@ export function NameStatusForm({
       ? { name: editing.name, status: editing.status }
       : BLANK,
   });
-  // Enter in the Name field submits even while the button is disabled; this
-  // keeps a second request from starting before the first one answers.
-  const saving = useRef(false);
 
-  // The form is re-created for each record (see its key), so this runs once
-  // per Edit click. Focusing also scrolls the form into view on phones.
+  // The form is re-created for each record, so this runs once per Edit
+  // click. Focusing also scrolls the form into view on phones.
   useEffect(() => {
     if (editing) setFocus("name");
   }, [editing, setFocus]);
@@ -90,21 +80,14 @@ export function NameStatusForm({
         if (editing) {
           onExitEdit();
         } else {
-          reset(BLANK);
+          // keepFieldsRef: a plain reset() forgets the fields' elements
+          // until the next render, so setFocus() would find nothing.
+          reset(BLANK, { keepFieldsRef: true });
           setFocus("name");
         }
         return;
       }
-      const field = FIELDS.find((name) => result.fieldErrors?.[name]);
-      if (field) {
-        for (const name of FIELDS) {
-          const message = result.fieldErrors?.[name];
-          if (message) {
-            setError(name, { message }, { shouldFocus: name === field });
-          }
-        }
-        return;
-      }
+      if (showFieldErrors(result.fieldErrors, FIELDS, setError)) return;
       toast.error(result.error);
       if (result.code === "NOT_FOUND") onExitEdit();
     } catch {
@@ -113,74 +96,38 @@ export function NameStatusForm({
     }
   }
 
+  const onSubmit = useSingleSubmit(handleSubmit(save));
+
   return (
-    <Card>
-      <CardHeader
-        titleId={titleId}
-        title={editing ? m.editTitle : m.addTitle}
-      />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          if (saving.current) {
-            event.preventDefault();
-            return;
-          }
-          saving.current = true;
-          void handleSubmit(save)(event).finally(() => {
-            saving.current = false;
-          });
-        }}
-        aria-labelledby={titleId}
-        className="flex flex-col gap-4 p-6"
+    <RecordFormCard
+      title={editing ? m.editTitle : m.addTitle}
+      editing={editing !== null}
+      saving={isSubmitting}
+      onSubmit={onSubmit}
+      onCancel={onExitEdit}
+    >
+      <FormField id="name" label="Name" required error={errors.name?.message}>
+        {(field) => (
+          <TextInput
+            {...field}
+            {...register("name")}
+            autoComplete="off"
+            placeholder="Enter Name"
+          />
+        )}
+      </FormField>
+      <FormField
+        id="status"
+        label="Status"
+        required
+        error={errors.status?.message}
       >
-        <FormField id="name" label="Name" required error={errors.name?.message}>
-          {(field) => (
-            <TextInput
-              {...field}
-              {...register("name")}
-              autoComplete="off"
-              placeholder="Enter Name"
-            />
-          )}
-        </FormField>
-        <FormField
-          id="status"
-          label="Status"
-          required
-          error={errors.status?.message}
-        >
-          {(field) => (
-            <Select {...field} {...register("status")}>
-              {RECORD_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {STATUS_LABEL[status]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </FormField>
-        <div className="flex justify-end gap-2 pt-2">
-          {editing ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              onClick={onExitEdit}
-            >
-              Cancel
-            </Button>
-          ) : null}
-          <Button
-            type="submit"
-            icon={<Icon icon={SquareCheckBig} size={16} />}
-            loading={isSubmitting}
-            loadingText={editing ? "Updating…" : "Submitting…"}
-          >
-            {editing ? "Update" : "Submit"}
-          </Button>
-        </div>
-      </form>
-    </Card>
+        {(field) => (
+          <Select {...field} {...register("status")}>
+            <StatusOptions />
+          </Select>
+        )}
+      </FormField>
+    </RecordFormCard>
   );
 }

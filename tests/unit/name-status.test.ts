@@ -6,9 +6,8 @@ import {
   nameStatusMessages,
   nameStatusSchema,
   normalizeName,
-  recordIdSchema,
-  recordIdsSchema,
 } from "@/lib/name-status";
+import { recordIdSchema, recordIdsSchema } from "@/lib/record";
 
 function messages(result: z.ZodSafeParseResult<unknown>): string[] {
   return result.success

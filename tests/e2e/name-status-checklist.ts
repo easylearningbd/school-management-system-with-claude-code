@@ -164,6 +164,8 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
       await expect(row(page, name("A")).getByText("Active")).toBeVisible();
       await expect(nameInput(page)).toHaveValue("");
       await expect(statusSelect(page)).toHaveValue("ACTIVE");
+      // Ready for the next one.
+      await expect(nameInput(page)).toBeFocused();
 
       await add(page, name("B"), "Inactive");
       await expect(row(page, name("B")).getByText("Inactive")).toBeVisible();
