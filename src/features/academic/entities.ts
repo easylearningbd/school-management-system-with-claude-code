@@ -9,6 +9,8 @@ export const ACADEMIC_PATH = {
   classSetup: "/admin/academic/class-setup",
   subjects: "/admin/academic/subjects",
   classRooms: "/admin/academic/class-rooms",
+  subjectAssign: "/admin/academic/subject-assign",
+  timeSchedules: "/admin/academic/time-schedules",
 } as const;
 
 export const CLASS_NOUNS: RecordNouns = {
@@ -45,4 +47,16 @@ export const CLASS_ROOM_NOUNS: RecordNouns = {
   singular: "class room",
   plural: "class rooms",
   title: "Class Room",
+};
+
+export const TIME_SCHEDULE_NOUNS: RecordNouns = {
+  singular: "time schedule",
+  plural: "time schedules",
+  title: "Time Schedule",
+};
+
+export const SUBJECT_ASSIGN_NOUNS: RecordNouns = {
+  singular: "subject assign",
+  plural: "subject assigns",
+  title: "Subject Assign",
 };

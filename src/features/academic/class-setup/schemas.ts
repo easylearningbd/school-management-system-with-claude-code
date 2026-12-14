@@ -15,6 +15,12 @@ export const CLASS_SETUP_MESSAGES = {
   sectionsGone: "One or more selected sections are no longer available",
   noClasses: "No classes available. Add a class on the Class page first.",
   noSections: "No active sections. Add one on the Section page first.",
+  classInUse:
+    "This class is used in Subject Assign, so its setup can't move to another class.",
+  setupInUse:
+    "This class setup is used in Subject Assign and can't be deleted.",
+  setupsInUse:
+    "Some selected class setups are used in Subject Assign. Nothing was deleted.",
 } as const;
 
 const M = CLASS_SETUP_MESSAGES;

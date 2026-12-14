@@ -51,7 +51,7 @@ export default defineConfig({
     {
       name: "chrome",
       dependencies: ["setup"],
-      testIgnore: /class-setup\.spec\.ts$/,
+      testIgnore: /(class-setup|subject-assign)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -60,6 +60,13 @@ export default defineConfig({
       name: "chrome-after",
       dependencies: ["chrome"],
       testMatch: /class-setup\.spec\.ts$/,
+    },
+    // Subject Assign adds classes, sections, subjects and a Class Setup, which
+    // all of the above count, so it runs last.
+    {
+      name: "chrome-last",
+      dependencies: ["chrome-after"],
+      testMatch: /subject-assign\.spec\.ts$/,
     },
   ],
   webServer: {

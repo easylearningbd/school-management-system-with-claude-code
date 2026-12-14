@@ -3,10 +3,18 @@
 import type { Metadata } from "next";
 import { StudentDashboard } from "@/features/dashboard/components/student-dashboard";
 import { requireRole } from "@/lib/permissions";
+import { getWorkingSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function StudentDashboardPage() {
   const { user } = await requireRole("student");
-  return <StudentDashboard name={user.name} today={new Date()} />;
+  const session = await getWorkingSession();
+  return (
+    <StudentDashboard
+      name={user.name}
+      today={new Date()}
+      sessionYear={session?.name ?? "—"}
+    />
+  );
 }

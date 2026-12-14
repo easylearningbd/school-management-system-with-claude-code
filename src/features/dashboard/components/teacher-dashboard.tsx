@@ -14,7 +14,6 @@ import {
   Users,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import { CURRENT_SESSION_YEAR } from "@/components/layout/session-switcher";
 import {
   Card,
   CardAction,
@@ -244,30 +243,47 @@ function QuickAction({
   );
 }
 
-type TeacherDashboardProps = { name: string; today: Date };
+type TeacherDashboardProps = {
+  name: string;
+  today: Date;
+  /** The current session's name, e.g. "2026". */
+  sessionYear: string;
+};
 
-export function TeacherDashboard({ name, today }: TeacherDashboardProps) {
+export function TeacherDashboard({
+  name,
+  today,
+  sessionYear,
+}: TeacherDashboardProps) {
   const greeting = `${greetingFor(today)}, ${name}`;
   return (
     <>
       <div className="hidden flex-col gap-6 md:flex">
-        <TeacherDashboardWide greeting={greeting} today={today} />
+        <TeacherDashboardWide
+          greeting={greeting}
+          today={today}
+          year={sessionYear}
+        />
       </div>
       <div className="flex flex-col gap-4 md:hidden">
-        <TeacherDashboardPhone greeting={greeting} today={today} />
+        <TeacherDashboardPhone
+          greeting={greeting}
+          today={today}
+          year={sessionYear}
+        />
       </div>
     </>
   );
 }
 
-type ViewProps = { greeting: string; today: Date };
+type ViewProps = { greeting: string; today: Date; year: string };
 
-function TeacherDashboardWide({ greeting, today }: ViewProps) {
+function TeacherDashboardWide({ greeting, today, year }: ViewProps) {
   return (
     <>
       <PageHeader
         title={greeting}
-        description={`${formatLongDate(today)} · Session ${CURRENT_SESSION_YEAR} · 6 periods today`}
+        description={`${formatLongDate(today)} · Session ${year} · 6 periods today`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <QuickAction action="attendance" variant="primary" />
@@ -451,13 +467,13 @@ function TeacherDashboardWide({ greeting, today }: ViewProps) {
   );
 }
 
-function TeacherDashboardPhone({ greeting, today }: ViewProps) {
+function TeacherDashboardPhone({ greeting, today, year }: ViewProps) {
   return (
     <>
       <PageHeader
         compact
         title={greeting}
-        description={`${formatWeekdayDate(today)} · Session ${CURRENT_SESSION_YEAR}`}
+        description={`${formatWeekdayDate(today)} · Session ${year}`}
       />
       <div className="flex flex-col gap-2">
         <QuickAction

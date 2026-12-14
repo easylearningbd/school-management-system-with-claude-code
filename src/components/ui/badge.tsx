@@ -31,9 +31,19 @@ type BadgeProps = {
   tone: BadgeTone;
   children: ReactNode;
   className?: string;
+  /** The 6px dot; the session switcher's tags have none. */
+  dot?: boolean;
+  /** Another colour for the dot, e.g. the Exam pill's dark dot. */
+  dotClassName?: string;
 };
 
-export function Badge({ tone, children, className }: BadgeProps) {
+export function Badge({
+  tone,
+  children,
+  className,
+  dot = true,
+  dotClassName,
+}: BadgeProps) {
   return (
     <span
       className={cn(
@@ -42,10 +52,16 @@ export function Badge({ tone, children, className }: BadgeProps) {
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn("size-1.5 flex-none rounded-full", TONES[tone].dot)}
-      />
+      {dot ? (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "size-1.5 flex-none rounded-full",
+            TONES[tone].dot,
+            dotClassName,
+          )}
+        />
+      ) : null}
       {children}
     </span>
   );

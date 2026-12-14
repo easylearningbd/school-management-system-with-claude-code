@@ -10,6 +10,7 @@ import {
 } from "@/components/layout/student-tab-bar";
 import { Topbar } from "@/components/layout/topbar";
 import { Icon } from "@/components/ui/icon";
+import type { SessionBar } from "@/features/academic-session/rules";
 import type { Role } from "@/features/auth/rules";
 
 // The signed-in frame shared by the three dashboards: sidebar, top bar and
@@ -24,10 +25,17 @@ export type ShellUser = { name: string; email: string; initials: string };
 type DashboardShellProps = {
   role: Role;
   user: ShellUser;
+  /** The top bar's session: admins switch it, teachers see it. */
+  session?: SessionBar;
   children: ReactNode;
 };
 
-export function DashboardShell({ role, user, children }: DashboardShellProps) {
+export function DashboardShell({
+  role,
+  user,
+  session,
+  children,
+}: DashboardShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -68,6 +76,7 @@ export function DashboardShell({ role, user, children }: DashboardShellProps) {
         <Topbar
           role={role}
           user={user}
+          session={session ?? null}
           collapsed={collapsed}
           onToggleCollapsed={() => setCollapsed((value) => !value)}
           onOpenMenu={() => setMenuOpen(true)}

@@ -14,10 +14,15 @@ import { recordIdSchema, recordMessages } from "@/lib/record";
 import { ACADEMIC_PATH, CLASS_SETUP_NOUNS } from "../entities";
 import {
   classSetupErrors,
+  sectionsInUseMessage,
   type ClassSetupEditing,
   type ClassSetupFacts,
 } from "./rules";
-import { classSetupSchema, type ClassSetupValues } from "./schemas";
+import {
+  CLASS_SETUP_MESSAGES,
+  classSetupSchema,
+  type ClassSetupValues,
+} from "./schemas";
 
 const m = recordMessages(CLASS_SETUP_NOUNS);
 const PATH = ACADEMIC_PATH.classSetup;
@@ -71,6 +76,8 @@ export async function updateClassSetup(
       const checked = await checkEdit(tx, values, setupId.data);
       if (checked === "gone") return "gone" as const;
       if (checked.errors) return { errors: checked.errors };
+      const inUse = await pairsInUse(tx, checked.editing, values);
+      if (inUse) return { errors: inUse };
       const linked = checked.editing.sectionIds;
 
       await tx.classSetup.update({
@@ -78,9 +85,8 @@ export async function updateClassSetup(
         data: { classId: values.classId, status: values.status },
       });
       // Unticked sections lose their link; kept links stay as they are.
-      // BR-A1: nothing uses class-section pairs yet, so any section can be
-      // removed. Once Subject Assign, routines or enrollment use the pairs,
-      // removing a pair in use must be refused here.
+      // A pair in use was refused above (BR-A1). Routines and enrollment
+      // will use the pairs too: pairsInUse must then check them as well.
       await tx.classSetupSection.deleteMany({
         where: {
           classSetupId: setupId.data,
@@ -111,8 +117,10 @@ export async function updateClassSetup(
 }
 
 // A real delete: its section links go with it (onDelete: Cascade); the class
-// and the sections stay. BR-A1: once later modules use a setup's
-// class-section pairs, deleting a setup in use must be refused here.
+// and the sections stay. A setup whose class Subject Assign uses (in any
+// session) can't be deleted (BR-A1, BR-G3). No foreign key points from
+// subject_assign to the setup, so this check is the guard. Routines and
+// enrollment will add their own checks here.
 export async function deleteClassSetup(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   return deleteRecord(
@@ -122,9 +130,57 @@ export async function deleteClassSetup(id: unknown): Promise<ActionResult> {
       path: PATH,
       remove: (ids) =>
         prisma.classSetup.deleteMany({ where: { id: { in: ids } } }),
+      inUse: {
+        find: async (ids) => {
+          const used = await prisma.classSetup.findMany({
+            where: {
+              id: { in: ids },
+              class: { subjectAssigns: { some: {} } },
+            },
+            select: { id: true },
+          });
+          return used.map((setup) => setup.id);
+        },
+        one: CLASS_SETUP_MESSAGES.setupInUse,
+        many: CLASS_SETUP_MESSAGES.setupsInUse,
+      },
     },
     id,
   );
+}
+
+/**
+ * BR-A1: an edit may not take away a class-section pair that Subject Assign
+ * uses, in any session. Moving the setup to another class takes away all
+ * of its class's pairs; unticking a section takes away that pair.
+ */
+async function pairsInUse(
+  db: Db,
+  editing: ClassSetupEditing,
+  values: ClassSetupValues,
+): Promise<FieldErrors | null> {
+  if (values.classId !== editing.classId) {
+    const used = await db.subjectAssign.findFirst({
+      where: { classId: editing.classId },
+      select: { id: true },
+    });
+    return used ? { classId: CLASS_SETUP_MESSAGES.classInUse } : null;
+  }
+  const removed = editing.sectionIds.filter(
+    (sectionId) => !values.sectionIds.includes(sectionId),
+  );
+  if (removed.length === 0) return null;
+  const used = await db.section.findMany({
+    where: {
+      id: { in: removed },
+      subjectAssigns: { some: { classId: editing.classId } },
+    },
+    orderBy: { name: "asc" },
+    select: { name: true },
+  });
+  return used.length > 0
+    ? { sectionIds: sectionsInUseMessage(used.map((section) => section.name)) }
+    : null;
 }
 
 /** Why a new setup can't be saved, per field; null when it can. */

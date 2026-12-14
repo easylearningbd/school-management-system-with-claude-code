@@ -17,7 +17,9 @@ const subject = {
   update: vi.fn(),
   deleteMany: vi.fn(),
 };
-vi.mock("@/lib/db", () => ({ prisma: { subject } }));
+// Subject Assign rows that use a subject (the delete check, BR-G3).
+const subjectAssignItem = { findMany: vi.fn() };
+vi.mock("@/lib/db", () => ({ prisma: { subject, subjectAssignItem } }));
 
 const { revalidatePath } = await import("next/cache");
 const { logActionError } = await import("@/lib/errors");
@@ -139,6 +141,7 @@ describe("subject actions", () => {
     subject.create.mockResolvedValue({ id: 7 });
     subject.update.mockResolvedValue({ id: 7 });
     subject.deleteMany.mockResolvedValue({ count: 1 });
+    subjectAssignItem.findMany.mockResolvedValue([]);
   });
 
   it("creates a subject with the normalized values", async () => {
@@ -226,6 +229,29 @@ describe("subject actions", () => {
     expect(await deleteSubject(7)).toEqual({ ok: true });
     expect(subject.deleteMany).toHaveBeenCalledWith({
       where: { id: { in: [7] } },
+    });
+  });
+
+  it("refuses to delete a subject used in Subject Assign (BR-G3)", async () => {
+    subjectAssignItem.findMany.mockResolvedValueOnce([{ subjectId: 7 }]);
+    expect(await deleteSubject(7)).toEqual({
+      ok: false,
+      error: "This subject is used in Subject Assign and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(subject.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("says so too when the foreign key refuses it (P2003)", async () => {
+    subject.deleteMany.mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError("foreign key", {
+        code: "P2003",
+        clientVersion: "test",
+      }),
+    );
+    expect(await deleteSubject(7)).toMatchObject({
+      ok: false,
+      code: "IN_USE",
     });
   });
 });

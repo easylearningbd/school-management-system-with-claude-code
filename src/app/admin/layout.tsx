@@ -3,12 +3,15 @@
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { initialsOf } from "@/lib/format";
 import { requireRole } from "@/lib/permissions";
+import { getSessionBar } from "@/lib/session";
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const { user } = await requireRole("admin");
+  const session = await getSessionBar();
   return (
     <DashboardShell
       role="admin"
+      session={session}
       user={{
         name: user.name,
         email: user.email,

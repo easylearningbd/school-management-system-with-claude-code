@@ -4,6 +4,7 @@ import type * as z from "zod";
 import {
   choiceLabel,
   classSetupErrors,
+  sectionsInUseMessage,
   type ClassSetupFacts,
 } from "@/features/academic/class-setup/rules";
 import {
@@ -170,5 +171,16 @@ describe("choiceLabel", () => {
   it("marks an inactive choice", () => {
     expect(choiceLabel("A", "ACTIVE")).toBe("A");
     expect(choiceLabel("A", "INACTIVE")).toBe("A (Inactive)");
+  });
+});
+
+describe("sectionsInUseMessage", () => {
+  it("names the sections Subject Assign still uses (BR-A1)", () => {
+    expect(sectionsInUseMessage(["A"])).toBe(
+      "Section A is used in Subject Assign for this class and can't be removed.",
+    );
+    expect(sectionsInUseMessage(["A", "B", "C"])).toBe(
+      "Sections A, B and C are used in Subject Assign for this class and can't be removed.",
+    );
   });
 });

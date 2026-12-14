@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatCalendarDate,
+  formatClockTime,
   formatDate,
   formatLongDate,
   formatWeekdayDate,
@@ -89,4 +90,28 @@ describe("todayAtSchool", () => {
   ])("%s → %s", (iso, today) => {
     expect(todayAtSchool(at(iso))).toBe(today);
   });
+});
+
+describe("formatClockTime", () => {
+  it.each([
+    ["14:00", "02:00 PM"], // Time Schedule.png
+    ["13:15", "01:15 PM"],
+    ["07:30", "07:30 AM"],
+    ["11:59", "11:59 AM"],
+    ["12:00", "12:00 PM"], // noon is PM
+    ["12:59", "12:59 PM"],
+    ["00:00", "12:00 AM"], // midnight is 12 AM
+    ["00:30", "12:30 AM"],
+    ["23:59", "11:59 PM"],
+    ["22:00", "10:00 PM"],
+  ])("%s → %s", (time, shown) => {
+    expect(formatClockTime(time)).toBe(shown);
+  });
+
+  it.each(["", "7:30", "24:00", "12:60", "14:00:00", "noon"])(
+    "leaves %j as it is",
+    (text) => {
+      expect(formatClockTime(text)).toBe(text);
+    },
+  );
 });

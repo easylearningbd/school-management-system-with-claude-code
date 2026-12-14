@@ -6,10 +6,7 @@
 // staff, attendance, fees, exams, online admission).
 import { CalendarCheck, GraduationCap, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import {
-  CURRENT_SESSION_YEAR,
-  SessionSwitcher,
-} from "@/components/layout/session-switcher";
+import { SessionSwitcher } from "@/components/layout/session-switcher";
 import {
   Card,
   CardAction,
@@ -21,6 +18,7 @@ import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import { InitialsAvatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { SessionBar } from "@/features/academic-session/rules";
 import { formatLongDate, formatWeekdayDate } from "@/lib/format";
 import {
   AttendanceByClassChart,
@@ -228,25 +226,32 @@ const TREND_LEGEND = (
   </Legend>
 );
 
-export function AdminDashboard({ today }: { today: Date }) {
+type AdminDashboardProps = {
+  today: Date;
+  /** The working session: named in the header, switched on phones. */
+  session: SessionBar;
+};
+
+export function AdminDashboard({ today, session }: AdminDashboardProps) {
+  const year = session.working?.name ?? "—";
   return (
     <>
       <div className="hidden flex-col gap-6 md:flex">
-        <AdminDashboardWide today={today} />
+        <AdminDashboardWide today={today} year={year} />
       </div>
       <div className="flex flex-col gap-4 md:hidden">
-        <AdminDashboardPhone today={today} />
+        <AdminDashboardPhone today={today} year={year} session={session} />
       </div>
     </>
   );
 }
 
-function AdminDashboardWide({ today }: { today: Date }) {
+function AdminDashboardWide({ today, year }: { today: Date; year: string }) {
   return (
     <>
       <PageHeader
         title="Dashboard"
-        description={`${formatLongDate(today)} · Session ${CURRENT_SESSION_YEAR}`}
+        description={`${formatLongDate(today)} · Session ${year}`}
       />
 
       <StatGrid>
@@ -254,7 +259,7 @@ function AdminDashboardWide({ today }: { today: Date }) {
           label="Students enrolled"
           value="1,248"
           icon={GraduationCap}
-          footer={`Session ${CURRENT_SESSION_YEAR}, classes One to Ten`}
+          footer={`Session ${year}, classes One to Ten`}
         />
         <StatCard
           label="Teachers"
@@ -442,14 +447,18 @@ function AdminDashboardWide({ today }: { today: Date }) {
   );
 }
 
-function AdminDashboardPhone({ today }: { today: Date }) {
+function AdminDashboardPhone({
+  today,
+  year,
+  session,
+}: AdminDashboardProps & { year: string }) {
   return (
     <>
       <PageHeader
         compact
         title="Dashboard"
         description={formatWeekdayDate(today)}
-        actions={<SessionSwitcher />}
+        actions={<SessionSwitcher bar={session} />}
       />
 
       <StatGrid compact>
@@ -457,7 +466,7 @@ function AdminDashboardPhone({ today }: { today: Date }) {
           compact
           label="Students enrolled"
           value="1,248"
-          footer={`Session ${CURRENT_SESSION_YEAR}`}
+          footer={`Session ${year}`}
         />
         <StatCard compact label="Teachers" value="64" footer="Teaching staff" />
         <StatCard

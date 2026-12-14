@@ -73,9 +73,10 @@ export async function updateSubject(
   }
 }
 
-// A real delete. Nothing points at a subject yet. Subject Assign, Optional
-// Subject, routines, exam assign and marks will: they must use
-// onDelete: Restrict, and add an `inUse` check here that names them (BR-G3).
+// A real delete, refused while Subject Assign uses the subject in any
+// session (BR-G3): the check says so first, and the foreign key
+// (onDelete: Restrict, P2003) refuses it too. Optional Subject, routines,
+// exam assign and marks will add their own checks here.
 export async function deleteSubject(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   return deleteRecord(
@@ -85,6 +86,18 @@ export async function deleteSubject(id: unknown): Promise<ActionResult> {
       path: PATH,
       remove: (ids) =>
         prisma.subject.deleteMany({ where: { id: { in: ids } } }),
+      inUse: {
+        find: async (ids) => {
+          const items = await prisma.subjectAssignItem.findMany({
+            where: { subjectId: { in: ids } },
+            select: { subjectId: true },
+            distinct: ["subjectId"],
+          });
+          return items.map((item) => item.subjectId);
+        },
+        one: SUBJECT_MESSAGES.inUse,
+        many: SUBJECT_MESSAGES.someInUse,
+      },
     },
     id,
   );

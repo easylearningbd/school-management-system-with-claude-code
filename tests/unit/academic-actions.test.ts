@@ -7,6 +7,9 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/errors", () => ({ logActionError: vi.fn() }));
 vi.mock("@/lib/permissions", () => ({ requireRole: vi.fn() }));
+vi.mock("@/lib/session", () => ({
+  getWorkingSession: async () => ({ id: 1, name: "2026" }),
+}));
 
 // Any model the actions use gets this table; every call is recorded. A
 // transaction runs its callback against the same recording client.
@@ -83,6 +86,30 @@ const MODULES = [
     actions: await import("@/features/academic/class-rooms/actions"),
     values: { roomNo: "ZZ 1", capacity: "40", status: "ACTIVE" },
     names: ["createClassRoom", "updateClassRoom", "deleteClassRoom"],
+  },
+  {
+    actions: await import("@/features/academic/time-schedules/actions"),
+    values: {
+      type: "CLASS",
+      status: "ACTIVE",
+      startTime: "22:00",
+      endTime: "22:30",
+    },
+    names: ["createTimeSchedule", "updateTimeSchedule", "deleteTimeSchedule"],
+  },
+  {
+    actions: await import("@/features/academic/subject-assign/actions"),
+    values: {
+      classId: "1",
+      sectionId: "1",
+      status: "ACTIVE",
+      rows: [{ subjectId: "1", teacherId: "teacher1" }],
+    },
+    names: [
+      "createSubjectAssign",
+      "updateSubjectAssign",
+      "deleteSubjectAssign",
+    ],
   },
 ];
 const BULK_DELETES = new Set(["deleteClasses", "deleteSections"]);

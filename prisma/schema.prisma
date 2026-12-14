@@ -17,23 +17,25 @@ datasource db {
 // permanent difference and kept asking for a new migration.
 
 model User {
-  id            String    @id
-  name          String    @db.Text
-  email         String
-  emailVerified Boolean   @default(false) @map("email_verified")
-  image         String?   @db.Text
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
+  id                 String              @id
+  name               String              @db.Text
+  email              String
+  emailVerified      Boolean             @default(false) @map("email_verified")
+  image              String?             @db.Text
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
   // "admin" | "teacher" | "student". The database default is the least
   // privileged role, so a row inserted without one never gains access.
-  role          String    @default("student") @db.VarChar(20)
+  role               String              @default("student") @db.VarChar(20)
   // Profile (A-51, T-16, S-11). Only our server action writes them: they are
   // Better Auth fields with input: false. The Staff and Student modules will
   // read them from here.
-  phone         String?   @db.VarChar(20)
-  dateOfBirth   DateTime? @map("date_of_birth") @db.Date
-  sessions      Session[]
-  accounts      Account[]
+  phone              String?             @db.VarChar(20)
+  dateOfBirth        DateTime?           @map("date_of_birth") @db.Date
+  sessions           Session[]
+  accounts           Account[]
+  // Relation field only: the subjects this teacher teaches (Subject Assign).
+  subjectAssignItems SubjectAssignItem[]
 
   @@unique([email])
   @@map("user")
@@ -93,6 +95,25 @@ enum RecordStatus {
   INACTIVE
 }
 
+// Academic sessions (PRD §6.1, BR-G4): every [S] table points here. One row
+// has is_current = true: the session teachers and students work in, and the
+// one admins start in. There is no screen to add or close a session yet
+// (OQ-26): the seed adds the first one, current only when no other session
+// is. Start and end dates wait for OQ-26 too.
+model AcademicSession {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.VarChar(20)
+  isCurrent Boolean      @default(false) @map("is_current")
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  // Relation fields only: no column in this table.
+  subjectAssigns SubjectAssign[]
+
+  @@map("academic_session")
+}
+
 // Academic setup (PRD §6.2, A-02-A-04). Names are unique ignoring case
 // (BR-G1): the tables use utf8mb4_unicode_ci, so the unique index itself
 // treats "One" and "ONE" as the same name.
@@ -110,7 +131,8 @@ model SchoolClass {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   // Relation fields only: no column in this table.
-  classSetup ClassSetup?
+  classSetup     ClassSetup?
+  subjectAssigns SubjectAssign[]
 
   @@map("class")
 }
@@ -123,7 +145,8 @@ model Section {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   // Relation fields only: no column in this table.
-  classSetups ClassSetupSection[]
+  classSetups    ClassSetupSection[]
+  subjectAssigns SubjectAssign[]
 
   @@map("section")
 }
@@ -192,7 +215,81 @@ model Subject {
   createdAt DateTime        @default(now()) @map("created_at")
   updatedAt DateTime        @updatedAt @map("updated_at")
 
+  // Relation field only: no column in this table.
+  assignItems SubjectAssignItem[]
+
   @@map("subject")
+}
+
+// A-09/A-10 Subject Assign (BR-A3): who teaches which subject to a
+// class-section in an academic session [S]. One per class-section per
+// session. The pair must be in an active Class Setup (BR-A1, checked by the
+// server action). A session, class or section in use can't be deleted
+// (onDelete: Restrict, BR-G3).
+model SubjectAssign {
+  id        Int                 @id @default(autoincrement())
+  sessionId Int                 @map("session_id")
+  classId   Int                 @map("class_id")
+  sectionId Int                 @map("section_id")
+  status    RecordStatus        @default(ACTIVE)
+  createdAt DateTime            @default(now()) @map("created_at")
+  updatedAt DateTime            @updatedAt @map("updated_at")
+  session   AcademicSession     @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  class     SchoolClass         @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section   Section             @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  items     SubjectAssignItem[]
+
+  @@unique([sessionId, classId, sectionId])
+  @@index([classId])
+  @@index([sectionId])
+  @@map("subject_assign")
+}
+
+// One subject of an assign and its teacher; a subject appears once per
+// assign. Deleting the assign deletes its rows (Cascade); a subject or a
+// teacher in use can't be deleted (Restrict). The teacher is a `user` with
+// role "teacher": the Staff module isn't built yet, its staff row will point
+// at the same user, and the teacher scope (OQ-2) can use the signed-in
+// user's id directly.
+model SubjectAssignItem {
+  id              Int           @id @default(autoincrement())
+  subjectAssignId Int           @map("subject_assign_id")
+  subjectId       Int           @map("subject_id")
+  teacherId       String        @map("teacher_id")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  subjectAssign   SubjectAssign @relation(fields: [subjectAssignId], references: [id], onDelete: Cascade)
+  subject         Subject       @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  teacher         User          @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@unique([subjectAssignId, subjectId])
+  @@index([subjectId])
+  @@index([teacherId])
+  @@map("subject_assign_item")
+}
+
+// A-12 Time Schedule (PRD §6.2): the class periods and exam sittings that
+// Class Routine and Exam Routine will use. Not session-scoped.
+enum TimeScheduleType {
+  CLASS
+  EXAM
+}
+
+// Times are 24-hour "HH:MM" text, so they sort as written and carry no date
+// or time zone. BR-A5 (end after start, no overlap within a type) is checked
+// by the server action; the unique index only catches an exact duplicate.
+// Class Routine and Exam Routine will point here with onDelete: Restrict.
+model TimeSchedule {
+  id        Int              @id @default(autoincrement())
+  type      TimeScheduleType
+  startTime String           @map("start_time") @db.Char(5)
+  endTime   String           @map("end_time") @db.Char(5)
+  status    RecordStatus     @default(ACTIVE)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  @@unique([type, startTime, endTime])
+  @@map("time_schedule")
 }
 
 // A-13 Class Room (BR-A6): Room No is unique (the table's collation ignores

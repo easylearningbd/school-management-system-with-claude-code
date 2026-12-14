@@ -1,0 +1,486 @@
+// A-09/A-10 Subject Assign: the form's schema, the rules (BR-A1, BR-A3,
+// BR-G2), the row comparison of an update, and the actions against a mocked
+// database: working session, one transaction, duplicate and race handling.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Prisma } from "@/generated/prisma/client";
+import {
+  diffItems,
+  rowField,
+  SUBJECT_ASSIGN_MESSAGES as M,
+  subjectAssignErrors,
+  subjectLabel,
+  type SubjectAssignFacts,
+} from "@/features/academic/subject-assign/rules";
+import {
+  subjectAssignFieldErrors,
+  subjectAssignSchema,
+} from "@/features/academic/subject-assign/schemas";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/errors", () => ({ logActionError: vi.fn() }));
+vi.mock("@/lib/permissions", () => ({ requireRole: vi.fn() }));
+vi.mock("@/lib/session", () => ({ getWorkingSession: vi.fn() }));
+
+const db = {
+  schoolClass: { findUnique: vi.fn() },
+  section: { findUnique: vi.fn() },
+  classSetupSection: { findFirst: vi.fn() },
+  subjectAssign: {
+    findUnique: vi.fn(),
+    findFirst: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    deleteMany: vi.fn(),
+  },
+  subjectAssignItem: {
+    deleteMany: vi.fn(),
+    update: vi.fn(),
+    createMany: vi.fn(),
+  },
+  subject: { findMany: vi.fn() },
+  user: { findMany: vi.fn() },
+  $transaction: vi.fn(),
+};
+vi.mock("@/lib/db", () => ({ prisma: db }));
+
+const actions = await import("@/features/academic/subject-assign/actions");
+const { getWorkingSession } = await import("@/lib/session");
+
+const TEACHER = "teacherAbc123";
+const GOOD = {
+  classId: "3",
+  sectionId: "7",
+  status: "ACTIVE",
+  rows: [
+    { subjectId: "11", teacherId: TEACHER },
+    { subjectId: "12", teacherId: TEACHER },
+  ],
+};
+const PARSED = {
+  classId: 3,
+  sectionId: 7,
+  status: "ACTIVE" as const,
+  rows: [
+    { subjectId: 11, teacherId: TEACHER },
+    { subjectId: 12, teacherId: TEACHER },
+  ],
+};
+
+function errorsOf(input: unknown) {
+  const result = subjectAssignSchema.safeParse(input);
+  return result.success ? {} : subjectAssignFieldErrors(result.error);
+}
+
+describe("subjectAssignSchema", () => {
+  it("reads the ids; one teacher may teach several subjects", () => {
+    expect(subjectAssignSchema.parse(GOOD)).toEqual(PARSED);
+  });
+
+  it("accepts its own output, as the server parses it again", () => {
+    expect(subjectAssignSchema.parse(PARSED)).toEqual(PARSED);
+  });
+
+  it("asks for class, section and status", () => {
+    expect(
+      errorsOf({ ...GOOD, classId: "", sectionId: "", status: "" }),
+    ).toEqual({
+      classId: "Class is required",
+      sectionId: "Section is required",
+      status: "Status is required",
+    });
+  });
+
+  it.each([[], undefined])("asks for at least one row (%j)", (rows) => {
+    expect(errorsOf({ ...GOOD, rows })).toEqual({
+      rows: "Add at least one subject and teacher",
+    });
+  });
+
+  it("puts a row's messages under that row's fields", () => {
+    expect(
+      errorsOf({
+        ...GOOD,
+        rows: [
+          { subjectId: "11", teacherId: TEACHER },
+          { subjectId: "", teacherId: "" },
+        ],
+      }),
+    ).toEqual({
+      "rows.1.subjectId": "Subject is required",
+      "rows.1.teacherId": "Teacher is required",
+    });
+  });
+
+  it("refuses a subject chosen twice, on the repeat", () => {
+    expect(
+      errorsOf({
+        ...GOOD,
+        rows: [
+          { subjectId: "11", teacherId: TEACHER },
+          { subjectId: "12", teacherId: TEACHER },
+          { subjectId: "11", teacherId: "other1" },
+        ],
+      }),
+    ).toEqual({ "rows.2.subjectId": "This subject is already added" });
+  });
+
+  it.each(["", "   "])(
+    "a missing teacher (%j) is only missing, with one message",
+    (teacherId) => {
+      const result = subjectAssignSchema.safeParse({
+        ...GOOD,
+        rows: [{ subjectId: "11", teacherId }],
+      });
+      expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+        M.teacherRequired,
+      ]);
+    },
+  );
+
+  it.each(["x y", "a;b", "é", "a".repeat(192)])(
+    "refuses a teacher id that isn't one (%j)",
+    (teacherId) => {
+      expect(
+        errorsOf({ ...GOOD, rows: [{ subjectId: "11", teacherId }] }),
+      ).toEqual({ "rows.0.teacherId": M.teacherGone });
+    },
+  );
+
+  it.each(["abc", "0", "-1", "1.5"])(
+    "asks for a subject when the select holds %j",
+    (subjectId) => {
+      expect(
+        errorsOf({ ...GOOD, rows: [{ subjectId, teacherId: TEACHER }] }),
+      ).toEqual({ "rows.0.subjectId": "Subject is required" });
+    },
+  );
+
+  it("caps a tampered request at 100 rows", () => {
+    const rows = Array.from({ length: 101 }, (_, i) => ({
+      subjectId: String(i + 1),
+      teacherId: TEACHER,
+    }));
+    expect(errorsOf({ ...GOOD, rows })).toEqual({ rows: M.tooManyRows });
+  });
+});
+
+const FACTS: SubjectAssignFacts = {
+  classStatus: "ACTIVE",
+  setupStatus: "ACTIVE",
+  sectionStatus: "ACTIVE",
+  sectionLinked: true,
+  assignIdOfPair: null,
+  subjects: [
+    { id: 11, status: "ACTIVE" },
+    { id: 12, status: "ACTIVE" },
+  ],
+  teachers: [{ id: TEACHER, role: "teacher" }],
+};
+const EDITING = { assignId: 5, classId: 3, sectionId: 7, subjectIds: [11] };
+
+describe("subjectAssignErrors", () => {
+  it("lets a new pair in an active Class Setup through", () => {
+    expect(subjectAssignErrors(PARSED, FACTS)).toBeNull();
+  });
+
+  it.each([
+    ["the class is gone", { classStatus: null }],
+    ["the class is inactive", { classStatus: "INACTIVE" }],
+    ["the class has no setup", { setupStatus: null }],
+    ["the class's setup is inactive", { setupStatus: "INACTIVE" }],
+  ] as const)("refuses the class when %s", (_case, change) => {
+    expect(subjectAssignErrors(PARSED, { ...FACTS, ...change })).toEqual({
+      classId: M.classGone,
+    });
+  });
+
+  it.each([
+    ["the section is gone", { sectionStatus: null }],
+    ["the section is inactive", { sectionStatus: "INACTIVE" }],
+    ["the setup doesn't link the section", { sectionLinked: false }],
+  ] as const)("refuses the section when %s", (_case, change) => {
+    expect(subjectAssignErrors(PARSED, { ...FACTS, ...change })).toEqual({
+      sectionId: M.sectionGone,
+    });
+  });
+
+  it("refuses a second assign for the pair in the session (BR-A3)", () => {
+    expect(
+      subjectAssignErrors(PARSED, { ...FACTS, assignIdOfPair: 9 }),
+    ).toEqual({ sectionId: M.alreadyAssigned });
+  });
+
+  it("lets an edit keep its own pair, even inactive meanwhile (BR-G2)", () => {
+    expect(
+      subjectAssignErrors(
+        PARSED,
+        {
+          ...FACTS,
+          classStatus: "INACTIVE",
+          setupStatus: "INACTIVE",
+          sectionStatus: "INACTIVE",
+          assignIdOfPair: 5,
+        },
+        EDITING,
+      ),
+    ).toBeNull();
+  });
+
+  it("refuses an edit that moves onto another assign's pair", () => {
+    expect(
+      subjectAssignErrors(
+        { ...PARSED, sectionId: 8 },
+        { ...FACTS, assignIdOfPair: 9 },
+        EDITING,
+      ),
+    ).toEqual({ sectionId: M.alreadyAssigned });
+  });
+
+  it("refuses an edit that changes the section of a class whose setup is inactive", () => {
+    expect(
+      subjectAssignErrors(
+        { ...PARSED, sectionId: 8 },
+        { ...FACTS, setupStatus: "INACTIVE" },
+        EDITING,
+      ),
+    ).toEqual({ sectionId: M.sectionGone });
+  });
+
+  it("refuses a subject that is gone or inactive, unless the edit keeps it", () => {
+    const facts: SubjectAssignFacts = {
+      ...FACTS,
+      subjects: [{ id: 11, status: "INACTIVE" }],
+    };
+    expect(subjectAssignErrors(PARSED, facts)).toEqual({
+      [rowField(0, "subjectId")]: M.subjectGone,
+      [rowField(1, "subjectId")]: M.subjectGone,
+    });
+    // The edited assign already has 11; 12 is gone.
+    expect(subjectAssignErrors(PARSED, facts, EDITING)).toEqual({
+      [rowField(1, "subjectId")]: M.subjectGone,
+    });
+  });
+
+  it("refuses a teacher who is not a user with the Teacher role", () => {
+    const rows = [
+      { subjectId: 11, teacherId: "admin1" },
+      { subjectId: 12, teacherId: "nobody" },
+    ];
+    expect(
+      subjectAssignErrors(
+        { ...PARSED, rows },
+        { ...FACTS, teachers: [{ id: "admin1", role: "admin" }] },
+      ),
+    ).toEqual({
+      [rowField(0, "teacherId")]: M.teacherGone,
+      [rowField(1, "teacherId")]: M.teacherGone,
+    });
+  });
+});
+
+describe("diffItems", () => {
+  it("removes, retargets and creates by subject, keeping the ids that stay", () => {
+    const saved = [
+      { id: 1, subjectId: 11, teacherId: "a" },
+      { id: 2, subjectId: 12, teacherId: "a" },
+      { id: 3, subjectId: 13, teacherId: "b" },
+    ];
+    expect(
+      diffItems(saved, [
+        { subjectId: 13, teacherId: "b" },
+        { subjectId: 12, teacherId: "c" },
+        { subjectId: 14, teacherId: "a" },
+      ]),
+    ).toEqual({
+      remove: [1],
+      retarget: [{ id: 2, teacherId: "c" }],
+      create: [{ subjectId: 14, teacherId: "a" }],
+    });
+  });
+
+  it("changes nothing when the rows are the same", () => {
+    expect(
+      diffItems(
+        [{ id: 1, subjectId: 11, teacherId: "a" }],
+        [{ subjectId: 11, teacherId: "a" }],
+      ),
+    ).toEqual({ remove: [], retarget: [], create: [] });
+  });
+});
+
+describe("subjectLabel", () => {
+  it("names a subject with its code", () => {
+    expect(subjectLabel("Physics", "104")).toBe("Physics (104)");
+  });
+});
+
+/** The database facts of a good form: everything active and free. */
+function goodDatabase(): void {
+  db.schoolClass.findUnique.mockResolvedValue({
+    status: "ACTIVE",
+    classSetup: { status: "ACTIVE" },
+  });
+  db.section.findUnique.mockResolvedValue({ status: "ACTIVE" });
+  db.classSetupSection.findFirst.mockResolvedValue({ sectionId: 7 });
+  db.subjectAssign.findUnique.mockResolvedValue(null);
+  db.subject.findMany.mockResolvedValue([
+    { id: 11, status: "ACTIVE" },
+    { id: 12, status: "ACTIVE" },
+  ]);
+  db.user.findMany.mockResolvedValue([{ id: TEACHER, role: "teacher" }]);
+}
+
+function p2002(): Prisma.PrismaClientKnownRequestError {
+  return new Prisma.PrismaClientKnownRequestError("unique", {
+    code: "P2002",
+    clientVersion: "test",
+  });
+}
+
+describe("subject assign actions", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    db.$transaction.mockImplementation(
+      (run: (tx: typeof db) => Promise<unknown>) => run(db),
+    );
+    vi.mocked(getWorkingSession).mockResolvedValue({ id: 4, name: "2026" });
+    goodDatabase();
+  });
+
+  it("creates the assign and its rows in the working session", async () => {
+    db.subjectAssign.create.mockResolvedValueOnce({ id: 21 });
+    await expect(actions.createSubjectAssign(GOOD)).resolves.toEqual({
+      ok: true,
+      data: { id: 21 },
+    });
+    expect(db.subjectAssign.create).toHaveBeenCalledWith({
+      data: {
+        sessionId: 4,
+        classId: 3,
+        sectionId: 7,
+        status: "ACTIVE",
+        items: { createMany: { data: PARSED.rows } },
+      },
+      select: { id: true },
+    });
+    expect(db.subjectAssign.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          sessionId_classId_sectionId: {
+            sessionId: 4,
+            classId: 3,
+            sectionId: 7,
+          },
+        },
+      }),
+    );
+  });
+
+  it("refuses to save when no session exists yet", async () => {
+    vi.mocked(getWorkingSession).mockResolvedValueOnce(null);
+    const result = await actions.createSubjectAssign(GOOD);
+    expect(result).toEqual({
+      ok: false,
+      error: "No academic session is set up yet.",
+    });
+    expect(db.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("sends the schema's messages back without touching the database", async () => {
+    const result = await actions.createSubjectAssign({ ...GOOD, rows: [] });
+    expect(result).toMatchObject({
+      ok: false,
+      fieldErrors: { rows: M.rowsRequired },
+    });
+    expect(db.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("refuses a pair the session already has", async () => {
+    db.subjectAssign.findUnique.mockResolvedValue({ id: 9 });
+    const result = await actions.createSubjectAssign(GOOD);
+    expect(result).toMatchObject({
+      ok: false,
+      fieldErrors: { sectionId: M.alreadyAssigned },
+    });
+    expect(db.subjectAssign.create).not.toHaveBeenCalled();
+  });
+
+  it("explains a unique-index refusal (P2002) as the duplicate pair", async () => {
+    db.subjectAssign.create.mockRejectedValueOnce(p2002());
+    // The recheck after the failure sees the other tab's assign.
+    db.subjectAssign.findUnique
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 9 });
+    const result = await actions.createSubjectAssign(GOOD);
+    expect(result).toMatchObject({
+      ok: false,
+      fieldErrors: { sectionId: M.alreadyAssigned },
+    });
+  });
+
+  it("hides any other database error behind a plain message", async () => {
+    db.subjectAssign.create.mockRejectedValueOnce(new Error("SQL boom"));
+    await expect(actions.createSubjectAssign(GOOD)).resolves.toEqual({
+      ok: false,
+      error: "We couldn't save the subject assign. Please try again.",
+    });
+  });
+
+  it("updates by subject: removes, retargets and adds rows in one transaction", async () => {
+    db.subjectAssign.findFirst.mockResolvedValueOnce({
+      classId: 3,
+      sectionId: 7,
+      items: [
+        { id: 1, subjectId: 11, teacherId: "old1" },
+        { id: 2, subjectId: 13, teacherId: TEACHER },
+      ],
+    });
+    db.subjectAssign.findUnique.mockResolvedValue({ id: 5 });
+    const result = await actions.updateSubjectAssign(5, GOOD);
+    expect(result).toEqual({ ok: true, data: { id: 5 } });
+    expect(db.$transaction).toHaveBeenCalledOnce();
+    expect(db.subjectAssign.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 5, sessionId: 4 } }),
+    );
+    expect(db.subjectAssignItem.deleteMany).toHaveBeenCalledWith({
+      where: { subjectAssignId: 5, id: { in: [2] } },
+    });
+    expect(db.subjectAssignItem.update).toHaveBeenCalledWith({
+      where: { id: 1 },
+      data: { teacherId: TEACHER },
+    });
+    expect(db.subjectAssignItem.createMany).toHaveBeenCalledWith({
+      data: [{ subjectAssignId: 5, subjectId: 12, teacherId: TEACHER }],
+    });
+  });
+
+  it("says an assign gone (or of another session) no longer exists", async () => {
+    db.subjectAssign.findFirst.mockResolvedValueOnce(null);
+    const result = await actions.updateSubjectAssign(5, GOOD);
+    expect(result).toEqual({
+      ok: false,
+      error: "This subject assign no longer exists",
+      code: "NOT_FOUND",
+    });
+    expect(db.subjectAssign.update).not.toHaveBeenCalled();
+  });
+
+  it("deletes only an assign of the working session", async () => {
+    db.subjectAssign.deleteMany.mockResolvedValueOnce({ count: 1 });
+    await expect(actions.deleteSubjectAssign(5)).resolves.toEqual({
+      ok: true,
+    });
+    expect(db.subjectAssign.deleteMany).toHaveBeenCalledWith({
+      where: { id: { in: [5] }, sessionId: 4 },
+    });
+  });
+
+  it("says an assign already deleted no longer exists", async () => {
+    db.subjectAssign.deleteMany.mockResolvedValueOnce({ count: 0 });
+    await expect(actions.deleteSubjectAssign(5)).resolves.toMatchObject({
+      ok: false,
+      code: "NOT_FOUND",
+    });
+  });
+});

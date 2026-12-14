@@ -58,6 +58,17 @@ export function classSetupErrors(
   return Object.keys(errors).length > 0 ? errors : null;
 }
 
+/**
+ * BR-A1: the sections an edit unticks that Subject Assign still uses for the
+ * class, by name: "Section A is used…", "Sections A and B are used…".
+ */
+export function sectionsInUseMessage(names: readonly string[]): string {
+  const tail = "used in Subject Assign for this class and can't be removed.";
+  if (names.length === 1) return `Section ${names[0]} is ${tail}`;
+  const list = `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return `Sections ${list} are ${tail}`;
+}
+
 /** A choice's label: an inactive one still linked says so. */
 export function choiceLabel(name: string, status: RecordStatusValue): string {
   return status === "ACTIVE" ? name : `${name} (Inactive)`;

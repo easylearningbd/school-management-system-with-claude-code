@@ -14,7 +14,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import { CURRENT_SESSION_YEAR } from "@/components/layout/session-switcher";
 import { Card, CardAction, CardHeader } from "@/components/shared/card";
 import { DateTile } from "@/components/shared/date-tile";
 import {
@@ -231,30 +230,33 @@ function MarksheetButton({ className }: { className?: string }) {
 export function StudentDashboard({
   name,
   today,
+  sessionYear,
 }: {
   name: string;
   today: Date;
+  /** The current session's name, e.g. "2026". */
+  sessionYear: string;
 }) {
   return (
     <>
       <div className="hidden flex-col gap-6 md:flex">
-        <StudentDashboardWide name={name} today={today} />
+        <StudentDashboardWide name={name} today={today} year={sessionYear} />
       </div>
       <div className="flex flex-col gap-4 md:hidden">
-        <StudentDashboardPhone name={name} today={today} />
+        <StudentDashboardPhone name={name} today={today} year={sessionYear} />
       </div>
     </>
   );
 }
 
-type ViewProps = { name: string; today: Date };
+type ViewProps = { name: string; today: Date; year: string };
 
-function StudentDashboardWide({ name, today }: ViewProps) {
+function StudentDashboardWide({ name, today, year }: ViewProps) {
   return (
     <>
       <PageHeader
         title="Dashboard"
-        description={`${formatLongDate(today)} · Session ${CURRENT_SESSION_YEAR}`}
+        description={`${formatLongDate(today)} · Session ${year}`}
       />
 
       <CardRow>
@@ -462,13 +464,13 @@ function StudentDashboardWide({ name, today }: ViewProps) {
   );
 }
 
-function StudentDashboardPhone({ name, today }: ViewProps) {
+function StudentDashboardPhone({ name, today, year }: ViewProps) {
   return (
     <>
       <PageHeader
         compact
         title="Dashboard"
-        description={`${formatWeekdayDate(today)} · Session ${CURRENT_SESSION_YEAR}`}
+        description={`${formatWeekdayDate(today)} · Session ${year}`}
       />
 
       <Card>

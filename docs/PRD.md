@@ -420,13 +420,25 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - **Code** is trimmed and saved in upper case: letters, numbers and hyphens, at most 20 characters, unique ignoring case (BR-A2). Names may repeat.
 - **Edit:** `/admin/academic/subjects/[id]/edit` (no design; decided Dec 2026). The same form, filled in, titled **Edit Subject**, with **Update**. An unknown or invalid id shows 404.
 
-**A-09 Subject Assign list: `/admin/academic/subject-assign`** (`Admin Dashboard/Subject Assign.png`)
+**A-09 Subject Assign list: `/admin/academic/subject-assign`** (`Admin Dashboard/Subject Assign.png`, `Admin Dashboard/Subject Assign 2.png`)
 - **+ Add** button.
 - **Table:** Sr No, Class (Section), Subject / Teacher (list of pairs), Status, Action.
+- **Built (Dec 2026), as `Subject Assign 2.png`:**
+  - Only the **working session's** assigns (BR-G4), newest first, paginated as A-02. No checkboxes or search.
+  - Class (Section) shows the class with the section under it.
+  - The Subject/teacher column has an **eye** icon. It opens the **"Subject And Teacher"** popup (`Admin Dashboard/Subject Assign View.png`): a table of Subject (name and code, with its category), Type and Teacher. X, Close, Esc or a click outside closes it.
+  - Action: pencil (→ `/[id]/edit`) and trash. Delete removes the assign and its rows only: "Delete this subject assign?" / "This cannot be undone."
 
 **A-10 Subject Assign add: `/admin/academic/subject-assign/new`** (`Admin Dashboard/Subject Assign Add.png`)
 - Fields: Class *, Section *, Status *.
 - "Add Subject And Teacher" block with a **+** button. Each row: Subject * and Teacher * (active staff with role Teacher), plus a trash button. At least one row is required.
+- **Built (Dec 2026):**
+  - The form starts with **one empty row**.
+  - Class lists classes with an active Class Setup. **Section is disabled until a class is chosen**, lists only that class's linked active sections, and is cleared when the class changes (`ClassSectionSelect`).
+  - Subject lists active subjects as "Name (Code)". A subject chosen in one row is disabled in the others; **+** is disabled once every subject has a row.
+  - Teacher lists the users with role Teacher until staff records exist (Phase 3).
+  - **Edit:** `/admin/academic/subject-assign/[id]/edit` (no design): the same form, filled in, with **Update**. Rows that stay keep their ids. An unknown or invalid id, or an assign of another session, shows 404.
+  - A class-section that already has an assign in the session: "Subjects are already assigned to this class and section. Please edit the existing record."
 - This is the **source of truth for which teacher teaches which subject to which class-section**. Student Subject (S-02), routines and the teacher scope (OQ-2) all use it.
 
 **A-11 Optional Subject Assign: `/admin/academic/optional-subjects`** (`Admin Dashboard/Optional Subject Assign.png`)
@@ -441,6 +453,11 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - **Add Time Schedule:** Type * (**Class / Exam**), Status *, Start Time *, End Time *.
 - **Table:** Sr No, Type (pill), Start Time, End Time, Status, Action.
 - Slots of type Class are used by Class Routine; slots of type Exam are used by Exam Routine.
+- **Built (Dec 2026):**
+  - Type defaults to Class, Status to Active. Start and End Time are the browser's time inputs.
+  - Type pill: "Class" with a green dot, "Exam" with a dark dot. Times show as "02:00 PM" (12-hour, leading zero).
+  - Order: Class slots first, then Exam slots, each by start time. Paginated as A-02. No checkboxes.
+  - **Edit and delete** work as on A-13 (**Edit Time Schedule**, Cancel / Update; "Delete this time schedule?"). Delete is a real delete for now; see BR-A5.
 
 **A-13 Class Room: `/admin/academic/class-rooms`** (`Admin Dashboard/Class Room.png`)
 - Two-panel page.
@@ -903,8 +920,8 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-06 | Class Setup add / edit | Admin | `/admin/academic/class-setup/new`, `/admin/academic/class-setup/[id]/edit` | Link sections to a class | `Admin Dashboard/Class Setup Add.png` (sections: `Class Setup Add 2.png`) |
 | A-07 | Subject list | Admin | `/admin/academic/subjects` | Manage subjects | `Admin Dashboard/Subject.png` |
 | A-08 | Create / Edit Subject | Admin | `/admin/academic/subjects/new`, `/admin/academic/subjects/[id]/edit` | Add or change a subject | `Admin Dashboard/Subject Add.png` |
-| A-09 | Subject Assign list | Admin | `/admin/academic/subject-assign` | Subjects + teachers per class-section | `Admin Dashboard/Subject Assign.png` |
-| A-10 | Subject Assign add | Admin | `/admin/academic/subject-assign/new` | Assign subjects and teachers | `Admin Dashboard/Subject Assign Add.png` |
+| A-09 | Subject Assign list | Admin | `/admin/academic/subject-assign` | Subjects + teachers per class-section | `Admin Dashboard/Subject Assign.png`, `Admin Dashboard/Subject Assign 2.png` (eye icon), `Admin Dashboard/Subject Assign View.png` (popup) |
+| A-10 | Subject Assign add / edit | Admin | `/admin/academic/subject-assign/new`, `/admin/academic/subject-assign/[id]/edit` | Assign subjects and teachers | `Admin Dashboard/Subject Assign Add.png` |
 | A-11 | Optional Subject Assign | Admin | `/admin/academic/optional-subjects` | Choose each student's optional subject | `Admin Dashboard/Optional Subject Assign.png` |
 | A-12 | Time Schedule | Admin | `/admin/academic/time-schedules` | Class / exam time slots | `Admin Dashboard/Time Schedule.png` |
 | A-13 | Class Room | Admin | `/admin/academic/class-rooms` | Rooms and capacity | `Admin Dashboard/Class Room.png` |
@@ -1025,7 +1042,7 @@ Note: Better Auth requires an email on every user. A student without an email ge
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `academic_session` | id, name (e.g. "2026", unique), is_current (exactly one true), status. Start and end dates: OQ-26 | Referenced by every [S] table |
+| `academic_session` | id, name (e.g. "2026", unique), is_current (exactly one true), status. Start and end dates: OQ-26 | Referenced by every [S] table. Model `AcademicSession`; seeded until OQ-26 |
 | `setting` | key (unique), value | Keys: school_name, school_address, school_phone, school_email, currency_symbol ("$"), **average_pass_mark** (33) |
 | `file` | id, storage_key, original_name, mime_type, size_bytes, uploaded_by | Referenced by any table with an upload |
 
@@ -1038,10 +1055,10 @@ Note: Better Auth requires an email on every user. A student without an email ge
 | `shift` | id, name (unique), status | Model `Shift`; `onDelete: Restrict` as for `class` |
 | `class_setup` | id, class_id (unique), status | Model `ClassSetup`. n–n `section` via `class_setup_section` (model `ClassSetupSection`: class_setup_id, section_id, primary key on the pair). Deleting a setup deletes its links (`onDelete: Cascade`); class and section are `onDelete: Restrict`. No session column (OQ-17) |
 | `subject` | id, name, code (unique), category (`MANDATORY`/`OPTIONAL`), type (`THEORY`/`PRACTICAL`), status | Model `Subject` (enums `SubjectCategory`, `SubjectType`). Code stored in upper case. Later tables point here with `onDelete: Restrict` (BR-G3) |
-| `subject_assign` [S] | id, session_id, class_id, section_id, status. Unique (session, class, section) | 1–n `subject_assign_item` |
-| `subject_assign_item` | id, subject_assign_id, subject_id, teacher_id (→ `staff`). Unique (subject_assign_id, subject_id) | |
+| `subject_assign` [S] | id, session_id, class_id, section_id, status. Unique (session, class, section) | 1–n `subject_assign_item`. Session, class and section: `onDelete: Restrict` |
+| `subject_assign_item` | id, subject_assign_id, subject_id, teacher_id (→ `user` with role teacher until `staff` exists). Unique (subject_assign_id, subject_id) | Deleted with its assign (`Cascade`); subject and teacher: `Restrict` |
 | `student_optional_subject` [S] | id, session_id, student_id, subject_id. Unique (session, student) | Subject must be category OPTIONAL |
-| `time_schedule` | id, type (`CLASS`/`EXAM`), start_time, end_time, status | |
+| `time_schedule` | id, type (`CLASS`/`EXAM`), start_time, end_time, status. Unique (type, start_time, end_time) | Model `TimeSchedule` (enum `TimeScheduleType`). Not session-scoped. Times are 24-hour "HH:MM" text (`CHAR(5)`), with no date or time zone |
 | `class_room` | id, room_no (unique), capacity, status | Model `ClassRoom`. Later tables point here with `onDelete: Restrict` (BR-G3) |
 
 **Routines**
@@ -1147,6 +1164,8 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 - **BR-G2** Inactive records are not offered in dropdowns. Existing records that use them still display correctly.
 - **BR-G3** A record cannot be deleted while other records use it. The message names what uses it (for example "This class has 32 enrolled students").
   - Built so far (Dec 2026): a class or section in a Class Setup can't be deleted: "This class is used in Class Setup and can't be deleted." (the same for a section). A bulk delete with one such row deletes nothing: "Some selected classes are used in Class Setup. Nothing was deleted." The foreign keys (`onDelete: Restrict`) refuse it too.
+  - A subject in a Subject Assign row can't be deleted: "This subject is used in Subject Assign and can't be deleted." (bulk: "Some selected subjects are used in Subject Assign. Nothing was deleted.").
+  - A Class Setup whose class has a Subject Assign (in any session) can't be deleted: "This class setup is used in Subject Assign and can't be deleted." (bulk: "Some selected class setups are used in Subject Assign. Nothing was deleted."). No foreign key links the two tables, so this check is the guard.
 - **BR-G4** All session-scoped data is read and written for the **working session**:
   - **Admin:** the session chosen in the top bar.
   - **Teacher and student:** the current session (`is_current`).
@@ -1155,13 +1174,20 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
   - **Documents:** pdf, doc, docx, jpg or png, at most 10 MB (5 MB on the public admission form).
   - The file type is checked from the file content, not only the extension.
 - **BR-G6** Dates are shown as "05 Dec 2026" and times as "5:12 AM". The week runs **Saturday → Friday**, as designed (confirm OQ-32).
+  - Time Schedule slots are shown with a leading zero, "02:00 PM", as in `Time Schedule.png`.
 
 ### 7.2 Class, section and subject setup
 - **BR-A1** Each class has **one** Class Setup listing its sections (built without a session; see OQ-17). Every class/section pair used anywhere must exist in Class Setup. Once later modules use the pairs, removing a pair in use, or deleting its setup, must be refused.
+  - Built (Dec 2026) for Subject Assign, in any session. Editing a Class Setup can't untick a section that an assign uses ("Section A is used in Subject Assign for this class and can't be removed.") or move the setup to another class ("This class is used in Subject Assign, so its setup can't move to another class."). Deleting the setup is refused (BR-G3).
 - **BR-A2** Subject Code is unique. Category is Mandatory or Optional. Type is Theory or Practical.
 - **BR-A3** Subject Assign: one per class-section per session. Each subject can appear only once in an assign. The teacher must be an **active staff member with role Teacher**. At least one subject row is required.
+  - Built (Dec 2026): until staff records exist (Phase 3), the teacher is a user with role teacher; there is no inactive state to check yet. The class needs an active Class Setup with the section linked and active; each subject must be active. An inactive class, section or subject that an assign already has is kept when it is edited.
 - **BR-A4** Optional Subject Assign: only subjects with category **Optional** that are in the class-section's Subject Assign. A student has at most **one** optional subject per session.
 - **BR-A5** Time Schedule: Start Time must be before End Time. Slots of the same type must not overlap.
+  - A slot never crosses midnight: "End Time must be later than Start Time".
+  - Two slots overlap when one starts before the other ends and ends after the other starts. **Back-to-back slots are allowed** (10:00–10:30 and 10:30–11:00).
+  - Overlaps are checked against **every** slot of the type, **inactive ones too**; an edited slot doesn't count against itself. The message names the earliest slot hit: "This overlaps the Class slot 01:15 PM – 02:00 PM". An exact copy: "This time slot already exists". Class and Exam slots never clash.
+  - Delete is a real delete while nothing uses slots. Class Routine and Exam Routine will point here with `onDelete: Restrict`; then a used slot can't be deleted, and its type can't change.
 - **BR-A6** Class Room: Room No is unique; Capacity is a whole number from 1 to 1000.
 
 ### 7.3 Students, guardians, staff
@@ -1417,6 +1443,7 @@ Each question lists what it affects and, where there is one, the default used un
   - Where should that live?
   - What fields does a session have (start and end dates)?
   - Who sets the "current" session?
+  - *Built so far (Dec 2026):* the `academic_session` table (name, is_current, status). The seed adds "2026" as current only when no session is current (the demo seed also adds "2025"). The admin top-bar dropdown switches the working session; the choice is kept per browser in an httpOnly cookie, checked on the server. Teachers see the current session read-only. There is still no screen to add, close or make current a session; the "Manage academic sessions" link is left out until there is.
 - **OQ-27 Departments for students.** History / Science / Business are used for both staff departments and student "departments". Should students have a separate "Group / Stream" list?
 - **OQ-37 Promotion.** How are roll numbers set in the new class? Are failed students excluded, or held back, automatically?
 

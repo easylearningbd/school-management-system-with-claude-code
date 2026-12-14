@@ -227,3 +227,104 @@ export function classRoomCount(): Promise<number> {
     return Number(rows[0]?.n ?? 0);
   });
 }
+
+/** The id of the academic session called `name` ("2025"); fails if none. */
+export function academicSessionId(name: string): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ id: number }[]>(
+      "SELECT id FROM academic_session WHERE name = ?",
+      [name],
+    );
+    const row = rows[0];
+    if (!row)
+      throw new Error(`no academic session ${name} in ${TEST_DATABASE}`);
+    return row.id;
+  });
+}
+
+export type SubjectAssignDbRecord = {
+  id: number;
+  session: string;
+  className: string;
+  sectionName: string;
+  status: string;
+  /** Its rows, oldest first. */
+  items: { id: number; subjectCode: string; teacherEmail: string }[];
+};
+
+/** The subject assigns of the classes whose name starts with `prefix`. */
+export function subjectAssignsOf(
+  prefix: string,
+): Promise<SubjectAssignDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const assigns = await connection.query<
+      Omit<SubjectAssignDbRecord, "items">[]
+    >(
+      `SELECT a.id, s.name AS session, c.name AS className,
+              x.name AS sectionName, a.status
+         FROM subject_assign a
+         JOIN academic_session s ON s.id = a.session_id
+         JOIN class c ON c.id = a.class_id
+         JOIN section x ON x.id = a.section_id
+        WHERE c.name LIKE ? ORDER BY a.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    const result: SubjectAssignDbRecord[] = [];
+    for (const assign of assigns) {
+      const items = await connection.query<SubjectAssignDbRecord["items"]>(
+        `SELECT i.id, j.code AS subjectCode, u.email AS teacherEmail
+           FROM subject_assign_item i
+           JOIN subject j ON j.id = i.subject_id
+           JOIN user u ON u.id = i.teacher_id
+          WHERE i.subject_assign_id = ? ORDER BY i.id`,
+        [assign.id],
+      );
+      result.push({ ...assign, items: items.map((item) => ({ ...item })) });
+    }
+    return result;
+  });
+}
+
+/** How many rows the subject assign `id` has (0 once it is deleted). */
+export function subjectAssignItemCount(id: number): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      "SELECT COUNT(*) AS n FROM subject_assign_item WHERE subject_assign_id = ?",
+      [id],
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
+/** How many subject assigns the session called `session` has. */
+export function subjectAssignCount(session: string): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      `SELECT COUNT(*) AS n FROM subject_assign a
+         JOIN academic_session s ON s.id = a.session_id
+        WHERE s.name = ?`,
+      [session],
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
+export type TimeSlotRecord = {
+  id: number;
+  type: "CLASS" | "EXAM";
+  /** "HH:MM", as stored. */
+  startTime: string;
+  endTime: string;
+  status: string;
+};
+
+/** Every time slot, by id. */
+export function timeSlots(): Promise<TimeSlotRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<TimeSlotRecord[]>(
+      `SELECT id, type, start_time AS startTime, end_time AS endTime, status
+         FROM time_schedule ORDER BY id`,
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}

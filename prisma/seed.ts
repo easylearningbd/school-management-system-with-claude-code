@@ -1,9 +1,14 @@
-// Seed: the first admin and teacher accounts (PRD §2.1). Run: npm run db:seed
+// Seed: the first admin and teacher accounts (PRD §2.1) and the first
+// academic session. Run: npm run db:seed
 // Safe to rerun (CLAUDE.md §2): an email that already exists is skipped. Its
 // row is never updated and its password is never reset.
 // With SEED_DEMO=true it also inserts the designs' example data, insert-only.
 import { existsSync } from "node:fs";
 import type { PrismaClient } from "@/generated/prisma/client";
+import {
+  slotClash,
+  type SlotTimes,
+} from "@/features/academic/time-schedules/rules";
 
 type StaffRole = "admin" | "teacher";
 
@@ -41,6 +46,12 @@ const STAFF: readonly StaffSeed[] = [
   },
 ];
 
+// The first academic session. There is no screen to add sessions yet
+// (OQ-26); "2026" is the year every design shows.
+const FIRST_SESSION = "2026";
+// A past session, so the admin's session switcher has something to switch to.
+const DEMO_PAST_SESSION = "2025";
+
 // The example rows of Class.png, Section.png and Shift.png.
 const DEMO_CLASSES = ["One", "Two", "Three"] as const;
 const DEMO_SECTIONS = ["A", "B"] as const;
@@ -69,6 +80,16 @@ const DEMO_CLASS_ROOMS = [
   { roomNo: "201", capacity: 35 },
 ] as const;
 
+// Six rows of Time Schedule.png: three class periods, three exam sittings.
+const DEMO_TIME_SLOTS: readonly SlotTimes[] = [
+  { type: "CLASS", startTime: "07:30", endTime: "08:00" },
+  { type: "CLASS", startTime: "13:15", endTime: "14:00" },
+  { type: "CLASS", startTime: "14:00", endTime: "14:45" },
+  { type: "EXAM", startTime: "10:00", endTime: "10:59" },
+  { type: "EXAM", startTime: "11:00", endTime: "11:59" },
+  { type: "EXAM", startTime: "12:00", endTime: "12:59" },
+];
+
 // Expected problems (bad config) are reported without a stack trace.
 class SeedError extends Error {}
 
@@ -79,6 +100,11 @@ class SeedError extends Error {}
  */
 async function seedDemo(prisma: PrismaClient): Promise<void> {
   const before = await demoCounts(prisma);
+  await prisma.academicSession.upsert({
+    where: { name: DEMO_PAST_SESSION },
+    update: {},
+    create: { name: DEMO_PAST_SESSION, isCurrent: false },
+  });
   for (const name of DEMO_CLASSES) {
     await prisma.schoolClass.upsert({
       where: { name },
@@ -115,6 +141,7 @@ async function seedDemo(prisma: PrismaClient): Promise<void> {
       create: room,
     });
   }
+  await seedDemoTimeSlots(prisma);
   const after = await demoCounts(prisma);
   for (const table of Object.keys(after) as (keyof typeof after)[]) {
     console.log(`demo ${table}: inserted ${after[table] - before[table]}`);
@@ -122,16 +149,63 @@ async function seedDemo(prisma: PrismaClient): Promise<void> {
 }
 
 async function demoCounts(prisma: PrismaClient) {
-  const [classes, sections, shifts, classSetups, subjects, classRooms] =
-    await Promise.all([
-      prisma.schoolClass.count(),
-      prisma.section.count(),
-      prisma.shift.count(),
-      prisma.classSetup.count(),
-      prisma.subject.count(),
-      prisma.classRoom.count(),
-    ]);
-  return { classes, sections, shifts, classSetups, subjects, classRooms };
+  const [
+    sessions,
+    classes,
+    sections,
+    shifts,
+    classSetups,
+    subjects,
+    classRooms,
+    timeSlots,
+  ] = await Promise.all([
+    prisma.academicSession.count(),
+    prisma.schoolClass.count(),
+    prisma.section.count(),
+    prisma.shift.count(),
+    prisma.classSetup.count(),
+    prisma.subject.count(),
+    prisma.classRoom.count(),
+    prisma.timeSchedule.count(),
+  ]);
+  return {
+    sessions,
+    classes,
+    sections,
+    shifts,
+    classSetups,
+    subjects,
+    classRooms,
+    timeSlots,
+  };
+}
+
+/**
+ * The first session, so every session-scoped page has one to work in
+ * (BR-G4). It becomes current only when no session is: one row at most has
+ * is_current = true. An existing row is left exactly as it is.
+ */
+async function seedFirstSession(prisma: PrismaClient): Promise<void> {
+  const existing = await prisma.academicSession.findUnique({
+    where: { name: FIRST_SESSION },
+    select: { id: true },
+  });
+  if (existing) {
+    console.log(`skipped session ${FIRST_SESSION} (already exists)`);
+    return;
+  }
+  const current = await prisma.academicSession.findFirst({
+    where: { isCurrent: true },
+    select: { id: true },
+  });
+  await prisma.academicSession.upsert({
+    where: { name: FIRST_SESSION },
+    update: {},
+    create: { name: FIRST_SESSION, isCurrent: current === null },
+  });
+  console.log(
+    `created session ${FIRST_SESSION}${current === null ? " (current)" : ""}`,
+  );
 }
 
 /**
@@ -162,6 +236,23 @@ async function seedDemoClassSetups(prisma: PrismaClient): Promise<void> {
         },
       },
     });
+  }
+}
+
+/**
+ * The demo time slots that fit (BR-A5): a slot that is already there, or
+ * that would overlap a saved slot of its type, is skipped. Nothing saved is
+ * changed.
+ */
+async function seedDemoTimeSlots(prisma: PrismaClient): Promise<void> {
+  for (const slot of DEMO_TIME_SLOTS) {
+    const saved = await prisma.timeSchedule.findMany({
+      where: { type: slot.type },
+      select: { id: true, type: true, startTime: true, endTime: true },
+    });
+    if (slotClash(slot, saved) === null) {
+      await prisma.timeSchedule.create({ data: slot });
+    }
   }
 }
 
@@ -246,6 +337,8 @@ async function main(): Promise<void> {
     }
 
     console.log(`Seed finished: created ${created} / skipped ${skipped}`);
+
+    await seedFirstSession(prisma);
 
     if (process.env.SEED_DEMO === "true") await seedDemo(prisma);
     else console.log("Demo data skipped (set SEED_DEMO=true to add it)");

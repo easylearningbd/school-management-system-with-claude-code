@@ -24,6 +24,7 @@ import {
   UnavailableLink,
 } from "@/components/shared/unavailable";
 import { Icon } from "@/components/ui/icon";
+import type { SessionBar } from "@/features/academic-session/rules";
 import type { Role } from "@/features/auth/rules";
 import { cn } from "@/lib/utils";
 
@@ -80,6 +81,8 @@ function IconButton({
 type TopbarProps = {
   role: Role;
   user: ShellUser;
+  /** Admin: the switcher; teacher: the current session. Students: none. */
+  session: SessionBar | null;
   /** Desktop only: the sidebar is shown as the icon rail. */
   collapsed: boolean;
   onToggleCollapsed: () => void;
@@ -91,6 +94,7 @@ type TopbarProps = {
 export function Topbar({
   role,
   user,
+  session,
   collapsed,
   onToggleCollapsed,
   onOpenMenu,
@@ -172,11 +176,11 @@ export function Topbar({
       </div>
 
       <div className="flex items-center gap-0.5 md:gap-1 xl:gap-2">
-        {role === "admin" ? (
-          <SessionSwitcher className="hidden md:inline-flex" />
+        {role === "admin" && session ? (
+          <SessionSwitcher bar={session} className="hidden md:inline-flex" />
         ) : null}
-        {role === "teacher" ? (
-          <SessionChip className="hidden md:inline-flex" />
+        {role === "teacher" && session ? (
+          <SessionChip bar={session} className="hidden md:inline-flex" />
         ) : null}
         {role === "admin" ? (
           <UnavailableLink className="hidden min-h-10 items-center gap-1 px-1 text-sm font-medium whitespace-nowrap text-link xl:inline-flex">

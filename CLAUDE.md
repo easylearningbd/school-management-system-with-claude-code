@@ -10,7 +10,7 @@ Read this file at the start of every session. It holds the **rules and conventio
   - §9 build phases, §10 out of scope and open questions (`OQ-1`…`OQ-40`)
 - **`PROJECT_OVERVIEW.md`** holds screen-by-screen notes taken from the designs.
 - **`docs/reference/screenshots/`** holds the 78 design screenshots (git-ignored: never commit them). **`docs/design/screens/`** holds the HTML designs, the source of truth for the screens built so far. Both are reference only. Never move, rename or delete them.
-- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Continue in PRD §9 order.
+- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Academic sessions (seeded; admin top-bar switcher; `getWorkingSession()`), A-09/A-10 Subject Assign (session-scoped, list + /new + /[id]/edit, with in-use guards on Class Setup and Subject), A-12 Time Schedule (two-panel, BR-A5 no-overlap). Continue in PRD §9 order.
 
 ## 2. DATABASE SAFETY (NON-NEGOTIABLE)
 The database holds real data (students, teachers, marks, fees…). **Keeping it safe matters more than finishing any task.**
@@ -92,7 +92,7 @@ The npm scripts below are in `package.json`. Run each command on its own line; W
 | Lint / format | `npm run lint` / `npm run format` |
 | Typecheck | `npm run typecheck` (`prisma generate`, `next typegen`, then `tsc --noEmit`) |
 | Unit tests (Vitest, `tests/unit`) | `npm test` |
-| e2e tests (Playwright, `tests/e2e`) | `npm run test:e2e`. Loads `.env.test`, refuses any database but `school_test`, builds and starts its own server on port 3100, uses the installed Chrome. Specs that add or delete classes or sections (class-setup) run in the `chrome-after` project, after the others. |
+| e2e tests (Playwright, `tests/e2e`) | `npm run test:e2e`. Loads `.env.test`, refuses any database but `school_test`, builds and starts its own server on port 3100, uses the installed Chrome. Specs that add or delete classes or sections (class-setup) run in the `chrome-after` project, after the others; subject-assign runs last (`chrome-last`). |
 | Back up database | `npm run db:backup` (writes `backups\<db>_<yyyyMMdd_HHmm>.sql`) |
 | New migration (review first) | `npx prisma migrate dev --create-only --name add_leave_tables` |
 | Apply migrations (dev) | `npx prisma migrate dev` |
@@ -133,13 +133,13 @@ src/
     (public)/              # later: P-01 /, P-02 /about, P-03 /online-admission (/ → /login for now)
   components/
     ui/                    # primitives restyled to the designs (button, text-input, badge, avatar,
-                           # sonner = toasts as in success-toast.html…)
+                           # dialog = native <dialog> popup, sonner = toasts as in success-toast.html…)
     layout/                # DashboardShell, Sidebar, Topbar, UserMenu, PageHeader, Breadcrumb, nav-config
     shared/                # FormField, Card, StatCard, Unavailable, DataTable, TablePagination,
                            # EmptyState, StatusPill, ConfirmDialog, TwoPanelPage, NameStatus*
                            # (any BR-G1 name + status page), TwoPanelManager + RecordFormCard
                            # (any two-panel page), RecordList + FormPage (list page with
-                           # /new and /[id]/edit pages)…; later FilterBar, ClassSectionSelect,
+                           # /new and /[id]/edit pages), ClassSectionSelect…; later FilterBar,
                            # FileDropzone…
   features/<module>/       # auth, dashboard, profile, academic so far; later routines, exams,
                            # homework, students, staff, admission, attendance, leave, fees, website
@@ -150,12 +150,12 @@ src/
     components/            # module-specific UI
   generated/prisma/        # Prisma client from `prisma generate`, git-ignored
   lib/                     # auth.ts, auth-client.ts, db.ts (Prisma singleton), permissions.ts
-                           # (requireRole), format.ts (dates), action-result.ts ({ ok } results),
+                           # (requireRole), format.ts (dates, clock times), action-result.ts ({ ok } results),
                            # errors.ts (logActionError: no personal data), pagination.ts
                            # (?page=/?perPage=), record.ts (ids, status, messages of any record
                            # table), crud.ts (paging, delete with BR-G3 in-use checks),
                            # name-status.ts + name-status-crud.ts (BR-G1 schema, messages,
-                           # CRUD); later session.ts
+                           # CRUD), session.ts (getWorkingSession, the top bar's session list)
   proxy.ts                 # cookie-presence redirect only (the Next 16 name for middleware.ts)
 tests/unit/                # Vitest
 tests/e2e/                 # Playwright, school_test only

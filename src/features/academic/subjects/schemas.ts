@@ -18,6 +18,9 @@ export const SUBJECT_MESSAGES = {
   codeTooLong: `Code must be ${CODE_MAX_LENGTH} characters or less`,
   codeFormat: "Code can only contain letters, numbers and hyphens",
   duplicateCode: "A subject with this code already exists",
+  inUse: "This subject is used in Subject Assign and can't be deleted.",
+  someInUse:
+    "Some selected subjects are used in Subject Assign. Nothing was deleted.",
   categoryRequired: "Category is required",
   typeRequired: "Type is required",
 } as const;

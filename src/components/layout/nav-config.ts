@@ -95,9 +95,9 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Class rooms", ACADEMIC_PATH.classRooms],
           ["Class setup", ACADEMIC_PATH.classSetup],
           ["Subjects", ACADEMIC_PATH.subjects],
-          "Subject assign",
+          ["Subject assign", ACADEMIC_PATH.subjectAssign],
           "Optional subjects",
-          "Time schedule",
+          ["Time schedule", ACADEMIC_PATH.timeSchedules],
         ]),
         group("Routines", CalendarClock, ["Class routine", "Exam routine"]),
         group("Homework", NotebookPen, [

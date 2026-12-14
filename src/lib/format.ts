@@ -131,6 +131,22 @@ export function fromIsoDate(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`);
 }
 
+// Clock times (a time schedule's "HH:MM" text) belong to no day or time zone,
+// so they are only rewritten, never read as a Date.
+
+/**
+ * A 24-hour "HH:MM" as the schedules show it: "14:00" → "02:00 PM",
+ * "00:30" → "12:30 AM". The hour keeps its leading zero, as in
+ * Time Schedule.png. Text that isn't "HH:MM" comes back unchanged.
+ */
+export function formatClockTime(time: string): string {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  if (!match) return time;
+  const hour = Number(match[1]);
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${String(hour12).padStart(2, "0")}:${match[2]} ${hour < 12 ? "AM" : "PM"}`;
+}
+
 /** Today's date at the school, as "2026-12-14". */
 export function todayAtSchool(now: Date = new Date()): string {
   const { year, month, day } = zonedParts(now);

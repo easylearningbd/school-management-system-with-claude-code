@@ -3,10 +3,12 @@
 import type { Metadata } from "next";
 import { AdminDashboard } from "@/features/dashboard/components/admin-dashboard";
 import { requireRole } from "@/lib/permissions";
+import { getSessionBar } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function AdminDashboardPage() {
   await requireRole("admin");
-  return <AdminDashboard today={new Date()} />;
+  const session = await getSessionBar();
+  return <AdminDashboard today={new Date()} session={session} />;
 }

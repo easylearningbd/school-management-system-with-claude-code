@@ -2,14 +2,17 @@
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { initialsOf } from "@/lib/format";
 import { requireRole } from "@/lib/permissions";
+import { getSessionBar } from "@/lib/session";
 
 export default async function TeacherLayout({
   children,
 }: LayoutProps<"/teacher">) {
   const { user } = await requireRole("teacher");
+  const session = await getSessionBar();
   return (
     <DashboardShell
       role="teacher"
+      session={session}
       user={{
         name: user.name,
         email: user.email,
