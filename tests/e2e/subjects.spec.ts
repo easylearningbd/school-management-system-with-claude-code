@@ -12,6 +12,7 @@ import {
   fieldError,
   HOME,
   LOGIN_PAGE,
+  showPage,
   signInViaApi,
   test,
   type Role,
@@ -570,7 +571,7 @@ async function cleanUp(browser: Browser): Promise<void> {
   try {
     const page = await context.newPage();
     await signInViaApi(page, ACCOUNTS.admin);
-    await page.goto(`${LIST}?perPage=100`);
+    await showPage(page, `${LIST}?perPage=100`);
     const mine = table(page)
       .getByRole("row")
       .filter({

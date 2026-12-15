@@ -255,6 +255,7 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
       - Leave ▸ (Type, Request Log)
     - **Finance:** Fees ▸ (Group, Type, Master)
     - **Staff:** Staff Manage ▸ (Staff, Department, Designation)
+    - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Only Student Category is a link yet; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
   - **Teacher:**
     - Dashboard
     - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks)
@@ -589,8 +590,16 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - Cancel / Submit.
 - **Saving** creates in one transaction: the student, the auth user (role = student), and the enrollment for the working session (class, section, shift, roll no).
 
-**A-33 Student Category ("Category List"): `/admin/students/categories`** (`Admin Dashboard/Student Category.png`)
+**A-33 Student Category ("Category List"): `/admin/students/categories`** (`Admin Dashboard/Student Category 2.png`; the older `Student Category.png` says "Sr No" and has the "Eregular" typo)
 - Two-panel page. **Add Student Category:** Name *, Status *.
+- **Built (Dec 2026), as `Student Category 2.png`:** the same page as A-02 (BR-G1 names, list, edit, delete), without checkboxes, so no bulk delete.
+  - The page title, the breadcrumb ("Home > Category List") and the table card say **Category List**; the form card says **Add Student Category**.
+  - **Table:** SL, Name, Status, Action (Edit, Delete). "SL" is this design's label for the serial number (Sr No on the other pages); it runs on across pages. Name gets the wide column, as designed. Rows are ordered by id, oldest first; 10 per page (10/25/50/100), `?page=` and `?perPage=` in the URL.
+  - **Edit** (no design): the pencil loads the row into the left form, titled **Edit Student Category**, with **Cancel** and **Update**. The row is highlighted. Cancel, or a successful update, returns the form to an empty **Add Student Category**. An update changes the same record; it never adds one.
+  - **Messages:** "Name is required", "Name must be 100 characters or less", "A student category with this name already exists" (any case or spacing; also when the unique index refuses), "Status is required". Toasts "Student category created successfully" / "updated successfully" / "deleted successfully". Delete asks "Delete this student category?" / "This cannot be undone." (Cancel / Delete). A record deleted meanwhile gives "This student category no longer exists" and the list refreshes.
+  - **Delete** is a real delete, as nothing uses categories yet. `student.student_category_id` will be nullable (Category is optional on Student Create) with `onDelete: Restrict`, and the delete then gets an in-use check (BR-G3).
+  - Student Create's Category dropdown will list the active categories only (BR-G2), in the list's order (`listActiveStudentCategories()`).
+  - Sidebar: Students ▸ Student Info ▸ Student Category (4.1).
 
 **A-34 Promote Students ("Promote List"): `/admin/students/promote`** (`Admin Dashboard/Promote Students.png`)
 - Current: Class *, Section *.
@@ -944,7 +953,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-30 | Question Create | Admin | `/admin/homework/questions/new` | Add a question | `Admin Dashboard/Question Create.png` |
 | A-31 | Student List | Admin | `/admin/students` | Manage students | `Admin Dashboard/Student List.png` |
 | A-32 | Student Create | Admin | `/admin/students/new` | Add student + login | `Admin Dashboard/Student Create.png` |
-| A-33 | Student Category | Admin | `/admin/students/categories` | Student categories | `Admin Dashboard/Student Category.png` |
+| A-33 | Student Category | Admin | `/admin/students/categories` | Student categories | `Admin Dashboard/Student Category 2.png` (built from this one: "SL", "Irregular"); older `Admin Dashboard/Student Category.png` |
 | A-34 | Promote Students | Admin | `/admin/students/promote` | Move students to next session | `Admin Dashboard/Promote Students.png` |
 | A-35 | Online Admission list | Admin | `/admin/online-admission` | Review applications | `Admin Dashboard/Online Admission.png` |
 | A-36 | Admission Fees | Admin | `/admin/online-admission/fees` | Admission fee per class-section | `Admin Dashboard/Admission Fees.png` |
@@ -1100,7 +1109,7 @@ Note: Better Auth requires an email on every user. A student without an email ge
 | `staff` | id, user_id (unique), staff_code (unique, "Staff Id"), designation_id, department_id, first_name, last_name, father_name, mother_name, gender, date_of_birth, joining_date, marital_status, email (unique), phone (unique), emergency_contact, basic_salary, current_address, permanent_address, image_file_id, status | Role is read from `user.role`; 1–n `staff_document` |
 | `staff_document` | id, staff_id, name, file_id | |
 | `guardian` | id, name, phone, profession, image_file_id, father_name, father_phone, father_nationality, father_profession, father_image_file_id, mother_name, mother_phone, mother_profession, mother_image_file_id (full field list: OQ-7) | 1–n `student` |
-| `student_category` | id, name (unique), status | |
+| `student_category` | id, name (unique), status | Model `StudentCategory`. Not session-scoped. `student.student_category_id` will point here: nullable, with `onDelete: Restrict` (BR-G3) |
 | `student` | id, user_id (unique), admission_no (unique), first_name, last_name, arabic_name, date_of_birth, gender, religion, blood_group, student_category_id, department_id, guardian_id, admission_date, attended_previously, previous_school_info, mobile, email, residence_address, emergency_contact, place_of_birth, nationality, cpr_number, spoken_language, id_certificate, health_status, rank_in_family, siblings_count, image_file_id, status | 1–n `student_enrollment`, `student_document` |
 | `student_enrollment` [S] | id, student_id, session_id, class_id, section_id, shift_id, roll_no, status. Unique (student, session); unique (session, class, section, roll_no) | The student's class for a session. Promotion creates a new row. |
 | `student_document` | id, student_id, name, file_id, kind (`GENERAL`/`PREVIOUS_SCHOOL`) | |
@@ -1521,7 +1530,7 @@ Each question lists what it affects and, where there is one, the default used un
   - **Inactive Students:** what does this page show?
   - **Student details:** is there a student profile/detail page?
   - **Edit pages:** confirm they reuse the add forms.
-  - **Partly answered (Dec 2026), for A-02 Class, A-03 Section and A-04 Shift:** edit loads the row into the left form (Edit X, Cancel / Update), and the row checkboxes of Class and Section delete the ticked rows ("Delete Selected (n)"). See A-02. The other bulk actions, imports, exports and edit pages stay open.
+  - **Partly answered (Dec 2026), for A-02 Class, A-03 Section, A-04 Shift and A-33 Student Category:** edit loads the row into the left form (Edit X, Cancel / Update), and the row checkboxes of Class and Section delete the ticked rows ("Delete Selected (n)"). See A-02. The other bulk actions, imports, exports and edit pages stay open.
 
 ### 10.3 Known design errors to correct during the build (not questions)
 - **Typos:** "Sponken" → "Spoken", "Residance" → "Residence", "Eregular" → "Irregular". The student page title "homework" → "Homework".

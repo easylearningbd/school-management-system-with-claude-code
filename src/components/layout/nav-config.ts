@@ -2,6 +2,9 @@
 // (docs/design/screens/*-shell-*.html). Only entries with an href are built;
 // the rest are shown as in the design but disabled until their phase. A group
 // item is built when it is given as [label, href].
+// The admin's Students section follows PRD §4.1 and the screenshots instead
+// (Student Category 2.png): Student Info ▸ Students, Guardian, Student
+// Category, Promote Students. Inactive Students is out of scope (PRD §10.1).
 import {
   Award,
   BookOpen,
@@ -27,6 +30,7 @@ import {
 } from "lucide-react";
 import { ACADEMIC_PATH } from "@/features/academic/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
+import { STUDENTS_PATH } from "@/features/students/entities";
 
 export type NavLink = {
   kind: "link";
@@ -82,6 +86,14 @@ export function isCurrentPage(
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * Whether one of the group's pages is shown. The sidebar then draws the
+ * group active and opens it, whichever group it is (PRD §4.1).
+ */
+export function isGroupActive(group: NavGroup, pathname: string): boolean {
+  return group.items.some((child) => isCurrentPage(child.href, pathname));
+}
+
 export const NAV: Record<Role, readonly NavSection[]> = {
   admin: [
     { items: [link("Dashboard", LayoutDashboard, DASHBOARD_PATH.admin)] },
@@ -118,27 +130,21 @@ export const NAV: Record<Role, readonly NavSection[]> = {
       ],
     },
     {
-      label: "People",
+      label: "Students",
       items: [
-        group("Students", GraduationCap, [
-          "Student list",
-          "Add student",
-          "Student categories",
-          "Promote students",
+        group("Student Info", GraduationCap, [
+          "Students",
+          "Guardian",
+          ["Student Category", STUDENTS_PATH.categories],
+          "Promote Students",
         ]),
-        group("Staff", BriefcaseBusiness, [
-          "Staff list",
-          "Add staff",
-          "Departments",
-          "Designations",
-        ]),
+        group("Online admission", Globe, ["Applications", "Admission fees"]),
         group("Attendance", CalendarCheck, [
           "Daily attendance",
           "Subject attendance",
           "Attendance report",
         ]),
         group("Leave", CalendarX, ["Leave types", "Leave requests"]),
-        group("Online admission", Globe, ["Applications", "Admission fees"]),
       ],
     },
     {
@@ -151,6 +157,17 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           "Fees assign",
           "Collect fees",
           "Due fees",
+        ]),
+      ],
+    },
+    {
+      label: "Staff",
+      items: [
+        group("Staff", BriefcaseBusiness, [
+          "Staff list",
+          "Add staff",
+          "Departments",
+          "Designations",
         ]),
       ],
     },

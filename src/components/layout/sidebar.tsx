@@ -8,6 +8,7 @@ import { Fragment, useId, useState, type ReactNode } from "react";
 import { Logo } from "@/components/layout/logo";
 import {
   isCurrentPage,
+  isGroupActive,
   NAV,
   type NavGroup,
   type NavLink,
@@ -147,9 +148,7 @@ function SidebarGroup({
   pathname: string;
   onNavigate?: () => void;
 }) {
-  const active = group.items.some((child) =>
-    isCurrentPage(child.href, pathname),
-  );
+  const active = isGroupActive(group, pathname);
   const [open, setOpen] = useState(active);
   // Arriving on one of its pages opens the group; leaving keeps it as it is.
   const [wasActive, setWasActive] = useState(active);
@@ -298,9 +297,7 @@ export function SidebarRail({
               const active =
                 item.kind === "link"
                   ? isCurrentPage(href, pathname)
-                  : item.items.some((child) =>
-                      isCurrentPage(child.href, pathname),
-                    );
+                  : isGroupActive(item, pathname);
               return (
                 <Link
                   key={item.label}

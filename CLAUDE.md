@@ -10,7 +10,7 @@ Read this file at the start of every session. It holds the **rules and conventio
   - §9 build phases, §10 out of scope and open questions (`OQ-1`…`OQ-40`)
 - **`PROJECT_OVERVIEW.md`** holds screen-by-screen notes taken from the designs.
 - **`docs/reference/screenshots/`** holds the 78 design screenshots (git-ignored: never commit them). **`docs/design/screens/`** holds the HTML designs, the source of truth for the screens built so far. Both are reference only. Never move, rename or delete them.
-- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Academic sessions (seeded; admin top-bar switcher; `getWorkingSession()`), A-09/A-10 Subject Assign (session-scoped, list + /new + /[id]/edit, with in-use guards on Class Setup and Subject), A-12 Time Schedule (two-panel, BR-A5 no-overlap). Continue in PRD §9 order.
+- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Academic sessions (seeded; admin top-bar switcher; `getWorkingSession()`), A-09/A-10 Subject Assign (session-scoped, list + /new + /[id]/edit, with in-use guards on Class Setup and Subject), A-12 Time Schedule (two-panel, BR-A5 no-overlap). Students: A-33 Student Category (name + status page under Students ▸ Student Info; the admin Students menu follows PRD §4.1). Continue in PRD §9 order.
 
 ## 2. DATABASE SAFETY (NON-NEGOTIABLE)
 The database holds real data (students, teachers, marks, fees…). **Keeping it safe matters more than finishing any task.**
@@ -141,8 +141,9 @@ src/
                            # (any two-panel page), RecordList + FormPage (list page with
                            # /new and /[id]/edit pages), ClassSectionSelect…; later FilterBar,
                            # FileDropzone…
-  features/<module>/       # auth, dashboard, profile, academic so far; later routines, exams,
-                           # homework, students, staff, admission, attendance, leave, fees, website
+  features/<module>/       # auth, dashboard, profile, academic, academic-session, students so far;
+                           # later routines, exams, homework, staff, admission, attendance, leave,
+                           # fees, website
     actions.ts             # "use server" mutations
     queries.ts             # server-only reads ("server-only" import)
     schemas.ts             # Zod schemas shared by form and action

@@ -31,6 +31,10 @@ export type TwoPanelForm<Row> = {
 
 type TwoPanelManagerProps<Row extends { id: number }> = {
   nouns: RecordNouns;
+  /** The list card's title, when it isn't nouns.title ("Category List"). */
+  listTitle?: string;
+  /** The serial column's header, when it isn't "Sr No". */
+  serialLabel?: string;
   list: ListPage<Row>;
   /** The data columns; Action (edit, delete) is added at the end. */
   columns: readonly DataTableColumn<Row>[];
@@ -48,6 +52,8 @@ const NONE: ReadonlySet<number> = new Set();
 
 export function TwoPanelManager<Row extends { id: number }>({
   nouns,
+  listTitle = nouns.title,
+  serialLabel,
   list,
   columns,
   rowName,
@@ -113,7 +119,7 @@ export function TwoPanelManager<Row extends { id: number }>({
       >
         <Card>
           <CardHeader
-            title={nouns.title}
+            title={listTitle}
             titleId={tableTitleId}
             action={
               selectable ? (
@@ -140,6 +146,7 @@ export function TwoPanelManager<Row extends { id: number }>({
             columns={allColumns}
             rows={list.rows}
             firstSerial={firstSerial(list.page, list.perPage)}
+            serialLabel={serialLabel}
             highlightedId={editing?.id}
             selection={
               selectable

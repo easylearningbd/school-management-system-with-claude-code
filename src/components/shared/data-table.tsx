@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 // The list table of every list page (PRD §4.1; Class.png for the look:
 // muted header, ruled columns; DataTable spec for states). The server sends
-// one page of rows; this draws them with a running Sr No, optional row
-// checkboxes, a highlighted row and the empty state.
+// one page of rows; this draws them with a running serial number (Sr No),
+// optional row checkboxes, a highlighted row and the empty state.
 
 export type DataTableColumn<Row> = {
   key: string;
@@ -36,6 +36,8 @@ type DataTableProps<Row extends { id: number }> = {
   rows: readonly Row[];
   /** Sr No of the first row: numbering runs on across pages. */
   firstSerial: number;
+  /** The serial column's header: "Sr No", or "SL" (Student Category 2.png). */
+  serialLabel?: string;
   /** Row checkboxes and a select-all for this page. Leave out for none. */
   selection?: RowSelection<Row>;
   /** A row to highlight, e.g. the one open in the edit form. */
@@ -53,6 +55,7 @@ export function DataTable<Row extends { id: number }>({
   columns,
   rows,
   firstSerial,
+  serialLabel = "Sr No",
   selection,
   highlightedId = null,
   footer,
@@ -102,7 +105,7 @@ export function DataTable<Row extends { id: number }>({
                 </th>
               ) : null}
               <th scope="col" className={cn(CELL, HEAD, "w-24")}>
-                Sr No
+                {serialLabel}
               </th>
               {columns.map((column) => (
                 <th

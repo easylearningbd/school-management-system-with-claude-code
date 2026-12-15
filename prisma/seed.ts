@@ -90,6 +90,18 @@ const DEMO_TIME_SLOTS: readonly SlotTimes[] = [
   { type: "EXAM", startTime: "12:00", endTime: "12:59" },
 ];
 
+// The eight rows of Student Category 2.png, in its order.
+const DEMO_STUDENT_CATEGORIES = [
+  "Merit Scholar (Top 5% Academic Honors)",
+  "STEM & Robotics Advanced Track",
+  "Athletic & Sports Distinction",
+  "General Day Scholar",
+  "Special Educational Needs (SEN Support)",
+  "Sibling & Community Concession",
+  "Regular",
+  "Irregular",
+] as const;
+
 // Expected problems (bad config) are reported without a stack trace.
 class SeedError extends Error {}
 
@@ -142,6 +154,13 @@ async function seedDemo(prisma: PrismaClient): Promise<void> {
     });
   }
   await seedDemoTimeSlots(prisma);
+  for (const name of DEMO_STUDENT_CATEGORIES) {
+    await prisma.studentCategory.upsert({
+      where: { name },
+      update: {},
+      create: { name },
+    });
+  }
   const after = await demoCounts(prisma);
   for (const table of Object.keys(after) as (keyof typeof after)[]) {
     console.log(`demo ${table}: inserted ${after[table] - before[table]}`);
@@ -158,6 +177,7 @@ async function demoCounts(prisma: PrismaClient) {
     subjects,
     classRooms,
     timeSlots,
+    studentCategories,
   ] = await Promise.all([
     prisma.academicSession.count(),
     prisma.schoolClass.count(),
@@ -167,6 +187,7 @@ async function demoCounts(prisma: PrismaClient) {
     prisma.subject.count(),
     prisma.classRoom.count(),
     prisma.timeSchedule.count(),
+    prisma.studentCategory.count(),
   ]);
   return {
     sessions,
@@ -177,6 +198,7 @@ async function demoCounts(prisma: PrismaClient) {
     subjects,
     classRooms,
     timeSlots,
+    studentCategories,
   };
 }
 

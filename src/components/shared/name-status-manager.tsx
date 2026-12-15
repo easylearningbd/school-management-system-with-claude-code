@@ -9,8 +9,9 @@ import type { NameStatusRow } from "@/lib/name-status";
 import type { ListPage } from "@/lib/pagination";
 import type { RecordNouns } from "@/lib/record";
 
-// A two-panel name + status page (A-02 Class, A-03 Section, A-04 Shift).
-// The server actions come in as props, so each page passes its own.
+// A two-panel name + status page (A-02 Class, A-03 Section, A-04 Shift,
+// A-33 Student Category). The server actions come in as props, so each page
+// passes its own.
 
 export type NameStatusActions = {
   create: (input: unknown) => Promise<ActionResult<{ id: number }>>;
@@ -26,35 +27,51 @@ export type NameStatusActions = {
 
 type NameStatusManagerProps = {
   nouns: RecordNouns;
+  /** The list card's title, when it isn't nouns.title. */
+  listTitle?: string;
+  /** The serial column's header, when it isn't "Sr No". */
+  serialLabel?: string;
+  /**
+   * The Name column's width class. Class.png gives most of the room to
+   * Status; Student Category 2.png, with its long names, gives it to Name.
+   */
+  nameWidth?: string;
   list: ListPage<NameStatusRow>;
   actions: NameStatusActions;
 };
 
-const COLUMNS: DataTableColumn<NameStatusRow>[] = [
-  {
-    key: "name",
-    header: "Name",
-    rowHeader: true,
-    className: "w-[34%] wrap-anywhere",
-    cell: (row) => row.name,
-  },
-  {
-    key: "status",
-    header: "Status",
-    cell: (row) => <StatusPill status={row.status} />,
-  },
-];
+function columns(nameWidth: string): DataTableColumn<NameStatusRow>[] {
+  return [
+    {
+      key: "name",
+      header: "Name",
+      rowHeader: true,
+      className: `${nameWidth} wrap-anywhere`,
+      cell: (row) => row.name,
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (row) => <StatusPill status={row.status} />,
+    },
+  ];
+}
 
 export function NameStatusManager({
   nouns,
+  listTitle,
+  serialLabel,
+  nameWidth = "w-[34%]",
   list,
   actions,
 }: NameStatusManagerProps) {
   return (
     <TwoPanelManager
       nouns={nouns}
+      listTitle={listTitle}
+      serialLabel={serialLabel}
       list={list}
-      columns={COLUMNS}
+      columns={columns(nameWidth)}
       rowName={(row) => row.name}
       remove={actions.remove}
       removeMany={actions.removeMany}

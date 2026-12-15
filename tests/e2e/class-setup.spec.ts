@@ -15,6 +15,7 @@ import {
   fieldError,
   HOME,
   LOGIN_PAGE,
+  showPage,
   signInViaApi,
   test,
   type Role,
@@ -630,7 +631,7 @@ async function cleanUp(browser: Browser): Promise<void> {
     const page = await context.newPage();
     await signInViaApi(page, ACCOUNTS.admin);
 
-    await page.goto(`${LIST}?perPage=100`);
+    await showPage(page, `${LIST}?perPage=100`);
     const setups = page
       .getByRole("rowheader")
       .filter({ hasText: new RegExp(`^${prefix} `) });
@@ -642,7 +643,7 @@ async function cleanUp(browser: Browser): Promise<void> {
     }
 
     for (const path of [CLASSES, SECTIONS]) {
-      await page.goto(`${path}?perPage=100`);
+      await showPage(page, `${path}?perPage=100`);
       const mine = page
         .getByRole("rowheader")
         .filter({ hasText: new RegExp(`^${prefix} `) });

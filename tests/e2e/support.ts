@@ -206,6 +206,19 @@ export async function sessionCookie(page: Page) {
 }
 
 /** The text of the field's error line, shown under the field. */
+/**
+ * Opens `path` (or reloads the page) and waits until its content shows.
+ * Admin pages stream behind loading.tsx, and React reveals the streamed
+ * content on the next frame, or up to 300 ms later, which can be after the
+ * load event. A count() or allTextContents() before then reads the skeleton
+ * and finds no rows. Only the page content has an h1 (PageHeader).
+ */
+export async function showPage(page: Page, path?: string): Promise<void> {
+  if (path === undefined) await page.reload();
+  else await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+}
+
 export function fieldError(page: Page, id: string) {
   return page.locator(`#${id}-error`);
 }

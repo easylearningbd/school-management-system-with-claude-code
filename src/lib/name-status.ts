@@ -1,5 +1,5 @@
-// Setup tables that are just a name and a status: Class, Section and Shift
-// now; Exam Type, Student Category, Department, Designation and the other
+// Setup tables that are just a name and a status: Class, Section, Shift and
+// Student Category now; Exam Type, Department, Designation and the other
 // BR-G1 tables later. Pure, so the form, the server actions and the tests
 // share one set of rules and messages.
 import * as z from "zod";

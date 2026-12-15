@@ -15,6 +15,7 @@ import {
   fieldError,
   HOME,
   LOGIN_PAGE,
+  showPage,
   signInViaApi,
   test,
   type Role,
@@ -815,7 +816,7 @@ async function cleanUp(browser: Browser): Promise<void> {
     await signInViaApi(page, ACCOUNTS.admin);
 
     // Assigns (all of this run's are in 2026, the current session).
-    await page.goto(`${LIST}?perPage=100`);
+    await showPage(page, `${LIST}?perPage=100`);
     const assigns = table(page)
       .getByRole("row")
       .filter({
@@ -834,7 +835,7 @@ async function cleanUp(browser: Browser): Promise<void> {
     }
 
     // The setup.
-    await page.goto(`${SETUPS}?perPage=100`);
+    await showPage(page, `${SETUPS}?perPage=100`);
     const setup = page.getByRole("button", {
       name: `Delete ${CLASS_1} class setup`,
     });
@@ -845,7 +846,7 @@ async function cleanUp(browser: Browser): Promise<void> {
     }
 
     // Subjects.
-    await page.goto(`${SUBJECTS}?perPage=100`);
+    await showPage(page, `${SUBJECTS}?perPage=100`);
     const subjects = page
       .getByRole("table", { name: "Subject", exact: true })
       .getByRole("row")
@@ -864,7 +865,7 @@ async function cleanUp(browser: Browser): Promise<void> {
 
     // Classes and sections.
     for (const path of [CLASSES, SECTIONS]) {
-      await page.goto(`${path}?perPage=100`);
+      await showPage(page, `${path}?perPage=100`);
       const mine = page
         .getByRole("rowheader")
         .filter({ hasText: new RegExp(`^${prefix} `) });

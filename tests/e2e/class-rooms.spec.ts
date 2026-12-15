@@ -11,6 +11,7 @@ import {
   fieldError,
   HOME,
   LOGIN_PAGE,
+  showPage,
   signInViaApi,
   test,
   type Role,
@@ -468,7 +469,7 @@ async function cleanUp(browser: Browser): Promise<void> {
   try {
     const page = await context.newPage();
     await signInViaApi(page, ACCOUNTS.admin);
-    await page.goto(ALL);
+    await showPage(page, ALL);
     const mine = table(page)
       .getByRole("rowheader")
       .filter({ hasText: new RegExp(`^${prefix} `) });

@@ -62,12 +62,17 @@ export function profileRow(email: string): Promise<ProfileRow> {
 }
 
 /** The name + status tables the setup pages edit. */
-const NAME_STATUS_TABLES = ["class", "section", "shift"] as const;
+const NAME_STATUS_TABLES = [
+  "class",
+  "section",
+  "shift",
+  "student_category",
+] as const;
 export type NameStatusTableName = (typeof NAME_STATUS_TABLES)[number];
 
 export type NameStatusRecord = { id: number; name: string; status: string };
 
-// A table name can't be a query parameter, so only these three are allowed.
+// A table name can't be a query parameter, so only these are allowed.
 function tableName(table: NameStatusTableName): string {
   if (!NAME_STATUS_TABLES.includes(table)) {
     throw new Error(`unknown table ${table}`);

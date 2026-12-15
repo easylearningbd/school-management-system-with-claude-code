@@ -1,6 +1,7 @@
-// Every server action of the academic setup pages checks the admin role
-// before it reads or writes anything (CLAUDE.md §6, PRD §2.2). The test runs
-// over all exported actions of each module, so one added later is covered too.
+// Every server action of the admin setup pages (Academic, and Student
+// Category under Student Info) checks the admin role before it reads or
+// writes anything (CLAUDE.md §6, PRD §2.2). The test runs over all exported
+// actions of each module, so one added later is covered too.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -111,6 +112,15 @@ const MODULES = [
       "deleteSubjectAssign",
     ],
   },
+  {
+    actions: await import("@/features/students/categories/actions"),
+    values: { name: "ZZ Test", status: "ACTIVE" },
+    names: [
+      "createStudentCategory",
+      "updateStudentCategory",
+      "deleteStudentCategory",
+    ],
+  },
 ];
 const BULK_DELETES = new Set(["deleteClasses", "deleteSections"]);
 
@@ -134,7 +144,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("academic server actions", () => {
+describe("admin setup server actions", () => {
   it("are all here", () => {
     const names = entries.map(([name]) => name);
     expect(names).toEqual(

@@ -306,3 +306,18 @@ model ClassRoom {
 
   @@map("class_room")
 }
+
+// A-33 Student Category (PRD §6.2, BR-G1): a name + status table, not
+// session-scoped. The name is unique ignoring case (utf8mb4_unicode_ci).
+// student.student_category_id will point here later: nullable (Category is
+// optional on Student Create) and onDelete: Restrict, so a category in use
+// can't be deleted (BR-G3).
+model StudentCategory {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.VarChar(100)
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@map("student_category")
+}

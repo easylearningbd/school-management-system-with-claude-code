@@ -1,5 +1,6 @@
 // The browser checklist of a name + status setup page (A-02 Class, A-03
-// Section, A-04 Shift), run as the admin against the TEST database.
+// Section, A-04 Shift, A-33 Student Category), run as the admin against the
+// TEST database.
 // Every record it makes is named "ZZ Test <run id> …"; it never edits or
 // deletes anything else, and it deletes its own records through the UI at the
 // end. The database is only read (test-db.ts), to prove what was saved.
@@ -12,6 +13,7 @@ import {
   fieldError,
   HOME,
   LOGIN_PAGE,
+  showPage,
   signInViaApi,
   test,
   type Role,
@@ -19,14 +21,21 @@ import {
 import { recordCount, recordsNamed, type NameStatusTableName } from "./test-db";
 
 export type NameStatusPageSpec = {
+  /** The record's title: "Add Class", "Edit Student Category". */
   title: string;
+  /** The page title, breadcrumb and list card, when not `title` ("Category List"). */
+  pageTitle?: string;
   singular: string;
   plural: string;
   path: string;
   table: NameStatusTableName;
   /** Row checkboxes and bulk delete (Class, Section; not Shift). */
   selectable: boolean;
-  /** The page's link in the sidebar's Academic group. */
+  /** The serial column's header, when not "Sr No" ("SL"). */
+  serialLabel?: string;
+  /** The sidebar group that holds the page, when not "Academic". */
+  navGroup?: string;
+  /** The page's link in that group. */
   navLabel: string;
 };
 
@@ -37,6 +46,11 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
   const name = (suffix: string) => `${prefix} ${suffix}`;
   const duplicate = `A ${spec.singular} with this name already exists`;
   const all = `${spec.path}?perPage=100`;
+  const pageTitle = spec.pageTitle ?? spec.title;
+  const serialLabel = spec.serialLabel ?? "Sr No";
+  const navGroup = spec.navGroup ?? "Academic";
+  // Toasts start with the noun in sentence case: "Student category created…".
+  const item = spec.singular.charAt(0).toUpperCase() + spec.singular.slice(1);
 
   // Page parts, found the way a screen reader user finds them.
   const heading = (page: Page) =>
@@ -44,7 +58,7 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
   const nameInput = (page: Page) => page.locator("#name");
   const statusSelect = (page: Page) => page.locator("#status");
   const table = (page: Page) =>
-    page.getByRole("table", { name: spec.title, exact: true });
+    page.getByRole("table", { name: pageTitle, exact: true });
   const row = (page: Page, rowName: string) =>
     table(page)
       .getByRole("row")
@@ -99,14 +113,14 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
     }) => {
       await open(page, spec.path);
       await expect(
-        page.getByRole("heading", { level: 1, name: spec.title }),
+        page.getByRole("heading", { level: 1, name: pageTitle }),
       ).toBeVisible();
       const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
       await expect(
         breadcrumb.getByRole("link", { name: "Home" }),
       ).toHaveAttribute("href", HOME.admin.path);
       await expect(
-        breadcrumb.getByText(spec.title, { exact: true }),
+        breadcrumb.getByText(pageTitle, { exact: true }),
       ).toHaveAttribute("aria-current", "page");
 
       await expect(heading(page)).toHaveText(`Add ${spec.title}`);
@@ -128,8 +142,8 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
 
       await expect(table(page).getByRole("columnheader")).toHaveText(
         spec.selectable
-          ? ["", "Sr No", "Name", "Status", "Action"]
-          : ["Sr No", "Name", "Status", "Action"],
+          ? ["", serialLabel, "Name", "Status", "Action"]
+          : [serialLabel, "Name", "Status", "Action"],
       );
       await expect(table(page).getByRole("checkbox")).toHaveCount(
         spec.selectable ? await table(page).getByRole("row").count() : 0,
@@ -142,10 +156,10 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
         "page",
       );
 
-      // Sidebar: Academic is open and this page is the current item.
+      // Sidebar: the page's group is open and this page is the current item.
       const nav = page.getByRole("navigation", { name: "Main navigation" });
       await expect(
-        nav.getByRole("button", { name: "Academic" }),
+        nav.getByRole("button", { name: navGroup, exact: true }),
       ).toHaveAttribute("aria-expanded", "true");
       await expect(
         nav.getByRole("link", { name: spec.navLabel, exact: true }),
@@ -158,9 +172,7 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
       await open(page);
       await nameInput(page).fill(name("A"));
       await page.getByRole("button", { name: "Submit", exact: true }).click();
-      await expect(
-        toast(page, `${spec.title} created successfully`),
-      ).toBeVisible();
+      await expect(toast(page, `${item} created successfully`)).toBeVisible();
       await expect(row(page, name("A")).getByText("Active")).toBeVisible();
       await expect(nameInput(page)).toHaveValue("");
       await expect(statusSelect(page)).toHaveValue("ACTIVE");
@@ -219,6 +231,17 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
 
       await page.reload();
       expect(await saved()).toEqual(before);
+    });
+
+    test("accepts a name of exactly 100 characters", async ({ page }) => {
+      await open(page);
+      const longest = name("L").padEnd(100, "x");
+      await add(page, longest);
+      await page.reload();
+      await expect(row(page, longest)).toBeVisible();
+      expect(await saved(" L")).toMatchObject([
+        { name: longest, status: "ACTIVE" },
+      ]);
     });
 
     test("shows a spinner while saving and sends the form only once", async ({
@@ -282,9 +305,7 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
       // Its own name in another case is fine.
       await nameInput(page).fill(name("A").toLowerCase());
       await update.click();
-      await expect(
-        toast(page, `${spec.title} updated successfully`),
-      ).toBeVisible();
+      await expect(toast(page, `${item} updated successfully`)).toBeVisible();
       await expect(heading(page)).toHaveText(`Add ${spec.title}`);
       await expect(row(page, name("A").toLowerCase())).toBeVisible();
 
@@ -351,9 +372,7 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
       expect(await saved(" D")).toHaveLength(1);
 
       await deleteRow(page, name("D"));
-      await expect(
-        toast(page, `${spec.title} deleted successfully`),
-      ).toBeVisible();
+      await expect(toast(page, `${item} deleted successfully`)).toBeVisible();
       await page.reload();
       await expect(row(page, name("D"))).toHaveCount(0);
       expect(await saved(" D")).toEqual([]);
@@ -597,7 +616,7 @@ async function cleanUp(
   try {
     const page = await context.newPage();
     await signInViaApi(page, ACCOUNTS.admin);
-    await page.goto(`${spec.path}?perPage=100`);
+    await showPage(page, `${spec.path}?perPage=100`);
     const mine = page
       .getByRole("rowheader")
       .filter({ hasText: new RegExp(`^${prefix} `) });
@@ -621,7 +640,7 @@ async function cleanUp(
         .click();
       await expect(page.getByRole("alertdialog")).toBeHidden();
       await expect(mine).not.toHaveCount(names.length);
-      await page.reload();
+      await showPage(page);
     }
     expect(await recordsNamed(spec.table, prefix)).toEqual([]);
   } finally {
