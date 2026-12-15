@@ -47,7 +47,8 @@ export function CardHeader({
   return (
     <header
       className={cn(
-        "flex items-center justify-between gap-4 border-b border-border",
+        // Wraps on a phone, so an action such as a search box goes below.
+        "flex flex-wrap items-center justify-between gap-4 border-b border-border",
         compact ? "p-4" : "px-6 py-5",
       )}
     >

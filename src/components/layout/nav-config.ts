@@ -5,6 +5,9 @@
 // The admin's Students section follows PRD §4.1 and the screenshots instead
 // (Student Category 2.png): Student Info ▸ Students, Guardian, Student
 // Category, Promote Students. Inactive Students is out of scope (PRD §10.1).
+// The teacher's Students section follows Teacher Dashboard/Guardian List.png:
+// Student Info ▸ Students, Guardian, then Attendance. Website Setup and
+// Gallery are left out (OQ-5).
 import {
   Award,
   BookOpen,
@@ -24,13 +27,15 @@ import {
   School,
   Settings,
   User,
-  Users,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { ACADEMIC_PATH } from "@/features/academic/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
-import { STUDENTS_PATH } from "@/features/students/entities";
+import {
+  STUDENTS_PATH,
+  TEACHER_STUDENTS_PATH,
+} from "@/features/students/entities";
 
 export type NavLink = {
   kind: "link";
@@ -134,7 +139,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
       items: [
         group("Student Info", GraduationCap, [
           "Students",
-          "Guardian",
+          ["Guardian", STUDENTS_PATH.guardians],
           ["Student Category", STUDENTS_PATH.categories],
           "Promote Students",
         ]),
@@ -183,13 +188,21 @@ export const NAV: Record<Role, readonly NavSection[]> = {
     {
       label: "Teaching",
       items: [
-        link("My students", Users),
         link("My routine", CalendarClock),
+        group("Homework", NotebookPen, ["Homework", "Submissions"]),
+      ],
+    },
+    {
+      label: "Students",
+      items: [
+        group("Student Info", GraduationCap, [
+          "Students",
+          ["Guardian", TEACHER_STUDENTS_PATH.guardians],
+        ]),
         group("Attendance", CalendarCheck, [
           "Take attendance",
           "Attendance report",
         ]),
-        group("Homework", NotebookPen, ["Homework", "Submissions"]),
       ],
     },
     {

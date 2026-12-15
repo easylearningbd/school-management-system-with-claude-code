@@ -34,11 +34,13 @@ yarn-error.log*
 # env files: secrets stay local; only the placeholder file is committed
 /.env
 /.env.*
-/!.env.example
+!/.env.example
 
-# database dumps and user uploads (CLAUDE.md §9)
+# database dumps and user uploads (CLAUDE.md §9); UPLOAD_DIR defaults to
+# uploads/, and the e2e tests use uploads-test/
 /backups/
 /uploads/
+/uploads-test/
 
 # Prisma generated client
 /src/generated/prisma/

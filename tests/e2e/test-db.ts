@@ -333,3 +333,94 @@ export function timeSlots(): Promise<TimeSlotRecord[]> {
     return rows.map((row) => ({ ...row }));
   });
 }
+
+export type GuardianDbRecord = {
+  id: number;
+  name: string;
+  phone: string;
+  phoneDigits: string;
+  email: string | null;
+  profession: string | null;
+  relation: string | null;
+  address: string | null;
+  position: string | null;
+  placeOfWork: string | null;
+  fatherName: string | null;
+  fatherPhone: string | null;
+  fatherProfession: string | null;
+  fatherNationality: string | null;
+  fatherIdNumber: string | null;
+  motherName: string | null;
+  motherPhone: string | null;
+  motherProfession: string | null;
+  motherIdNumber: string | null;
+  status: string;
+  imageFileId: number | null;
+  fatherImageFileId: number | null;
+  motherImageFileId: number | null;
+};
+
+/** The guardians whose name starts with `prefix`, oldest first. */
+export function guardiansNamed(prefix: string): Promise<GuardianDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<GuardianDbRecord[]>(
+      `SELECT id, name, phone, phone_digits AS phoneDigits, email, profession,
+              relation, address, position, place_of_work AS placeOfWork,
+              father_name AS fatherName, father_phone AS fatherPhone,
+              father_profession AS fatherProfession,
+              father_nationality AS fatherNationality,
+              father_id_number AS fatherIdNumber, mother_name AS motherName,
+              mother_phone AS motherPhone,
+              mother_profession AS motherProfession,
+              mother_id_number AS motherIdNumber, status,
+              image_file_id AS imageFileId,
+              father_image_file_id AS fatherImageFileId,
+              mother_image_file_id AS motherImageFileId
+         FROM guardian WHERE name LIKE ? ORDER BY id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+/** How many guardians there are. */
+export function guardianCount(): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      "SELECT COUNT(*) AS n FROM guardian",
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
+export type FileDbRecord = {
+  id: number;
+  storageKey: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+};
+
+/** The file rows with these ids that exist, by id. */
+export function fileRows(ids: readonly number[]): Promise<FileDbRecord[]> {
+  if (ids.length === 0) return Promise.resolve([]);
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<FileDbRecord[]>(
+      `SELECT id, storage_key AS storageKey, original_name AS originalName,
+              mime_type AS mimeType, size_bytes AS sizeBytes
+         FROM file WHERE id IN (?) ORDER BY id`,
+      [ids],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+/** Every stored file's key, as the file table lists them. */
+export function allStorageKeys(): Promise<string[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ storageKey: string }[]>(
+      "SELECT storage_key AS storageKey FROM file ORDER BY storage_key",
+    );
+    return rows.map((row) => row.storageKey);
+  });
+}

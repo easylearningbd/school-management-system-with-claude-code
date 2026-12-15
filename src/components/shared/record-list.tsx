@@ -1,16 +1,12 @@
 "use client";
 
-import { useId } from "react";
-import { Card, CardHeader } from "@/components/shared/card";
-import {
-  DataTable,
-  type DataTableColumn,
-} from "@/components/shared/data-table";
+import { useState, type ReactNode } from "react";
+import type { DataTableColumn } from "@/components/shared/data-table";
+import { RecordTable } from "@/components/shared/record-table";
 import { RowActions } from "@/components/shared/row-actions";
-import { TablePagination } from "@/components/shared/table-pagination";
 import { useDeleteDialog } from "@/components/shared/use-delete-dialog";
 import type { ActionResult } from "@/lib/action-result";
-import { firstSerial, type ListPage } from "@/lib/pagination";
+import type { ListPage } from "@/lib/pagination";
 import { recordMessages, type RecordNouns } from "@/lib/record";
 
 // The table card of a list page whose add and edit forms are pages of their
@@ -28,6 +24,18 @@ type RecordListProps<Row extends { id: number }> = {
   describe?: (row: Row) => string;
   editHref: (row: Row) => string;
   remove: (id: unknown) => Promise<ActionResult>;
+  /** The card title; nouns.title by default. */
+  title?: string;
+  /** "Sr No" by default; "SL" where the design says so. */
+  serialLabel?: string;
+  /**
+   * Row checkboxes and a select-all, as the design draws them, before any
+   * bulk action exists (Guardian List.png).
+   */
+  selectable?: boolean;
+  /** On the right of the card title, e.g. a SearchBox. */
+  headerAction?: ReactNode;
+  tableClassName?: string;
 };
 
 export function RecordList<Row extends { id: number }>({
@@ -38,9 +46,14 @@ export function RecordList<Row extends { id: number }>({
   describe,
   editHref,
   remove,
+  title = nouns.title,
+  serialLabel,
+  selectable = false,
+  headerAction,
+  tableClassName,
 }: RecordListProps<Row>) {
   const m = recordMessages(nouns);
-  const titleId = useId();
+  const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
   const { askOne, deleting, dialog } = useDeleteDialog<Row>({
     messages: m,
     describe: describe ?? ((row) => m.willBeDeleted(rowName(row))),
@@ -66,22 +79,24 @@ export function RecordList<Row extends { id: number }>({
 
   return (
     <>
-      <Card>
-        <CardHeader title={nouns.title} titleId={titleId} />
-        <DataTable
-          labelledBy={titleId}
-          columns={allColumns}
-          rows={list.rows}
-          firstSerial={firstSerial(list.page, list.perPage)}
-          footer={
-            <TablePagination
-              page={list.page}
-              perPage={list.perPage}
-              pageCount={list.pageCount}
-            />
-          }
-        />
-      </Card>
+      <RecordTable
+        title={title}
+        list={list}
+        columns={allColumns}
+        serialLabel={serialLabel}
+        headerAction={headerAction}
+        tableClassName={tableClassName}
+        selection={
+          selectable
+            ? {
+                selected,
+                onChange: setSelected,
+                rowLabel: (row) => `Select ${rowName(row)}`,
+                allLabel: `Select all ${nouns.plural} on this page`,
+              }
+            : undefined
+        }
+      />
       {dialog}
     </>
   );

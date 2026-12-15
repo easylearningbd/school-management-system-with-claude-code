@@ -10,13 +10,20 @@ import { cn } from "@/lib/utils";
 // A whole add / edit page (Class Setup Add 2.png, Subject Add.png): the page
 // title and breadcrumb, one card with the form's fields, and Cancel / Submit
 // at the bottom right. The fields lay themselves out (a grid, as designed).
+// A long form splits its fields into several FormPageCards instead
+// (Guardian Create.png); Cancel / Submit then sit below the last card.
 
 type FormPageProps = {
   /** The page title, e.g. "Create Subject". */
   title: string;
   breadcrumb: readonly BreadcrumbItem[];
-  /** The card title; often the same as the page title. */
-  cardTitle: string;
+  /**
+   * The title of the one card that holds the fields; often the same as the
+   * page title. Leave it out when the children are FormPageCards.
+   */
+  cardTitle?: string;
+  /** Buttons at the right of the page title, e.g. "+ Import". */
+  actions?: ReactNode;
   /** Where Cancel goes: the list. */
   cancelHref: string;
   /** "Submit", or "Update" on an edit page. */
@@ -32,6 +39,7 @@ export function FormPage({
   title,
   breadcrumb,
   cardTitle,
+  actions,
   cancelHref,
   submitLabel,
   savingLabel,
@@ -40,41 +48,92 @@ export function FormPage({
   children,
 }: FormPageProps) {
   const titleId = useId();
+  const buttons = (
+    <FormButtons
+      cancelHref={cancelHref}
+      submitLabel={submitLabel}
+      savingLabel={savingLabel}
+      saving={saving}
+    />
+  );
   return (
     <>
-      <PageHeader title={title} breadcrumb={breadcrumb} />
-      <Card>
-        <CardHeader title={cardTitle} titleId={titleId} />
+      <PageHeader title={title} breadcrumb={breadcrumb} actions={actions} />
+      {cardTitle === undefined ? (
         <form
           noValidate
           onSubmit={onSubmit}
-          aria-labelledby={titleId}
-          className="flex flex-col gap-6 p-6"
+          aria-label={title}
+          className="flex flex-col gap-6"
         >
           {children}
-          <div className="flex justify-end gap-2 pt-4">
-            <ButtonLink
-              href={cancelHref}
-              variant="outline"
-              size="lg"
-              // A link can't be disabled; while saving it just doesn't react.
-              aria-disabled={saving || undefined}
-              tabIndex={saving ? -1 : undefined}
-              className={cn(saving && "pointer-events-none opacity-50")}
-            >
-              Cancel
-            </ButtonLink>
-            <Button
-              type="submit"
-              size="lg"
-              loading={saving}
-              loadingText={savingLabel}
-            >
-              {submitLabel}
-            </Button>
-          </div>
+          {buttons}
         </form>
-      </Card>
+      ) : (
+        <Card>
+          <CardHeader title={cardTitle} titleId={titleId} />
+          <form
+            noValidate
+            onSubmit={onSubmit}
+            aria-labelledby={titleId}
+            className="flex flex-col gap-6 p-6"
+          >
+            {children}
+            <div className="pt-4">{buttons}</div>
+          </form>
+        </Card>
+      )}
     </>
+  );
+}
+
+/** One titled card of a FormPage's fields, e.g. "Basic Information". */
+export function FormPageCard({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <Card aria-labelledby={titleId}>
+      <CardHeader title={title} titleId={titleId} />
+      <div className="p-6">{children}</div>
+    </Card>
+  );
+}
+
+function FormButtons({
+  cancelHref,
+  submitLabel,
+  savingLabel,
+  saving,
+}: Pick<
+  FormPageProps,
+  "cancelHref" | "submitLabel" | "savingLabel" | "saving"
+>) {
+  return (
+    <div className="flex justify-end gap-2">
+      <ButtonLink
+        href={cancelHref}
+        variant="outline"
+        size="lg"
+        // A link can't be disabled; while saving it just doesn't react.
+        aria-disabled={saving || undefined}
+        tabIndex={saving ? -1 : undefined}
+        className={cn(saving && "pointer-events-none opacity-50")}
+      >
+        Cancel
+      </ButtonLink>
+      <Button
+        type="submit"
+        size="lg"
+        loading={saving}
+        loadingText={savingLabel}
+      >
+        {submitLabel}
+      </Button>
+    </div>
   );
 }

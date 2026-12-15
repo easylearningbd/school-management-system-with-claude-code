@@ -10,7 +10,7 @@ Read this file at the start of every session. It holds the **rules and conventio
   - §9 build phases, §10 out of scope and open questions (`OQ-1`…`OQ-40`)
 - **`PROJECT_OVERVIEW.md`** holds screen-by-screen notes taken from the designs.
 - **`docs/reference/screenshots/`** holds the 78 design screenshots (git-ignored: never commit them). **`docs/design/screens/`** holds the HTML designs, the source of truth for the screens built so far. Both are reference only. Never move, rename or delete them.
-- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Academic sessions (seeded; admin top-bar switcher; `getWorkingSession()`), A-09/A-10 Subject Assign (session-scoped, list + /new + /[id]/edit, with in-use guards on Class Setup and Subject), A-12 Time Schedule (two-panel, BR-A5 no-overlap). Students: A-33 Student Category (name + status page under Students ▸ Student Info; the admin Students menu follows PRD §4.1). Continue in PRD §9 order.
+- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Academic sessions (seeded; admin top-bar switcher; `getWorkingSession()`), A-09/A-10 Subject Assign (session-scoped, list + /new + /[id]/edit, with in-use guards on Class Setup and Subject), A-12 Time Schedule (two-panel, BR-A5 no-overlap). Students: A-33 Student Category (name + status page under Students ▸ Student Info; the admin Students menu follows PRD §4.1), A-53/A-54 Guardian (admin "Parent List" with search, and Parent Create / Edit with three photos) and T-17 (the teacher's read-only Parent List). Uploads: the shared `file` table, `lib/uploads.ts` and `GET /api/files/[id]` (PRD §6.1 Files, BR-G5). Continue in PRD §9 order.
 
 ## 2. DATABASE SAFETY (NON-NEGOTIABLE)
 The database holds real data (students, teachers, marks, fees…). **Keeping it safe matters more than finishing any task.**
@@ -111,7 +111,8 @@ The npm scripts below are in `package.json`. Run each command on its own line; W
 - In Git Bash, `cd E:/school/sunrise-school`, not `/e/...`: with a lower-case drive letter every Vitest suite fails ("reading 'config'"). PowerShell is fine.
 
 **Environment files:**
-- `.env` holds local secrets and is never committed: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SEED_ADMIN_PASSWORD`, `SEED_TEACHER_PASSWORD`, `MYSQLDUMP_PATH` (`SMTP_*` comes with password reset).
+- `.env` holds local secrets and is never committed: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SEED_ADMIN_PASSWORD`, `SEED_TEACHER_PASSWORD`, `MYSQLDUMP_PATH`, `UPLOAD_DIR` (`SMTP_*` comes with password reset).
+- `UPLOAD_DIR` is where uploaded files are kept (default `uploads`, git-ignored, outside `public/`; never commit or hand-edit it). e2e uses `uploads-test` instead.
 - `.env.example` is committed with placeholders only.
 - `.env.test` points to the test database `school_test`, with `BETTER_AUTH_URL=http://localhost:3100` and its own seed passwords.
 
@@ -130,6 +131,7 @@ src/
     admin/                 # layout.tsx = requireRole("admin"); routes exactly as PRD §5.2
     teacher/               # layout.tsx = requireRole("teacher"); PRD §5.3
     api/auth/[...all]/     # Better Auth handler
+    api/files/[id]/        # GET an uploaded file: session + canViewFile, nosniff, private cache
     (public)/              # later: P-01 /, P-02 /about, P-03 /online-admission (/ → /login for now)
   components/
     ui/                    # primitives restyled to the designs (button, text-input, badge, avatar,
@@ -139,9 +141,12 @@ src/
                            # EmptyState, StatusPill, ConfirmDialog, TwoPanelPage, NameStatus*
                            # (any BR-G1 name + status page), TwoPanelManager + RecordFormCard
                            # (any two-panel page), RecordList + FormPage (list page with
-                           # /new and /[id]/edit pages), ClassSectionSelect…; later FilterBar,
-                           # FileDropzone…
-  features/<module>/       # auth, dashboard, profile, academic, academic-session, students so far;
+                           # /new and /[id]/edit pages; FormPageCard for a form in several
+                           # cards), RecordTable (a read-only list), SearchBox (?q=),
+                           # ImageField (photo upload with preview), ClassSectionSelect…;
+                           # later FilterBar
+  features/<module>/       # auth, dashboard, profile, academic, academic-session, students so far
+                           # (students/guardians: one sub-feature, same files);
                            # later routines, exams, homework, staff, admission, attendance, leave,
                            # fees, website
     actions.ts             # "use server" mutations
@@ -151,7 +156,10 @@ src/
     components/            # module-specific UI
   generated/prisma/        # Prisma client from `prisma generate`, git-ignored
   lib/                     # auth.ts, auth-client.ts, db.ts (Prisma singleton), permissions.ts
-                           # (requireRole), format.ts (dates, clock times), action-result.ts ({ ok } results),
+                           # (requireRole, teacher scopes, canViewFile), file-type.ts (image
+                           # type from the first bytes, 2 MB; shared by form and server),
+                           # uploads.ts (store under random names in UPLOAD_DIR, remove,
+                           # serve through /api/files/[id]), format.ts (dates, clock times), action-result.ts ({ ok } results),
                            # errors.ts (logActionError: no personal data), pagination.ts
                            # (?page=/?perPage=), record.ts (ids, status, messages of any record
                            # table), crud.ts (paging, delete with BR-G3 in-use checks),
@@ -162,6 +170,7 @@ tests/unit/                # Vitest
 tests/e2e/                 # Playwright, school_test only
 scripts/                   # db-backup.mjs, unpack-design.mjs
 backups/                   # DB dumps, git-ignored
+uploads/                   # UPLOAD_DIR: uploaded files, git-ignored (e2e: uploads-test/)
 ```
 
 **Naming:**

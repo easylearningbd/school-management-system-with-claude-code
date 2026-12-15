@@ -34,8 +34,10 @@ model User {
   dateOfBirth        DateTime?           @map("date_of_birth") @db.Date
   sessions           Session[]
   accounts           Account[]
-  // Relation field only: the subjects this teacher teaches (Subject Assign).
+  // Relation fields only: the subjects this teacher teaches (Subject Assign),
+  // and the files this user uploaded.
   subjectAssignItems SubjectAssignItem[]
+  uploadedFiles      UploadedFile[]
 
   @@unique([email])
   @@map("user")
@@ -320,4 +322,78 @@ model StudentCategory {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   @@map("student_category")
+}
+
+// Every uploaded file (PRD §6.1, BR-G5, §8.1). The bytes live on disk under
+// UPLOAD_DIR, outside public/, with a random name; this row says what they
+// are and who sent them. Files are served only by /api/files/[id], which asks
+// canViewFile(). Tables with an upload point here with onDelete: Restrict, and
+// the code clears or replaces those links before it deletes a row here.
+// "File" is a global class in Node and the browser, so the model is
+// UploadedFile; the table keeps the PRD's name.
+model UploadedFile {
+  id           Int      @id @default(autoincrement())
+  // "<uuid>.<ext>": never taken from the uploaded file's name.
+  storageKey   String   @unique @map("storage_key") @db.VarChar(64)
+  originalName String   @map("original_name") @db.VarChar(255)
+  // The type found in the file's first bytes, not the one the browser sent.
+  mimeType     String   @map("mime_type") @db.VarChar(100)
+  sizeBytes    Int      @map("size_bytes")
+  uploadedById String   @map("uploaded_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  uploadedBy User @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  // Relation fields only: the guardian whose photo, father's photo or
+  // mother's photo this file is. findServedFile() reads them for canViewFile.
+  imageOfGuardian       Guardian? @relation("GuardianImage")
+  fatherImageOfGuardian Guardian? @relation("GuardianFatherImage")
+  motherImageOfGuardian Guardian? @relation("GuardianMotherImage")
+
+  @@map("file")
+}
+
+// A student's guardian (PRD §4.3 Guardian, A-53/A-54, OQ-7): a data record
+// with no login. One guardian can have many students; student.guardian_id
+// will point here (BR-P3). The guardian's own details, then the father's and
+// the mother's, each with an optional photo. Each photo is its own file row,
+// used by this guardian only.
+model Guardian {
+  id                Int          @id @default(autoincrement())
+  name              String       @db.VarChar(100)
+  // As the admin typed it, shown as is.
+  phone             String       @db.VarChar(20)
+  // The phone's digits only, set by the server: one guardian per number,
+  // however it is written ("000-111-0001" is "0001110001").
+  phoneDigits       String       @unique @map("phone_digits") @db.VarChar(20)
+  // Lower case; not unique (two guardians may share a family email).
+  email             String?      @db.VarChar(255)
+  profession        String?      @db.VarChar(100)
+  relation          String?      @db.VarChar(50)
+  address           String?      @db.VarChar(255)
+  position          String?      @db.VarChar(100)
+  placeOfWork       String?      @map("place_of_work") @db.VarChar(150)
+  imageFileId       Int?         @unique @map("image_file_id")
+  fatherName        String?      @map("father_name") @db.VarChar(100)
+  fatherProfession  String?      @map("father_profession") @db.VarChar(100)
+  fatherNationality String?      @map("father_nationality") @db.VarChar(100)
+  fatherPhone       String?      @map("father_phone") @db.VarChar(20)
+  fatherIdNumber    String?      @map("father_id_number") @db.VarChar(50)
+  fatherImageFileId Int?         @unique @map("father_image_file_id")
+  motherName        String?      @map("mother_name") @db.VarChar(100)
+  motherProfession  String?      @map("mother_profession") @db.VarChar(100)
+  motherPhone       String?      @map("mother_phone") @db.VarChar(20)
+  motherIdNumber    String?      @map("mother_id_number") @db.VarChar(50)
+  motherImageFileId Int?         @unique @map("mother_image_file_id")
+  status            RecordStatus @default(ACTIVE)
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+
+  // Restrict: a file row is never deleted while it is a photo here. The
+  // guardian actions replace or clear the link first, in one transaction.
+  imageFile       UploadedFile? @relation("GuardianImage", fields: [imageFileId], references: [id], onDelete: Restrict)
+  fatherImageFile UploadedFile? @relation("GuardianFatherImage", fields: [fatherImageFileId], references: [id], onDelete: Restrict)
+  motherImageFile UploadedFile? @relation("GuardianMotherImage", fields: [motherImageFileId], references: [id], onDelete: Restrict)
+
+  @@map("guardian")
 }

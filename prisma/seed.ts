@@ -9,6 +9,7 @@ import {
   slotClash,
   type SlotTimes,
 } from "@/features/academic/time-schedules/rules";
+import { phoneDigits } from "@/features/students/guardians/rules";
 
 type StaffRole = "admin" | "teacher";
 
@@ -102,6 +103,41 @@ const DEMO_STUDENT_CATEGORIES = [
   "Irregular",
 ] as const;
 
+// The first five rows of Guardian List.png, without photos; the designs'
+// emails moved to school.test. The phone's digits are unique: the upsert key.
+const DEMO_GUARDIANS = [
+  {
+    name: "Noah Bishop",
+    phone: "+1 (202) 555-0134",
+    email: "guardian34@school.test",
+    address: "House 112, Road 11, Banani, Dhaka",
+  },
+  {
+    name: "Hugo Dixon",
+    phone: "+1 (202) 555-0140",
+    email: "guardian40@school.test",
+    address: "House 130, Road 5, Banani, Dhaka",
+  },
+  {
+    name: "Caleb Pierce",
+    phone: "+1 (202) 555-0137",
+    email: "guardian37@school.test",
+    address: "House 121, Road 2, Banani, Dhaka",
+  },
+  {
+    name: "Gavin Warren",
+    phone: "+1 (202) 555-0138",
+    email: "guardian38@school.test",
+    address: "House 124, Road 3, Banani, Dhaka",
+  },
+  {
+    name: "Isaac Hudson",
+    phone: "+1 (202) 555-0136",
+    email: "guardian36@school.test",
+    address: "House 118, Road 1, Banani, Dhaka",
+  },
+] as const;
+
 // Expected problems (bad config) are reported without a stack trace.
 class SeedError extends Error {}
 
@@ -161,6 +197,14 @@ async function seedDemo(prisma: PrismaClient): Promise<void> {
       create: { name },
     });
   }
+  for (const guardian of DEMO_GUARDIANS) {
+    const digits = phoneDigits(guardian.phone);
+    await prisma.guardian.upsert({
+      where: { phoneDigits: digits },
+      update: {},
+      create: { ...guardian, phoneDigits: digits },
+    });
+  }
   const after = await demoCounts(prisma);
   for (const table of Object.keys(after) as (keyof typeof after)[]) {
     console.log(`demo ${table}: inserted ${after[table] - before[table]}`);
@@ -178,6 +222,7 @@ async function demoCounts(prisma: PrismaClient) {
     classRooms,
     timeSlots,
     studentCategories,
+    guardians,
   ] = await Promise.all([
     prisma.academicSession.count(),
     prisma.schoolClass.count(),
@@ -188,6 +233,7 @@ async function demoCounts(prisma: PrismaClient) {
     prisma.classRoom.count(),
     prisma.timeSchedule.count(),
     prisma.studentCategory.count(),
+    prisma.guardian.count(),
   ]);
   return {
     sessions,
@@ -199,6 +245,7 @@ async function demoCounts(prisma: PrismaClient) {
     classRooms,
     timeSlots,
     studentCategories,
+    guardians,
   };
 }
 

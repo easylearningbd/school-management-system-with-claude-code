@@ -29,6 +29,9 @@ for (const key of ["SEED_ADMIN_PASSWORD", "SEED_TEACHER_PASSWORD"]) {
   if (!process.env[key]) throw new Error(`${key} is missing from .env.test.`);
 }
 
+// The test server stores uploads in their own folder, never in the dev one.
+process.env.UPLOAD_DIR ??= "uploads-test";
+
 // One new student per run, registered by the setup project. Workers inherit
 // these from the runner, so every worker sees the same account.
 process.env.E2E_RUN_ID ??= Date.now().toString(36);

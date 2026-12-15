@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    // Server actions take 1 MB by default. The guardian form sends up to
+    // three 2 MB images (BR-G5) with its fields. The proxy buffers bodies up
+    // to proxyClientMaxBodySize, 10 MB by default, so it needs no change.
+    serverActions: {
+      bodySizeLimit: "7mb",
+    },
   },
   turbopack: {
     rules: {

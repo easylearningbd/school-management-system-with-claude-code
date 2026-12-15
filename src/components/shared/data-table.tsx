@@ -44,6 +44,11 @@ type DataTableProps<Row extends { id: number }> = {
   highlightedId?: number | null;
   /** Under the table, e.g. the pagination. */
   footer?: ReactNode;
+  /**
+   * Extra table classes, e.g. a wider min-w-* for a list with many columns:
+   * below it the table scrolls sideways instead of squeezing its columns.
+   */
+  tableClassName?: string;
 };
 
 const CELL = "border-r border-border px-4 last:border-r-0";
@@ -59,6 +64,7 @@ export function DataTable<Row extends { id: number }>({
   selection,
   highlightedId = null,
   footer,
+  tableClassName,
 }: DataTableProps<Row>) {
   const ticked = selection
     ? rows.filter((row) => selection.selected.has(row.id)).length
@@ -89,7 +95,10 @@ export function DataTable<Row extends { id: number }>({
       <div className="overflow-x-auto">
         <table
           aria-labelledby={labelledBy}
-          className="w-full min-w-[560px] border-collapse text-left text-sm"
+          className={cn(
+            "w-full min-w-[560px] border-collapse text-left text-sm",
+            tableClassName,
+          )}
         >
           <thead>
             <tr className="border-b border-border bg-muted">

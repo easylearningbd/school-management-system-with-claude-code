@@ -65,10 +65,10 @@ describe("the admin's Student Info group (PRD §4.1, Student Category 2.png)", (
     (group) => group.label === "Student Info",
   );
 
-  it("lists the designed pages; only Student Category is built", () => {
+  it("lists the designed pages; Guardian and Student Category are built", () => {
     expect(studentInfo?.items).toEqual([
       { label: "Students" },
-      { label: "Guardian" },
+      { label: "Guardian", href: "/admin/guardians" },
       { label: "Student Category", href: "/admin/students/categories" },
       { label: "Promote Students" },
     ]);
@@ -89,5 +89,43 @@ describe("the admin's Student Info group (PRD §4.1, Student Category 2.png)", (
       ),
     );
     expect(section?.label).toBe("Students");
+  });
+});
+
+describe("the teacher's Students section (Teacher Dashboard/Guardian List.png)", () => {
+  const section = NAV.teacher.find((s) => s.label === "Students");
+  const studentInfo = groupsOf("teacher").find(
+    (group) => group.label === "Student Info",
+  );
+
+  it("holds Student Info, then Attendance", () => {
+    expect(section?.items.map((item) => item.label)).toEqual([
+      "Student Info",
+      "Attendance",
+    ]);
+  });
+
+  it("lists Students (not built) and Guardian, the read-only list", () => {
+    expect(studentInfo?.items).toEqual([
+      { label: "Students" },
+      { label: "Guardian", href: "/teacher/guardians" },
+    ]);
+  });
+
+  it("opens on the Guardian page, with that page current", () => {
+    const pathname = "/teacher/guardians";
+    expect(studentInfo && isGroupActive(studentInfo, pathname)).toBe(true);
+    expect(
+      studentInfo?.items.filter((child) => isCurrentPage(child.href, pathname)),
+    ).toEqual([{ label: "Guardian", href: pathname }]);
+  });
+
+  it("has no Website Setup or Gallery (OQ-5)", () => {
+    const labels = NAV.teacher.flatMap((s) => [
+      s.label,
+      ...s.items.map((item) => item.label),
+    ]);
+    expect(labels).not.toContain("Website Setup");
+    expect(labels).not.toContain("Gallery");
   });
 });
