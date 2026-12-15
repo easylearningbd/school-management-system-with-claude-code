@@ -22,9 +22,9 @@ import {
   checkImage,
   createFileRow,
   removeStoredFiles,
-  storeImages,
-  type CheckedImage,
-  type StoredImage,
+  storeFiles,
+  type CheckedFile,
+  type StoredFile,
 } from "@/lib/uploads";
 import {
   GUARDIAN_NOUNS,
@@ -71,8 +71,8 @@ type GuardianPhotos = Record<
 >;
 
 type FormValues = Omit<GuardianValues, GuardianImageField>;
-type NewImage = { field: GuardianImageField; image: CheckedImage };
-type NewPhoto = { field: GuardianImageField; stored: StoredImage };
+type NewImage = { field: GuardianImageField; image: CheckedFile };
+type NewPhoto = { field: GuardianImageField; stored: StoredFile };
 
 export async function createGuardian(formData: unknown): Promise<Saved> {
   const current = await requireRole("admin");
@@ -160,16 +160,20 @@ export async function updateGuardian(
 }
 
 // The guardian and its photos go together: the file rows in the same
-// transaction, the files on disk after the commit.
-// student.guardian_id will be required (BR-P3) with onDelete: Restrict. The
-// Students module then checks for students here first and refuses with
-// GUARDIAN_MESSAGES.hasStudents; the foreign key (P2003) refuses it too.
+// transaction, the files on disk after the commit. A guardian with students
+// can't be deleted (BR-P3, BR-G3): checked first, and the foreign key
+// (student.guardian_id, onDelete: Restrict, P2003) refuses it too.
 export async function deleteGuardian(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   const guardianId = recordIdSchema.safeParse(id);
   if (!guardianId.success) return { ok: false, error: m.deleteFailed };
+  const hasStudents: ActionResult = {
+    ok: false,
+    error: GUARDIAN_MESSAGES.hasStudents,
+    code: "IN_USE",
+  };
 
-  let removed: StoredFileRef[] | null;
+  let removed: StoredFileRef[] | "in-use" | null;
   try {
     removed = await prisma.$transaction(async (tx) => {
       const guardian = await tx.guardian.findUnique({
@@ -177,6 +181,11 @@ export async function deleteGuardian(id: unknown): Promise<ActionResult> {
         select: PHOTOS_SELECT,
       });
       if (!guardian) return null;
+      const student = await tx.student.findFirst({
+        where: { guardianId: guardianId.data },
+        select: { id: true },
+      });
+      if (student) return "in-use";
       await tx.guardian.delete({ where: { id: guardianId.data } });
       const files = photoFilesOf(guardian);
       await deleteFileRows(tx, files);
@@ -185,18 +194,13 @@ export async function deleteGuardian(id: unknown): Promise<ActionResult> {
   } catch (error) {
     const code = prismaCode(error);
     if (code === "P2025") return gone(m, PATH);
-    if (code === "P2003") {
-      return {
-        ok: false,
-        error: GUARDIAN_MESSAGES.hasStudents,
-        code: "IN_USE",
-      };
-    }
+    if (code === "P2003") return hasStudents;
     logActionError("delete guardian", error);
     return { ok: false, error: m.deleteFailed };
   }
 
   if (removed === null) return gone(m, PATH);
+  if (removed === "in-use") return hasStudents;
   await removeStoredFiles(removed);
   revalidateLists();
   return { ok: true };
@@ -230,14 +234,14 @@ async function readForm(formData: unknown): Promise<ReadForm> {
     if (!checked.ok) {
       return { ok: false, result: fieldRefused(m, field, checked.error) };
     }
-    images.push({ field, image: checked.image });
+    images.push({ field, image: checked.file });
   }
   return { ok: true, values, images };
 }
 
 /** Writes the new photos to disk; each keeps the field it was chosen for. */
 async function writePhotos(images: readonly NewImage[]): Promise<NewPhoto[]> {
-  const stored = await storeImages(images.map((item) => item.image));
+  const stored = await storeFiles(images.map((item) => item.image));
   const photos: NewPhoto[] = [];
   stored.forEach((file, index) => {
     const item = images[index];

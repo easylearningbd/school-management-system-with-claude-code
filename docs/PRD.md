@@ -96,7 +96,7 @@ Legend:
 | Merit List | V (no admin design; OQ-20) | V | — | T-13 |
 | Homework | V C E D | V C E D | V own class-section (submit: OQ-10) | A-26, A-27, T-10, T-11, S-06 |
 | Question Group, Question | V C E D | — (menu exists, no design; OQ-11) | — | A-28–A-30 |
-| Student (profile, enrollment, login) | V C E D, Export, Promote | V (read-only list), Export | V own info (dashboard) | A-31, A-32, A-34, T-02, S-01 |
+| Student (profile, enrollment, login) | V C E D, Export, Promote | V (read-only list and details; every student until OQ-2), Export | V own info (dashboard) | A-31, A-32, A-34, A-55, T-02, T-18, S-01 |
 | Student Category | V C E D | — | — | A-33 |
 | Guardian | V C E D (A-53, A-54) | V (read-only list, T-17; every guardian until OQ-2) | V own guardian name + phone | A-32, A-53, A-54, T-17, S-01 |
 | Online Admission application | V E D (approve: OQ-8) | — | — | A-35 (public C via P-03) |
@@ -131,7 +131,7 @@ Legend:
 - Admin and Teacher users link 1:1 to a **Staff** record. Student users link 1:1 to a **Student** record.
 - Login identifiers:
   - **Staff:** email only for now, although the field keeps the design's label "Email or username". Mobile-number login comes with the Staff module.
-  - **Student:** email (OQ-24).
+  - **Student:** email **or username** (OQ-24). Built Dec 2026 with A-32: every student an admin creates gets a username (unique, 3–30 letters, digits, `.`, `_` or `-`, kept in lower case; the Admission No when left empty). A student without an email signs in with the username only; the account keeps a placeholder address `<username>@students.invalid` that nobody types. Self-registered students (P-06) have no username and sign in with their email.
 - Email is unique across all users, ignoring case. Staff mobile numbers are unique among staff.
 - Email verification is off until an email provider exists (OQ-25).
 
@@ -154,7 +154,9 @@ The HTML designs in `docs/design/screens/` are the source of truth for these pag
 - Wrong password, unknown email and wrong portal all get one generic message: "Invalid email or password" ("Check both and try again."). A refused sign-in leaves no session and no cookie. The message never reveals whether the account exists.
 
 **Student login: `/login` (P-05, `student-sign-in.html`)**
-- Title "Student sign in". Fields **Email *** and **Password *** (show/hide), Remember me, Sign in button, the same messages as P-04.
+- Title "Student sign in". Fields **Email or username *** and **Password *** (show/hide), Remember me, Sign in button, the same messages as P-04.
+- An inactive student's right password gets "Your account is inactive. Please contact the school office." (BR-P6); a wrong one gets the generic message.
+- **First login with the default password (built Dec 2026, OQ-24):** a student created with Default Password must replace it first. Every student page and action sends them to Update Password (`/dashboard/profile/password`), which says "Please set a new password to continue."; after **Update** they go to the dashboard (`student.must_change_password` is cleared).
 - Links: "New student? Create an account" (`/register`) and "Are you a teacher? Staff login" (`/admin/login`).
 - No self-service password reset (OQ-24): the page says "Forgot your password? Ask your class teacher or the school office to reset it."
 - Only role **student** can sign in here.
@@ -194,8 +196,8 @@ The HTML designs in `docs/design/screens/` are the source of truth for these pag
 6. Needs an email provider (SMTP). Which provider is OQ-25.
 
 **Students**
-- No self-service reset (OQ-24). **An admin resets a student's password** from the student edit form (Account Information section): back to the default or to a custom password.
-- Until the Student module exists there is no way to reset a forgotten student password.
+- No self-service reset (OQ-24). **An admin will reset a student's password** from the student edit form (Account Information section): back to the default or to a custom password.
+- **Not built yet:** Student Edit (A-32) shows the username read-only and has no password fields, so there is still no way to reset a forgotten student password.
 
 **Change password while logged in** (A-52 "Update Password" tab; the same screen for every role, T-16, S-11)
 - Fields: **Current Password ***, **New Password ***, **Confirm Password ***, each with show/hide. **Update** button.
@@ -204,7 +206,7 @@ The HTML designs in `docs/design/screens/` are the source of truth for these pag
 - **Limit:** after 5 wrong current passwords for one account within 15 minutes, the form answers "Too many attempts. Please try again later." until the oldest of them is 15 minutes old. Counted per account in server memory (Better Auth's own limit does not cover server actions).
 - The change goes only through the profile server action. Better Auth's public `/api/auth/change-password` and `/api/auth/update-user` routes are switched off.
 
-**Password policy:** at least 8 characters (at most 128), with at least one letter and one number. Self-registered students choose their own password under this policy. The student default password "123456" from the A-32 design does not meet it. Whether to keep it and force a change at first login, or replace it with a generated password, is still open (OQ-24).
+**Password policy:** at least 8 characters (at most 128), with at least one letter and one number. Self-registered students choose their own password under this policy. The student default password "123456" from the A-32 design does not meet it. **Decided (Dec 2026, OQ-24):** it is kept as designed and accepted at sign-in only (Better Auth checks the policy on new passwords, not at sign-in); a student created with it must change it at first login (3.2). A Custom Password on A-32 follows the policy.
 
 **Initial staff password:** Create Staff (A-48) has no password section (OQ-23). Until that is answered, A-48 gets the same **Account Information** block as Student Create: Default Password or Custom Password.
 
@@ -255,14 +257,14 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
       - Leave ▸ (Type, Request Log)
     - **Finance:** Fees ▸ (Group, Type, Master)
     - **Staff:** Staff Manage ▸ (Staff, Department, Designation)
-    - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Guardian (A-53) and Student Category are links so far; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
+    - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Students (A-31), Guardian (A-53) and Student Category are links so far; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
   - **Teacher:**
     - Dashboard
     - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks)
     - **Students:** Student Info ▸ (Students, Guardian), Attendance ▸ (Daily Attendance)
     - **Reports:** Report ▸ (Marksheet, Merit List, Due Fees, Attendance)
     - The designed teacher sidebar also has Website Setup and Gallery; they are hidden (OQ-5).
-    - **Built so far (Dec 2026, with T-17):** a Students section follows `Teacher Dashboard/Guardian List.png`: Student Info ▸ Students (not built yet), Guardian (T-17), then Attendance. It replaces the shell design's "My students" link; the other teacher groups keep the shell design's labels.
+    - **Built so far (Dec 2026, with T-17):** a Students section follows `Teacher Dashboard/Guardian List.png`: Student Info ▸ Students (T-02, built with the Students module), Guardian (T-17), then Attendance. It replaces the shell design's "My students" link; the other teacher groups keep the shell design's labels.
   - **Student** (flat list): Dashboard, Subject, Class Routine, Fees, Exam Routine, Homeworks, Leave, Marksheet, Attendance.
 - The active item is highlighted and its group stays open.
 
@@ -568,13 +570,16 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 
 #### Students ▸ Student Info
 
-**A-31 Student List: `/admin/students`** (`Admin Dashboard/Student List.png`)
-- Buttons: **Export**, **Bulk Update** (OQ-28), **+ Add Student**.
-- Filters: Class, Section, Department, keyword (name, admission no, mobile).
-- **Table:** select checkbox, Sr No, Name (avatar + name + admission no), Roll No, Department, Class (Section), Guardian, Gender, Mobile, Status, Action (Edit, Delete).
-- Export downloads the **current filtered list**. The file format is OQ-28.
+**A-31 Student List: `/admin/students`** (`Admin Dashboard/Student List 2.png`; built Dec 2026)
+- Title "Student List", breadcrumb Home > Student List. **Export** and **Bulk Update** (OQ-28) are shown but not built (disabled, "Not available yet"); **+ Add Student** opens A-32.
+- **Card header:** the title, **Select Class** (classes with a Class Setup, inactive ones marked "(Inactive)"), **Select Section** (that class's linked sections; disabled until a class is chosen), **Select Department** (disabled until the Staff module) and **Enter Keyword**. The filters live in the URL (`?class=`, `?section=`, `?q=`), combine, start again at page 1 and are kept by the pagination and a refresh.
+- **Keyword:** up to 5 words; each must match the first name, last name, Admission No, mobile or (1–4 digits) the roll number, ignoring case. "First Last" finds the student.
+- Students enrolled in the **working session** only, newest first; 10 per page (10/25/50/100); SL runs on across pages; the pagination shows "…" for long lists.
+- **Table:** select-all and row checkboxes (no bulk action yet), SL, Name (32 px photo or the grey default, the name linking to A-55, the Admission No below), Roll No, Department ("N/A" until departments exist), Class (Section) on two lines, Guardian, Gender, Mobile, Status, Action (pencil → A-32 edit, trash). Empty values show "N/A".
+- **Delete** asks "Delete Erica Foster?" / "This also deletes the student's login account and documents." / "This cannot be undone." One transaction deletes the student's documents, enrollments, the student, their file rows and the user (sessions and accounts go with it); the files are removed after the commit. Toast "Student deleted successfully". Once attendance, marks or fees point at students (`onDelete: Restrict`), a student with records can't be deleted: "This student has records and can't be deleted. Set the student Inactive instead."
+- Export will download the **current filtered list**. The file format is OQ-28.
 
-**A-32 Student Create: `/admin/students/new`** (`Admin Dashboard/Student Create.png`); edit at `/admin/students/[id]/edit`
+**A-32 Student Create: `/admin/students/new`** (`Admin Dashboard/Student Create 2.png`); Student Edit at `/admin/students/[id]/edit` (`Admin Dashboard/Student Edit.png`). The design notes below; what was built follows them.
 - **+ Import** button: bulk import, no design (OQ-28).
 - **Basic Information:** Admission No *, Roll No *, First Name *, Last Name *, Arabic Name (OQ-32), Date Of Birth *, Gender, Religion, Blood (group), Category (Student Category), Status *, Image (100×100 px).
 - **Academic Information:**
@@ -590,6 +595,33 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - **Upload Documents:** **+ Add** rows of Name * + Document (file) + delete.
 - Cancel / Submit.
 - **Saving** creates in one transaction: the student, the auth user (role = student), and the enrollment for the working session (class, section, shift, roll no).
+- **Built (Dec 2026):**
+  - Titles "Student Create" (Home > Student List > Add New) and "Student Edit" (Home > Student List > Edit, button **Update**). An unknown or invalid id shows 404. **+ Import** is shown but disabled. Cards in 4 / 2 / 1 columns; Cancel and Submit at the bottom right. The design's typos "Residance" and "Sponken" are fixed (10.3).
+  - **Fields and messages** (one Zod schema for form and server; every field trimmed, empty optional fields saved as NULL):
+    - Admission No * (1–20 letters, digits or hyphens; unique ignoring case: "A student with this Admission No already exists"). Roll No * (1–9999; unique in the class-section of the working session: "Roll No 14 is already used in Three (B)").
+    - First Name *, Last Name * (1–50), Arabic Name (≤ 100, typed right to left when Arabic), Date Of Birth * (a real date in the past, after 1900: BR-P2), Gender (Male, Female), Religion (Islam, Hindu, Christian, Buddhist, Other), Blood (A+ … O−), Category (active student categories), Status * (default Active), Image (100 X 100 Px; BR-G5).
+    - Department: disabled, "Not available yet" (Staff module). Class * and Section * (`ClassSectionSelect`), Shift (active shifts), Admission Date * (not in the future, not before the Date Of Birth).
+    - **Attend School Previously** shows Previous School Information (≤ 1000) and Previous School Documents (one document, BR-G5). Unticking and saving clears both and deletes the file.
+    - **Select Guardian *** is a searchable list of the active guardians, "Name (Mobile)" ("Guardian is required"). Choosing one shows a **Siblings** card: "Siblings N", "Students already linked to this guardian", and one card per student (Roll No, Class, Date Of Birth, Admission Date, Email, Mobile). The design's Siblings Discount card is left out (fees).
+    - Mobile and Emergency Contact use the guardian mobile rule; Email is valid and unique among **all** users ("This email is already used by another account"). Residence Address ≤ 255, the other text fields at their column sizes (6.2). Rank In Family default 1 (1–20); Number Of Brothers/sisters default 0 (0–20).
+    - **Account Information** (Create only): Username (empty → the Admission No; "This username is already taken"), **Default Password (123456)** or **Custom Password** (Password and Confirm Password, 3.5 policy, "Passwords do not match"). Student Edit shows the username read-only and no password fields (3.5).
+    - **Upload Documents:** **+ Add** rows of Name * + Document + trash. A file without a name: "Name is required"; a name without a file: "Choose a file". At most 5 new documents and 20 MB of new files per save (BR-G5). On Edit the saved documents are listed with a download link and a trash button; a removed document's file is deleted.
+  - **Saving (BR-P5):** the file rows, the user and its credential account (hashed by Better Auth's own hasher, as the seed does), the student, the enrollment and the documents are written in **one transaction**; new files are written first and deleted again if it fails. The login email is the student's email, or `<username>@students.invalid`. Edit keeps the user's name and login email in step, upserts the working session's enrollment, and replaces or removes files after the commit. Setting **Inactive** ends the student's sessions in the same transaction (BR-P6).
+  - After saving: back to the list with "Student created successfully" / "Student updated successfully".
+
+**A-55 Student Details: `/admin/students/[id]`** (`Admin Dashboard/Student Details Profile.png`, … Guardian, Fees, Result, Exam, Attendance, Leave; built Dec 2026)
+- Title "{Full Name} Details View", breadcrumb Home > Student List > {Full Name}. An unknown or invalid id shows 404. The same page component serves T-18.
+- **Cards:** Class Section ("Three - (B)" in the working session, or "Not enrolled"), Attendance ("—", "— Leaves"), Admission Date ("03 Oct 2026"), Due Fees ("—", "Outstanding balance"). Attendance will show its percentage with 2 decimals.
+- **Header:** the photo (or the grey default), the name, "Admission No: …", "Roll: …"; **Edit** (→ A-32) and **Delete** (the A-31 confirmation, then back to the list).
+- **Tabs:** Profile, Guardian, Fees, Result, Exam, Attendance, Leave (the design's Siblings tab is left out: Student Edit shows the siblings). `?tab=` in the URL; only the open tab is loaded; an unknown tab opens Profile.
+  - **Profile:** Personal Details (under it the name): Name, Admission Number, Date Of Birth, Gender. Contact Details (under it the mobile): Mobile, Email, Nationality, Place Of Birth, Address. Empty values show "N/A".
+  - **Guardian:** Father Details (Name, Phone, Profession, Nationality), Mother Details (Name, Phone, Profession), Guardian Details (Name, Phone, Email, Relation, Profession). The guardian record has no father or mother email, so those rows are left out.
+  - **Fees:** Fees Overview (Total Fees, Total Paid, Total Due, Total Discount, Total Fine) and the table SL, Group, Type, Due Date, Amount ($), Discount ($), Tax ($), Payable ($), Status, Fine Type, Percentage, Fine ($).
+  - **Result:** Subject Code, Subject Name, Type, Mark, Grade (the per-exam total cards come with the Examination module).
+  - **Exam:** Exam Title, Class (Section), Subjects, Total Mark, Mark Distribution.
+  - **Attendance:** Attendance Overview (Total, Attended, Absent, Late, Half, Leave) and Date, Attendance, Note.
+  - **Leave:** Leave Overview (Total Request, Approved, Pending, Rejected) and Date, Type, Days, Status, Request By, Approved By.
+  - Until their modules exist, Fees, Result, Exam, Attendance and Leave show "—" and "No Data Available / Please Add New Entity Regarding This Table".
 
 **A-33 Student Category ("Category List"): `/admin/students/categories`** (`Admin Dashboard/Student Category 2.png`; the older `Student Category.png` says "Sr No" and has the "Eregular" typo)
 - Two-panel page. **Add Student Category:** Name *, Status *.
@@ -598,8 +630,8 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
   - **Table:** SL, Name, Status, Action (Edit, Delete). "SL" is this design's label for the serial number (Sr No on the other pages); it runs on across pages. Name gets the wide column, as designed. Rows are ordered by id, oldest first; 10 per page (10/25/50/100), `?page=` and `?perPage=` in the URL.
   - **Edit** (no design): the pencil loads the row into the left form, titled **Edit Student Category**, with **Cancel** and **Update**. The row is highlighted. Cancel, or a successful update, returns the form to an empty **Add Student Category**. An update changes the same record; it never adds one.
   - **Messages:** "Name is required", "Name must be 100 characters or less", "A student category with this name already exists" (any case or spacing; also when the unique index refuses), "Status is required". Toasts "Student category created successfully" / "updated successfully" / "deleted successfully". Delete asks "Delete this student category?" / "This cannot be undone." (Cancel / Delete). A record deleted meanwhile gives "This student category no longer exists" and the list refreshes.
-  - **Delete** is a real delete, as nothing uses categories yet. `student.student_category_id` will be nullable (Category is optional on Student Create) with `onDelete: Restrict`, and the delete then gets an in-use check (BR-G3).
-  - Student Create's Category dropdown will list the active categories only (BR-G2), in the list's order (`listActiveStudentCategories()`).
+  - **Delete:** `student.student_category_id` is nullable (Category is optional on Student Create) with `onDelete: Restrict`. A category that students use can't be deleted: "This student category is used by students and can't be deleted." (BR-G3).
+  - Student Create's Category dropdown lists the active categories only (BR-G2), in the list's order (`listActiveStudentCategories()`).
   - Sidebar: Students ▸ Student Info ▸ Student Category (4.1).
 
 **A-34 Promote Students ("Promote List"): `/admin/students/promote`** (`Admin Dashboard/Promote Students.png`)
@@ -612,8 +644,8 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - Needed because A-32 requires an existing guardian (BR-P3). A guardian is a data record with no login (OQ-7).
 - **Header:** title "Parent List", breadcrumb Home > Parent List. **Export** (not built yet: disabled, "Not available yet") and **+ Add Guardian** (→ A-54).
 - **Card "Parent List"** with an **Enter Keyword** search box in its header: `?q=` matches the name or the email ignoring case, and the phone's digits when the keyword is written like a phone number. Debounced (300 ms), starts again at page 1, kept by the pagination and a refresh. No match → "No Data Available".
-- **Table:** select-all and row checkboxes (no bulk action yet), SL, Name (32 px round photo, or a grey default avatar, then the name), Childs ("Student Name - Admission No" per line; "N/A" until the Students module links students), Phone (as typed), Email, Place Of Work, Position, Address, Status, Action (pencil, trash). Empty values show "N/A". Newest first; server pagination; SL runs on across pages; the table scrolls sideways on narrow screens.
-- **Delete** asks "Delete this guardian? This cannot be undone." and also deletes the guardian's photo files. Once `student.guardian_id` exists (required, BR-P3, `onDelete: Restrict`), a guardian with students is refused: "This guardian has students and can't be deleted."
+- **Table:** select-all and row checkboxes (no bulk action yet), SL, Name (32 px round photo, or a grey default avatar, then the name), Childs ("Student Name - Admission No" per line, as on T-17; "N/A" when none), Phone (as typed), Email, Place Of Work, Position, Address, Status, Action (pencil, trash). Empty values show "N/A". Newest first; server pagination; SL runs on across pages; the table scrolls sideways on narrow screens.
+- **Delete** asks "Delete this guardian? This cannot be undone." and also deletes the guardian's photo files. `student.guardian_id` is required (BR-P3) with `onDelete: Restrict`: a guardian with students is refused: "This guardian has students and can't be deleted."
 
 **A-54 Parent Create / Parent Edit: `/admin/guardians/new`, `/admin/guardians/[id]/edit`** (`Admin Dashboard/Guardian Create.png`; built Dec 2026)
 - Titles "Parent Create" (breadcrumb Home > Parent Create > Add New, the middle crumb linking to the list) and "Parent Edit" (Home > Parent List > Edit, button **Update**). An unknown or invalid id shows 404.
@@ -634,6 +666,9 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 **T-17 Parent List (teacher, read-only): `/teacher/guardians`** (`Teacher Dashboard/Guardian List.png`; built Dec 2026)
 - The A-53 list without + Add Guardian, checkboxes or Action: search, pagination and Export (not built) only. Sidebar: Students ▸ Student Info ▸ Guardian (4.1).
 - Teachers see every guardian until OQ-2 decides the teacher scope (`teacherGuardianScope()` in `permissions.ts`), and the guardians' photos through `/api/files` (`canViewFile`).
+
+**T-18 Student Details (teacher, read-only): `/teacher/students/[id]`** (built Dec 2026)
+- A-55 without Edit and Delete; the breadcrumb's Student List goes to T-02. A student outside the teacher scope (OQ-2, `teacherStudentScope()`) shows 404, as an unknown id does.
 
 #### Online Admission ▸
 
@@ -767,11 +802,12 @@ Teacher screens are the same as the admin versions unless a difference is listed
 - Not shown to teachers: Income and Expense, Today's Attendance, Upcoming Events, Fees By Type.
 - The numbers are school-wide, as designed (OQ-4).
 
-**T-02 Student List: `/teacher/students`** (`Teacher Dashboard/Student List.png`)
-- **Export** button only.
-- Filters: Class, Section, Department, keyword.
-- **Table:** Sr No, Name (avatar + name + admission no), Roll No, Department, Class (Section), Guardian, Gender, Mobile, Status.
-- **Read-only:** no checkboxes, no Action column, no Add or Bulk Update.
+**T-02 Student List: `/teacher/students`** (`Teacher Dashboard/Student List 2.png`; built Dec 2026)
+- **Export** button only (not built yet: disabled, "Not available yet").
+- The A-31 filters, keyword, pagination and empty state, for the current session.
+- **Table:** SL, Name (photo + name + admission no; the name opens T-18), Roll No, Department, Class (Section), Guardian, Gender, Mobile, Status.
+- **Read-only:** no checkboxes, no Action column, no Add or Bulk Update. Sidebar: Students ▸ Student Info ▸ Students.
+- Teachers see every student until OQ-2 decides the teacher scope (`teacherStudentScope()` in `permissions.ts`); they see students' photos but not their documents (`canViewFile`).
 
 **T-03 Daily Attendance: `/teacher/attendance/daily`** (`Teacher Dashboard/Attendance.png`)
 - Same as A-37 (statistics cards, Class, Section, Department, Date → Search → entry grid → Submit).
@@ -975,8 +1011,8 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-28 | Question Group | Admin | `/admin/homework/question-groups` | Question bank groups | `Admin Dashboard/Question Group.png` |
 | A-29 | Question List | Admin | `/admin/homework/questions` | Question bank | `Admin Dashboard/Question List.png` |
 | A-30 | Question Create | Admin | `/admin/homework/questions/new` | Add a question | `Admin Dashboard/Question Create.png` |
-| A-31 | Student List | Admin | `/admin/students` | Manage students | `Admin Dashboard/Student List.png` |
-| A-32 | Student Create | Admin | `/admin/students/new` | Add student + login | `Admin Dashboard/Student Create.png` |
+| A-31 | Student List | Admin | `/admin/students` | Manage students | `Admin Dashboard/Student List 2.png` |
+| A-32 | Student Create / Edit | Admin | `/admin/students/new`, `/admin/students/[id]/edit` | Add or edit a student + login | `Admin Dashboard/Student Create 2.png`, `Admin Dashboard/Student Edit.png` |
 | A-33 | Student Category | Admin | `/admin/students/categories` | Student categories | `Admin Dashboard/Student Category 2.png` (built from this one: "SL", "Irregular"); older `Admin Dashboard/Student Category.png` |
 | A-34 | Promote Students | Admin | `/admin/students/promote` | Move students to next session | `Admin Dashboard/Promote Students.png` |
 | A-35 | Online Admission list | Admin | `/admin/online-admission` | Review applications | `Admin Dashboard/Online Admission.png` |
@@ -999,12 +1035,13 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-52 | Update Password | Admin | `/admin/profile/password` | Change own password | `Admin Dashboard/Admin Password Update.png` |
 | A-53 | Parent List | Admin | `/admin/guardians` | Guardian records for Student Create | `Admin Dashboard/Guardian List.png` |
 | A-54 | Parent Create / Edit | Admin | `/admin/guardians/new`, `/admin/guardians/[id]/edit` | Add and edit a guardian | `Admin Dashboard/Guardian Create.png` (edit: no design) |
+| A-55 | Student Details | Admin | `/admin/students/[id]` | One student's profile, guardian, fees, result, exam, attendance and leave (`?tab=`) | `Admin Dashboard/Student Details Profile.png` (and the other tab screenshots) |
 
 ### 5.3 Teacher
 | ID | Screen | Role | Route | Purpose | Source screenshot |
 |---|---|---|---|---|---|
 | T-01 | Dashboard | Teacher | `/teacher/dashboard` | Stats, charts, calendar | `Teacher Dashboard/Teacher Dashboard.png` |
-| T-02 | Student List | Teacher | `/teacher/students` | Read-only student list | `Teacher Dashboard/Student List.png` |
+| T-02 | Student List | Teacher | `/teacher/students` | Read-only student list | `Teacher Dashboard/Student List 2.png` |
 | T-03 | Daily Attendance | Teacher | `/teacher/attendance/daily` | Take attendance | `Teacher Dashboard/Attendance.png` |
 | T-04 | Class Routine (timetable) | Teacher | `/teacher/routines/class-routine` | Weekly drag-and-drop timetable | `Teacher Dashboard/Class Routine.png` |
 | T-05 | Class Routine add | Teacher | `/teacher/routines/class-routine/new` | Add periods | `Teacher Dashboard/Class Routine add.png` |
@@ -1020,6 +1057,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | T-15 | Attendance report | Teacher | `/teacher/reports/attendance` | Attendance report | `Teacher Dashboard/Attendance Report.png` |
 | T-16 | Profile / Password | Teacher | `/teacher/profile` | Own profile and password | — (no design; uses A-51/A-52) |
 | T-17 | Parent List | Teacher | `/teacher/guardians` | Read-only guardian list | `Teacher Dashboard/Guardian List.png` |
+| T-18 | Student Details | Teacher | `/teacher/students/[id]` | One student's details, read-only | — (A-55 without Edit and Delete) |
 
 ### 5.4 Student
 | ID | Screen | Role | Route | Purpose | Source screenshot |
@@ -1040,6 +1078,8 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 
 **Count check:** 3 Frontend + 51 Admin (A-01–A-52 without A-14 and A-16, plus P-04) + 14 Teacher + 10 Student = **78 screenshots**.
 
+Later designs, given with the feature briefs and not in `docs/reference/screenshots/`: A-53, A-54 and T-17 (Guardian), the "2" versions of Student Category, Student List, Student Create and the teacher's Student List, Student Edit, and the seven Student Details tabs (A-55; T-18 reuses them).
+
 ---
 
 ## 6. Data model
@@ -1057,9 +1097,9 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 - **Session-scoped** tables have a `session_id`. They are marked **[S]** below.
 - **Delete rules:**
   - Parent records cannot be deleted while other records use them (RESTRICT).
-  - Child rows of a form (routine periods, assign items, mark parts, documents) are deleted with their parent (CASCADE).
+  - Child rows of a form (routine periods, assign items, mark parts, documents) are deleted with their parent (CASCADE). Student documents are the exception so far: their keys are Restrict and the student delete removes them in its own transaction, with their file rows.
 - **Files:** uploads are stored in file storage (OQ-36). The database keeps only a `file` row.
-  - **Built (Dec 2026, with A-54):** files are stored on disk in `UPLOAD_DIR` (default `uploads/`, outside `public/`, git-ignored) as `<random uuid>.<jpg|png|webp>`, and served only by `GET /api/files/[id]`: 401 signed out, 404 unknown, 403 when `canViewFile` (`permissions.ts`) says no (admins every file, teachers guardian photos, nobody else yet), with the stored type, `X-Content-Type-Options: nosniff` and `Cache-Control: private`.
+  - **Built (Dec 2026, with A-54):** files are stored on disk in `UPLOAD_DIR` (default `uploads/`, outside `public/`, git-ignored) as `<random uuid>.<jpg|png|webp|pdf|doc|docx>`, and served only by `GET /api/files/[id]`: 401 signed out, 404 unknown, 403 when `canViewFile` (`permissions.ts`) says no, with the stored type, `X-Content-Type-Options: nosniff` and `Cache-Control: private`. Who sees what (Dec 2026, with the Students module): admins every file; teachers guardian and student photos; a student their own photo; documents only admins. Documents are sent as attachments with their original name.
   - A record links its files with `onDelete: Restrict`. Replacing or deleting runs in this order: check, then write the new files; one transaction creates their rows, relinks the record and deletes the old rows; after the commit the old files are deleted (a failure is logged by file id only). If the transaction fails, the new files are deleted instead.
 
 ### 6.2 Entities
@@ -1068,7 +1108,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `user` | id, name, email (unique), email_verified, image, **role** (`admin`/`teacher`/`student`), **username** (unique, students), **phone** (nullable, up to 20), **date_of_birth** (nullable DATE), created_at. Phone and date of birth are edited on the profile pages; the Staff and Student modules will read them from here | 1–1 `staff` or `student`; 1–n `session`, `account` |
+| `user` | id, name, email (unique), email_verified, image, **role** (`admin`/`teacher`/`student`), **username** (unique, students; VARCHAR(30), lower case) and **display_username** (as typed; Better Auth's username plugin), **phone** (nullable, up to 20), **date_of_birth** (nullable DATE), created_at. Phone and date of birth are edited on the profile pages; the Staff and Student modules will read them from here | 1–1 `staff` or `student`; 1–n `session`, `account` |
 | `session` | id, user_id, token, expires_at, ip_address, user_agent | n–1 `user` |
 | `account` | id, user_id, provider_id (`credential`), password (hash) | n–1 `user` |
 | `verification` | id, identifier, value, expires_at | Password reset tokens |
@@ -1137,10 +1177,10 @@ Note: Better Auth requires an email on every user. A student without an email ge
 | `staff` | id, user_id (unique), staff_code (unique, "Staff Id"), designation_id, department_id, first_name, last_name, father_name, mother_name, gender, date_of_birth, joining_date, marital_status, email (unique), phone (unique), emergency_contact, basic_salary, current_address, permanent_address, image_file_id, status | Role is read from `user.role`; 1–n `staff_document` |
 | `staff_document` | id, staff_id, name, file_id | |
 | `guardian` | id, name (100), phone (20, as typed), phone_digits (20, unique: the phone's digits, set by the server), email (255, lower case), profession (100), relation (50), address (255), position (100), place_of_work (150), image_file_id → file (unique), father_name (100), father_profession (100), father_nationality (100), father_phone (20), father_id_number (50), father_image_file_id → file (unique), mother_name (100), mother_profession (100), mother_phone (20), mother_id_number (50), mother_image_file_id → file (unique), status, created_at, updated_at. Only name, phone and status are required. The file links use `onDelete: Restrict`. Built Dec 2026 (OQ-7) | 1–n `student` (`student.guardian_id`, BR-P3) |
-| `student_category` | id, name (unique), status | Model `StudentCategory`. Not session-scoped. `student.student_category_id` will point here: nullable, with `onDelete: Restrict` (BR-G3) |
-| `student` | id, user_id (unique), admission_no (unique), first_name, last_name, arabic_name, date_of_birth, gender, religion, blood_group, student_category_id, department_id, guardian_id, admission_date, attended_previously, previous_school_info, mobile, email, residence_address, emergency_contact, place_of_birth, nationality, cpr_number, spoken_language, id_certificate, health_status, rank_in_family, siblings_count, image_file_id, status | 1–n `student_enrollment`, `student_document` |
-| `student_enrollment` [S] | id, student_id, session_id, class_id, section_id, shift_id, roll_no, status. Unique (student, session); unique (session, class, section, roll_no) | The student's class for a session. Promotion creates a new row. |
-| `student_document` | id, student_id, name, file_id, kind (`GENERAL`/`PREVIOUS_SCHOOL`) | |
+| `student_category` | id, name (unique), status | Model `StudentCategory`. Not session-scoped. `student.student_category_id` points here: nullable, with `onDelete: Restrict` (BR-G3) |
+| `student` | id, user_id (unique), admission_no (unique, VARCHAR(20)), first_name, last_name (VARCHAR(50)), arabic_name (100), date_of_birth (DATE), gender (`MALE`/`FEMALE`, nullable), religion (20), blood_group (3), student_category_id (nullable), guardian_id, admission_date (DATE), attended_previously, previous_school_info (TEXT), previous_school_file_id (unique, nullable → file), mobile, emergency_contact (20), email (unique, nullable), residence_address, health_status (255), place_of_birth, nationality, spoken_language, id_certificate (100), cpr_number (50), rank_in_family (default 1), siblings_count (default 0), image_file_id (unique, nullable → file), must_change_password (default false), status, created_at, updated_at. Built Dec 2026; department_id comes with the Staff module. Every relation is `onDelete: Restrict` | 1–n `student_enrollment`, `student_document` |
+| `student_enrollment` [S] | id, student_id, session_id, class_id, section_id, shift_id (nullable), roll_no (SMALLINT), status, created_at, updated_at. Unique (student, session); unique (session, class, section, roll_no). Built Dec 2026; every relation Restrict | The student's class for a session. Promotion creates a new row. |
+| `student_document` | id, student_id, name (VARCHAR(100)), file_id (unique), created_at. Built Dec 2026 without `kind`: the previous school document is `student.previous_school_file_id` | Deleted with the student, in the delete's transaction (Restrict keys) |
 
 **Admission**
 
@@ -1202,6 +1242,7 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 - **BR-G3** A record cannot be deleted while other records use it. The message names what uses it (for example "This class has 32 enrolled students").
   - Built so far (Dec 2026): a class or section in a Class Setup can't be deleted: "This class is used in Class Setup and can't be deleted." (the same for a section). A bulk delete with one such row deletes nothing: "Some selected classes are used in Class Setup. Nothing was deleted." The foreign keys (`onDelete: Restrict`) refuse it too.
   - A subject in a Subject Assign row can't be deleted: "This subject is used in Subject Assign and can't be deleted." (bulk: "Some selected subjects are used in Subject Assign. Nothing was deleted.").
+  - With the Students module (Dec 2026), checked before the other uses and again when the foreign key refuses: a guardian with students ("This guardian has students and can't be deleted."), a student category students use ("This student category is used by students and can't be deleted."), and a class, section or shift with enrolled students in any session ("This class has students and can't be deleted."; bulk: "Some selected classes have students. Nothing was deleted."; the same for sections and shifts).
   - A Class Setup whose class has a Subject Assign (in any session) can't be deleted: "This class setup is used in Subject Assign and can't be deleted." (bulk: "Some selected class setups are used in Subject Assign. Nothing was deleted."). No foreign key links the two tables, so this check is the guard.
 - **BR-G4** All session-scoped data is read and written for the **working session**:
   - **Admin:** the session chosen in the top bar.
@@ -1210,12 +1251,15 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
   - **Images:** jpg, png or webp, at most 2 MB. Student and guardian images are shown at 100×100 px, staff images at 95×95.
   - **Documents:** pdf, doc, docx, jpg or png, at most 10 MB (5 MB on the public admission form).
   - The file type is checked from the file content, not only the extension.
-  - **Built for images (Dec 2026):** JPEG (`FF D8 FF`), PNG (its 8-byte signature) and WEBP (`RIFF`…`WEBP`) are recognised by their first bytes in `lib/file-type.ts`, which the form and the server share; the server checks the whole file again before storing it (`lib/uploads.ts`). Messages: "Image must be a JPG, PNG or WEBP file", "Image must be 2 MB or smaller". Server actions accept bodies up to 7 MB (three images and the fields).
+  - **Built for images (Dec 2026):** JPEG (`FF D8 FF`), PNG (its 8-byte signature) and WEBP (`RIFF`…`WEBP`) are recognised by their first bytes in `lib/file-type.ts`, which the form and the server share; the server checks the whole file again before storing it (`lib/uploads.ts`). Messages: "Image must be a JPG, PNG or WEBP file", "Image must be 2 MB or smaller".
+  - **Built for documents (Dec 2026, with A-32):** PDF (`%PDF-`), DOC (the OLE signature), DOCX (a ZIP named `.docx`), JPG and PNG, by their first bytes; "Document must be a PDF, DOC, DOCX, JPG or PNG file", "Document must be 10 MB or smaller".
+  - **Per save:** at most 5 new documents and 20 MB of new files (photo, previous school document and documents) in one save: "You can add at most 5 documents in one save. Save, then add more documents by editing the student." / "Files in one save can total 20 MB at most. …". Server actions and the proxy accept bodies up to 25 MB.
 - **BR-G6** Dates are shown as "05 Dec 2026" and times as "5:12 AM". The week runs **Saturday → Friday**, as designed (confirm OQ-32).
   - Time Schedule slots are shown with a leading zero, "02:00 PM", as in `Time Schedule.png`.
 
 ### 7.2 Class, section and subject setup
 - **BR-A1** Each class has **one** Class Setup listing its sections (built without a session; see OQ-17). Every class/section pair used anywhere must exist in Class Setup. Once later modules use the pairs, removing a pair in use, or deleting its setup, must be refused.
+  - Built (Dec 2026) for enrolled students, in any session, checked first: unticking a section with students, or deleting the setup, is refused ("Section B has students in this class and can't be removed."; "Sections A and B have students …"), and a setup whose class has students can't move to another class ("This class has students, so its setup can't move to another class.").
   - Built (Dec 2026) for Subject Assign, in any session. Editing a Class Setup can't untick a section that an assign uses ("Section A is used in Subject Assign for this class and can't be removed.") or move the setup to another class ("This class is used in Subject Assign, so its setup can't move to another class."). Deleting the setup is refused (BR-G3).
 - **BR-A2** Subject Code is unique. Category is Mandatory or Optional. Type is Theory or Practical.
 - **BR-A3** Subject Assign: one per class-section per session. Each subject can appear only once in an assign. The teacher must be an **active staff member with role Teacher**. At least one subject row is required.
@@ -1235,6 +1279,7 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 - **BR-P4** Username is unique. Student email and staff email, if given, are unique among users. Staff phone is unique among staff.
 - **BR-P5** Creating a student or staff member creates its login account in the **same transaction**. If either step fails, nothing is saved.
 - **BR-P6** Setting a student or staff member to Inactive blocks login and ends their sessions. Reactivating restores login.
+- **Built for students (Dec 2026, A-32):** BR-P1 (Admission No unique ignoring case; Roll No per class-section-session), BR-P2 (also: the admission date is not before the date of birth), BR-P3, BR-P4 (username and email checked against every user), BR-P5 (user, credential account, student, enrollment, documents and file rows in one transaction) and BR-P6 (Inactive deletes the user's session rows in the same transaction; sign-in then answers "Your account is inactive. Please contact the school office.").
 - **BR-P7** Staff Id is unique. Basic Salary is ≥ 0. A staff member's role is Admin or Teacher (confirm OQ-23).
 - **BR-P8** The **last active admin cannot be deactivated, deleted or changed to another role.**
 - **BR-P9** Promotion:
@@ -1383,7 +1428,7 @@ Each phase builds on the previous one and ends with working, tested screens. "Bl
 | **0. Foundation** | Next.js App Router + TypeScript project; MySQL; ORM and migrations; lint, format, test setup; environment config; design tokens; dashboard shell (4.1) and public layout; shared components (table with server pagination, form fields, cascading Class → Section select, date/time/month pickers, file drop zone, dialogs, toasts, empty state, print layout) | Shells only | App runs locally and on staging; shells render with the right sidebars | OQ-36 (ORM, file storage) |
 | **1. Authentication and access** | Better Auth (role, username, sessions in MySQL); first admin seed; staff and student login; logout; route protection; 403/404/error pages; profile and change password; forgot/reset password | P-04, P-05, X-01–X-05, A-51, A-52, T-16, S-11 | Each role logs in and lands on its (empty) dashboard; automated tests prove every role is blocked from other areas | OQ-1, OQ-24, OQ-25 |
 | **2. Core data and school setup** | Academic session + settings (session selector; sessions seeded until OQ-26); simple two-panel setup screens | A-02–A-08, A-12, A-13, A-18, A-33, A-40, A-43, A-44, A-49, A-50 | Admin can fully set up classes, sections, shifts, class setup, subjects, slots, rooms, exam types, categories, leave types, fee groups/types, departments, designations | OQ-17, OQ-22 (Role field), OQ-26, OQ-27 |
-| **3. People and accounts** | Staff + teacher/admin accounts; Guardian records; Students + student accounts + enrollment; teacher student list; Subject Assign; Optional Subject Assign; student Subject page; Export | A-47, A-48, A-53, A-54, T-17 (built), A-31, A-32, T-02, A-09, A-10, A-11, S-02 | Admin creates a teacher and a student; both can log in; the student sees their subjects and teachers | OQ-7, OQ-23, OQ-28 |
+| **3. People and accounts** | Staff + teacher/admin accounts; Guardian records; Students + student accounts + enrollment; teacher student list; Subject Assign; Optional Subject Assign; student Subject page; Export | A-47, A-48, A-53, A-54, T-17, A-31, A-32, A-55, T-02, T-18 (built), A-09, A-10, A-11, S-02 | Admin creates a teacher and a student; both can log in; the student sees their subjects and teachers | OQ-7, OQ-23, OQ-28 |
 | **4. Routines** | Class routine add + weekly timetable with drag-and-drop and clash checks; exam routine list/add; printable student routines with Print / PDF | A-14, A-15, T-04, T-05, A-16, A-17, T-06, T-07, S-03, S-05 | A full week's routine and an exam routine can be built; the student prints both | OQ-3, OQ-18, OQ-19 |
 | **5. Attendance** | Daily and subject attendance entry with statistics; reports (Short/Details view); student attendance page | A-37, A-38, A-39, T-03, T-15, S-10 | A teacher takes attendance for a class; admin and student see it in reports | OQ-2, OQ-20, OQ-21, OQ-39 |
 | **6. Examinations and results** | Marks Grade; Exam Assign with mark distribution; Exam Settings; Marks Register (admin + teacher); Marksheet (teacher + student); Merit List | A-19–A-25, T-08, T-09, T-12, T-13, S-09 | Marks entered for a class produce correct marksheets and a merit list (unit-tested against Section 7.6) | OQ-15, OQ-16, OQ-20 |
@@ -1431,7 +1476,7 @@ Each question lists what it affects and, where there is one, the default used un
 - **OQ-2 Teacher data scope.** Should teachers see and work only with the class-sections and subjects assigned to them in Subject Assign?
   - *Affects:* T-02–T-17, 2.2.
   - *Default:* as designed, all classes.
-  - *So far:* T-17 shows teachers every guardian. The scope sits in one helper, `teacherGuardianScope()` in `permissions.ts`, with `canViewFile` for their photos.
+  - *So far:* T-17 shows teachers every guardian, and T-02 / T-18 every student of the current session. The scope sits in one helper per table, `teacherGuardianScope()` and `teacherStudentScope()` in `permissions.ts`, with `canViewFile` for their photos.
 - **OQ-3 Teacher routine rights.** The design lets teachers add, bulk update, drag-and-drop and delete class routines, and add exam routines. Keep that, or make routines read-only for teachers?
   - *Affects:* T-04–T-07.
 - **OQ-4 Teacher dashboard.** Teachers see school-wide totals and Fee Collection. Keep, or limit to their own classes and hide fees?
@@ -1453,7 +1498,8 @@ Each question lists what it affects and, where there is one, the default used un
   - Can students reset their own password, or only through the admin?
   - Keep the default password "123456" (then force a change at first login), or generate one?
   - **Answered (Phase 1):** students sign in with **email**. They may also **register themselves** at `/register` (P-06), always as role student, choosing their own password (3.5 policy). There is no self-service reset: the student login page says "Ask your class teacher or the school office to reset it".
-  - *Still open:* the default password for students an admin creates in A-32. It is decided with the Student module.
+  - **Answered (Dec 2026, with A-32):** students sign in with their **email or username**. An admin-created student gets a username (the Admission No when left empty) and either the designed default password "123456", which must be changed at first login, or a custom password under the 3.5 policy.
+  - *Still open:* the admin's password reset from Student Edit (3.5) is not built yet.
 - **OQ-25 Email.** Which email provider (SMTP) should password-reset emails use?
 - **OQ-38 Super Admin.** Is "Super Admin" just the Admin role, or is a separate higher level needed (for example to manage other admins)?
   - *Default:* the same as Admin.
@@ -1565,6 +1611,7 @@ Each question lists what it affects and, where there is one, the default used un
 
 ### 10.3 Known design errors to correct during the build (not questions)
 - **Typos:** "Sponken" → "Spoken", "Residance" → "Residence", "Eregular" → "Irregular". The student page title "homework" → "Homework".
+- **Student Details (A-55):** the Fees table's serial header "Si" → "SL"; the Attendance card's 12 decimals ("87.692307692308%") → 2; dates such as "2026-10-03" and "2018-04-04" → "03 Oct 2026" (BR-G6); the Guardian tab's Mother "Email" shows the mother's name, and the guardian record keeps no father or mother email, so both rows are left out.
 - **Fees Master:** the Fees Type placeholder says "Select Section".
 - **Admission Fees:** the card says "Add Online Admission" and the table says "Fees Master".
 - **Public admission form:**

@@ -2,10 +2,12 @@
 // student pages have no common URL prefix of their own.
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { initialsOf } from "@/lib/format";
-import { requireRole } from "@/lib/permissions";
+import { requireAreaRole } from "@/lib/permissions";
 
 export default async function StudentLayout({ children }: LayoutProps<"/">) {
-  const { user } = await requireRole("student");
+  // The pages send a student who must change the default password to Update
+  // Password; a layout must not (see requireAreaRole).
+  const { user } = await requireAreaRole("student");
   return (
     <DashboardShell
       role="student"

@@ -1,44 +1,66 @@
 "use client";
 
-import { ImageIcon } from "lucide-react";
+import { Download, FileText, ImageIcon, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { FieldControlProps } from "@/components/shared/form-field";
 import { Icon } from "@/components/ui/icon";
-import { IMAGE_ACCEPT, imageProblem } from "@/lib/file-type";
+import { DOCUMENT_ACCEPT, IMAGE_ACCEPT, imageProblem } from "@/lib/file-type";
 import { cn } from "@/lib/utils";
 
-// An image upload field (Guardian Create.png): "Choose image…" with a Browse
-// button, then a 100×100 preview (BR-G5). On an edit page the saved image
-// shows until a new one is chosen; it is kept unless one is. The form's
-// schema checks the file (type by content, size); this only previews it.
+// A file upload field (Guardian Create.png, Student Create 2.png): "Choose
+// image…" or "Choose file…" with a Browse button. A photo then shows a
+// 100×100 preview (BR-G5); a document shows its name. On an edit page the
+// saved file shows until a new one is chosen; it is kept unless one is, or
+// unless the trash button removes it (Student Edit.png). The form's schema
+// checks the file (type by content, size); this only shows it.
 
-type ImageFieldProps = FieldControlProps & {
+type FileFieldProps = FieldControlProps & {
   /** The form field's name, also on the hidden file input. */
   name: string;
-  /** The field's label, for the preview's alt text. */
+  /** The field's label, for the preview's alt text and the buttons. */
   label: string;
+  /** A photo (with a preview) or a document (PDF, DOC, DOCX, JPG, PNG). */
+  kind?: "image" | "document";
   /** The file chosen now, if any. */
   value: File | undefined;
   onChange: (file: File) => void;
   onBlur?: () => void;
   /** The saved image's URL (edit page), or null for none. */
   currentSrc?: string | null;
+  /** The saved file's name, shown until a new one is chosen. */
+  currentName?: string | null;
+  /** The saved document's download link. */
+  currentHref?: string | null;
+  /**
+   * Shows a trash button while a file is chosen or saved: the form clears
+   * the chosen file and marks the saved one for deletion.
+   */
+  onRemove?: () => void;
+  /** Shows the saved file only, with no Browse (a saved document row). */
+  readOnly?: boolean;
 };
 
 type Preview = { file: File; url: string };
 
-export function ImageField({
+const PLACEHOLDER = { image: "Choose image…", document: "Choose file…" };
+
+export function FileField({
   id,
   invalid,
   "aria-describedby": describedBy,
   name,
   label,
+  kind = "image",
   value,
   onChange,
   onBlur,
   currentSrc = null,
-}: ImageFieldProps) {
+  currentName = null,
+  currentHref = null,
+  onRemove,
+  readOnly = false,
+}: FileFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
 
@@ -51,27 +73,41 @@ export function ImageField({
   async function choose(file: File): Promise<void> {
     onChange(file);
     // A file that is not an image gets no preview, only the field's error.
-    if ((await imageProblem(file)) === null) {
+    if (kind === "image" && (await imageProblem(file)) === null) {
       setPreview({ file, url: URL.createObjectURL(file) });
     }
   }
 
   // The preview of the file chosen now; with none chosen, the saved image.
   const shown =
-    value === undefined
-      ? currentSrc
-      : preview?.file === value && !invalid
-        ? preview.url
-        : null;
+    kind !== "image"
+      ? null
+      : value === undefined
+        ? currentSrc
+        : preview?.file === value && !invalid
+          ? preview.url
+          : null;
+  const fileName = value?.name ?? currentName;
+  const hasFile = value !== undefined || currentName !== null || shown !== null;
   const fileNameId = `${id}-file`;
+  const box =
+    "flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border pr-1 pl-3 text-left text-sm";
+  const fileIcon = (
+    <Icon
+      icon={kind === "image" ? ImageIcon : FileText}
+      size={16}
+      className="flex-none text-muted-foreground"
+    />
+  );
 
   return (
     <div className="flex flex-col gap-3">
       <input
         ref={input}
+        disabled={readOnly}
         type="file"
         name={name}
-        accept={IMAGE_ACCEPT}
+        accept={kind === "image" ? IMAGE_ACCEPT : DOCUMENT_ACCEPT}
         hidden
         tabIndex={-1}
         onChange={(event) => {
@@ -82,39 +118,73 @@ export function ImageField({
           if (file) void choose(file);
         }}
       />
-      <button
-        type="button"
-        id={id}
-        // A button can't be aria-invalid; the error is in its description.
-        aria-describedby={[fileNameId, describedBy].filter(Boolean).join(" ")}
-        onClick={() => input.current?.click()}
-        onBlur={onBlur}
-        className={cn(
-          "flex h-10 w-full cursor-pointer items-center gap-2 rounded-lg border bg-card pr-1 pl-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-          invalid ? "border-danger" : "border-input",
+      <div className="flex items-center gap-2">
+        {readOnly ? (
+          <span
+            id={id}
+            className={cn(box, "border-input bg-muted text-foreground")}
+          >
+            {fileIcon}
+            <span id={fileNameId} className="min-w-0 flex-1 truncate">
+              {fileName ?? PLACEHOLDER[kind]}
+            </span>
+          </span>
+        ) : (
+          <button
+            type="button"
+            id={id}
+            // A button can't be aria-invalid; the error is in its description.
+            aria-describedby={[fileNameId, describedBy]
+              .filter(Boolean)
+              .join(" ")}
+            onClick={() => input.current?.click()}
+            onBlur={onBlur}
+            className={cn(
+              box,
+              "cursor-pointer bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+              invalid ? "border-danger" : "border-input",
+            )}
+          >
+            {fileIcon}
+            <span
+              id={fileNameId}
+              className={cn(
+                "min-w-0 flex-1 truncate",
+                fileName ? "text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {fileName ?? PLACEHOLDER[kind]}
+            </span>
+            <span
+              aria-hidden="true"
+              className="inline-flex h-8 flex-none items-center rounded-md border border-border bg-card px-3 text-xs font-medium text-heading"
+            >
+              Browse
+            </span>
+          </button>
         )}
-      >
-        <Icon
-          icon={ImageIcon}
-          size={16}
-          className="flex-none text-muted-foreground"
-        />
-        <span
-          id={fileNameId}
-          className={cn(
-            "min-w-0 flex-1 truncate",
-            value ? "text-foreground" : "text-muted-foreground",
-          )}
-        >
-          {value ? value.name : "Choose image…"}
-        </span>
-        <span
-          aria-hidden="true"
-          className="inline-flex h-8 flex-none items-center rounded-md border border-border bg-card px-3 text-xs font-medium text-heading"
-        >
-          Browse
-        </span>
-      </button>
+        {value === undefined && currentHref ? (
+          <a
+            href={currentHref}
+            aria-label={`Download ${label}`}
+            title={`Download ${label}`}
+            className="inline-flex size-10 flex-none items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Icon icon={Download} size={16} />
+          </a>
+        ) : null}
+        {onRemove && hasFile ? (
+          <button
+            type="button"
+            aria-label={`Remove ${label}`}
+            title={`Remove ${label}`}
+            onClick={onRemove}
+            className="inline-flex size-10 flex-none cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-danger-text hover:bg-danger-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Icon icon={Trash2} size={16} />
+          </button>
+        ) : null}
+      </div>
       {shown ? (
         <Image
           src={shown}
@@ -127,4 +197,9 @@ export function ImageField({
       ) : null}
     </div>
   );
+}
+
+/** A photo field: a FileField with a 100×100 preview. */
+export function ImageField(props: Omit<FileFieldProps, "kind">) {
+  return <FileField {...props} kind="image" />;
 }

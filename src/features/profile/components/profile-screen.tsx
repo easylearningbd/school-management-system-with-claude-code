@@ -1,6 +1,8 @@
 import { PageHeader } from "@/components/layout/page-header";
+import { Alert } from "@/components/ui/alert";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
 import { fromIsoDate, toIsoDate, todayAtSchool } from "@/lib/format";
+import { PROFILE_MESSAGES } from "../messages";
 import { getProfile } from "../queries";
 import { ChangePasswordForm } from "./change-password-form";
 import { EditProfileForm } from "./edit-profile-form";
@@ -20,6 +22,11 @@ type ProfileScreenProps = {
   tab: ProfileTab;
   /** The My Profile tab with its Edit form open (?edit=1). */
   edit?: boolean;
+  /**
+   * A student who must replace the default password: Update Password says
+   * so, and a successful change opens the dashboard.
+   */
+  mustChangePassword?: boolean;
 };
 
 export async function ProfileScreen({
@@ -27,6 +34,7 @@ export async function ProfileScreen({
   role,
   tab,
   edit = false,
+  mustChangePassword = false,
 }: ProfileScreenProps) {
   const profile = await getProfile(userId);
   const editing = tab === "profile" && edit;
@@ -43,7 +51,14 @@ export async function ProfileScreen({
       <ProfileHeaderCard role={role} profile={profile} showEdit={!editing}>
         <ProfileTabs role={role} active={tab} />
         {tab === "password" ? (
-          <ChangePasswordForm />
+          <>
+            {mustChangePassword ? (
+              <Alert tone="info" title={PROFILE_MESSAGES.setNewPassword} />
+            ) : null}
+            <ChangePasswordForm
+              doneHref={mustChangePassword ? DASHBOARD_PATH[role] : undefined}
+            />
+          </>
         ) : editing ? (
           <EditProfileForm
             role={role}

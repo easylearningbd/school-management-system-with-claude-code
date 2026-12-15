@@ -111,12 +111,28 @@ describe("rolesAllowedToStartSession", () => {
     }
   });
 
+  it("username sign-in follows the portal, exactly like email sign-in", () => {
+    expect(rolesAllowedToStartSession("/sign-in/username", "student")).toEqual([
+      "student",
+    ]);
+    expect(rolesAllowedToStartSession("/sign-in/username", "staff")).toEqual([
+      "admin",
+      "teacher",
+    ]);
+    for (const portal of [null, undefined, "", "admin", "STUDENT"]) {
+      expect(rolesAllowedToStartSession("/sign-in/username", portal)).toEqual(
+        [],
+      );
+    }
+  });
+
   it("any other endpoint admits nobody", () => {
     for (const path of [
       undefined,
       "",
       "/sign-in/social",
-      "/sign-in/username",
+      "/sign-in/username/",
+      "/is-username-available",
       "/update-user",
       "/sign-in/email/",
     ]) {

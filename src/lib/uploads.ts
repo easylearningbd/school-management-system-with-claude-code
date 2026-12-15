@@ -1,11 +1,11 @@
 // Uploaded files on disk (PRD §8.1, BR-G5). They live under UPLOAD_DIR,
 // outside public/, under random names, and are served only by
-// /api/files/[id]. Every module with uploads (guardians now; students and
+// /api/files/[id]. Every module with uploads (guardians and students now;
 // staff later) uses these helpers.
 //
 // Replacing or deleting files, in this order, so a failure never loses the
 // current file:
-//   1. check everything, then write the new files (storeImages);
+//   1. check everything, then write the new files (storeFiles);
 //   2. in one transaction: create their rows (createFileRow), point the
 //      record at them, delete the old rows;
 //   3. after the commit, delete the old files (removeStoredFiles);
@@ -17,12 +17,16 @@ import path from "node:path";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import {
+  detectDocumentType,
   detectImageType,
-  IMAGE_EXTENSION,
+  DOCUMENT_MAX_BYTES,
+  DOCUMENT_MESSAGES,
+  documentProblem,
+  FILE_EXTENSION,
   IMAGE_MAX_BYTES,
   IMAGE_MESSAGES,
   imageProblem,
-  type ImageType,
+  type StoredFileType,
 } from "@/lib/file-type";
 
 /** The upload folder: UPLOAD_DIR, or uploads/ in the project folder. */
@@ -37,7 +41,7 @@ export function uploadDir(): string {
 // Only names this file makes are ever joined to the folder, so a stored key
 // can never point outside it.
 const STORAGE_KEY =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|pdf|doc|docx)$/;
 
 function storedPath(storageKey: string): string {
   if (!STORAGE_KEY.test(storageKey)) {
@@ -46,29 +50,29 @@ function storedPath(storageKey: string): string {
   return path.join(uploadDir(), storageKey);
 }
 
-/** An image that passed the checks, read into memory, not stored yet. */
-export type CheckedImage = {
+/** A file that passed the checks, read into memory, not stored yet. */
+export type CheckedFile = {
   bytes: Uint8Array;
-  mimeType: ImageType;
+  mimeType: StoredFileType;
   originalName: string;
 };
 
-/** An image written to disk, without its file row yet. */
-export type StoredImage = {
+/** A file written to disk, without its file row yet. */
+export type StoredFile = {
   storageKey: string;
-  mimeType: ImageType;
+  mimeType: StoredFileType;
   originalName: string;
   sizeBytes: number;
 };
 
+type Checked = { ok: true; file: CheckedFile } | { ok: false; error: string };
+
 /**
- * Checks an uploaded image by content and size (BR-G5) and reads it. The
- * form ran the same check already; this one is the one that counts, and it
- * looks at the very bytes that will be stored.
+ * Checks an uploaded image (a photo) by content and size (BR-G5) and reads
+ * it. The form ran the same check already; this one is the one that counts,
+ * and it looks at the very bytes that will be stored.
  */
-export async function checkImage(
-  file: File,
-): Promise<{ ok: true; image: CheckedImage } | { ok: false; error: string }> {
+export async function checkImage(file: File): Promise<Checked> {
   // The quick check first, so a large non-image is never read whole.
   const problem = await imageProblem(file);
   if (problem) return { ok: false, error: problem };
@@ -80,36 +84,53 @@ export async function checkImage(
   }
   return {
     ok: true,
-    image: { bytes, mimeType, originalName: cleanName(file.name) },
+    file: { bytes, mimeType, originalName: cleanName(file.name, "image") },
+  };
+}
+
+/** The same for a document: PDF, DOC, DOCX, JPG or PNG, at most 10 MB. */
+export async function checkDocument(file: File): Promise<Checked> {
+  const problem = await documentProblem(file);
+  if (problem) return { ok: false, error: problem };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const mimeType = detectDocumentType(bytes, file.name);
+  if (mimeType === null) return { ok: false, error: DOCUMENT_MESSAGES.type };
+  if (bytes.byteLength > DOCUMENT_MAX_BYTES) {
+    return { ok: false, error: DOCUMENT_MESSAGES.size };
+  }
+  return {
+    ok: true,
+    file: { bytes, mimeType, originalName: cleanName(file.name, "document") },
   };
 }
 
 /** The name the browser sent, for the file row only: never used on disk. */
-function cleanName(name: string): string {
+function cleanName(name: string, fallback: string): string {
   const base = name.split(/[\\/]/).pop()?.trim() ?? "";
-  return (base || "image").slice(0, 255);
+  return (base || fallback).slice(0, 255);
 }
 
 /**
- * Writes the images under new random names. If one write fails, the ones
- * already written are removed again and the error is passed on.
+ * Writes the files under new random names, each with its detected type's
+ * extension. If one write fails, the ones already written are removed again
+ * and the error is passed on.
  */
-export async function storeImages(
-  images: readonly CheckedImage[],
-): Promise<StoredImage[]> {
-  if (images.length === 0) return [];
+export async function storeFiles(
+  files: readonly CheckedFile[],
+): Promise<StoredFile[]> {
+  if (files.length === 0) return [];
   await mkdir(uploadDir(), { recursive: true });
-  const stored: StoredImage[] = [];
+  const stored: StoredFile[] = [];
   try {
-    for (const image of images) {
-      const storageKey = `${randomUUID()}.${IMAGE_EXTENSION[image.mimeType]}`;
+    for (const file of files) {
+      const storageKey = `${randomUUID()}.${FILE_EXTENSION[file.mimeType]}`;
       // "wx": never overwrite a file, however unlikely a repeated name is.
-      await writeFile(storedPath(storageKey), image.bytes, { flag: "wx" });
+      await writeFile(storedPath(storageKey), file.bytes, { flag: "wx" });
       stored.push({
         storageKey,
-        mimeType: image.mimeType,
-        originalName: image.originalName,
-        sizeBytes: image.bytes.byteLength,
+        mimeType: file.mimeType,
+        originalName: file.originalName,
+        sizeBytes: file.bytes.byteLength,
       });
     }
   } catch (error) {
@@ -119,14 +140,14 @@ export async function storeImages(
   return stored;
 }
 
-/** The file row of a stored image, created inside the caller's transaction. */
+/** The file row of a stored file, created inside the caller's transaction. */
 export async function createFileRow(
   tx: Prisma.TransactionClient,
-  image: StoredImage,
+  file: StoredFile,
   uploadedById: string,
 ): Promise<number> {
   const row = await tx.uploadedFile.create({
-    data: { ...image, uploadedById },
+    data: { ...file, uploadedById },
     select: { id: true },
   });
   return row.id;
@@ -171,12 +192,17 @@ export async function readStoredFile(
 export type FileUse = {
   /** A guardian's, father's or mother's photo. */
   guardianImage: boolean;
+  /** The user id of the student whose photo this is, or null. */
+  studentImageOf: string | null;
+  /** A student's document or previous-school document. */
+  document: boolean;
 };
 
 export type ServedFile = {
   id: number;
   storageKey: string;
   mimeType: string;
+  originalName: string;
   use: FileUse;
 };
 
@@ -188,9 +214,13 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
       id: true,
       storageKey: true,
       mimeType: true,
+      originalName: true,
       imageOfGuardian: { select: { id: true } },
       fatherImageOfGuardian: { select: { id: true } },
       motherImageOfGuardian: { select: { id: true } },
+      imageOfStudent: { select: { userId: true } },
+      previousSchoolFileOfStudent: { select: { id: true } },
+      documentOfStudent: { select: { id: true } },
     },
   });
   if (!file) return null;
@@ -198,11 +228,21 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
     imageOfGuardian,
     fatherImageOfGuardian,
     motherImageOfGuardian,
+    imageOfStudent,
+    previousSchoolFileOfStudent,
+    documentOfStudent,
     ...served
   } = file;
-  const guardianImage =
-    imageOfGuardian !== null ||
-    fatherImageOfGuardian !== null ||
-    motherImageOfGuardian !== null;
-  return { ...served, use: { guardianImage } };
+  return {
+    ...served,
+    use: {
+      guardianImage:
+        imageOfGuardian !== null ||
+        fatherImageOfGuardian !== null ||
+        motherImageOfGuardian !== null,
+      studentImageOf: imageOfStudent?.userId ?? null,
+      document:
+        previousSchoolFileOfStudent !== null || documentOfStudent !== null,
+    },
+  };
 }

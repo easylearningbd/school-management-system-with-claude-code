@@ -35,6 +35,8 @@ type CardHeaderProps = {
   /** A link to the full page, or a button, shown on the right. */
   action?: ReactNode;
   compact?: boolean;
+  /** h2 by default; h3 for a card inside another card's section. */
+  level?: 2 | 3;
 };
 
 export function CardHeader({
@@ -43,7 +45,9 @@ export function CardHeader({
   description,
   action,
   compact = false,
+  level = 2,
 }: CardHeaderProps) {
+  const Heading = level === 3 ? "h3" : "h2";
   return (
     <header
       className={cn(
@@ -53,9 +57,9 @@ export function CardHeader({
       )}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <h2 id={titleId} className="text-lg font-semibold">
+        <Heading id={titleId} className="text-lg font-semibold">
           {title}
-        </h2>
+        </Heading>
         {description ? (
           <p className="text-sm text-muted-foreground">{description}</p>
         ) : null}

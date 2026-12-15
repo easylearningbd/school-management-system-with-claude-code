@@ -23,7 +23,9 @@ import {
   type Portal,
 } from "@/features/auth/rules";
 import {
+  isEmailIdentifier,
   loginSchema,
+  studentLoginSchema,
   type LoginInput,
   type LoginValues,
 } from "@/features/auth/schemas";
@@ -34,13 +36,18 @@ const COPY: Record<
   {
     emailLabel: string;
     emailPlaceholder: string;
+    /** "email" checks the keyboard and autofill; a username is plain text. */
+    inputType: "email" | "text";
     rememberLabel: string;
     footnote?: string;
   }
 > = {
   student: {
-    emailLabel: "Email",
+    // Students sign in with their email or the username the school gave
+    // them (PRD §3.1, OQ-24).
+    emailLabel: "Email or username",
     emailPlaceholder: "e.g. nafisa.karim@sunrise.school",
+    inputType: "text",
     rememberLabel: "Remember me",
     footnote:
       "Forgot your password? Ask your class teacher or the school office to reset it.",
@@ -49,12 +56,14 @@ const COPY: Record<
     // The design's label is kept; only email addresses are accepted for now.
     emailLabel: "Email or username",
     emailPlaceholder: "e.g. farzana.rahman@sunrise.school",
+    inputType: "email",
     rememberLabel: "Remember me on this device",
   },
 };
 
 const PROBLEM_TITLE: Record<SignInProblem, string> = {
   "invalid-credentials": AUTH_MESSAGES.invalidCredentials,
+  "account-inactive": AUTH_MESSAGES.accountInactive,
   "too-many-attempts": AUTH_MESSAGES.tooManyAttempts,
   unexpected: AUTH_MESSAGES.signInFailed,
 };
@@ -75,20 +84,31 @@ export function SignInForm({ portal, callbackUrl }: SignInFormProps) {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput, unknown, LoginValues>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(
+      portal === "student" ? studentLoginSchema : loginSchema,
+    ),
     defaultValues: { email: "", password: "", rememberMe: false },
   });
 
   async function onSubmit(values: LoginValues) {
     setProblem(null);
+    // The server checks the account's role against this portal.
+    const credentials = {
+      password: values.password,
+      rememberMe: values.rememberMe ?? false,
+      fetchOptions: { headers: { [PORTAL_HEADER]: portal } },
+    };
     try {
-      const { data, error } = await authClient.signIn.email({
-        email: values.email,
-        password: values.password,
-        rememberMe: values.rememberMe ?? false,
-        // The server checks the account's role against this portal.
-        fetchOptions: { headers: { [PORTAL_HEADER]: portal } },
-      });
+      const { data, error } =
+        portal === "student" && !isEmailIdentifier(values.email)
+          ? await authClient.signIn.username({
+              ...credentials,
+              username: values.email,
+            })
+          : await authClient.signIn.email({
+              ...credentials,
+              email: values.email,
+            });
       if (error) {
         setProblem(signInProblem(error));
         return;
@@ -131,7 +151,7 @@ export function SignInForm({ portal, callbackUrl }: SignInFormProps) {
           <TextInput
             {...field}
             {...register("email")}
-            type="email"
+            type={copy.inputType}
             autoComplete="username"
             placeholder={copy.emailPlaceholder}
           />

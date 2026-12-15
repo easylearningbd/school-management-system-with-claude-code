@@ -138,10 +138,19 @@ const uploadedFile = {
   }),
 };
 
+// The guardians that students have (student.guardian_id).
+let guardianIdsWithStudents: number[] = [];
+const student = {
+  findFirst: vi.fn(async (args: { where: { guardianId: number } }) =>
+    guardianIdsWithStudents.includes(args.where.guardianId) ? { id: 1 } : null,
+  ),
+};
+
 // No rollback in the fake: the tests check what the action does on failure.
 const prisma = {
   guardian,
   uploadedFile,
+  student,
   $transaction: vi.fn(async (run: (tx: unknown) => Promise<unknown>) => {
     const result = await run(prisma);
     events.push("commit");
@@ -155,7 +164,7 @@ vi.mock("@/lib/uploads", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/uploads")>();
   return {
     ...actual,
-    storeImages: vi.fn(
+    storeFiles: vi.fn(
       async (images: { mimeType: string; originalName: string }[]) =>
         images.map((image) => {
           const storageKey = `00000000-0000-4000-8000-${String(++storedCount).padStart(12, "0")}.png`;
@@ -406,7 +415,7 @@ describe("createGuardian", () => {
       email: null,
       imageFileId: null,
     });
-    expect(uploads.storeImages).toHaveBeenCalledWith([]);
+    expect(uploads.storeFiles).toHaveBeenCalledWith([]);
     expect(revalidatePath).toHaveBeenCalledWith(STUDENTS_PATH.guardians);
     expect(revalidatePath).toHaveBeenCalledWith(
       TEACHER_STUDENTS_PATH.guardians,
@@ -448,7 +457,7 @@ describe("createGuardian", () => {
     });
     expect(guardians).toHaveLength(1);
     // Refused before any file was written.
-    expect(uploads.storeImages).not.toHaveBeenCalled();
+    expect(uploads.storeFiles).not.toHaveBeenCalled();
   });
 
   it("answers the same when the unique index refuses it (P2002), and removes the new files", async () => {
@@ -487,7 +496,7 @@ describe("createGuardian", () => {
       error: m.saveFailed,
     });
     expect(guardians).toEqual([]);
-    expect(uploads.storeImages).not.toHaveBeenCalled();
+    expect(uploads.storeFiles).not.toHaveBeenCalled();
   });
 });
 
@@ -636,7 +645,20 @@ describe("deleteGuardian", () => {
     });
   });
 
-  it("refuses while students point at the guardian (P2003)", async () => {
+  it("refuses a guardian with students, before deleting anything", async () => {
+    const saved = seedGuardian();
+    guardianIdsWithStudents = [saved.id];
+    expect(await actions.deleteGuardian(saved.id)).toEqual({
+      ok: false,
+      error: "This guardian has students and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(guardian.delete).not.toHaveBeenCalled();
+    expect(guardians).toHaveLength(1);
+    guardianIdsWithStudents = [];
+  });
+
+  it("refuses when a student arrives after the check (P2003)", async () => {
     const saved = seedGuardian();
     guardian.delete.mockRejectedValueOnce(prismaError("P2003"));
     expect(await actions.deleteGuardian(saved.id)).toEqual({

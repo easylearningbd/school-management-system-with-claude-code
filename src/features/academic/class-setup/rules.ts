@@ -69,6 +69,17 @@ export function sectionsInUseMessage(names: readonly string[]): string {
   return `Sections ${list} are ${tail}`;
 }
 
+/**
+ * BR-A1, BR-G3: the sections of the class that still have students enrolled
+ * (in any session), by name: "Section B has students in this class…".
+ */
+export function sectionsWithStudentsMessage(names: readonly string[]): string {
+  const tail = "in this class and can't be removed.";
+  if (names.length === 1) return `Section ${names[0]} has students ${tail}`;
+  const list = `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return `Sections ${list} have students ${tail}`;
+}
+
 /** A choice's label: an inactive one still linked says so. */
 export function choiceLabel(name: string, status: RecordStatusValue): string {
   return status === "ACTIVE" ? name : `${name} (Inactive)`;

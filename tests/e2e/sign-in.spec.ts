@@ -22,7 +22,21 @@ const INVALID = "Invalid email or password";
 const INVALID_HINT = "Check both and try again.";
 const TOO_MANY = "Too many attempts. Please try again later.";
 
-for (const loginPage of ["/login", "/admin/login"]) {
+// /login takes an email or a username (PRD §3.2); /admin/login an email.
+const LOGIN_FIELD = {
+  "/login": {
+    required: "Enter your email or username",
+    // Only a value with an "@" is read as an email.
+    badEmail: "nafisa.karim@",
+  },
+  "/admin/login": {
+    required: "Enter your email address",
+    badEmail: "nafisa.karim",
+  },
+} as const;
+
+for (const loginPage of ["/login", "/admin/login"] as const) {
+  const field = LOGIN_FIELD[loginPage];
   test.describe(`${loginPage} validation`, () => {
     test("an empty form shows both messages and sends nothing", async ({
       page,
@@ -34,9 +48,7 @@ for (const loginPage of ["/login", "/admin/login"]) {
       await page.goto(loginPage);
       await page.getByRole("button", { name: "Sign in" }).click();
 
-      await expect(fieldError(page, "email")).toHaveText(
-        "Enter your email address",
-      );
+      await expect(fieldError(page, "email")).toHaveText(field.required);
       await expect(fieldError(page, "password")).toHaveText(
         "Enter your password",
       );
@@ -55,7 +67,7 @@ for (const loginPage of ["/login", "/admin/login"]) {
       page,
     }) => {
       await page.goto(loginPage);
-      await fillSignIn(page, { email: "nafisa.karim", password: "x" });
+      await fillSignIn(page, { email: field.badEmail, password: "x" });
       await page.getByRole("button", { name: "Sign in" }).click();
       await expect(fieldError(page, "email")).toHaveText(
         "Enter a valid email address",

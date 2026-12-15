@@ -54,12 +54,20 @@ export function listGuardians(
           address: true,
           status: true,
           imageFileId: true,
+          // The Childs column: "First Last - Admission No" per student.
+          students: {
+            orderBy: { id: "asc" },
+            select: { firstName: true, lastName: true, admissionNo: true },
+          },
         },
       });
-      // No student points at a guardian yet (student.guardian_id, BR-P3):
-      // the Students module selects them here and the Childs column lists
-      // them.
-      return guardians.map((guardian) => ({ ...guardian, children: [] }));
+      return guardians.map(({ students, ...guardian }) => ({
+        ...guardian,
+        children: students.map((student) => ({
+          name: `${student.firstName} ${student.lastName}`,
+          admissionNo: student.admissionNo,
+        })),
+      }));
     },
   );
 }

@@ -90,6 +90,12 @@ export type InUse = {
   many: string;
 };
 
+/**
+ * One check, or several in the order their messages should be given (a
+ * class with students says so before it says it is in Class Setup).
+ */
+export type InUseChecks = InUse | readonly InUse[];
+
 type DeleteTarget = {
   nouns: RecordNouns;
   messages: RecordMessages;
@@ -97,8 +103,43 @@ type DeleteTarget = {
   path: string;
   /** Deletes the given rows and says how many there were. */
   remove: (ids: number[]) => PromiseLike<{ count: number }>;
-  inUse?: InUse;
+  inUse?: InUseChecks;
 };
+
+function checksOf(inUse: InUseChecks | undefined): readonly InUse[] {
+  if (inUse === undefined) return [];
+  // An array has find() too: only a single check has a message.
+  return "one" in inUse ? [inUse] : inUse;
+}
+
+/** The first check that finds any of the ids in use, or null. */
+async function firstInUse(
+  checks: readonly InUse[],
+  ids: number[],
+): Promise<InUse | null> {
+  for (const check of checks) {
+    if ((await check.find(ids)).length > 0) return check;
+  }
+  return null;
+}
+
+/**
+ * The foreign key refused the delete (P2003): something started using the
+ * record after the checks ran. Check again to say what; the first check's
+ * message if none finds it (a user the checks don't know yet).
+ */
+async function refusedInUse(
+  checks: readonly InUse[],
+  ids: number[],
+): Promise<InUse | null> {
+  const first = checks[0];
+  if (!first) return null;
+  try {
+    return (await firstInUse(checks, ids)) ?? first;
+  } catch {
+    return first;
+  }
+}
 
 /**
  * Deletes one record. Gone already → NOT_FOUND. In use → refused with the
@@ -112,15 +153,16 @@ export async function deleteRecord(
   const recordId = recordIdSchema.safeParse(id);
   if (!recordId.success) return { ok: false, error: m.deleteFailed };
 
+  const checks = checksOf(inUse);
   let count: number;
   try {
-    if (inUse && (await inUse.find([recordId.data])).length > 0) {
-      return { ok: false, error: inUse.one, code: "IN_USE" };
-    }
+    const used = await firstInUse(checks, [recordId.data]);
+    if (used) return { ok: false, error: used.one, code: "IN_USE" };
     ({ count } = await remove([recordId.data]));
   } catch (error) {
-    if (inUse && prismaCode(error) === "P2003") {
-      return { ok: false, error: inUse.one, code: "IN_USE" };
+    if (prismaCode(error) === "P2003") {
+      const used = await refusedInUse(checks, [recordId.data]);
+      if (used) return { ok: false, error: used.one, code: "IN_USE" };
     }
     logActionError(`delete ${nouns.singular}`, error);
     return { ok: false, error: m.deleteFailed };
@@ -141,15 +183,16 @@ export async function deleteRecords(
   const recordIds = recordIdsSchema.safeParse(ids);
   if (!recordIds.success) return { ok: false, error: m.deleteManyFailed };
 
+  const checks = checksOf(inUse);
   let count: number;
   try {
-    if (inUse && (await inUse.find(recordIds.data)).length > 0) {
-      return { ok: false, error: inUse.many, code: "IN_USE" };
-    }
+    const used = await firstInUse(checks, recordIds.data);
+    if (used) return { ok: false, error: used.many, code: "IN_USE" };
     ({ count } = await remove(recordIds.data));
   } catch (error) {
-    if (inUse && prismaCode(error) === "P2003") {
-      return { ok: false, error: inUse.many, code: "IN_USE" };
+    if (prismaCode(error) === "P2003") {
+      const used = await refusedInUse(checks, recordIds.data);
+      if (used) return { ok: false, error: used.many, code: "IN_USE" };
     }
     logActionError(`delete ${nouns.plural}`, error);
     return { ok: false, error: m.deleteManyFailed };

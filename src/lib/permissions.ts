@@ -1,7 +1,7 @@
 // Who may open what (PRD §2.3, §3.6). Every protected layout, page, server
 // action and route handler calls requireRole(); the proxy is only a shortcut.
 import "server-only";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import {
@@ -11,8 +11,10 @@ import {
   REQUEST_PATH_HEADER,
   type Role,
 } from "@/features/auth/rules";
+import { PASSWORD_PATH } from "@/features/profile/rules";
 import type { Prisma } from "@/generated/prisma/client";
 import { auth, type AuthSession } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import type { FileUse } from "@/lib/uploads";
 
 export type SignedIn<R extends Role = Role> = Omit<AuthSession, "user"> & {
@@ -20,11 +22,29 @@ export type SignedIn<R extends Role = Role> = Omit<AuthSession, "user"> & {
 };
 
 /**
+ * The request's headers for Better Auth, with the Cookie header taken from
+ * cookies(). A server action that sets a cookie makes Next render the page
+ * again in the same request: cookies() then has the new values, but headers()
+ * still has what the browser sent. Update Password ends the old session and
+ * sets a new one, so the browser's header would read as signed out there and
+ * send the user to the login page.
+ */
+async function sessionHeaders(): Promise<Headers> {
+  const result = new Headers(await headers());
+  const cookieHeader = (await cookies()).toString();
+  if (cookieHeader === "") result.delete("cookie");
+  else result.set("cookie", cookieHeader);
+  return result;
+}
+
+/**
  * The signed-in user for this request, or null. Cached per request, so a
  * layout and its page share one database lookup.
  */
 export const getCurrentUser = cache(async (): Promise<SignedIn | null> => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth.api.getSession({
+    headers: await sessionHeaders(),
+  });
   if (!session) return null;
   const role: unknown = session.user.role;
   // A role outside the known three can only come from a bad database edit;
@@ -41,11 +61,32 @@ function hasRole<R extends Role>(
 }
 
 /**
- * Lets the request through only for a signed-in user with one of `allowed`.
- * Signed out: redirect to the right login page, with a way back. Wrong role:
- * redirect to the user's own dashboard.
+ * Whether this student user must choose a new password before anything else:
+ * the admin gave the default password (PRD §3.5, OQ-24). False for users
+ * without a student record. Cached per request.
  */
-export async function requireRole<R extends Role>(
+export const mustChangePassword = cache(
+  async (userId: string): Promise<boolean> => {
+    const student = await prisma.student.findUnique({
+      where: { userId },
+      select: { mustChangePassword: true },
+    });
+    return student?.mustChangePassword ?? false;
+  },
+);
+
+/**
+ * For an area layout: lets the request through only for a signed-in user
+ * with one of `allowed`. Signed out: redirect to the right login page, with
+ * a way back. Wrong role: redirect to the user's own dashboard.
+ *
+ * A layout is not rendered again when the user moves between its pages, and
+ * the browser keeps what it gave last time, a redirect included. So nothing
+ * here may depend on which page is open: a redirect to a page under the same
+ * layout would be replayed on that page too, in an endless loop. The forced
+ * password change is therefore left to requireRole, which every page calls.
+ */
+export async function requireAreaRole<R extends Role>(
   ...allowed: [R, ...R[]]
 ): Promise<SignedIn<R>> {
   const current = await getCurrentUser();
@@ -54,6 +95,29 @@ export async function requireRole<R extends Role>(
     redirect(loginRedirectPath(allowed, requested));
   }
   if (!hasRole(current, allowed)) redirect(DASHBOARD_PATH[current.user.role]);
+  return current;
+}
+
+/**
+ * For every page, server action and route handler: requireAreaRole, and a
+ * student who must change the default password is sent to Update Password
+ * from every other page and action of the student area.
+ */
+export async function requireRole<R extends Role>(
+  ...allowed: [R, ...R[]]
+): Promise<SignedIn<R>> {
+  const current = await requireAreaRole(...allowed);
+  if (
+    current.user.role === "student" &&
+    (await mustChangePassword(current.user.id))
+  ) {
+    // The proxy sets this header on every student page and action request
+    // (an action posts to its page's path). Missing, it counts as another
+    // page, so the redirect fails closed.
+    const requested = (await headers()).get(REQUEST_PATH_HEADER) ?? "";
+    const path = requested.split("?")[0];
+    if (path !== PASSWORD_PATH.student) redirect(PASSWORD_PATH.student);
+  }
   return current;
 }
 
@@ -67,20 +131,34 @@ export function teacherGuardianScope(): Prisma.GuardianWhereInput {
 }
 
 /**
+ * The students a teacher sees on T-02 and T-18 (PRD §2.2, OQ-2 teacher
+ * scope): every student for now. When OQ-2 limits teachers to the class
+ * sections they teach (Subject Assign), this is the one place to narrow
+ * it, with canViewFile below for the students' photos.
+ */
+export function teacherStudentScope(): Prisma.StudentWhereInput {
+  return {};
+}
+
+/**
  * Whether `user` may open a stored file (/api/files/[id], PRD §8.1). Admins
- * see every file; teachers see guardian photos, as they see the guardian
- * list (T-17); nobody else sees any file yet. Students' own photos and other
- * uploads add their rules here.
+ * see every file. Teachers see guardian and student photos, as they see the
+ * guardian (T-17) and student (T-02) lists, but no documents. A student sees
+ * their own photo only. A file used as a document is never shown to anyone
+ * but an admin, even if it were also used as a photo.
  */
 export function canViewFile(
-  user: { role: Role },
+  user: { id: string; role: Role },
   file: { use: FileUse },
 ): boolean {
+  const { guardianImage, studentImageOf, document } = file.use;
   switch (user.role) {
     case "admin":
       return true;
     case "teacher":
-      return file.use.guardianImage;
+      return !document && (guardianImage || studentImageOf !== null);
+    case "student":
+      return !document && studentImageOf === user.id;
     default:
       return false;
   }

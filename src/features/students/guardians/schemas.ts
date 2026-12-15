@@ -133,7 +133,7 @@ export function guardianInputFrom(data: FormData): Record<string, unknown> {
 
 /**
  * A student of this guardian, as the Childs column lists them ("Student
- * Name - Admission No"). The Students module fills these in.
+ * Name - Admission No").
  */
 export type GuardianChild = { name: string; admissionNo: string };
 

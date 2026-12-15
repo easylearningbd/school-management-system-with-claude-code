@@ -424,3 +424,114 @@ export function allStorageKeys(): Promise<string[]> {
     return rows.map((row) => row.storageKey);
   });
 }
+
+export type StudentDbRecord = {
+  id: number;
+  admissionNo: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  mobile: string | null;
+  status: string;
+  userId: string;
+  imageFileId: number | null;
+  previousSchoolFileId: number | null;
+  previousSchoolInfo: string | null;
+  attendedPreviously: number;
+  mustChangePassword: number;
+  /** The login account's columns. */
+  username: string | null;
+  loginEmail: string;
+  userName: string;
+  role: string;
+};
+
+/** The students whose Admission No starts with `prefix`, oldest first. */
+export function studentsAdmitted(prefix: string): Promise<StudentDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<StudentDbRecord[]>(
+      `SELECT s.id, s.admission_no AS admissionNo, s.first_name AS firstName,
+              s.last_name AS lastName, s.email, s.mobile, s.status,
+              s.user_id AS userId, s.image_file_id AS imageFileId,
+              s.previous_school_file_id AS previousSchoolFileId,
+              s.previous_school_info AS previousSchoolInfo,
+              s.attended_previously AS attendedPreviously,
+              s.must_change_password AS mustChangePassword,
+              u.username, u.email AS loginEmail, u.name AS userName, u.role
+         FROM student s JOIN user u ON u.id = s.user_id
+        WHERE s.admission_no LIKE ? ORDER BY s.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+export type StudentDocumentDbRecord = {
+  id: number;
+  name: string;
+  fileId: number;
+};
+
+/** A student's documents, oldest first. */
+export function studentDocuments(
+  studentId: number,
+): Promise<StudentDocumentDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<StudentDocumentDbRecord[]>(
+      `SELECT id, name, file_id AS fileId FROM student_document
+        WHERE student_id = ? ORDER BY id`,
+      [studentId],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+export type EnrollmentDbRecord = {
+  session: string;
+  className: string;
+  sectionName: string;
+  shiftName: string | null;
+  rollNo: number;
+};
+
+/** A student's enrollments, by session. */
+export function enrollmentsOf(
+  studentId: number,
+): Promise<EnrollmentDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<EnrollmentDbRecord[]>(
+      `SELECT a.name AS session, c.name AS className, x.name AS sectionName,
+              h.name AS shiftName, e.roll_no AS rollNo
+         FROM student_enrollment e
+         JOIN academic_session a ON a.id = e.session_id
+         JOIN class c ON c.id = e.class_id
+         JOIN section x ON x.id = e.section_id
+         LEFT JOIN shift h ON h.id = e.shift_id
+        WHERE e.student_id = ? ORDER BY a.name`,
+      [studentId],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+/** How many rows of `user`, `account` and `session` belong to `userId`. */
+export function loginRowsOf(
+  userId: string,
+): Promise<{ users: number; accounts: number; sessions: number }> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<
+      { users: bigint; accounts: bigint; sessions: bigint }[]
+    >(
+      `SELECT (SELECT COUNT(*) FROM user WHERE id = ?) AS users,
+              (SELECT COUNT(*) FROM account WHERE user_id = ?) AS accounts,
+              (SELECT COUNT(*) FROM session WHERE user_id = ?) AS sessions`,
+      [userId, userId, userId],
+    );
+    const row = rows[0];
+    return {
+      users: Number(row?.users ?? 0),
+      accounts: Number(row?.accounts ?? 0),
+      sessions: Number(row?.sessions ?? 0),
+    };
+  });
+}

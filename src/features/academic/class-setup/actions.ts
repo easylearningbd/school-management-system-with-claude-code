@@ -15,6 +15,7 @@ import { ACADEMIC_PATH, CLASS_SETUP_NOUNS } from "../entities";
 import {
   classSetupErrors,
   sectionsInUseMessage,
+  sectionsWithStudentsMessage,
   type ClassSetupEditing,
   type ClassSetupFacts,
 } from "./rules";
@@ -85,8 +86,8 @@ export async function updateClassSetup(
         data: { classId: values.classId, status: values.status },
       });
       // Unticked sections lose their link; kept links stay as they are.
-      // A pair in use was refused above (BR-A1). Routines and enrollment
-      // will use the pairs too: pairsInUse must then check them as well.
+      // A pair in use (students, Subject Assign) was refused above (BR-A1).
+      // Routines will use the pairs too: pairsInUse must then check them.
       await tx.classSetupSection.deleteMany({
         where: {
           classSetupId: setupId.data,
@@ -117,12 +118,29 @@ export async function updateClassSetup(
 }
 
 // A real delete: its section links go with it (onDelete: Cascade); the class
-// and the sections stay. A setup whose class Subject Assign uses (in any
-// session) can't be deleted (BR-A1, BR-G3). No foreign key points from
-// subject_assign to the setup, so this check is the guard. Routines and
-// enrollment will add their own checks here.
+// and the sections stay. A setup whose sections have students in the class,
+// or whose class Subject Assign uses (in any session), can't be deleted
+// (BR-A1, BR-G3). No foreign key points from student_enrollment or
+// subject_assign to the setup, so these checks are the guard. Routines will
+// add their own check here.
 export async function deleteClassSetup(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
+  const setupId = recordIdSchema.safeParse(id);
+  if (setupId.success) {
+    try {
+      const names = await sectionsWithStudents(setupId.data);
+      if (names.length > 0) {
+        return {
+          ok: false,
+          error: sectionsWithStudentsMessage(names),
+          code: "IN_USE",
+        };
+      }
+    } catch (error) {
+      logActionError("delete class setup", error);
+      return { ok: false, error: m.deleteFailed };
+    }
+  }
   return deleteRecord(
     {
       nouns: CLASS_SETUP_NOUNS,
@@ -149,10 +167,29 @@ export async function deleteClassSetup(id: unknown): Promise<ActionResult> {
   );
 }
 
+/** The setup's sections, by name, with students enrolled in its class. */
+async function sectionsWithStudents(setupId: number): Promise<string[]> {
+  const setup = await prisma.classSetup.findUnique({
+    where: { id: setupId },
+    select: { classId: true, sections: { select: { sectionId: true } } },
+  });
+  if (!setup) return [];
+  const sections = await prisma.section.findMany({
+    where: {
+      id: { in: setup.sections.map((link) => link.sectionId) },
+      enrollments: { some: { classId: setup.classId } },
+    },
+    orderBy: { name: "asc" },
+    select: { name: true },
+  });
+  return sections.map((section) => section.name);
+}
+
 /**
- * BR-A1: an edit may not take away a class-section pair that Subject Assign
- * uses, in any session. Moving the setup to another class takes away all
- * of its class's pairs; unticking a section takes away that pair.
+ * BR-A1: an edit may not take away a class-section pair that students are
+ * enrolled in or Subject Assign uses, in any session. Moving the setup to
+ * another class takes away all of its class's pairs; unticking a section
+ * takes away that pair. Students are named first.
  */
 async function pairsInUse(
   db: Db,
@@ -160,16 +197,38 @@ async function pairsInUse(
   values: ClassSetupValues,
 ): Promise<FieldErrors | null> {
   if (values.classId !== editing.classId) {
-    const used = await db.subjectAssign.findFirst({
-      where: { classId: editing.classId },
-      select: { id: true },
-    });
+    const [enrolled, used] = await Promise.all([
+      db.studentEnrollment.findFirst({
+        where: { classId: editing.classId },
+        select: { id: true },
+      }),
+      db.subjectAssign.findFirst({
+        where: { classId: editing.classId },
+        select: { id: true },
+      }),
+    ]);
+    if (enrolled) return { classId: CLASS_SETUP_MESSAGES.classHasStudents };
     return used ? { classId: CLASS_SETUP_MESSAGES.classInUse } : null;
   }
   const removed = editing.sectionIds.filter(
     (sectionId) => !values.sectionIds.includes(sectionId),
   );
   if (removed.length === 0) return null;
+  const withStudents = await db.section.findMany({
+    where: {
+      id: { in: removed },
+      enrollments: { some: { classId: editing.classId } },
+    },
+    orderBy: { name: "asc" },
+    select: { name: true },
+  });
+  if (withStudents.length > 0) {
+    return {
+      sectionIds: sectionsWithStudentsMessage(
+        withStudents.map((section) => section.name),
+      ),
+    };
+  }
   const used = await db.section.findMany({
     where: {
       id: { in: removed },

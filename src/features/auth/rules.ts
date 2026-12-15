@@ -10,6 +10,23 @@ export function isRole(value: unknown): value is Role {
   );
 }
 
+/**
+ * A username (PRD §3.1; students only for now): 3–30 letters, digits, ".",
+ * "_" or "-". Hyphens are allowed because admission numbers have them; the
+ * Better Auth plugin's own default refuses them. Stored in lower case.
+ */
+export const USERNAME_MIN = 3;
+export const USERNAME_MAX = 30;
+const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]+$/;
+
+export function isValidUsername(value: string): boolean {
+  return (
+    value.length >= USERNAME_MIN &&
+    value.length <= USERNAME_MAX &&
+    USERNAME_PATTERN.test(value)
+  );
+}
+
 /** The two sign-in pages. Each accepts only its own roles. */
 export const PORTALS = ["student", "staff"] as const;
 export type Portal = (typeof PORTALS)[number];
@@ -54,19 +71,25 @@ export function portalAllowsRole(portal: Portal, role: Role): boolean {
   return PORTAL_ROLES[portal].includes(role);
 }
 
+/** The Better Auth sign-in endpoints: email (both portals), username. */
+const SIGN_IN_PATHS: readonly string[] = [
+  "/sign-in/email",
+  "/sign-in/username",
+];
+
 /**
  * Which roles may start a session through a Better Auth endpoint. Sign-up only
- * ever creates students; sign-in needs a known portal. A password change ends
- * every session of the signed-in user and starts a new one for that same
- * user, so it crosses no portal and any role may. Anything else (an unknown
- * path, a missing portal) is denied.
+ * ever creates students; sign-in, by email or by username, needs a known
+ * portal. A password change ends every session of the signed-in user and
+ * starts a new one for that same user, so it crosses no portal and any role
+ * may. Anything else (an unknown path, a missing portal) is denied.
  */
 export function rolesAllowedToStartSession(
   path: string | undefined,
   portalHeader: string | null | undefined,
 ): readonly Role[] {
   if (path === "/sign-up/email") return PORTAL_ROLES.student;
-  if (path === "/sign-in/email") {
+  if (path !== undefined && SIGN_IN_PATHS.includes(path)) {
     const portal = parsePortal(portalHeader);
     return portal ? PORTAL_ROLES[portal] : [];
   }

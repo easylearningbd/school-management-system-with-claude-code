@@ -8,10 +8,25 @@ import {
 import { prisma } from "@/lib/db";
 import type { NameStatusResource } from "@/lib/name-status-crud";
 
-// No inUse check yet: nothing points at student_category. It comes with the
-// student table (see deleteStudentCategory).
+// BR-G3: a category that students have can't be deleted. The foreign key
+// (student.student_category_id, onDelete: Restrict) refuses it too; this
+// check says why first.
 export const STUDENT_CATEGORIES: NameStatusResource = {
   table: prisma.studentCategory,
   nouns: STUDENT_CATEGORY_NOUNS,
   path: STUDENTS_PATH.categories,
+  inUse: {
+    find: async (ids) => {
+      const used = await prisma.student.findMany({
+        where: { studentCategoryId: { in: ids } },
+        select: { studentCategoryId: true },
+        distinct: ["studentCategoryId"],
+      });
+      return used.flatMap((row) =>
+        row.studentCategoryId === null ? [] : [row.studentCategoryId],
+      );
+    },
+    one: "This student category is used by students and can't be deleted.",
+    many: "Some selected student categories are used by students. Nothing was deleted.",
+  },
 };

@@ -2,6 +2,7 @@
 // in the browser (react-hook-form) and the request on the server (the Better
 // Auth hook in src/lib/auth.ts), so the rules cannot drift apart.
 import * as z from "zod";
+import { isValidUsername } from "./rules";
 
 export const NAME_MIN = 2;
 export const NAME_MAX = 100;
@@ -28,6 +29,45 @@ export const loginSchema = z.object({
 
 export type LoginInput = z.input<typeof loginSchema>;
 export type LoginValues = z.output<typeof loginSchema>;
+
+const IDENTIFIER_REQUIRED = "Enter your email or username";
+const EMAIL = z.email();
+
+/**
+ * The student login form (P-05): one field for an email or a username. With
+ * an "@" it is an email and must look like one; anything else is sent as a
+ * username, and a wrong one gets the same answer as a wrong password. The
+ * field keeps the name "email" the staff form has, so the two forms share
+ * one component.
+ */
+export const studentLoginSchema = loginSchema.extend({
+  email: z
+    .string({ error: IDENTIFIER_REQUIRED })
+    .trim()
+    .min(1, { error: IDENTIFIER_REQUIRED, abort: true })
+    .refine((value) => !value.includes("@") || EMAIL.safeParse(value).success, {
+      error: "Enter a valid email address",
+    }),
+});
+
+/** Whether the student login field holds an email (else a username). */
+export function isEmailIdentifier(value: string): boolean {
+  return value.includes("@");
+}
+
+/**
+ * The body of a username sign-in (/sign-in/username), checked by the Better
+ * Auth hook. A username that breaks the rules can't exist, so it is refused
+ * before any lookup, the same way as a wrong one.
+ */
+export const usernameLoginSchema = z.object({
+  username: z
+    .string({ error: IDENTIFIER_REQUIRED })
+    .min(1, { error: IDENTIFIER_REQUIRED, abort: true })
+    .refine(isValidUsername, { error: "Invalid username or password" }),
+  password: loginSchema.shape.password,
+  rememberMe: z.boolean().optional(),
+});
 
 /**
  * The password policy (PRD §3.5), the one rule for every new password:

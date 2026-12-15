@@ -99,6 +99,28 @@ export function isGroupActive(group: NavGroup, pathname: string): boolean {
   return group.items.some((child) => isCurrentPage(child.href, pathname));
 }
 
+/**
+ * The group's page that is shown: the longest href that matches, so
+ * Student Category (/admin/students/categories) is current on its page,
+ * not Students (/admin/students) as well. undefined when none matches.
+ */
+export function currentChildHref(
+  group: NavGroup,
+  pathname: string,
+): string | undefined {
+  let current: string | undefined;
+  for (const { href } of group.items) {
+    if (
+      href !== undefined &&
+      isCurrentPage(href, pathname) &&
+      href.length > (current?.length ?? -1)
+    ) {
+      current = href;
+    }
+  }
+  return current;
+}
+
 export const NAV: Record<Role, readonly NavSection[]> = {
   admin: [
     { items: [link("Dashboard", LayoutDashboard, DASHBOARD_PATH.admin)] },
@@ -138,7 +160,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
       label: "Students",
       items: [
         group("Student Info", GraduationCap, [
-          "Students",
+          ["Students", STUDENTS_PATH.students],
           ["Guardian", STUDENTS_PATH.guardians],
           ["Student Category", STUDENTS_PATH.categories],
           "Promote Students",
@@ -196,7 +218,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
       label: "Students",
       items: [
         group("Student Info", GraduationCap, [
-          "Students",
+          ["Students", TEACHER_STUDENTS_PATH.students],
           ["Guardian", TEACHER_STUDENTS_PATH.guardians],
         ]),
         group("Attendance", CalendarCheck, [

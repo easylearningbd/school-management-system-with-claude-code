@@ -73,7 +73,17 @@ const studentCategory = {
     return { count: before - rows.length };
   }),
 };
-vi.mock("@/lib/db", () => ({ prisma: { studentCategory } }));
+// The categories that students have (student.student_category_id).
+let usedCategoryIds: number[] = [];
+const student = {
+  findMany: vi.fn(
+    async (args: { where: { studentCategoryId: { in: number[] } } }) =>
+      usedCategoryIds
+        .filter((id) => args.where.studentCategoryId.in.includes(id))
+        .map((studentCategoryId) => ({ studentCategoryId })),
+  ),
+};
+vi.mock("@/lib/db", () => ({ prisma: { studentCategory, student } }));
 
 const { revalidatePath } = await import("next/cache");
 const { requireRole } = await import("@/lib/permissions");
@@ -244,10 +254,23 @@ describe("updateStudentCategory", () => {
 });
 
 describe("deleteStudentCategory", () => {
-  it("really deletes the record: nothing uses categories yet", async () => {
+  it("really deletes a record no student has", async () => {
+    usedCategoryIds = [1];
     expect(await actions.deleteStudentCategory(2)).toEqual({ ok: true });
     expect(rows.map((row) => row.name)).toEqual(["Regular"]);
     expect(revalidatePath).toHaveBeenCalledWith(PATH);
+    usedCategoryIds = [];
+  });
+
+  it("refuses a category that students have (BR-G3)", async () => {
+    usedCategoryIds = [2];
+    expect(await actions.deleteStudentCategory(2)).toEqual({
+      ok: false,
+      error: "This student category is used by students and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(rows).toHaveLength(2);
+    usedCategoryIds = [];
   });
 
   it("says the record is gone when it was deleted already", async () => {

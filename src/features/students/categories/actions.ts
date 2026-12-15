@@ -28,10 +28,8 @@ export async function updateStudentCategory(
   return updateNameStatus(STUDENT_CATEGORIES, id, input);
 }
 
-// A real delete: no table points at student_category yet. The coming
-// student.student_category_id must be nullable (Category is optional on
-// Student Create) and use onDelete: Restrict, and STUDENT_CATEGORIES then
-// gets an inUse check, so a category in use can't be deleted (BR-G3).
+// A real delete. A category that students have can't be deleted (BR-G3):
+// STUDENT_CATEGORIES checks first, and the foreign key refuses it too.
 export async function deleteStudentCategory(
   id: unknown,
 ): Promise<ActionResult> {

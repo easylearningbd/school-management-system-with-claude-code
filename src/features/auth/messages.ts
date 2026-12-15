@@ -7,6 +7,10 @@ export const AUTH_MESSAGES = {
   invalidCredentialsHint: "Check both and try again.",
   tooManyAttempts: "Too many attempts. Please try again later.",
   emailTaken: "An account with this email already exists",
+  // BR-P6: an inactive student's right password. Said plainly, as only the
+  // owner of the password ever sees it.
+  accountInactive:
+    "Your account is inactive. Please contact the school office.",
   signInFailed: "We couldn't sign you in. Please try again.",
   registerFailed: "We couldn't create your account. Please try again.",
 } as const;
@@ -19,12 +23,20 @@ export type AuthErrorLike = {
 };
 
 export type SignInProblem =
-  "invalid-credentials" | "too-many-attempts" | "unexpected";
+  | "invalid-credentials"
+  | "account-inactive"
+  | "too-many-attempts"
+  | "unexpected";
+
+/** The code the server gives an inactive student's sign-in (BR-P6). */
+export const ACCOUNT_INACTIVE_CODE = "ACCOUNT_INACTIVE";
 
 export function signInProblem(error: AuthErrorLike): SignInProblem {
   if (error.status === 429) return "too-many-attempts";
-  // 401: wrong email, wrong password or wrong portal. 400: the request failed
-  // validation on the server, which the form would normally have caught.
+  if (error.code === ACCOUNT_INACTIVE_CODE) return "account-inactive";
+  // 401: wrong email, username, password or portal. 400: the request failed
+  // validation on the server (a username that can't exist, say), which tells
+  // nothing more than a wrong one.
   if (error.status === 401 || error.status === 400)
     return "invalid-credentials";
   return "unexpected";

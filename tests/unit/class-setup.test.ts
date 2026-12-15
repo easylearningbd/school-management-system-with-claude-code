@@ -5,6 +5,7 @@ import {
   choiceLabel,
   classSetupErrors,
   sectionsInUseMessage,
+  sectionsWithStudentsMessage,
   type ClassSetupFacts,
 } from "@/features/academic/class-setup/rules";
 import {
@@ -171,6 +172,17 @@ describe("choiceLabel", () => {
   it("marks an inactive choice", () => {
     expect(choiceLabel("A", "ACTIVE")).toBe("A");
     expect(choiceLabel("A", "INACTIVE")).toBe("A (Inactive)");
+  });
+});
+
+describe("sectionsWithStudentsMessage", () => {
+  it("names the sections that still have students in the class", () => {
+    expect(sectionsWithStudentsMessage(["B"])).toBe(
+      "Section B has students in this class and can't be removed.",
+    );
+    expect(sectionsWithStudentsMessage(["A", "B"])).toBe(
+      "Sections A and B have students in this class and can't be removed.",
+    );
   });
 });
 

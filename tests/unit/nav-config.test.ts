@@ -3,6 +3,7 @@
 // added later is covered too.
 import { describe, expect, it } from "vitest";
 import {
+  currentChildHref,
   isCurrentPage,
   isGroupActive,
   NAV,
@@ -46,7 +47,13 @@ describe("sidebar groups", () => {
   );
 
   it("are not active on a page that only starts with the same letters", () => {
+    // A page under another (Student Category under Students) is skipped:
+    // its group is rightly active on any page under the outer one.
+    const nested = (href: string) =>
+      groupPages.some(([, , other]) => href.startsWith(`${other}/`));
     for (const [role, , href] of groupPages) {
+      expect(isCurrentPage(href, `${href}-old`)).toBe(false);
+      if (nested(href)) continue;
       const active = groupsOf(role).filter((group) =>
         isGroupActive(group, `${href}-old`),
       );
@@ -65,22 +72,32 @@ describe("the admin's Student Info group (PRD §4.1, Student Category 2.png)", (
     (group) => group.label === "Student Info",
   );
 
-  it("lists the designed pages; Guardian and Student Category are built", () => {
+  it("lists the designed pages; Students, Guardian and Student Category are built", () => {
     expect(studentInfo?.items).toEqual([
-      { label: "Students" },
+      { label: "Students", href: "/admin/students" },
       { label: "Guardian", href: "/admin/guardians" },
       { label: "Student Category", href: "/admin/students/categories" },
       { label: "Promote Students" },
     ]);
   });
 
-  it("opens on the Student Category page, with that page current", () => {
+  it("opens on the Student Category page, with that page current only", () => {
+    // /admin/students is a prefix of it: the longer link wins.
     const pathname = "/admin/students/categories";
     expect(studentInfo && isGroupActive(studentInfo, pathname)).toBe(true);
-    expect(
-      studentInfo?.items.filter((child) => isCurrentPage(child.href, pathname)),
-    ).toEqual([{ label: "Student Category", href: pathname }]);
+    expect(studentInfo && currentChildHref(studentInfo, pathname)).toBe(
+      pathname,
+    );
   });
+
+  it.each(["/admin/students", "/admin/students/new", "/admin/students/7/edit"])(
+    "keeps Students current on %s",
+    (pathname) => {
+      expect(studentInfo && currentChildHref(studentInfo, pathname)).toBe(
+        "/admin/students",
+      );
+    },
+  );
 
   it("sits in the Students section", () => {
     const section = NAV.admin.find((s) =>
@@ -105,11 +122,19 @@ describe("the teacher's Students section (Teacher Dashboard/Guardian List.png)",
     ]);
   });
 
-  it("lists Students (not built) and Guardian, the read-only list", () => {
+  it("lists Students and Guardian, the read-only lists", () => {
     expect(studentInfo?.items).toEqual([
-      { label: "Students" },
+      { label: "Students", href: "/teacher/students" },
       { label: "Guardian", href: "/teacher/guardians" },
     ]);
+  });
+
+  it("keeps Students current on a student's details page", () => {
+    const pathname = "/teacher/students/12";
+    expect(studentInfo && isGroupActive(studentInfo, pathname)).toBe(true);
+    expect(studentInfo && currentChildHref(studentInfo, pathname)).toBe(
+      "/teacher/students",
+    );
   });
 
   it("opens on the Guardian page, with that page current", () => {

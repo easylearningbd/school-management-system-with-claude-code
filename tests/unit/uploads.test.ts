@@ -16,13 +16,20 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 
 const fs = await import("node:fs/promises");
 const uploads = await import("@/lib/uploads");
-const { IMAGE_MAX_BYTES, IMAGE_MESSAGES } = await import("@/lib/file-type");
+const {
+  DOCUMENT_MAX_BYTES,
+  DOCUMENT_MESSAGES,
+  IMAGE_MAX_BYTES,
+  IMAGE_MESSAGES,
+} = await import("@/lib/file-type");
 
 const dir = await mkdtemp(path.join(tmpdir(), "sunrise-uploads-"));
 process.env.UPLOAD_DIR = dir;
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const JPEG = [0xff, 0xd8, 0xff, 0xe0];
+const PDF = [0x25, 0x50, 0x44, 0x46, 0x2d];
+const ZIP = [0x50, 0x4b, 0x03, 0x04];
 
 function fileOf(head: number[], size = 64, name = "photo.png"): File {
   const bytes = new Uint8Array(size);
@@ -34,7 +41,13 @@ function fileOf(head: number[], size = 64, name = "photo.png"): File {
 async function checked(file: File) {
   const result = await uploads.checkImage(file);
   if (!result.ok) throw new Error(result.error);
-  return result.image;
+  return result.file;
+}
+
+async function checkedDocument(file: File) {
+  const result = await uploads.checkDocument(file);
+  if (!result.ok) throw new Error(result.error);
+  return result.file;
 }
 
 beforeEach(async () => {
@@ -53,7 +66,7 @@ describe("checkImage", () => {
     );
     expect(result).toMatchObject({
       ok: true,
-      image: { mimeType: "image/jpeg", originalName: "dad.png" },
+      file: { mimeType: "image/jpeg", originalName: "dad.png" },
     });
   });
 
@@ -68,11 +81,49 @@ describe("checkImage", () => {
   });
 });
 
-describe("storeImages, readStoredFile, removeStoredFiles", () => {
+describe("checkDocument", () => {
+  it("reads a PDF, a DOCX by its name, and a photo of a document", async () => {
+    expect(
+      await uploads.checkDocument(fileOf(PDF, 64, "D:\\scans\\birth.pdf")),
+    ).toMatchObject({
+      ok: true,
+      file: { mimeType: "application/pdf", originalName: "birth.pdf" },
+    });
+    expect(
+      await uploads.checkDocument(fileOf(ZIP, 64, "report.DOCX")),
+    ).toMatchObject({
+      ok: true,
+      file: {
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      },
+    });
+    expect(await uploads.checkDocument(fileOf(PNG))).toMatchObject({
+      ok: true,
+      file: { mimeType: "image/png" },
+    });
+  });
+
+  it("refuses by content and by size", async () => {
+    // A text file renamed to .pdf, and a ZIP that is not named .docx.
+    expect(
+      await uploads.checkDocument(new File(["plain text"], "a.pdf")),
+    ).toEqual({ ok: false, error: DOCUMENT_MESSAGES.type });
+    expect(await uploads.checkDocument(fileOf(ZIP, 64, "a.zip"))).toEqual({
+      ok: false,
+      error: DOCUMENT_MESSAGES.type,
+    });
+    expect(
+      await uploads.checkDocument(fileOf(PDF, DOCUMENT_MAX_BYTES + 1, "a.pdf")),
+    ).toEqual({ ok: false, error: DOCUMENT_MESSAGES.size });
+  });
+});
+
+describe("storeFiles, readStoredFile, removeStoredFiles", () => {
   it("stores each image under a new random name with its type's extension", async () => {
     const png = await checked(fileOf(PNG, 64, "secret-name.png"));
     const jpg = await checked(fileOf(JPEG, 80, "secret-name.png"));
-    const stored = await uploads.storeImages([png, jpg]);
+    const stored = await uploads.storeFiles([png, jpg]);
 
     expect(stored).toHaveLength(2);
     expect(stored[0]?.storageKey).toMatch(/^[0-9a-f-]{36}\.png$/);
@@ -91,6 +142,19 @@ describe("storeImages, readStoredFile, removeStoredFiles", () => {
     );
   });
 
+  it("stores documents with their type's extension", async () => {
+    const stored = await uploads.storeFiles([
+      await checkedDocument(fileOf(PDF, 64, "a.pdf")),
+      await checkedDocument(fileOf(ZIP, 64, "b.docx")),
+    ]);
+    expect(stored.map((file) => file.storageKey.split(".")[1])).toEqual([
+      "pdf",
+      "docx",
+    ]);
+    const key = stored[1]?.storageKey ?? "";
+    expect(await uploads.readStoredFile(key)).not.toBeNull();
+  });
+
   it("removes what it wrote when a later write fails", async () => {
     const image = await checked(fileOf(PNG));
     const real =
@@ -100,14 +164,14 @@ describe("storeImages, readStoredFile, removeStoredFiles", () => {
     vi.mocked(fs.writeFile)
       .mockImplementationOnce(real.writeFile)
       .mockRejectedValueOnce(new Error("disk full"));
-    await expect(uploads.storeImages([image, image])).rejects.toThrow(
+    await expect(uploads.storeFiles([image, image])).rejects.toThrow(
       "disk full",
     );
     expect(await readdir(dir)).toEqual([]);
   });
 
   it("deletes files, and skips one that is already gone", async () => {
-    const [stored] = await uploads.storeImages([await checked(fileOf(PNG))]);
+    const [stored] = await uploads.storeFiles([await checked(fileOf(PNG))]);
     const key = stored?.storageKey ?? "";
     await uploads.removeStoredFiles([{ id: 1, storageKey: key }]);
     expect(await readdir(dir)).toEqual([]);

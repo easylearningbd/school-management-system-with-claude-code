@@ -35,29 +35,39 @@ export function InitialsAvatar({
   );
 }
 
+const PHOTO_SIZES = {
+  // A table row (Guardian List.png).
+  sm: { box: "size-8", icon: "size-4", px: 32 },
+  // The student details header (Student Details Profile.png).
+  xl: { box: "size-22", icon: "size-10", px: 88 },
+} as const;
+
 type PhotoAvatarProps = {
   /** The photo's URL (/api/files/[id]), or null for the grey default. */
   src: string | null;
+  size?: keyof typeof PHOTO_SIZES;
   className?: string;
 };
 
 /**
- * A 32px round photo in a table row (Guardian List.png), or the grey person
+ * A round photo (32px in a table row, 88px on a details page), or the grey person
  * when there is none. Decorative: the name always appears next to it.
  * Unoptimized: the photo comes from /api/files, which checks who asks, so
  * it must not pass through the shared image optimizer cache.
  */
-export function PhotoAvatar({ src, className }: PhotoAvatarProps) {
+export function PhotoAvatar({ src, size = "sm", className }: PhotoAvatarProps) {
+  const { box, icon, px } = PHOTO_SIZES[size];
   if (src) {
     return (
       <Image
         src={src}
         alt=""
-        width={32}
-        height={32}
+        width={px}
+        height={px}
         unoptimized
         className={cn(
-          "size-8 flex-none rounded-full bg-muted object-cover",
+          "flex-none rounded-full bg-muted object-cover",
+          box,
           className,
         )}
       />
@@ -67,11 +77,12 @@ export function PhotoAvatar({ src, className }: PhotoAvatarProps) {
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex size-8 flex-none items-center justify-center rounded-full bg-muted text-muted-foreground",
+        "inline-flex flex-none items-center justify-center rounded-full bg-muted text-muted-foreground",
+        box,
         className,
       )}
     >
-      <UserRound className="size-4" strokeWidth={1.75} />
+      <UserRound className={icon} strokeWidth={1.75} />
     </span>
   );
 }

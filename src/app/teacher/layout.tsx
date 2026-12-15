@@ -1,13 +1,13 @@
 // Teacher area: every page under /teacher.
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { initialsOf } from "@/lib/format";
-import { requireRole } from "@/lib/permissions";
+import { requireAreaRole } from "@/lib/permissions";
 import { getSessionBar } from "@/lib/session";
 
 export default async function TeacherLayout({
   children,
 }: LayoutProps<"/teacher">) {
-  const { user } = await requireRole("teacher");
+  const { user } = await requireAreaRole("teacher");
   const session = await getSessionBar();
   return (
     <DashboardShell

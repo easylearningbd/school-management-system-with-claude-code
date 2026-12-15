@@ -1,9 +1,26 @@
 // Serves an uploaded file (PRD §8.1): only to a signed-in user that
 // canViewFile() allows. 401 signed out, 404 unknown, 403 not allowed. The
-// type is the one found in the file's bytes when it was stored.
+// type is the one found in the file's bytes when it was stored. Photos open
+// in the page; documents are always downloaded, never shown inline.
 import { canViewFile, getCurrentUser } from "@/lib/permissions";
 import { parseRecordId } from "@/lib/record";
 import { findServedFile, readStoredFile } from "@/lib/uploads";
+
+/**
+ * The Content-Disposition of a document download. The stored name is what
+ * the browser sent: only plain characters go in the quoted fallback, and the
+ * full name goes in filename* (RFC 6266), so no header can be broken.
+ */
+function attachmentDisposition(originalName: string): string {
+  const fallback =
+    originalName.replace(/[^A-Za-z0-9 ._()-]/g, "_").trim() || "document";
+  // encodeURIComponent leaves ' ( ) * as they are; filename* may not have them.
+  const encoded = encodeURIComponent(originalName).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
 
 function plain(status: number, text: string): Response {
   return new Response(text, {
@@ -38,7 +55,9 @@ export async function GET(
     headers: {
       "Content-Type": file.mimeType,
       "Content-Length": String(bytes.byteLength),
-      "Content-Disposition": "inline",
+      "Content-Disposition": file.use.document
+        ? attachmentDisposition(file.originalName)
+        : "inline",
       "X-Content-Type-Options": "nosniff",
       // The browser may keep it; shared caches may not. A replaced image
       // gets a new file id, so a kept copy is never stale.

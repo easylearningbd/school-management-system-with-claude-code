@@ -20,6 +20,8 @@ export const PROFILE_MESSAGES = {
   tooManyAttempts: AUTH_MESSAGES.tooManyAttempts,
   profileUpdated: "Profile updated successfully",
   passwordUpdated: "Password updated successfully",
+  // The default password from Student Create must be replaced first.
+  setNewPassword: "Please set a new password to continue.",
   profileUpdateFailed: "We couldn't update your profile. Please try again.",
   passwordUpdateFailed: "We couldn't update your password. Please try again.",
 } as const;

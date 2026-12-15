@@ -1,0 +1,41 @@
+import { notFound } from "next/navigation";
+import { GENDER_LABEL } from "@/features/students/students/rules";
+import { getStudentProfile } from "@/features/students/students/queries";
+import { DetailCard } from "./detail-card";
+import { NA, type DetailsTabProps } from "./types";
+
+// Profile tab (Student Details Profile.png): Personal Details under the
+// name, Contact Details under the mobile.
+export async function ProfileTab({ studentId }: DetailsTabProps) {
+  const profile = await getStudentProfile(studentId);
+  // Deleted between the page's check and this read.
+  if (!profile) notFound();
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <DetailCard
+        title="Personal Details"
+        subtitle={profile.name}
+        items={[
+          { label: "Name", value: profile.name },
+          { label: "Admission Number", value: profile.admissionNo },
+          { label: "Date Of Birth", value: profile.dateOfBirth },
+          {
+            label: "Gender",
+            value: profile.gender ? GENDER_LABEL[profile.gender] : null,
+          },
+        ]}
+      />
+      <DetailCard
+        title="Contact Details"
+        subtitle={profile.mobile ?? NA}
+        items={[
+          { label: "Mobile", value: profile.mobile },
+          { label: "Email", value: profile.email },
+          { label: "Nationality", value: profile.nationality },
+          { label: "Place Of Birth", value: profile.placeOfBirth },
+          { label: "Address", value: profile.address, wide: true },
+        ]}
+      />
+    </div>
+  );
+}

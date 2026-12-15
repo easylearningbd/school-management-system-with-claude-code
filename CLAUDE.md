@@ -10,7 +10,7 @@ Read this file at the start of every session. It holds the **rules and conventio
   - §9 build phases, §10 out of scope and open questions (`OQ-1`…`OQ-40`)
 - **`PROJECT_OVERVIEW.md`** holds screen-by-screen notes taken from the designs.
 - **`docs/reference/screenshots/`** holds the 78 design screenshots (git-ignored: never commit them). **`docs/design/screens/`** holds the HTML designs, the source of truth for the screens built so far. Both are reference only. Never move, rename or delete them.
-- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Academic sessions (seeded; admin top-bar switcher; `getWorkingSession()`), A-09/A-10 Subject Assign (session-scoped, list + /new + /[id]/edit, with in-use guards on Class Setup and Subject), A-12 Time Schedule (two-panel, BR-A5 no-overlap). Students: A-33 Student Category (name + status page under Students ▸ Student Info; the admin Students menu follows PRD §4.1), A-53/A-54 Guardian (admin "Parent List" with search, and Parent Create / Edit with three photos) and T-17 (the teacher's read-only Parent List). Uploads: the shared `file` table, `lib/uploads.ts` and `GET /api/files/[id]` (PRD §6.1 Files, BR-G5). Continue in PRD §9 order.
+- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Academic sessions (seeded; admin top-bar switcher; `getWorkingSession()`), A-09/A-10 Subject Assign (session-scoped, list + /new + /[id]/edit, with in-use guards on Class Setup and Subject), A-12 Time Schedule (two-panel, BR-A5 no-overlap). Students: A-33 Student Category (name + status page under Students ▸ Student Info; the admin Students menu follows PRD §4.1), A-53/A-54 Guardian (admin "Parent List" with search, and Parent Create / Edit with three photos) and T-17 (the teacher's read-only Parent List). Uploads: the shared `file` table, `lib/uploads.ts` and `GET /api/files/[id]` (PRD §6.1 Files, BR-G5), images and documents. Students: A-31 Student List (filters, keyword, delete), A-32 Student Create / Edit (login account in the same transaction, username, Default Password with a forced change at first login, documents, siblings), A-55 Student Details (`?tab=` tabs; Fees, Result, Exam, Attendance and Leave wait for their modules), T-02 / T-18 (the teacher's read-only list and details); students sign in with email or username; guardians, categories, classes, sections, shifts and Class Setup refuse to drop records with students. Continue in PRD §9 order.
 
 ## 2. DATABASE SAFETY (NON-NEGOTIABLE)
 The database holds real data (students, teachers, marks, fees…). **Keeping it safe matters more than finishing any task.**
@@ -92,7 +92,7 @@ The npm scripts below are in `package.json`. Run each command on its own line; W
 | Lint / format | `npm run lint` / `npm run format` |
 | Typecheck | `npm run typecheck` (`prisma generate`, `next typegen`, then `tsc --noEmit`) |
 | Unit tests (Vitest, `tests/unit`) | `npm test` |
-| e2e tests (Playwright, `tests/e2e`) | `npm run test:e2e`. Loads `.env.test`, refuses any database but `school_test`, builds and starts its own server on port 3100, uses the installed Chrome. Specs that add or delete classes or sections (class-setup) run in the `chrome-after` project, after the others; subject-assign runs last (`chrome-last`). |
+| e2e tests (Playwright, `tests/e2e`) | `npm run test:e2e`. Loads `.env.test`, refuses any database but `school_test`, builds and starts its own server on port 3100, uses the installed Chrome. Specs that add or delete classes or sections (class-setup) run in the `chrome-after` project, after the others; subject-assign runs next (`chrome-last`), then students (`chrome-students`). |
 | Back up database | `npm run db:backup` (writes `backups\<db>_<yyyyMMdd_HHmm>.sql`) |
 | New migration (review first) | `npx prisma migrate dev --create-only --name add_leave_tables` |
 | Apply migrations (dev) | `npx prisma migrate dev` |
@@ -134,7 +134,8 @@ src/
     api/files/[id]/        # GET an uploaded file: session + canViewFile, nosniff, private cache
     (public)/              # later: P-01 /, P-02 /about, P-03 /online-admission (/ → /login for now)
   components/
-    ui/                    # primitives restyled to the designs (button, text-input, badge, avatar,
+    ui/                    # primitives restyled to the designs (button, text-input, text-area,
+                           # radio, badge, avatar,
                            # dialog = native <dialog> popup, sonner = toasts as in success-toast.html…)
     layout/                # DashboardShell, Sidebar, Topbar, UserMenu, PageHeader, Breadcrumb, nav-config
     shared/                # FormField, Card, StatCard, Unavailable, DataTable, TablePagination,
@@ -143,10 +144,13 @@ src/
                            # (any two-panel page), RecordList + FormPage (list page with
                            # /new and /[id]/edit pages; FormPageCard for a form in several
                            # cards), RecordTable (a read-only list), SearchBox (?q=),
-                           # ImageField (photo upload with preview), ClassSectionSelect…;
+                           # ImageField / FileField (photo or document upload),
+                           # SearchableSelect (type-to-filter list), ClassSectionSelect…;
                            # later FilterBar
   features/<module>/       # auth, dashboard, profile, academic, academic-session, students so far
-                           # (students/guardians: one sub-feature, same files);
+                           # (students/students, /guardians, /categories: sub-features, same files;
+                           # students/components: the details page shared by admin and teacher,
+                           # details-tabs/ one server component per tab);
                            # later routines, exams, homework, staff, admission, attendance, leave,
                            # fees, website
     actions.ts             # "use server" mutations
@@ -156,8 +160,10 @@ src/
     components/            # module-specific UI
   generated/prisma/        # Prisma client from `prisma generate`, git-ignored
   lib/                     # auth.ts, auth-client.ts, db.ts (Prisma singleton), permissions.ts
-                           # (requireRole, teacher scopes, canViewFile), file-type.ts (image
-                           # type from the first bytes, 2 MB; shared by form and server),
+                           # (requireAreaRole, requireRole, teacher scopes, canViewFile),
+                           # file-type.ts (image and
+                           # document type from the first bytes, size and per-save limits;
+                           # shared by form and server),
                            # uploads.ts (store under random names in UPLOAD_DIR, remove,
                            # serve through /api/files/[id]), format.ts (dates, clock times), action-result.ts ({ ok } results),
                            # errors.ts (logActionError: no personal data), pagination.ts
@@ -199,6 +205,7 @@ uploads/                   # UPLOAD_DIR: uploaded files, git-ignored (e2e: uploa
 
 **Role checks on every protected route and API** (PRD §2.3, §3.6):
 - Check in the area `layout.tsx` **and** in every page, server action and route handler. `proxy.ts` and hidden buttons are not security.
+- Area layouts call `requireAreaRole(...)` (session and role only); pages, actions and route handlers call `requireRole(...)`. A layout is not rendered again between its pages, so a page-dependent redirect (the forced password change) in a layout loops forever.
 - A student's ID always comes from the session, never from params, query or form data.
 - Teacher scope goes through a single helper in `permissions.ts` (OQ-2), so it can be tightened in one place.
 

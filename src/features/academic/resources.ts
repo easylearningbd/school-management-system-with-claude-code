@@ -10,47 +10,85 @@ import {
   SHIFT_NOUNS,
 } from "./entities";
 
-// BR-G3: a class or section in a Class Setup can't be deleted. The foreign
-// keys (onDelete: Restrict) refuse it too; these checks say why first. Later
-// users (enrollment, routines…) add their own checks here.
+// BR-G3: a class, section or shift that students are enrolled in (in any
+// session), or a class or section in a Class Setup, can't be deleted. The
+// foreign keys (onDelete: Restrict) refuse it too; these checks say why
+// first, students first. Later users (routines…) add their own checks here.
+
+type EnrollmentColumn = "classId" | "sectionId" | "shiftId";
+
+/** The ids that some enrollment uses in `column`. */
+async function enrolledIn(
+  column: EnrollmentColumn,
+  ids: number[],
+): Promise<number[]> {
+  const rows = await prisma.studentEnrollment.findMany({
+    where: { [column]: { in: ids } },
+    select: { [column]: true },
+    distinct: [column],
+  });
+  return rows.flatMap((row) => {
+    const id = row[column];
+    return typeof id === "number" ? [id] : [];
+  });
+}
+
+function studentsCheck(
+  column: EnrollmentColumn,
+  noun: "class" | "section" | "shift",
+  plural: string,
+) {
+  return {
+    find: (ids: number[]) => enrolledIn(column, ids),
+    one: `This ${noun} has students and can't be deleted.`,
+    many: `Some selected ${plural} have students. Nothing was deleted.`,
+  };
+}
 
 export const CLASSES: NameStatusResource = {
   table: prisma.schoolClass,
   nouns: CLASS_NOUNS,
   path: ACADEMIC_PATH.classes,
-  inUse: {
-    find: async (ids) => {
-      const setups = await prisma.classSetup.findMany({
-        where: { classId: { in: ids } },
-        select: { classId: true },
-      });
-      return setups.map((setup) => setup.classId);
+  inUse: [
+    studentsCheck("classId", "class", "classes"),
+    {
+      find: async (ids) => {
+        const setups = await prisma.classSetup.findMany({
+          where: { classId: { in: ids } },
+          select: { classId: true },
+        });
+        return setups.map((setup) => setup.classId);
+      },
+      one: "This class is used in Class Setup and can't be deleted.",
+      many: "Some selected classes are used in Class Setup. Nothing was deleted.",
     },
-    one: "This class is used in Class Setup and can't be deleted.",
-    many: "Some selected classes are used in Class Setup. Nothing was deleted.",
-  },
+  ],
 };
 
 export const SECTIONS: NameStatusResource = {
   table: prisma.section,
   nouns: SECTION_NOUNS,
   path: ACADEMIC_PATH.sections,
-  inUse: {
-    find: async (ids) => {
-      const links = await prisma.classSetupSection.findMany({
-        where: { sectionId: { in: ids } },
-        select: { sectionId: true },
-        distinct: ["sectionId"],
-      });
-      return links.map((link) => link.sectionId);
+  inUse: [
+    studentsCheck("sectionId", "section", "sections"),
+    {
+      find: async (ids) => {
+        const links = await prisma.classSetupSection.findMany({
+          where: { sectionId: { in: ids } },
+          select: { sectionId: true },
+          distinct: ["sectionId"],
+        });
+        return links.map((link) => link.sectionId);
+      },
+      one: "This section is used in Class Setup and can't be deleted.",
+      many: "Some selected sections are used in Class Setup. Nothing was deleted.",
     },
-    one: "This section is used in Class Setup and can't be deleted.",
-    many: "Some selected sections are used in Class Setup. Nothing was deleted.",
-  },
+  ],
 };
 
 export const SHIFTS: NameStatusResource = {
   table: prisma.shift,
   nouns: SHIFT_NOUNS,
   path: ACADEMIC_PATH.shifts,
+  inUse: studentsCheck("shiftId", "shift", "shifts"),
 };

@@ -13,7 +13,7 @@ import {
   invalid,
   listPage,
   prismaCode,
-  type InUse,
+  type InUseChecks,
 } from "@/lib/crud";
 import { logActionError } from "@/lib/errors";
 import {
@@ -62,8 +62,11 @@ export type NameStatusResource = {
   nouns: RecordNouns;
   /** The list page, refreshed after every change. */
   path: string;
-  /** Records that use these (BR-G3): a class in Class Setup can't be deleted. */
-  inUse?: InUse;
+  /**
+   * Records that use these (BR-G3): a class with students, or in Class
+   * Setup, can't be deleted. Several checks give their messages in order.
+   */
+  inUse?: InUseChecks;
 };
 
 export type NameStatusList = ListPage<NameStatusRow>;

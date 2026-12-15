@@ -397,4 +397,77 @@ describe("deleting a record that is in use (BR-G3)", () => {
     });
     expect(logActionError).not.toHaveBeenCalled();
   });
+
+  describe("with several checks, in order", () => {
+    const STUDENTS = {
+      one: "This class has students and can't be deleted.",
+      many: "Some selected classes have students. Nothing was deleted.",
+    };
+    function studentsIn(ids: number[]) {
+      return {
+        ...STUDENTS,
+        find: vi.fn(async (asked: number[]) =>
+          asked.filter((id) => ids.includes(id)),
+        ),
+      };
+    }
+
+    it("gives the first check's message that finds the record in use", async () => {
+      const table = fakeTable([ONE, TWO]);
+      const both = {
+        ...resourceWith(table),
+        inUse: [studentsIn([1]), usedBy([1, 2])],
+      };
+      expect(await crud.deleteNameStatus(both, 1)).toMatchObject({
+        error: STUDENTS.one,
+        code: "IN_USE",
+      });
+      expect(await crud.deleteNameStatus(both, 2)).toMatchObject({
+        error: IN_USE.one,
+        code: "IN_USE",
+      });
+      expect(await crud.deleteManyNameStatus(both, [1, 2])).toMatchObject({
+        error: STUDENTS.many,
+      });
+      expect(table.rows()).toEqual([ONE, TWO]);
+    });
+
+    it("deletes when no check finds it", async () => {
+      const table = fakeTable([ONE, TWO]);
+      const resource = {
+        ...resourceWith(table),
+        inUse: [studentsIn([2]), usedBy([2])],
+      };
+      expect(await crud.deleteNameStatus(resource, 1)).toEqual({ ok: true });
+    });
+
+    it("checks again to say why the foreign key refused", async () => {
+      const table = fakeTable([ONE, TWO]);
+      table.deleteMany.mockRejectedValue(prismaError("P2003"));
+      // Nothing used it at the first check; Class Setup does by the second.
+      const setup = usedBy([]);
+      setup.find.mockResolvedValueOnce([]).mockResolvedValueOnce([1]);
+      const resource = {
+        ...resourceWith(table),
+        inUse: [studentsIn([]), setup],
+      };
+      expect(await crud.deleteNameStatus(resource, 1)).toMatchObject({
+        error: IN_USE.one,
+        code: "IN_USE",
+      });
+    });
+
+    it("falls back to the first check's message", async () => {
+      const table = fakeTable([ONE]);
+      table.deleteMany.mockRejectedValue(prismaError("P2003"));
+      const resource = {
+        ...resourceWith(table),
+        inUse: [studentsIn([]), usedBy([])],
+      };
+      expect(await crud.deleteNameStatus(resource, 1)).toMatchObject({
+        error: STUDENTS.one,
+        code: "IN_USE",
+      });
+    });
+  });
 });

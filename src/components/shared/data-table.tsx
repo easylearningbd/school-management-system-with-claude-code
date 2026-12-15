@@ -36,8 +36,11 @@ type DataTableProps<Row extends { id: number }> = {
   rows: readonly Row[];
   /** Sr No of the first row: numbering runs on across pages. */
   firstSerial: number;
-  /** The serial column's header: "Sr No", or "SL" (Student Category 2.png). */
-  serialLabel?: string;
+  /**
+   * The serial column's header: "Sr No", or "SL" (Student Category 2.png);
+   * null for a table without one (a student's Result tab).
+   */
+  serialLabel?: string | null;
   /** Row checkboxes and a select-all for this page. Leave out for none. */
   selection?: RowSelection<Row>;
   /** A row to highlight, e.g. the one open in the edit form. */
@@ -113,9 +116,11 @@ export function DataTable<Row extends { id: number }>({
                   />
                 </th>
               ) : null}
-              <th scope="col" className={cn(CELL, HEAD, "w-24")}>
-                {serialLabel}
-              </th>
+              {serialLabel === null ? null : (
+                <th scope="col" className={cn(CELL, HEAD, "w-24")}>
+                  {serialLabel}
+                </th>
+              )}
               {columns.map((column) => (
                 <th
                   key={column.key}
@@ -151,16 +156,20 @@ export function DataTable<Row extends { id: number }>({
                       />
                     </td>
                   ) : null}
-                  <td
-                    className={cn(
-                      CELL,
-                      BODY,
-                      "tabular-nums",
-                      highlighted ? "text-foreground" : "text-muted-foreground",
-                    )}
-                  >
-                    {firstSerial + index}
-                  </td>
+                  {serialLabel === null ? null : (
+                    <td
+                      className={cn(
+                        CELL,
+                        BODY,
+                        "tabular-nums",
+                        highlighted
+                          ? "text-foreground"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {firstSerial + index}
+                    </td>
+                  )}
                   {columns.map((column) =>
                     column.rowHeader ? (
                       <th

@@ -6,7 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
+vi.mock("next/headers", () => ({
+  headers: vi.fn(async () => new Headers()),
+  cookies: vi.fn(async () => ({ toString: (): string => "" })),
+}));
 // redirect() ends the request by throwing; so does this stand-in.
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((path: string) => {
@@ -29,7 +32,7 @@ const forbidden = new Proxy(
 vi.mock("@/lib/db", () => ({ prisma: forbidden }));
 vi.mock("@/lib/uploads", () => ({
   checkImage: vi.fn(() => touched("checkImage")),
-  storeImages: vi.fn(() => touched("storeImages")),
+  storeFiles: vi.fn(() => touched("storeFiles")),
   createFileRow: vi.fn(() => touched("createFileRow")),
   removeStoredFiles: vi.fn(() => touched("removeStoredFiles")),
 }));

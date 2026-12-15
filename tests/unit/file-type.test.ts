@@ -1,12 +1,21 @@
 // BR-G5: an image is a JPG, PNG or WEBP by its first bytes, whatever its name
-// or reported type, and at most 2 MB. The form and the server share these.
+// or reported type, and at most 2 MB. A document is a PDF, DOC, DOCX, JPG or
+// PNG, at most 10 MB. The form and the server share these.
 import { describe, expect, it } from "vitest";
 import {
+  detectDocumentType,
   detectImageType,
+  DOCUMENT_MAX_BYTES,
+  DOCUMENT_MESSAGES,
+  documentProblem,
+  FILE_EXTENSION,
   IMAGE_MAX_BYTES,
   IMAGE_MESSAGES,
   imageProblem,
+  optionalDocumentSchema,
   optionalImageSchema,
+  SAVE_MAX_BYTES,
+  totalBytes,
 } from "@/lib/file-type";
 
 const JPEG = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46];
@@ -21,6 +30,11 @@ const WEBP = [
   ...ascii("VP8 "),
 ];
 const GIF = ascii("GIF89a\x01\x00\x01\x00");
+const PDF = ascii("%PDF-1.7\n%");
+const DOC = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0];
+const ZIP = [0x50, 0x4b, 0x03, 0x04, 0x14, 0, 0x06, 0, 0x08, 0, 0, 0];
+const DOCX_TYPE =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const WAV = [...ascii("RIFF"), 0x24, 0, 0, 0, ...ascii("WAVEfmt ")];
 
 function ascii(text: string): number[] {
@@ -115,5 +129,107 @@ describe("optionalImageSchema", () => {
     expect(result.error?.issues.map((issue) => issue.message)).toEqual([
       message,
     ]);
+  });
+});
+
+describe("detectDocumentType", () => {
+  it.each([
+    ["PDF", PDF, "a.pdf", "application/pdf"],
+    ["DOC", DOC, "a.doc", "application/msword"],
+    ["DOCX", ZIP, "a.docx", DOCX_TYPE],
+    ["DOCX named in capitals", ZIP, "REPORT.DOCX", DOCX_TYPE],
+    ["JPG", JPEG, "scan.jpg", "image/jpeg"],
+    ["PNG", PNG, "scan.png", "image/png"],
+  ] as const)("knows a %s by its bytes", (_name, head, name, type) => {
+    expect(detectDocumentType(new Uint8Array(head), name)).toBe(type);
+  });
+
+  it.each([
+    ["a ZIP not named .docx", ZIP, "a.zip"],
+    ["a ZIP named .xlsx", ZIP, "a.xlsx"],
+    ["a ZIP named .docx.zip", ZIP, "a.docx.zip"],
+    ["a GIF", GIF, "a.gif"],
+    ["a WEBP (an image, not a document type)", WEBP, "a.webp"],
+    ["text renamed .pdf", ascii("hello, not a PDF"), "a.pdf"],
+    ["text renamed .docx", ascii("hello, not a DOCX"), "a.docx"],
+    ["an empty file", [], "a.pdf"],
+    ["a PDF signature cut short", PDF.slice(0, 3), "a.pdf"],
+  ])("refuses %s", (_name, head, name) => {
+    expect(detectDocumentType(new Uint8Array(head), name)).toBeNull();
+  });
+
+  it("gives each stored type its extension", () => {
+    expect(FILE_EXTENSION["application/pdf"]).toBe("pdf");
+    expect(FILE_EXTENSION["application/msword"]).toBe("doc");
+    expect(FILE_EXTENSION[DOCX_TYPE]).toBe("docx");
+    expect(FILE_EXTENSION["image/jpeg"]).toBe("jpg");
+  });
+});
+
+describe("documentProblem", () => {
+  it("accepts each type, and exactly 10 MB", async () => {
+    expect(await documentProblem(fileOf(PDF, 300, "a.pdf"))).toBeNull();
+    expect(await documentProblem(fileOf(DOC, 300, "a.doc"))).toBeNull();
+    expect(await documentProblem(fileOf(ZIP, 300, "a.docx"))).toBeNull();
+    expect(await documentProblem(fileOf(JPEG, 300, "a.jpg"))).toBeNull();
+    expect(
+      await documentProblem(fileOf(PDF, DOCUMENT_MAX_BYTES, "a.pdf")),
+    ).toBeNull();
+  });
+
+  it("refuses by content first, then by size", async () => {
+    expect(
+      await documentProblem(fileOf(ascii("plain text"), 40, "notes.pdf")),
+    ).toBe("Document must be a PDF, DOC, DOCX, JPG or PNG file");
+    expect(await documentProblem(fileOf(GIF, 100, "a.gif"))).toBe(
+      DOCUMENT_MESSAGES.type,
+    );
+    expect(
+      await documentProblem(fileOf(PDF, DOCUMENT_MAX_BYTES + 1, "a.pdf")),
+    ).toBe("Document must be 10 MB or smaller");
+    expect(
+      await documentProblem(
+        fileOf(ascii("text"), DOCUMENT_MAX_BYTES + 1, "a.pdf"),
+      ),
+    ).toBe(DOCUMENT_MESSAGES.type);
+  });
+});
+
+describe("optionalDocumentSchema", () => {
+  it("lets nothing through as nothing, and a good document unchanged", async () => {
+    expect(await optionalDocumentSchema.parseAsync(undefined)).toBeUndefined();
+    const file = fileOf(PDF, 300, "a.pdf");
+    expect(await optionalDocumentSchema.parseAsync(file)).toBe(file);
+  });
+
+  it.each([
+    ["a GIF", fileOf(GIF, 100, "a.gif"), DOCUMENT_MESSAGES.type],
+    [
+      "a big PDF",
+      fileOf(PDF, DOCUMENT_MAX_BYTES + 1, "a.pdf"),
+      DOCUMENT_MESSAGES.size,
+    ],
+    ["a string", "a.pdf", DOCUMENT_MESSAGES.type],
+  ])("refuses %s with one message", async (_name, value, message) => {
+    const result = await optionalDocumentSchema.safeParseAsync(value);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      message,
+    ]);
+  });
+});
+
+describe("totalBytes", () => {
+  it("adds up the files a save sends, skipping empty slots", () => {
+    expect(totalBytes([])).toBe(0);
+    expect(
+      totalBytes([
+        fileOf(PDF, 1000, "a.pdf"),
+        null,
+        undefined,
+        fileOf(PNG, 24),
+      ]),
+    ).toBe(1024);
+    expect(SAVE_MAX_BYTES).toBe(20 * 1024 * 1024);
   });
 });

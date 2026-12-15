@@ -17,6 +17,8 @@ export const CLASS_SETUP_MESSAGES = {
   noSections: "No active sections. Add one on the Section page first.",
   classInUse:
     "This class is used in Subject Assign, so its setup can't move to another class.",
+  classHasStudents:
+    "This class has students, so its setup can't move to another class.",
   setupInUse:
     "This class setup is used in Subject Assign and can't be deleted.",
   setupsInUse:

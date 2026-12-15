@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,13 @@ const EMPTY: ChangePasswordInput = {
   confirmPassword: "",
 };
 
-export function ChangePasswordForm() {
+type ChangePasswordFormProps = {
+  /** Where to go after a successful change; by default the form stays. */
+  doneHref?: string;
+};
+
+export function ChangePasswordForm({ doneHref }: ChangePasswordFormProps) {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -42,6 +49,7 @@ export function ChangePasswordForm() {
       if (result.ok) {
         toast.success(M.passwordUpdated);
         reset(EMPTY);
+        if (doneHref) router.replace(doneHref);
         return;
       }
       const field = FIELDS.find((name) => result.fieldErrors?.[name]);

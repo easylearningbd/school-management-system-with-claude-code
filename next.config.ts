@@ -6,12 +6,15 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
-    // Server actions take 1 MB by default. The guardian form sends up to
-    // three 2 MB images (BR-G5) with its fields. The proxy buffers bodies up
-    // to proxyClientMaxBodySize, 10 MB by default, so it needs no change.
+    // Server actions take 1 MB by default. The largest form is Student
+    // Create / Edit: its files can total 20 MB per save (BR-G5, checked by
+    // the form and the action), plus its fields. The proxy buffers request
+    // bodies up to proxyClientMaxBodySize (10 MB by default) and would cut a
+    // larger one short, so both limits are raised together.
     serverActions: {
-      bodySizeLimit: "7mb",
+      bodySizeLimit: "25mb",
     },
+    proxyClientMaxBodySize: "25mb",
   },
   turbopack: {
     rules: {

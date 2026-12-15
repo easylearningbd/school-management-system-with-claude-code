@@ -22,6 +22,8 @@ type RecordListProps<Row extends { id: number }> = {
   rowName: (row: Row) => string;
   /** The dialog's first line; by default "“{name}” will be deleted." */
   describe?: (row: Row) => string;
+  /** The dialog's title; by default "Delete this {noun}?". */
+  confirmTitle?: (row: Row) => string;
   editHref: (row: Row) => string;
   remove: (id: unknown) => Promise<ActionResult>;
   /** The card title; nouns.title by default. */
@@ -44,6 +46,7 @@ export function RecordList<Row extends { id: number }>({
   columns,
   rowName,
   describe,
+  confirmTitle,
   editHref,
   remove,
   title = nouns.title,
@@ -57,6 +60,7 @@ export function RecordList<Row extends { id: number }>({
   const { askOne, deleting, dialog } = useDeleteDialog<Row>({
     messages: m,
     describe: describe ?? ((row) => m.willBeDeleted(rowName(row))),
+    title: confirmTitle,
     remove,
   });
 

@@ -99,6 +99,19 @@ export async function changePassword(input: unknown): Promise<ActionResult> {
   }
 
   clearWrongPasswords(user.id);
+  if (user.role === "student") {
+    // A student given the default password has now chosen their own: the
+    // other student pages open again (PRD §3.5).
+    try {
+      await prisma.student.updateMany({
+        where: { userId: user.id, mustChangePassword: true },
+        data: { mustChangePassword: false },
+      });
+    } catch (error) {
+      logActionError("changePassword", error);
+      return { ok: false, error: M.passwordUpdateFailed };
+    }
+  }
   revalidatePath(PASSWORD_PATH[user.role]);
   return { ok: true };
 }

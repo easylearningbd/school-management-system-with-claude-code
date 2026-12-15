@@ -12,6 +12,8 @@ type DeleteDialogOptions<Row extends { id: number }> = {
   messages: RecordMessages;
   /** The first line of the dialog for one row, e.g. "“One” will be deleted." */
   describe: (row: Row) => string;
+  /** The title for one row; "Delete this class?" by default. */
+  title?: (row: Row) => string;
   remove: (id: unknown) => Promise<ActionResult>;
   removeMany?: (ids: unknown) => Promise<ActionResult<{ count: number }>>;
   /** The rows are gone: deleted now, or by someone else before. */
@@ -25,6 +27,7 @@ type DeleteDialogOptions<Row extends { id: number }> = {
 export function useDeleteDialog<Row extends { id: number }>({
   messages: m,
   describe,
+  title,
   remove,
   removeMany,
   onGone,
@@ -71,7 +74,9 @@ export function useDeleteDialog<Row extends { id: number }>({
       title={
         pending?.kind === "many"
           ? m.confirmDeleteMany(pending.ids.length)
-          : m.confirmDelete
+          : pending?.kind === "one" && title
+            ? title(pending.row)
+            : m.confirmDelete
       }
       description={
         pending?.kind === "many"

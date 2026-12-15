@@ -32,12 +32,19 @@ model User {
   // read them from here.
   phone              String?             @db.VarChar(20)
   dateOfBirth        DateTime?           @map("date_of_birth") @db.Date
+  // Better Auth username plugin (PRD §3.1): students sign in with it too.
+  // Stored in lower case, unique (the collation ignores case as well);
+  // displayUsername keeps it as typed. NULL for users without one.
+  username           String?             @unique @db.VarChar(30)
+  displayUsername    String?             @map("display_username") @db.VarChar(30)
   sessions           Session[]
   accounts           Account[]
   // Relation fields only: the subjects this teacher teaches (Subject Assign),
-  // and the files this user uploaded.
+  // the files this user uploaded, and the student record of a student user
+  // made by Student Create (self-registered students have none).
   subjectAssignItems SubjectAssignItem[]
   uploadedFiles      UploadedFile[]
+  student            Student?
 
   @@unique([email])
   @@map("user")
@@ -112,6 +119,7 @@ model AcademicSession {
 
   // Relation fields only: no column in this table.
   subjectAssigns SubjectAssign[]
+  enrollments    StudentEnrollment[]
 
   @@map("academic_session")
 }
@@ -135,6 +143,7 @@ model SchoolClass {
   // Relation fields only: no column in this table.
   classSetup     ClassSetup?
   subjectAssigns SubjectAssign[]
+  enrollments    StudentEnrollment[]
 
   @@map("class")
 }
@@ -149,6 +158,7 @@ model Section {
   // Relation fields only: no column in this table.
   classSetups    ClassSetupSection[]
   subjectAssigns SubjectAssign[]
+  enrollments    StudentEnrollment[]
 
   @@map("section")
 }
@@ -159,6 +169,9 @@ model Shift {
   status    RecordStatus @default(ACTIVE)
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
+
+  // Relation field only: no column in this table.
+  enrollments StudentEnrollment[]
 
   @@map("shift")
 }
@@ -321,6 +334,9 @@ model StudentCategory {
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
 
+  // Relation field only: no column in this table.
+  students Student[]
+
   @@map("student_category")
 }
 
@@ -346,9 +362,14 @@ model UploadedFile {
 
   // Relation fields only: the guardian whose photo, father's photo or
   // mother's photo this file is. findServedFile() reads them for canViewFile.
-  imageOfGuardian       Guardian? @relation("GuardianImage")
-  fatherImageOfGuardian Guardian? @relation("GuardianFatherImage")
-  motherImageOfGuardian Guardian? @relation("GuardianMotherImage")
+  imageOfGuardian             Guardian?        @relation("GuardianImage")
+  fatherImageOfGuardian       Guardian?        @relation("GuardianFatherImage")
+  motherImageOfGuardian       Guardian?        @relation("GuardianMotherImage")
+  // The student whose photo or previous-school document this is, or the
+  // student document it belongs to.
+  imageOfStudent              Student?         @relation("StudentImage")
+  previousSchoolFileOfStudent Student?         @relation("StudentPreviousSchoolFile")
+  documentOfStudent           StudentDocument?
 
   @@map("file")
 }
@@ -395,5 +416,122 @@ model Guardian {
   fatherImageFile UploadedFile? @relation("GuardianFatherImage", fields: [fatherImageFileId], references: [id], onDelete: Restrict)
   motherImageFile UploadedFile? @relation("GuardianMotherImage", fields: [motherImageFileId], references: [id], onDelete: Restrict)
 
+  // Relation field only: the guardian's students (BR-P3).
+  students Student[]
+
   @@map("guardian")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+// A-31/A-32 Students (PRD §6.3, BR-P1-BR-P6). Every student created by the
+// admin has its own login account (user_id, role "student"), made in the
+// same transaction (BR-P5). Class, section, shift and roll are per academic
+// session, in student_enrollment, so Promote Students can add the next year.
+// No department_id yet: the Department module adds it as a nullable column
+// (OQ-27). Every foreign key is Restrict: the student actions delete the
+// rows that point here first, in one transaction, and later records
+// (attendance, marks, fees) then stop a delete.
+model Student {
+  id                   Int          @id @default(autoincrement())
+  userId               String       @unique @map("user_id")
+  // Unique ignoring case (the collation); letters, digits and hyphens.
+  admissionNo          String       @unique @map("admission_no") @db.VarChar(20)
+  firstName            String       @map("first_name") @db.VarChar(50)
+  lastName             String       @map("last_name") @db.VarChar(50)
+  arabicName           String?      @map("arabic_name") @db.VarChar(100)
+  dateOfBirth          DateTime     @map("date_of_birth") @db.Date
+  admissionDate        DateTime     @map("admission_date") @db.Date
+  gender               Gender?
+  // Islam / Hindu / Christian / Buddhist / Other, checked by the form's schema.
+  religion             String?      @db.VarChar(20)
+  // A+ A- B+ B- AB+ AB- O+ O-, checked by the form's schema.
+  bloodGroup           String?      @map("blood_group") @db.VarChar(3)
+  studentCategoryId    Int?         @map("student_category_id")
+  guardianId           Int          @map("guardian_id")
+  attendedPreviously   Boolean      @default(false) @map("attended_previously")
+  previousSchoolInfo   String?      @map("previous_school_info") @db.Text
+  previousSchoolFileId Int?         @unique @map("previous_school_file_id")
+  mobile               String?      @db.VarChar(20)
+  emergencyContact     String?      @map("emergency_contact") @db.VarChar(20)
+  // Lower case; also the login email (user.email). Unique among students
+  // here, and among all users through user.email (BR-P4).
+  email                String?      @unique @db.VarChar(255)
+  residenceAddress     String?      @map("residence_address") @db.VarChar(255)
+  healthStatus         String?      @map("health_status") @db.VarChar(255)
+  placeOfBirth         String?      @map("place_of_birth") @db.VarChar(100)
+  nationality          String?      @db.VarChar(100)
+  spokenLanguage       String?      @map("spoken_language") @db.VarChar(100)
+  idCertificate        String?      @map("id_certificate") @db.VarChar(100)
+  cprNumber            String?      @map("cpr_number") @db.VarChar(50)
+  rankInFamily         Int          @default(1) @map("rank_in_family") @db.TinyInt
+  siblingsCount        Int          @default(0) @map("siblings_count") @db.TinyInt
+  imageFileId          Int?         @unique @map("image_file_id")
+  // Set when the admin gives the default password: the student must choose
+  // a new one before any other page opens (PRD §3.5, OQ-24).
+  mustChangePassword   Boolean      @default(false) @map("must_change_password")
+  status               RecordStatus @default(ACTIVE)
+  createdAt            DateTime     @default(now()) @map("created_at")
+  updatedAt            DateTime     @updatedAt @map("updated_at")
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  studentCategory    StudentCategory?    @relation(fields: [studentCategoryId], references: [id], onDelete: Restrict)
+  guardian           Guardian            @relation(fields: [guardianId], references: [id], onDelete: Restrict)
+  previousSchoolFile UploadedFile?       @relation("StudentPreviousSchoolFile", fields: [previousSchoolFileId], references: [id], onDelete: Restrict)
+  imageFile          UploadedFile?       @relation("StudentImage", fields: [imageFileId], references: [id], onDelete: Restrict)
+  enrollments        StudentEnrollment[]
+  documents          StudentDocument[]
+
+  @@index([studentCategoryId])
+  @@index([guardianId])
+  @@map("student")
+}
+
+// A student's class for one academic session [S] (BR-G4). One per student
+// per session; a roll number is used once per class-section per session
+// (BR-P1). The class-section pair comes from an active Class Setup (BR-A1,
+// checked by the student actions).
+model StudentEnrollment {
+  id        Int          @id @default(autoincrement())
+  studentId Int          @map("student_id")
+  sessionId Int          @map("session_id")
+  classId   Int          @map("class_id")
+  sectionId Int          @map("section_id")
+  shiftId   Int?         @map("shift_id")
+  rollNo    Int          @map("roll_no") @db.SmallInt
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  student Student         @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  session AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  class   SchoolClass     @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section Section         @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  shift   Shift?          @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, sessionId])
+  @@unique([sessionId, classId, sectionId, rollNo])
+  @@index([classId])
+  @@index([sectionId])
+  @@index([shiftId])
+  @@map("student_enrollment")
+}
+
+// A-32 Upload Documents: a named file of a student (BR-G5). Each file row
+// belongs to one document.
+model StudentDocument {
+  id        Int      @id @default(autoincrement())
+  studentId Int      @map("student_id")
+  name      String   @db.VarChar(100)
+  fileId    Int      @unique @map("file_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  student Student      @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  file    UploadedFile @relation(fields: [fileId], references: [id], onDelete: Restrict)
+
+  @@index([studentId])
+  @@map("student_document")
 }
