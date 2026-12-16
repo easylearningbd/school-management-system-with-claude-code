@@ -5,6 +5,7 @@ import { Card, CardHeader } from "@/components/shared/card";
 import {
   DataTable,
   type DataTableColumn,
+  type RowId,
   type RowSelection,
 } from "@/components/shared/data-table";
 import { TablePagination } from "@/components/shared/table-pagination";
@@ -15,7 +16,7 @@ import { firstSerial, type ListPage } from "@/lib/pagination";
 // adds the Action column; a read-only list (the teacher's Parent List) uses
 // this as it is.
 
-export type RecordTableProps<Row extends { id: number }> = {
+export type RecordTableProps<Row extends { id: RowId }> = {
   /** The card title, e.g. "Parent List". */
   title: string;
   list: ListPage<Row>;
@@ -29,7 +30,7 @@ export type RecordTableProps<Row extends { id: number }> = {
   tableClassName?: string;
 };
 
-export function RecordTable<Row extends { id: number }>({
+export function RecordTable<Row extends { id: RowId }>({
   title,
   list,
   columns,

@@ -192,8 +192,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
       label: "Staff",
       items: [
         group("Staff", BriefcaseBusiness, [
-          "Staff list",
-          "Add staff",
+          ["Staff", STAFF_PATH.staff],
           ["Departments", STAFF_PATH.departments],
           ["Designations", STAFF_PATH.designations],
         ]),

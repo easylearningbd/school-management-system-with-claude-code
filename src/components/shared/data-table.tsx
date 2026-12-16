@@ -20,16 +20,22 @@ export type DataTableColumn<Row> = {
   rowHeader?: boolean;
 };
 
-export type RowSelection<Row> = {
-  selected: ReadonlySet<number>;
-  onChange: (next: ReadonlySet<number>) => void;
+/**
+ * A row's id: a record id, or a user id where the rows are accounts (the
+ * Staff list lists teacher users, A-47).
+ */
+export type RowId = number | string;
+
+export type RowSelection<Row extends { id: RowId }> = {
+  selected: ReadonlySet<Row["id"]>;
+  onChange: (next: ReadonlySet<Row["id"]>) => void;
   /** A row checkbox's label, e.g. "Select One". */
   rowLabel: (row: Row) => string;
   /** The header checkbox's label, e.g. "Select all classes on this page". */
   allLabel: string;
 };
 
-type DataTableProps<Row extends { id: number }> = {
+type DataTableProps<Row extends { id: RowId }> = {
   /** The id of the heading that names the table (the card title). */
   labelledBy: string;
   columns: readonly DataTableColumn<Row>[];
@@ -44,7 +50,7 @@ type DataTableProps<Row extends { id: number }> = {
   /** Row checkboxes and a select-all for this page. Leave out for none. */
   selection?: RowSelection<Row>;
   /** A row to highlight, e.g. the one open in the edit form. */
-  highlightedId?: number | null;
+  highlightedId?: Row["id"] | null;
   /** Under the table, e.g. the pagination. */
   footer?: ReactNode;
   /**
@@ -58,7 +64,7 @@ const CELL = "border-r border-border px-4 last:border-r-0";
 const HEAD = "h-11 font-medium whitespace-nowrap text-muted-foreground";
 const BODY = "py-2.5";
 
-export function DataTable<Row extends { id: number }>({
+export function DataTable<Row extends { id: RowId }>({
   labelledBy,
   columns,
   rows,
@@ -85,7 +91,7 @@ export function DataTable<Row extends { id: number }>({
     selection.onChange(next);
   }
 
-  function toggleRow(id: number): void {
+  function toggleRow(id: Row["id"]): void {
     if (!selection) return;
     const next = new Set(selection.selected);
     if (next.has(id)) next.delete(id);

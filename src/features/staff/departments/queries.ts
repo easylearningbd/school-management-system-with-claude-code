@@ -4,7 +4,9 @@ import { listPage } from "@/lib/crud";
 import { prisma } from "@/lib/db";
 import type { ListPage, SearchParams } from "@/lib/pagination";
 import { STAFF_PATH } from "../entities";
-import { MANAGER_ROLE, managerLabel } from "./rules";
+import { choiceLabel } from "@/features/academic/class-setup/rules";
+import { offeredTeachers } from "@/features/staff/teachers";
+import { managerLabel } from "./rules";
 import type { DepartmentRow, ManagerChoice } from "./schemas";
 
 /** One page of departments, sorted by name. */
@@ -40,17 +42,36 @@ export function listDepartments(
 }
 
 /**
- * The Select Manager options: every teacher account, by name, each with its
- * email so two teachers with the same name can be told apart.
+ * The Select Manager options, by name, each with its email so two teachers
+ * with the same name can be told apart: the teachers who aren't inactive
+ * staff (BR-P6), and the inactive ones who manage a department now, which
+ * the form offers to that department only.
  */
 export async function managerChoices(): Promise<ManagerChoice[]> {
-  const teachers = await prisma.user.findMany({
-    where: { role: MANAGER_ROLE },
-    orderBy: [{ name: "asc" }, { email: "asc" }],
-    select: { id: true, name: true, email: true },
+  const managers = await prisma.department.findMany({
+    where: { managerUserId: { not: null } },
+    select: { managerUserId: true },
+    distinct: ["managerUserId"],
   });
-  return teachers.map((teacher) => ({
-    id: teacher.id,
-    label: managerLabel(teacher),
-  }));
+  const kept = managers.flatMap((row) =>
+    row.managerUserId === null ? [] : [row.managerUserId],
+  );
+  const teachers = await prisma.user.findMany({
+    where: offeredTeachers(kept),
+    orderBy: [{ name: "asc" }, { email: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      staff: { select: { status: true } },
+    },
+  });
+  return teachers.map((teacher) => {
+    const status = teacher.staff?.status ?? "ACTIVE";
+    return {
+      id: teacher.id,
+      label: choiceLabel(managerLabel(teacher), status),
+      inactive: status === "INACTIVE",
+    };
+  });
 }

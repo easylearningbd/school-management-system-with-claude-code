@@ -564,3 +564,112 @@ export function loginRowsOf(
     };
   });
 }
+
+export type StaffDbRecord = {
+  id: number;
+  userId: string;
+  staffCode: string;
+  firstName: string;
+  lastName: string | null;
+  fatherName: string | null;
+  motherName: string | null;
+  gender: string;
+  /** yyyy-MM-dd. */
+  dateOfBirth: string;
+  joiningDate: string | null;
+  maritalStatus: string | null;
+  phone: string;
+  phoneDigits: string;
+  emergencyContact: string | null;
+  /** As stored: "12500.50". */
+  basicSalary: string;
+  currentAddress: string | null;
+  permanentAddress: string | null;
+  imageFileId: number | null;
+  mustChangePassword: number;
+  status: string;
+  departmentName: string;
+  designationName: string;
+  /** The login: user.email, user.role, user.name, user.phone. */
+  email: string;
+  role: string;
+  userName: string;
+  userPhone: string | null;
+  userDateOfBirth: string | null;
+};
+
+/** The staff rows whose Staff Id starts with `prefix`, oldest first. */
+export function staffCoded(prefix: string): Promise<StaffDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<StaffDbRecord[]>(
+      `SELECT s.id, s.user_id AS userId, s.staff_code AS staffCode,
+              s.first_name AS firstName, s.last_name AS lastName,
+              s.father_name AS fatherName, s.mother_name AS motherName,
+              s.gender, DATE_FORMAT(s.date_of_birth, '%Y-%m-%d') AS dateOfBirth,
+              DATE_FORMAT(s.joining_date, '%Y-%m-%d') AS joiningDate,
+              s.marital_status AS maritalStatus, s.phone,
+              s.phone_digits AS phoneDigits,
+              s.emergency_contact AS emergencyContact,
+              CAST(s.basic_salary AS CHAR) AS basicSalary,
+              s.current_address AS currentAddress,
+              s.permanent_address AS permanentAddress,
+              s.image_file_id AS imageFileId,
+              s.must_change_password AS mustChangePassword, s.status,
+              dep.name AS departmentName, des.name AS designationName,
+              u.email, u.role, u.name AS userName, u.phone AS userPhone,
+              DATE_FORMAT(u.date_of_birth, '%Y-%m-%d') AS userDateOfBirth
+         FROM staff s
+         JOIN user u ON u.id = s.user_id
+         JOIN department dep ON dep.id = s.department_id
+         JOIN designation des ON des.id = s.designation_id
+        WHERE s.staff_code LIKE ? ORDER BY s.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+export type StaffDocumentDbRecord = {
+  id: number;
+  name: string;
+  fileId: number;
+};
+
+export function staffDocuments(
+  staffId: number,
+): Promise<StaffDocumentDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<StaffDocumentDbRecord[]>(
+      `SELECT id, name, file_id AS fileId FROM staff_document
+        WHERE staff_id = ? ORDER BY id`,
+      [staffId],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+/** A user's id and role by login email, or null when there is none. */
+export function userByEmail(
+  email: string,
+): Promise<{ id: string; role: string } | null> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ id: string; role: string }[]>(
+      "SELECT id, role FROM user WHERE email = ?",
+      [email],
+    );
+    const row = rows[0];
+    return row ? { id: row.id, role: row.role } : null;
+  });
+}
+
+/** How many teacher accounts have no staff row (made by the seed). */
+export function teachersWithoutStaff(): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      `SELECT COUNT(*) AS n FROM user u
+        WHERE u.role = 'teacher'
+          AND NOT EXISTS (SELECT 1 FROM staff s WHERE s.user_id = u.id)`,
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}

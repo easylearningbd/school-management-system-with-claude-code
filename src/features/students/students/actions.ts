@@ -8,10 +8,10 @@
 // and username must be free. The checks say so first; the unique indexes (P2002) have the
 // last word, and the checks then name the field.
 //
-// BR-P5: the student's login (a Better Auth user with a credential account)
-// is created in the same transaction as the student, the enrollment, the
-// documents and the file rows, with Better Auth's own hasher and ids, as
-// prisma/seed.ts does: all of them are saved, or none.
+// BR-P5: the student's login (a Better Auth user with a credential account,
+// lib/accounts.ts) is created in the same transaction as the student, the
+// enrollment, the documents and the file rows: all of them are saved, or
+// none.
 //
 // Files (BR-G5) follow lib/uploads.ts: the new files are checked by content
 // and written first; then one transaction creates their rows, links them and
@@ -19,8 +19,8 @@
 // deleted from disk. If the transaction fails, the new files are deleted.
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
+import { createLoginUser, prepareLogin } from "@/lib/accounts";
 import type { ActionResult, FieldErrors } from "@/lib/action-result";
-import { auth } from "@/lib/auth";
 import { gone, prismaCode } from "@/lib/crud";
 import { prisma } from "@/lib/db";
 import { logActionError } from "@/lib/errors";
@@ -96,46 +96,25 @@ export async function createStudent(formData: unknown): Promise<Saved> {
     const taken = await conflicts(values, session.id, null, account.username);
     if (taken) return checkFields(taken);
 
-    // Better Auth's own context: the same hasher and id format sign-up uses.
-    const ctx = await auth.$context;
-    const userId = ctx.generateId({ model: "user" });
-    const accountId = ctx.generateId({ model: "account" });
-    if (!userId || !accountId) {
-      throw new Error("Better Auth must generate ids in the app");
-    }
-    const password =
+    const login = await prepareLogin(
       values.passwordMode === "CUSTOM"
         ? (values.password ?? "")
-        : DEFAULT_PASSWORD;
-    const hash = await ctx.password.hash(password);
+        : DEFAULT_PASSWORD,
+    );
 
     written = await writeFiles(files);
     const student = await prisma.$transaction(async (tx) => {
       const ids = await createFileRows(tx, written, current.user.id);
-      await tx.user.create({
-        data: {
-          id: userId,
-          name: fullName(values),
-          email: loginEmail,
-          emailVerified: false,
-          role: "student",
-          ...account,
-          accounts: {
-            create: {
-              id: accountId,
-              providerId: "credential",
-              // Better Auth uses the user id as the credential account id.
-              accountId: userId,
-              password: hash,
-            },
-          },
-        },
-        select: { id: true },
+      await createLoginUser(tx, login, {
+        name: fullName(values),
+        email: loginEmail,
+        role: "student",
+        ...account,
       });
       const created = await tx.student.create({
         data: {
           ...studentColumns(values),
-          userId,
+          userId: login.userId,
           imageFileId: ids.image ?? null,
           previousSchoolFileId: ids.previousSchoolFile ?? null,
           // The default password must be changed at the first sign-in.

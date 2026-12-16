@@ -1,7 +1,7 @@
 // Uploaded files on disk (PRD §8.1, BR-G5). They live under UPLOAD_DIR,
 // outside public/, under random names, and are served only by
-// /api/files/[id]. Every module with uploads (guardians and students now;
-// staff later) uses these helpers.
+// /api/files/[id]. Every module with uploads (guardians, students, staff)
+// uses these helpers.
 //
 // Replacing or deleting files, in this order, so a failure never loses the
 // current file:
@@ -194,7 +194,9 @@ export type FileUse = {
   guardianImage: boolean;
   /** The user id of the student whose photo this is, or null. */
   studentImageOf: string | null;
-  /** A student's document or previous-school document. */
+  /** A staff member's photo (A-48): only admins see it. */
+  staffImage: boolean;
+  /** A student's document or previous-school document, or a staff document. */
   document: boolean;
 };
 
@@ -221,6 +223,8 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
       imageOfStudent: { select: { userId: true } },
       previousSchoolFileOfStudent: { select: { id: true } },
       documentOfStudent: { select: { id: true } },
+      imageOfStaff: { select: { id: true } },
+      documentOfStaff: { select: { id: true } },
     },
   });
   if (!file) return null;
@@ -231,6 +235,8 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
     imageOfStudent,
     previousSchoolFileOfStudent,
     documentOfStudent,
+    imageOfStaff,
+    documentOfStaff,
     ...served
   } = file;
   return {
@@ -241,8 +247,11 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
         fatherImageOfGuardian !== null ||
         motherImageOfGuardian !== null,
       studentImageOf: imageOfStudent?.userId ?? null,
+      staffImage: imageOfStaff !== null,
       document:
-        previousSchoolFileOfStudent !== null || documentOfStudent !== null,
+        previousSchoolFileOfStudent !== null ||
+        documentOfStudent !== null ||
+        documentOfStaff !== null,
     },
   };
 }

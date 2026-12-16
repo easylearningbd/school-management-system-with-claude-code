@@ -10,7 +10,7 @@ Read this file at the start of every session. It holds the **rules and conventio
   - §9 build phases, §10 out of scope and open questions (`OQ-1`…`OQ-40`)
 - **`PROJECT_OVERVIEW.md`** holds screen-by-screen notes taken from the designs.
 - **`docs/reference/screenshots/`** holds the 78 design screenshots (git-ignored: never commit them). **`docs/design/screens/`** holds the HTML designs, the source of truth for the screens built so far. Both are reference only. Never move, rename or delete them.
-- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Academic sessions (seeded; admin top-bar switcher; `getWorkingSession()`), A-09/A-10 Subject Assign (session-scoped, list + /new + /[id]/edit, with in-use guards on Class Setup and Subject), A-12 Time Schedule (two-panel, BR-A5 no-overlap). Students: A-33 Student Category (name + status page under Students ▸ Student Info; the admin Students menu follows PRD §4.1), A-53/A-54 Guardian (admin "Parent List" with search, and Parent Create / Edit with three photos) and T-17 (the teacher's read-only Parent List). Uploads: the shared `file` table, `lib/uploads.ts` and `GET /api/files/[id]` (PRD §6.1 Files, BR-G5), images and documents. Students: A-31 Student List (filters, keyword, delete), A-32 Student Create / Edit (login account in the same transaction, username, Default Password with a forced change at first login, documents, siblings), A-55 Student Details (`?tab=` tabs; Fees, Result, Exam, Attendance and Leave wait for their modules), T-02 / T-18 (the teacher's read-only list and details); students sign in with email or username; guardians, categories, classes, sections, shifts and Class Setup refuse to drop records with students. Staff: A-49 Department (two-panel, optional manager = a teacher account until Staff exists, `department.manager_user_id`); students have a required Department (form, list filter `?department=` and column, Profile tab; `student.department_id` is nullable in the database), and a department with students can't be deleted. A-50 Designation (the shared name + status page; its in-use check waits for `staff.designation_id`). Continue in PRD §9 order.
+- **Status:** Phase 0 (foundation) and the Phase 1 auth slice are built: staff and student login, student register, route protection, the three dashboards (static data), sign out, and My Profile / Update Password for every role. Academic: A-02 Class, A-03 Section and A-04 Shift (admin CRUD on the shared name + status building blocks), A-05/A-06 Class Setup and A-07/A-08 Subject (list, /new and /[id]/edit pages), A-13 Class Room (two-panel). Academic sessions (seeded; admin top-bar switcher; `getWorkingSession()`), A-09/A-10 Subject Assign (session-scoped, list + /new + /[id]/edit, with in-use guards on Class Setup and Subject), A-12 Time Schedule (two-panel, BR-A5 no-overlap). Students: A-33 Student Category (name + status page under Students ▸ Student Info; the admin Students menu follows PRD §4.1), A-53/A-54 Guardian (admin "Parent List" with search, and Parent Create / Edit with three photos) and T-17 (the teacher's read-only Parent List). Uploads: the shared `file` table, `lib/uploads.ts` and `GET /api/files/[id]` (PRD §6.1 Files, BR-G5), images and documents. Students: A-31 Student List (filters, keyword, delete), A-32 Student Create / Edit (login account in the same transaction, username, Default Password with a forced change at first login, documents, siblings), A-55 Student Details (`?tab=` tabs; Fees, Result, Exam, Attendance and Leave wait for their modules), T-02 / T-18 (the teacher's read-only list and details); students sign in with email or username; guardians, categories, classes, sections, shifts and Class Setup refuse to drop records with students. Staff: A-49 Department (two-panel, optional manager = a teacher account, `department.manager_user_id`); students have a required Department (form, list filter `?department=` and column, Profile tab; `student.department_id` is nullable in the database), and a department with staff or students can't be deleted. A-50 Designation (the shared name + status page; a designation with staff can't be deleted). A-47/A-48 Staff (OQ-23: every staff member is a teacher; `staff` + `staff_document`, one row per teacher user, keyed by the user id in `/admin/staff/[userId]/edit`; seeded teachers are listed without a row until their first save; login in the same transaction, Default Password with a forced change, Inactive ends sessions; delete guards; T-16 name, phone and date of birth read-only for a teacher with a staff row; inactive teachers are not offered as manager or in Subject Assign). Continue in PRD §9 order.
 
 ## 2. DATABASE SAFETY (NON-NEGOTIABLE)
 The database holds real data (students, teachers, marks, fees…). **Keeping it safe matters more than finishing any task.**
@@ -78,7 +78,7 @@ When asking, explain the risk in plain words and offer a safe alternative:
   - `role` is an extra field users can never set themselves (`input: false`, default `"student"`). So are `phone` and `dateOfBirth`, which only the profile server action writes.
   - A `before` hook validates sign-in and sign-up bodies with the forms' Zod schemas. A session-create hook enforces the portal rule (`/login` students only, `/admin/login` admins and teachers only), so a refused sign-in leaves no session. It also lets `/change-password` start the same user's new session.
   - The public `/change-password` and `/update-user` routes are off (`disabledPaths`): profile changes go through `features/profile/actions.ts`, which calls `auth.api` (not covered by Better Auth's rate limit, so the action limits wrong current passwords per account).
-  - Staff accounts come only from the seed for now. Later, Create Staff and Student Create make accounts in admin server actions, in the **same transaction** as the staff or student record.
+  - Create Staff and Student Create make accounts in admin server actions (`lib/accounts.ts`: `prepareLogin` hashes with Better Auth's own hasher, `createLoginUser` writes the user and its credential), in the **same transaction** as the staff or student record. Create Staff always makes a teacher (OQ-23); admins come only from the seed.
 - **Guardian** is a data record with no login. Live Class, Library, Chat, Accounts and the other undesigned modules are **out of scope** (PRD §10.1). Do not build them.
 
 ## 4. Common commands (Windows 11, PowerShell)
@@ -92,7 +92,7 @@ The npm scripts below are in `package.json`. Run each command on its own line; W
 | Lint / format | `npm run lint` / `npm run format` |
 | Typecheck | `npm run typecheck` (`prisma generate`, `next typegen`, then `tsc --noEmit`) |
 | Unit tests (Vitest, `tests/unit`) | `npm test` |
-| e2e tests (Playwright, `tests/e2e`) | `npm run test:e2e`. Loads `.env.test`, refuses any database but `school_test`, builds and starts its own server on port 3100, uses the installed Chrome. Specs that add or delete classes or sections (class-setup) run in the `chrome-after` project, after the others; subject-assign runs next (`chrome-last`), then students (`chrome-students`). |
+| e2e tests (Playwright, `tests/e2e`) | `npm run test:e2e`. Loads `.env.test`, refuses any database but `school_test`, builds and starts its own server on port 3100, uses the installed Chrome. Specs that add or delete classes or sections (class-setup) run in the `chrome-after` project, after the others; subject-assign runs next (`chrome-last`), then students (`chrome-students`), then staff (`chrome-staff`). |
 | Back up database | `npm run db:backup` (writes `backups\<db>_<yyyyMMdd_HHmm>.sql`) |
 | New migration (review first) | `npx prisma migrate dev --create-only --name add_leave_tables` |
 | Apply migrations (dev) | `npx prisma migrate dev` |
@@ -150,9 +150,10 @@ src/
   features/<module>/       # auth, dashboard, profile, academic, academic-session, students, staff
                            # so far (students/students, /guardians, /categories: sub-features, same
                            # files; students/components: the details page shared by admin and
-                           # teacher, details-tabs/ one server component per tab; staff/departments,
-                           # staff/designations, staff/entities.ts); later routines, exams,
-                           # homework, the rest of staff,
+                           # teacher, details-tabs/ one server component per tab; staff/staff,
+                           # staff/departments, staff/designations, staff/entities.ts,
+                           # staff/teachers.ts: which teachers are offered); later routines,
+                           # exams, homework,
                            # admission, attendance, leave,
                            # fees, website
     actions.ts             # "use server" mutations
@@ -162,7 +163,11 @@ src/
     components/            # module-specific UI
   generated/prisma/        # Prisma client from `prisma generate`, git-ignored
   lib/                     # auth.ts, auth-client.ts, db.ts (Prisma singleton), permissions.ts
-                           # (requireAreaRole, requireRole, teacher scopes, canViewFile),
+                           # (requireAreaRole, requireRole + the forced password change,
+                           # teacher scopes, canViewFile), accounts.ts (a login user + its
+                           # credential inside a transaction), account-status.ts (inactive,
+                           # must change password, staff record; no "server-only": auth.ts
+                           # loads it),
                            # file-type.ts (image and
                            # document type from the first bytes, size and per-save limits;
                            # shared by form and server),

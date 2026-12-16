@@ -42,11 +42,13 @@ const PNG_BYTES = new Uint8Array([
 type Use = {
   guardianImage: boolean;
   studentImageOf: string | null;
+  staffImage: boolean;
   document: boolean;
 };
 const NO_USE: Use = {
   guardianImage: false,
   studentImageOf: null,
+  staffImage: false,
   document: false,
 };
 const GUARDIAN_PHOTO: Use = { ...NO_USE, guardianImage: true };
@@ -54,6 +56,7 @@ const GUARDIAN_PHOTO: Use = { ...NO_USE, guardianImage: true };
 const OWN_PHOTO: Use = { ...NO_USE, studentImageOf: "u-student" };
 const OTHER_PHOTO: Use = { ...NO_USE, studentImageOf: "u-other" };
 const DOCUMENT: Use = { ...NO_USE, document: true };
+const STAFF_PHOTO: Use = { ...NO_USE, staffImage: true };
 
 function storedFile(use: Use, originalName = "photo.png") {
   return {
@@ -91,10 +94,20 @@ describe("canViewFile", () => {
       OWN_PHOTO,
       OTHER_PHOTO,
       DOCUMENT,
+      STAFF_PHOTO,
       NO_USE,
     ]) {
       expect(can(admin, use)).toBe(true);
     }
+  });
+
+  it("shows staff photos and documents to admins only (A-48)", () => {
+    for (const user of [teacher, student]) {
+      expect(can(user, STAFF_PHOTO)).toBe(false);
+      expect(can(user, DOCUMENT)).toBe(false);
+    }
+    // A teacher's own staff photo too: the Staff list is admin only.
+    expect(can(teacher, { ...STAFF_PHOTO, studentImageOf: null })).toBe(false);
   });
 
   it("lets a teacher see guardian and student photos, not documents", () => {
@@ -116,6 +129,13 @@ describe("canViewFile", () => {
     const both: Use = { ...OWN_PHOTO, guardianImage: true, document: true };
     expect(can(teacher, both)).toBe(false);
     expect(can(student, both)).toBe(false);
+    const staffToo: Use = {
+      ...OWN_PHOTO,
+      guardianImage: true,
+      staffImage: true,
+    };
+    expect(can(teacher, staffToo)).toBe(false);
+    expect(can(student, staffToo)).toBe(false);
   });
 });
 

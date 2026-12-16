@@ -22,6 +22,10 @@ export const PROFILE_MESSAGES = {
   passwordUpdated: "Password updated successfully",
   // The default password from Student Create must be replaced first.
   setNewPassword: "Please set a new password to continue.",
+  // A-48: a teacher with a staff record (T-16).
+  managedByOffice: "Managed by the school office",
+  managedByOfficeRefused:
+    "Your name, phone and date of birth are managed by the school office.",
   profileUpdateFailed: "We couldn't update your profile. Please try again.",
   passwordUpdateFailed: "We couldn't update your password. Please try again.",
 } as const;

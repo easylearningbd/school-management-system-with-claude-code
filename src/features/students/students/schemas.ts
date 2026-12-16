@@ -5,7 +5,7 @@
 import * as z from "zod";
 import type { ClassSectionChoice } from "@/components/shared/class-section-select";
 import { isValidUsername } from "@/features/auth/rules";
-import { passwordSchema } from "@/features/auth/schemas";
+import { customPasswordErrors } from "@/features/auth/schemas";
 import { dateOfBirthProblem, isIsoDate } from "@/features/profile/rules";
 import type { FieldErrors } from "@/lib/action-result";
 import { optionalDocumentSchema, optionalImageSchema } from "@/lib/file-type";
@@ -285,19 +285,12 @@ function checkAccount(data: Parsed, add: Add): void {
     add(["username"], M.usernameFromAdmissionNo);
   }
   if (data.passwordMode !== "CUSTOM") return;
-  const password = data.password ?? "";
-  const confirm = data.confirmPassword ?? "";
-  if (password === "") add(["password"], required("Password"));
-  else {
-    const policy = passwordSchema.safeParse(password);
-    if (!policy.success) {
-      add(["password"], policy.error.issues[0]?.message ?? M.choiceInvalid);
-    }
-  }
-  if (confirm === "") add(["confirmPassword"], required("Confirm Password"));
-  else if (password !== "" && confirm !== password) {
-    add(["confirmPassword"], M.passwordsDoNotMatch);
-  }
+  const errors = customPasswordErrors(
+    data.password ?? "",
+    data.confirmPassword ?? "",
+  );
+  if (errors.password) add(["password"], errors.password);
+  if (errors.confirmPassword) add(["confirmPassword"], errors.confirmPassword);
 }
 
 function checkDocuments(data: Parsed, add: Add): void {

@@ -41,12 +41,14 @@ model User {
   accounts           Account[]
   // Relation fields only: the subjects this teacher teaches (Subject Assign),
   // the files this user uploaded, the student record of a student user
-  // made by Student Create (self-registered students have none), and the
-  // departments this staff member manages.
+  // made by Student Create (self-registered students have none), the
+  // departments this staff member manages, and the staff record of a
+  // teacher user (seeded teachers have none until their first edit).
   subjectAssignItems SubjectAssignItem[]
   uploadedFiles      UploadedFile[]
   student            Student?
   managedDepartments Department[]
+  staff              Staff?
 
   @@unique([email])
   @@map("user")
@@ -360,9 +362,9 @@ model Department {
 
   manager User? @relation(fields: [managerUserId], references: [id], onDelete: Restrict)
 
-  // Relation field only: the department's students. Staff will point here
-  // too (staff.department_id).
+  // Relation fields only: the department's students and staff.
   students Student[]
+  staff    Staff[]
 
   @@index([managerUserId])
   @@map("department")
@@ -370,14 +372,17 @@ model Department {
 
 // A-50 Designation (PRD §6.2, BR-G1): a name + status table, not
 // session-scoped. The name is unique ignoring case (utf8mb4_unicode_ci).
-// staff.designation_id will point here when the Staff module comes: nullable
-// and onDelete: Restrict, so a designation in use can't be deleted (BR-G3).
+// staff.designation_id points here with onDelete: Restrict, so a designation
+// in use can't be deleted (BR-G3).
 model Designation {
   id        Int          @id @default(autoincrement())
   name      String       @unique @db.VarChar(100)
   status    RecordStatus @default(ACTIVE)
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
+
+  // Relation field only: the staff with this designation.
+  staff Staff[]
 
   @@map("designation")
 }
@@ -412,6 +417,9 @@ model UploadedFile {
   imageOfStudent              Student?         @relation("StudentImage")
   previousSchoolFileOfStudent Student?         @relation("StudentPreviousSchoolFile")
   documentOfStudent           StudentDocument?
+  // The staff member whose photo this is, or the staff document it belongs to.
+  imageOfStaff                Staff?           @relation("StaffImage")
+  documentOfStaff             StaffDocument?
 
   @@map("file")
 }
@@ -581,4 +589,76 @@ model StudentDocument {
 
   @@index([studentId])
   @@map("student_document")
+}
+
+enum MaritalStatus {
+  MARRIED
+  UNMARRIED
+}
+
+// A-47/A-48 Staff (PRD §6.2 staff, BR-P4-BR-P7, OQ-23). Every staff member
+// is a teacher: their login is the `user` row (role "teacher") with its
+// credential account, and this row holds the other details, one per teacher
+// user, as `student` does for students. Teachers made by the seed have no
+// row until their first edit. The email lives only in user.email (the login
+// email). Name, phone and date of birth are kept here and written to the
+// user row on every save, so the top bar and the profile show them.
+// phone_digits makes a phone unique among staff however it is written
+// (BR-P4). Every foreign key is Restrict: the staff actions delete the rows
+// that point here first, in one transaction.
+model Staff {
+  id                 Int            @id @default(autoincrement())
+  userId             String         @unique @map("user_id")
+  // "Staff Id": unique ignoring case (the collation); letters, digits, hyphens.
+  staffCode          String         @unique @map("staff_code") @db.VarChar(20)
+  designationId      Int            @map("designation_id")
+  departmentId       Int            @map("department_id")
+  firstName          String         @map("first_name") @db.VarChar(50)
+  lastName           String?        @map("last_name") @db.VarChar(50)
+  fatherName         String?        @map("father_name") @db.VarChar(100)
+  motherName         String?        @map("mother_name") @db.VarChar(100)
+  gender             Gender
+  dateOfBirth        DateTime       @map("date_of_birth") @db.Date
+  joiningDate        DateTime?      @map("joining_date") @db.Date
+  maritalStatus      MaritalStatus? @map("marital_status")
+  phone              String         @db.VarChar(20)
+  phoneDigits        String         @unique @map("phone_digits") @db.VarChar(20)
+  emergencyContact   String?        @map("emergency_contact") @db.VarChar(20)
+  basicSalary        Decimal        @map("basic_salary") @db.Decimal(12, 2)
+  currentAddress     String?        @map("current_address") @db.VarChar(255)
+  permanentAddress   String?        @map("permanent_address") @db.VarChar(255)
+  imageFileId        Int?           @unique @map("image_file_id")
+  // Set when the admin gives the default password: the teacher must choose
+  // a new one before any other page opens (PRD §3.5, OQ-23).
+  mustChangePassword Boolean        @default(false) @map("must_change_password")
+  // BR-P6: an inactive staff member can't sign in.
+  status             RecordStatus   @default(ACTIVE)
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  designation Designation     @relation(fields: [designationId], references: [id], onDelete: Restrict)
+  department  Department      @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  imageFile   UploadedFile?   @relation("StaffImage", fields: [imageFileId], references: [id], onDelete: Restrict)
+  documents   StaffDocument[]
+
+  @@index([designationId])
+  @@index([departmentId])
+  @@map("staff")
+}
+
+// A-48 Upload Documents: a named file of a staff member (BR-G5). Each file
+// row belongs to one document.
+model StaffDocument {
+  id        Int      @id @default(autoincrement())
+  staffId   Int      @map("staff_id")
+  name      String   @db.VarChar(100)
+  fileId    Int      @unique @map("file_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  staff Staff        @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  file  UploadedFile @relation(fields: [fileId], references: [id], onDelete: Restrict)
+
+  @@index([staffId])
+  @@map("staff_document")
 }

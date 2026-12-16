@@ -175,9 +175,15 @@ const FACTS: SubjectAssignFacts = {
     { id: 11, status: "ACTIVE" },
     { id: 12, status: "ACTIVE" },
   ],
-  teachers: [{ id: TEACHER, role: "teacher" }],
+  teachers: [{ id: TEACHER, role: "teacher", staffStatus: null }],
 };
-const EDITING = { assignId: 5, classId: 3, sectionId: 7, subjectIds: [11] };
+const EDITING = {
+  assignId: 5,
+  classId: 3,
+  sectionId: 7,
+  subjectIds: [11],
+  teacherIds: [TEACHER],
+};
 
 describe("subjectAssignErrors", () => {
   it("lets a new pair in an active Class Setup through", () => {
@@ -270,12 +276,41 @@ describe("subjectAssignErrors", () => {
     expect(
       subjectAssignErrors(
         { ...PARSED, rows },
-        { ...FACTS, teachers: [{ id: "admin1", role: "admin" }] },
+        {
+          ...FACTS,
+          teachers: [{ id: "admin1", role: "admin", staffStatus: null }],
+        },
       ),
     ).toEqual({
       [rowField(0, "teacherId")]: M.teacherGone,
       [rowField(1, "teacherId")]: M.teacherGone,
     });
+  });
+
+  it("refuses inactive staff (BR-P6), unless the edited assign already has them", () => {
+    const facts: SubjectAssignFacts = {
+      ...FACTS,
+      teachers: [{ id: TEACHER, role: "teacher", staffStatus: "INACTIVE" }],
+    };
+    expect(subjectAssignErrors(PARSED, facts)).toEqual({
+      [rowField(0, "teacherId")]: M.teacherGone,
+      [rowField(1, "teacherId")]: M.teacherGone,
+    });
+    expect(subjectAssignErrors(PARSED, facts, EDITING)).toBeNull();
+    expect(
+      subjectAssignErrors(PARSED, facts, { ...EDITING, teacherIds: [] }),
+    ).toEqual({
+      [rowField(0, "teacherId")]: M.teacherGone,
+      [rowField(1, "teacherId")]: M.teacherGone,
+    });
+  });
+
+  it("takes an active staff member like a teacher without a staff row", () => {
+    const facts: SubjectAssignFacts = {
+      ...FACTS,
+      teachers: [{ id: TEACHER, role: "teacher", staffStatus: "ACTIVE" }],
+    };
+    expect(subjectAssignErrors(PARSED, facts)).toBeNull();
   });
 });
 

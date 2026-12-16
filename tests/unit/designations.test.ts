@@ -78,8 +78,17 @@ const designation = {
     return { count: before - rows.length };
   }),
 };
-// Only the designation table: nothing points at a designation yet.
-vi.mock("@/lib/db", () => ({ prisma: { designation } }));
+// The designations staff have (staff.designation_id, A-48), by id.
+const staffDesignations = vi.hoisted(() => ({ ids: [] as number[] }));
+const staff = {
+  findMany: vi.fn(
+    async (args: { where: { designationId: { in: number[] } } }) =>
+      staffDesignations.ids
+        .filter((id) => args.where.designationId.in.includes(id))
+        .map((designationId) => ({ designationId })),
+  ),
+};
+vi.mock("@/lib/db", () => ({ prisma: { designation, staff } }));
 
 const { revalidatePath } = await import("next/cache");
 const { requireRole } = await import("@/lib/permissions");
@@ -102,6 +111,7 @@ function seed(...records: Omit<NameStatusRow, "id">[]): void {
 beforeEach(() => {
   vi.clearAllMocks();
   failNextCreate = null;
+  staffDesignations.ids = [];
   seed(
     { name: "Principal", status: "ACTIVE" },
     { name: "Assistant Professor", status: "INACTIVE" },
@@ -295,11 +305,35 @@ describe("updateDesignation", () => {
 });
 
 describe("deleteDesignation", () => {
-  it("really deletes a record: nothing uses designations yet", async () => {
+  it("really deletes a record no staff member has", async () => {
+    staffDesignations.ids = [1];
     expect(await actions.deleteDesignation(2)).toEqual({ ok: true });
     expect(rows.map((row) => row.name)).toEqual(["Principal"]);
     expect(revalidatePath).toHaveBeenCalledWith(PATH);
     expect(requireRole).toHaveBeenCalledWith("admin");
+  });
+
+  it("refuses a designation that staff have (BR-G3), and deletes nothing", async () => {
+    staffDesignations.ids = [2];
+    expect(await actions.deleteDesignation(2)).toEqual({
+      ok: false,
+      error: "This designation is assigned to staff and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(designation.deleteMany).not.toHaveBeenCalled();
+    expect(rows).toHaveLength(2);
+  });
+
+  it("gives the same message when the foreign key refuses (P2003)", async () => {
+    designation.deleteMany.mockRejectedValueOnce(prismaError("P2003"));
+    staff.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ designationId: 2 }]);
+    expect(await actions.deleteDesignation(2)).toEqual({
+      ok: false,
+      error: "This designation is assigned to staff and can't be deleted.",
+      code: "IN_USE",
+    });
   });
 
   it("says the record is gone when it was deleted already", async () => {

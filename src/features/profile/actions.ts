@@ -7,6 +7,7 @@ import { isAPIError } from "better-auth/api";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { hasStaffRecord } from "@/lib/account-status";
 import { fieldErrorsOf, type ActionResult } from "@/lib/action-result";
 import { prisma } from "@/lib/db";
 import { logActionError } from "@/lib/errors";
@@ -21,9 +22,21 @@ import {
 import { PASSWORD_PATH, PROFILE_PATH } from "./rules";
 import { changePasswordSchema, profileSchema } from "./schemas";
 
-/** Saves name, phone and date of birth. Email is not editable here. */
+/**
+ * Saves name, phone and date of birth. Email is not editable here. A
+ * teacher with a staff record has all three from the school office (A-48):
+ * refused here, whatever the request holds.
+ */
 export async function updateProfile(input: unknown): Promise<ActionResult> {
   const { user } = await requireRole("admin", "teacher", "student");
+  try {
+    if (await hasStaffRecord(user.id, user.role)) {
+      return { ok: false, error: M.managedByOfficeRefused };
+    }
+  } catch (error) {
+    logActionError("updateProfile", error);
+    return { ok: false, error: M.profileUpdateFailed };
+  }
 
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) {
@@ -99,18 +112,19 @@ export async function changePassword(input: unknown): Promise<ActionResult> {
   }
 
   clearWrongPasswords(user.id);
-  if (user.role === "student") {
-    // A student given the default password has now chosen their own: the
-    // other student pages open again (PRD §3.5).
-    try {
-      await prisma.student.updateMany({
-        where: { userId: user.id, mustChangePassword: true },
-        data: { mustChangePassword: false },
-      });
-    } catch (error) {
-      logActionError("changePassword", error);
-      return { ok: false, error: M.passwordUpdateFailed };
+  // A student or teacher given the default password has now chosen their
+  // own: the other pages of their area open again (PRD §3.5).
+  try {
+    const where = { userId: user.id, mustChangePassword: true };
+    const data = { mustChangePassword: false };
+    if (user.role === "student") {
+      await prisma.student.updateMany({ where, data });
+    } else if (user.role === "teacher") {
+      await prisma.staff.updateMany({ where, data });
     }
+  } catch (error) {
+    logActionError("changePassword", error);
+    return { ok: false, error: M.passwordUpdateFailed };
   }
   revalidatePath(PASSWORD_PATH[user.role]);
   return { ok: true };

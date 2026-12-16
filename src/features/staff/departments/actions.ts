@@ -3,8 +3,9 @@
 // A-49 Department: admin only (PRD §2.2). Each action checks the role first,
 // validates with the form's schema, then applies the rules the schema
 // can't: the name is unique ignoring case (BR-G1) and the manager must be a
-// teacher account. The checks say so first; the unique index (P2002) and the
-// manager's foreign key (P2003) have the last word.
+// teacher account that isn't inactive staff, unless the department already
+// has them (BR-P6). The checks say so first; the unique index (P2002) and
+// the manager's foreign key (P2003) have the last word.
 // The design has no row checkboxes, so there is no bulk delete.
 import { revalidatePath } from "next/cache";
 import type { ActionResult, FieldErrors } from "@/lib/action-result";
@@ -89,24 +90,33 @@ export async function updateDepartment(
   return { ok: true, data: { id: departmentId.data } };
 }
 
-// BR-G3: a department that students have can't be deleted. This check says
-// why first; the foreign key (student.department_id, onDelete: Restrict)
-// refuses it too, and deleteRecord then gives the same message (P2003).
-// Staff will be counted here too when the Staff module links staff to
-// departments.
+// BR-G3: a department that staff or students have can't be deleted. This
+// check says why first; the foreign keys (staff.department_id,
+// student.department_id, onDelete: Restrict) refuse it too, and
+// deleteRecord then gives the same message (P2003).
 const DEPARTMENT_IN_USE: InUse = {
   find: async (ids) => {
-    const used = await prisma.student.findMany({
-      where: { departmentId: { in: ids } },
-      select: { departmentId: true },
-      distinct: ["departmentId"],
-    });
-    return used.flatMap((row) =>
-      row.departmentId === null ? [] : [row.departmentId],
-    );
+    const [students, staff] = await Promise.all([
+      prisma.student.findMany({
+        where: { departmentId: { in: ids } },
+        select: { departmentId: true },
+        distinct: ["departmentId"],
+      }),
+      prisma.staff.findMany({
+        where: { departmentId: { in: ids } },
+        select: { departmentId: true },
+        distinct: ["departmentId"],
+      }),
+    ]);
+    return [
+      ...students.flatMap((row) =>
+        row.departmentId === null ? [] : [row.departmentId],
+      ),
+      ...staff.map((row) => row.departmentId),
+    ];
   },
-  one: M.hasStudents,
-  many: M.hasStudents,
+  one: M.inUse,
+  many: M.inUse,
 };
 
 /** A real delete, once nothing uses the department. */
@@ -128,13 +138,14 @@ export async function deleteDepartment(id: unknown): Promise<ActionResult> {
 /**
  * What the database says against these values: another department with
  * the name (its collation ignores case; the edited one's own name doesn't
- * count), or a manager that isn't a teacher account. null when none.
+ * count), or a manager that isn't a teacher account or is inactive staff
+ * (the edited department may keep its own). null when none.
  */
 async function refusedValues(
   values: DepartmentValues,
   exceptId?: number,
 ): Promise<FieldErrors | null> {
-  const [sameName, manager] = await Promise.all([
+  const [sameName, manager, saved] = await Promise.all([
     prisma.department.findMany({
       where: { name: values.name },
       select: { id: true, name: true },
@@ -143,14 +154,27 @@ async function refusedValues(
       ? null
       : prisma.user.findUnique({
           where: { id: values.managerUserId },
-          select: { role: true },
+          select: { role: true, staff: { select: { status: true } } },
+        }),
+    exceptId === undefined
+      ? null
+      : prisma.department.findUnique({
+          where: { id: exceptId },
+          select: { managerUserId: true },
         }),
   ]);
   const errors: FieldErrors = {};
   if (findDuplicateName(values.name, sameName, exceptId)) {
     errors.name = m.duplicate;
   }
-  const managerError = managerProblem(values.managerUserId, manager);
+  const managerError = managerProblem(
+    values.managerUserId,
+    manager && {
+      role: manager.role,
+      staffStatus: manager.staff?.status ?? null,
+    },
+    saved?.managerUserId ?? null,
+  );
   if (managerError) errors.managerUserId = managerError;
   return Object.keys(errors).length > 0 ? errors : null;
 }

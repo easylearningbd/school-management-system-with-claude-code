@@ -13,7 +13,7 @@ export default async function StudentPasswordPage() {
       userId={user.id}
       role="student"
       tab="password"
-      mustChangePassword={await mustChangePassword(user.id)}
+      mustChangePassword={await mustChangePassword(user.id, "student")}
     />
   );
 }

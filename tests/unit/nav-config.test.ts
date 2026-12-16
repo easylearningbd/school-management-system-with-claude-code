@@ -109,13 +109,12 @@ describe("the admin's Student Info group (PRD §4.1, Student Category 2.png)", (
   });
 });
 
-describe("the admin's Staff group (A-49 Department, A-50 Designation)", () => {
+describe("the admin's Staff group (A-47 Staff, A-49 Department, A-50 Designation)", () => {
   const staff = groupsOf("admin").find((group) => group.label === "Staff");
 
-  it("lists the designed pages; Departments and Designations are built", () => {
+  it("lists one Staff item, then Departments and Designations", () => {
     expect(staff?.items).toEqual([
-      { label: "Staff list" },
-      { label: "Add staff" },
+      { label: "Staff", href: "/admin/staff" },
       { label: "Departments", href: "/admin/staff/departments" },
       { label: "Designations", href: "/admin/staff/designations" },
     ]);
@@ -128,6 +127,17 @@ describe("the admin's Staff group (A-49 Department, A-50 Designation)", () => {
       expect(staff && currentChildHref(staff, pathname)).toBe(pathname);
     },
   );
+
+  it.each([
+    "/admin/staff",
+    "/admin/staff/new",
+    "/admin/staff/abc123XYZ/edit",
+    "/admin/staff?department=2&q=x",
+  ])("keeps Staff current on %s", (pathname) => {
+    const path = pathname.split("?")[0] ?? pathname;
+    expect(staff && isGroupActive(staff, path)).toBe(true);
+    expect(staff && currentChildHref(staff, path)).toBe("/admin/staff");
+  });
 
   it("is not in the teacher's or the student's menu", () => {
     for (const role of ["teacher", "student"] as const) {

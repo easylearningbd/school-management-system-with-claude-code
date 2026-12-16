@@ -187,6 +187,7 @@ async function checkEdit(
     classId: saved.classId,
     sectionId: saved.sectionId,
     subjectIds: saved.items.map((item) => item.subjectId),
+    teacherIds: saved.items.map((item) => item.teacherId),
   };
   const facts = await readFacts(db, values, sessionId);
   return {
@@ -231,10 +232,15 @@ async function readFacts(
     where: { id: { in: values.rows.map((row) => row.subjectId) } },
     select: { id: true, status: true },
   });
-  const teachers = await db.user.findMany({
+  const users = await db.user.findMany({
     where: { id: { in: values.rows.map((row) => row.teacherId) } },
-    select: { id: true, role: true },
+    select: { id: true, role: true, staff: { select: { status: true } } },
   });
+  const teachers = users.map((user) => ({
+    id: user.id,
+    role: user.role,
+    staffStatus: user.staff?.status ?? null,
+  }));
   return {
     classStatus: schoolClass?.status ?? null,
     setupStatus: schoolClass?.classSetup?.status ?? null,

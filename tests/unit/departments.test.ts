@@ -25,11 +25,13 @@ vi.mock("@/lib/permissions", () => ({
 const db = vi.hoisted(() => ({
   department: {
     findMany: vi.fn(),
+    findUnique: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     deleteMany: vi.fn(),
   },
   student: { findMany: vi.fn() },
+  staff: { findMany: vi.fn() },
   user: { findUnique: vi.fn() },
 }));
 vi.mock("@/lib/db", () => ({ prisma: db }));
@@ -73,8 +75,10 @@ beforeEach(() => {
   db.department.create.mockResolvedValue({ id: 1 });
   db.department.update.mockResolvedValue({ id: 1 });
   db.department.deleteMany.mockResolvedValue({ count: 1 });
+  db.department.findUnique.mockResolvedValue({ managerUserId: null });
   db.student.findMany.mockResolvedValue([]);
-  db.user.findUnique.mockResolvedValue({ role: "teacher" });
+  db.staff.findMany.mockResolvedValue([]);
+  db.user.findUnique.mockResolvedValue({ role: "teacher", staff: null });
 });
 
 describe("departmentSchema", () => {
@@ -131,15 +135,32 @@ describe("departmentSchema", () => {
 });
 
 describe("the manager rule", () => {
-  it("allows no manager, or a teacher account", () => {
+  it("allows no manager, or a teacher account with or without a staff row", () => {
     expect(managerProblem(null, null)).toBeNull();
-    expect(managerProblem(TEACHER_ID, { role: "teacher" })).toBeNull();
+    for (const staffStatus of [null, "ACTIVE"] as const) {
+      expect(
+        managerProblem(TEACHER_ID, { role: "teacher", staffStatus }),
+      ).toBeNull();
+    }
   });
 
   it("refuses an account that isn't a teacher, or none at all", () => {
-    for (const account of [{ role: "student" }, { role: "admin" }, null]) {
+    for (const account of [
+      { role: "student", staffStatus: null },
+      { role: "admin", staffStatus: null },
+      null,
+    ]) {
       expect(managerProblem("some-id", account)).toBe(M.managerGone);
     }
+  });
+
+  it("refuses inactive staff (BR-P6), unless the department already has them", () => {
+    const inactive = { role: "teacher", staffStatus: "INACTIVE" } as const;
+    expect(managerProblem(TEACHER_ID, inactive)).toBe(M.managerGone);
+    expect(managerProblem(TEACHER_ID, inactive, "someone-else")).toBe(
+      M.managerGone,
+    );
+    expect(managerProblem(TEACHER_ID, inactive, TEACHER_ID)).toBeNull();
   });
 
   it("labels a manager with the email, so equal names differ", () => {
@@ -195,7 +216,7 @@ describe("createDepartment and updateDepartment", () => {
     await actions.createDepartment(form({ managerUserId: TEACHER_ID }));
     expect(db.user.findUnique).toHaveBeenCalledWith({
       where: { id: TEACHER_ID },
-      select: { role: true },
+      select: { role: true, staff: { select: { status: true } } },
     });
     expect(db.department.create).toHaveBeenLastCalledWith({
       data: {
@@ -217,6 +238,39 @@ describe("createDepartment and updateDepartment", () => {
     expect(db.department.create).toHaveBeenCalledWith({
       data: { name: "ZZ Test Dept B", status: "ACTIVE", managerUserId: null },
       select: { id: true },
+    });
+  });
+
+  it("refuses inactive staff as a new manager, but keeps a department's own", async () => {
+    db.user.findUnique.mockResolvedValue({
+      role: "teacher",
+      staff: { status: "INACTIVE" },
+    });
+    expect(
+      await actions.createDepartment(form({ managerUserId: TEACHER_ID })),
+    ).toMatchObject({
+      ok: false,
+      fieldErrors: { managerUserId: M.managerGone },
+    });
+    expect(db.department.create).not.toHaveBeenCalled();
+
+    // Department 1 is managed by them already: the edit may keep them.
+    db.department.findUnique.mockResolvedValue({ managerUserId: TEACHER_ID });
+    expect(
+      await actions.updateDepartment(1, form({ managerUserId: TEACHER_ID })),
+    ).toEqual({ ok: true, data: { id: 1 } });
+    expect(db.department.findUnique).toHaveBeenCalledWith({
+      where: { id: 1 },
+      select: { managerUserId: true },
+    });
+
+    // Another department may not take them.
+    db.department.findUnique.mockResolvedValue({ managerUserId: null });
+    expect(
+      await actions.updateDepartment(2, form({ managerUserId: TEACHER_ID })),
+    ).toMatchObject({
+      ok: false,
+      fieldErrors: { managerUserId: M.managerGone },
     });
   });
 
@@ -253,11 +307,30 @@ describe("createDepartment and updateDepartment", () => {
 });
 
 describe("deleteDepartment: the delete guard (BR-G3)", () => {
+  it("says what it says", () => {
+    expect(M.inUse).toBe(
+      "This department has staff or students and can't be deleted.",
+    );
+  });
+
+  it("refuses a department that staff have, and deletes nothing", async () => {
+    db.staff.findMany.mockResolvedValue([{ departmentId: 3 }]);
+    expect(await actions.deleteDepartment(3)).toEqual({
+      ok: false,
+      error: M.inUse,
+      code: "IN_USE",
+    });
+    expect(db.staff.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { departmentId: { in: [3] } } }),
+    );
+    expect(db.department.deleteMany).not.toHaveBeenCalled();
+  });
+
   it("refuses a department that students have, and deletes nothing", async () => {
     db.student.findMany.mockResolvedValue([{ departmentId: 3 }]);
     expect(await actions.deleteDepartment(3)).toEqual({
       ok: false,
-      error: M.hasStudents,
+      error: M.inUse,
       code: "IN_USE",
     });
     expect(db.student.findMany).toHaveBeenCalledWith(
@@ -270,7 +343,7 @@ describe("deleteDepartment: the delete guard (BR-G3)", () => {
     db.department.deleteMany.mockRejectedValueOnce(prismaError("P2003"));
     expect(await actions.deleteDepartment(3)).toEqual({
       ok: false,
-      error: M.hasStudents,
+      error: M.inUse,
       code: "IN_USE",
     });
   });

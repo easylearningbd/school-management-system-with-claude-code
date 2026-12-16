@@ -13,8 +13,8 @@ import {
 } from "@/features/auth/rules";
 import { PASSWORD_PATH } from "@/features/profile/rules";
 import type { Prisma } from "@/generated/prisma/client";
+import { mustReplacePassword } from "@/lib/account-status";
 import { auth, type AuthSession } from "@/lib/auth";
-import { prisma } from "@/lib/db";
 import type { FileUse } from "@/lib/uploads";
 
 export type SignedIn<R extends Role = Role> = Omit<AuthSession, "user"> & {
@@ -61,19 +61,18 @@ function hasRole<R extends Role>(
 }
 
 /**
- * Whether this student user must choose a new password before anything else:
- * the admin gave the default password (PRD §3.5, OQ-24). False for users
- * without a student record. Cached per request.
+ * Whether this student or teacher must choose a new password before
+ * anything else: the admin gave the default password (PRD §3.5, OQ-23,
+ * OQ-24). False for admins and for users without a student or staff
+ * record. Cached per request.
  */
 export const mustChangePassword = cache(
-  async (userId: string): Promise<boolean> => {
-    const student = await prisma.student.findUnique({
-      where: { userId },
-      select: { mustChangePassword: true },
-    });
-    return student?.mustChangePassword ?? false;
-  },
+  (userId: string, role: Role): Promise<boolean> =>
+    mustReplacePassword(userId, role),
 );
+
+/** The areas whose users can be given the default password. */
+const FORCED_CHANGE_ROLES: readonly Role[] = ["student", "teacher"];
 
 /**
  * For an area layout: lets the request through only for a signed-in user
@@ -100,23 +99,24 @@ export async function requireAreaRole<R extends Role>(
 
 /**
  * For every page, server action and route handler: requireAreaRole, and a
- * student who must change the default password is sent to Update Password
- * from every other page and action of the student area.
+ * student or teacher who must change the default password is sent to
+ * Update Password from every other page and action of their area.
  */
 export async function requireRole<R extends Role>(
   ...allowed: [R, ...R[]]
 ): Promise<SignedIn<R>> {
   const current = await requireAreaRole(...allowed);
+  const { id, role } = current.user;
   if (
-    current.user.role === "student" &&
-    (await mustChangePassword(current.user.id))
+    FORCED_CHANGE_ROLES.includes(role) &&
+    (await mustChangePassword(id, role))
   ) {
-    // The proxy sets this header on every student page and action request
-    // (an action posts to its page's path). Missing, it counts as another
-    // page, so the redirect fails closed.
+    // The proxy sets this header on every page and action request of the
+    // areas (an action posts to its page's path). Missing, it counts as
+    // another page, so the redirect fails closed.
     const requested = (await headers()).get(REQUEST_PATH_HEADER) ?? "";
     const path = requested.split("?")[0];
-    if (path !== PASSWORD_PATH.student) redirect(PASSWORD_PATH.student);
+    if (path !== PASSWORD_PATH[role]) redirect(PASSWORD_PATH[role]);
   }
   return current;
 }
@@ -143,22 +143,24 @@ export function teacherStudentScope(): Prisma.StudentWhereInput {
 /**
  * Whether `user` may open a stored file (/api/files/[id], PRD §8.1). Admins
  * see every file. Teachers see guardian and student photos, as they see the
- * guardian (T-17) and student (T-02) lists, but no documents. A student sees
- * their own photo only. A file used as a document is never shown to anyone
- * but an admin, even if it were also used as a photo.
+ * guardian (T-17) and student (T-02) lists, but no documents and no staff
+ * photos (the Staff list is admin only). A student sees their own photo
+ * only. A file used as a document or a staff photo is never shown to anyone
+ * but an admin, even if it were also used as another photo.
  */
 export function canViewFile(
   user: { id: string; role: Role },
   file: { use: FileUse },
 ): boolean {
-  const { guardianImage, studentImageOf, document } = file.use;
+  const { guardianImage, studentImageOf, staffImage, document } = file.use;
+  const adminOnly = document || staffImage;
   switch (user.role) {
     case "admin":
       return true;
     case "teacher":
-      return !document && (guardianImage || studentImageOf !== null);
+      return !adminOnly && (guardianImage || studentImageOf !== null);
     case "student":
-      return !document && studentImageOf === user.id;
+      return !adminOnly && studentImageOf === user.id;
     default:
       return false;
   }

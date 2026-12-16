@@ -3,9 +3,27 @@
 import type { RecordNouns } from "@/lib/record";
 
 export const STAFF_PATH = {
+  staff: "/admin/staff",
+  newStaff: "/admin/staff/new",
   departments: "/admin/staff/departments",
   designations: "/admin/staff/designations",
 } as const;
+
+/**
+ * A-48 Edit Staff, keyed by the teacher's user id: teachers made by the
+ * seed have no staff row until their first edit.
+ */
+export function staffEditPath(userId: string): string {
+  return `${STAFF_PATH.staff}/${encodeURIComponent(userId)}/edit`;
+}
+
+// "Staff created successfully"; the messages that need a person say "staff
+// member" (STAFF_MESSAGES).
+export const STAFF_NOUNS: RecordNouns = {
+  singular: "staff",
+  plural: "staff",
+  title: "Staff",
+};
 
 export const DEPARTMENT_NOUNS: RecordNouns = {
   singular: "department",

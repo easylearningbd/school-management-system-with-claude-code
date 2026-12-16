@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
+import { hasStaffRecord } from "@/lib/account-status";
 import { fromIsoDate, toIsoDate, todayAtSchool } from "@/lib/format";
 import { PROFILE_MESSAGES } from "../messages";
 import { getProfile } from "../queries";
@@ -36,8 +37,13 @@ export async function ProfileScreen({
   edit = false,
   mustChangePassword = false,
 }: ProfileScreenProps) {
-  const profile = await getProfile(userId);
-  const editing = tab === "profile" && edit;
+  const [profile, managed] = await Promise.all([
+    getProfile(userId),
+    // A teacher with a staff record: the school office keeps their name,
+    // phone and date of birth (A-48), so there is nothing to edit here.
+    hasStaffRecord(userId, role),
+  ]);
+  const editing = tab === "profile" && edit && !managed;
 
   return (
     <>
@@ -48,7 +54,11 @@ export async function ProfileScreen({
           { label: "My Profile" },
         ]}
       />
-      <ProfileHeaderCard role={role} profile={profile} showEdit={!editing}>
+      <ProfileHeaderCard
+        role={role}
+        profile={profile}
+        showEdit={!editing && !managed}
+      >
         <ProfileTabs role={role} active={tab} />
         {tab === "password" ? (
           <>
@@ -75,7 +85,10 @@ export async function ProfileScreen({
             )}
           />
         ) : (
-          <ProfileDetails profile={profile} />
+          <ProfileDetails
+            profile={profile}
+            note={managed ? PROFILE_MESSAGES.managedByOffice : undefined}
+          />
         )}
       </ProfileHeaderCard>
     </>

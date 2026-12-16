@@ -118,3 +118,41 @@ export const registerSchema = z
 
 export type RegisterInput = z.input<typeof registerSchema>;
 export type RegisterValues = z.output<typeof registerSchema>;
+
+/**
+ * The Account Information password of an account the admin makes (Student
+ * Create, Create Staff; PRD §3.5, OQ-23, OQ-24): the designed default
+ * "123456", which must be changed at the first sign-in, or a custom one
+ * under the policy.
+ */
+export const PASSWORD_MODES = ["DEFAULT", "CUSTOM"] as const;
+export type PasswordMode = (typeof PASSWORD_MODES)[number];
+
+/**
+ * Shorter than the password policy on purpose: Better Auth checks the
+ * policy on new passwords only, and the user must choose a new one at the
+ * first sign-in (must_change_password).
+ */
+export const DEFAULT_PASSWORD = "123456";
+
+/**
+ * A Custom Password's messages: each field's first problem, or nothing.
+ * Password and Confirm Password are never trimmed.
+ */
+export function customPasswordErrors(
+  password: string,
+  confirmPassword: string,
+): { password?: string; confirmPassword?: string } {
+  const errors: { password?: string; confirmPassword?: string } = {};
+  if (password === "") errors.password = "Password is required";
+  else {
+    const policy = passwordSchema.safeParse(password);
+    if (!policy.success) errors.password = policy.error.issues[0]?.message;
+  }
+  if (confirmPassword === "") {
+    errors.confirmPassword = "Confirm Password is required";
+  } else if (password !== "" && confirmPassword !== password) {
+    errors.confirmPassword = "Passwords do not match";
+  }
+  return errors;
+}

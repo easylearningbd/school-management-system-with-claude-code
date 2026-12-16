@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { IconButton, IconLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 
@@ -9,6 +10,8 @@ type RowActionsProps = {
   edit: { href: string } | { onClick: () => void };
   onDelete: () => void;
   disabled?: boolean;
+  /** More buttons after the trash, as a design draws them (Staff 2.png). */
+  more?: ReactNode;
 };
 
 /** The outlined pencil and trash buttons of a table row (Class.png). */
@@ -17,6 +20,7 @@ export function RowActions({
   edit,
   onDelete,
   disabled,
+  more,
 }: RowActionsProps) {
   const pencil = <Icon icon={Pencil} size={16} />;
   return (
@@ -38,6 +42,7 @@ export function RowActions({
         disabled={disabled}
         onClick={onDelete}
       />
+      {more}
     </div>
   );
 }

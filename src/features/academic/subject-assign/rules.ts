@@ -1,6 +1,10 @@
 // Subject Assign business rules (BR-A1, BR-A3, BR-G2). Pure: the server
 // action reads the facts from the database and these decide, so tests need
 // no database.
+import {
+  isOfferedTeacher,
+  type TeacherAccount,
+} from "@/features/staff/teachers";
 import type { FieldErrors } from "@/lib/action-result";
 import type { RecordStatusValue } from "@/lib/record";
 
@@ -26,9 +30,6 @@ export const SUBJECT_ASSIGN_MESSAGES = {
 
 const M = SUBJECT_ASSIGN_MESSAGES;
 
-/** The role a Teacher choice must have (BR-A3; no Staff module yet). */
-export const TEACHER_ROLE = "teacher";
-
 /** One subject row as the form sends it, once parsed. */
 export type SubjectTeacher = { subjectId: number; teacherId: string };
 
@@ -53,8 +54,8 @@ export type SubjectAssignFacts = {
   assignIdOfPair: number | null;
   /** The chosen subjects that exist, with their status. */
   subjects: readonly { id: number; status: RecordStatusValue }[];
-  /** The chosen teachers that exist as users, with their role. */
-  teachers: readonly { id: string; role: string }[];
+  /** The chosen teachers that exist as users, with their role and staff status. */
+  teachers: readonly ({ id: string } & TeacherAccount)[];
 };
 
 /** The assign being edited, as saved: what it already uses may stay (BR-G2). */
@@ -63,6 +64,8 @@ export type SubjectAssignEditing = {
   classId: number;
   sectionId: number;
   subjectIds: readonly number[];
+  /** Its teachers: one who became inactive staff may stay (BR-P6). */
+  teacherIds: readonly string[];
 };
 
 /** The field a row's message goes under, as the form names it. */
@@ -80,9 +83,8 @@ export function rowField(
  *   pair may keep it even if it became inactive meanwhile.
  * - One assign per class-section per session (BR-A3).
  * - Each subject must exist and be active, unless the assign already has it.
- * - Each teacher must be a user with the Teacher role. (Teachers can't be
- *   made inactive until the Staff module exists; then an inactive teacher
- *   is refused here too.)
+ * - Each teacher must be a user with the Teacher role who isn't inactive
+ *   staff (BR-P6), unless the assign already has them.
  */
 export function subjectAssignErrors(
   values: SubjectAssignChoice,
@@ -121,14 +123,15 @@ export function subjectAssignErrors(
   }
 
   const subjects = new Map(facts.subjects.map((s) => [s.id, s.status]));
-  const teachers = new Map(facts.teachers.map((t) => [t.id, t.role]));
+  const teachers = new Map(facts.teachers.map((t) => [t.id, t]));
   values.rows.forEach((row, index) => {
     const status = subjects.get(row.subjectId);
     const kept = editing?.subjectIds.includes(row.subjectId) ?? false;
     if (status === undefined || (status !== "ACTIVE" && !kept)) {
       errors[rowField(index, "subjectId")] = M.subjectGone;
     }
-    if (teachers.get(row.teacherId) !== TEACHER_ROLE) {
+    const keptTeacher = editing?.teacherIds.includes(row.teacherId) ?? false;
+    if (!isOfferedTeacher(teachers.get(row.teacherId), keptTeacher)) {
       errors[rowField(index, "teacherId")] = M.teacherGone;
     }
   });

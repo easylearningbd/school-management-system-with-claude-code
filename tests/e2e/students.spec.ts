@@ -1683,7 +1683,7 @@ test.describe("Student pages", () => {
         DEPARTMENTS,
         DEPT_A,
         "Delete this department?",
-        "This department has students and can't be deleted.",
+        "This department has staff or students and can't be deleted.",
       ],
       [
         CATEGORIES,

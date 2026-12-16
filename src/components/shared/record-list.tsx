@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import type { DataTableColumn } from "@/components/shared/data-table";
+import type { DataTableColumn, RowId } from "@/components/shared/data-table";
 import { RecordTable } from "@/components/shared/record-table";
 import { RowActions } from "@/components/shared/row-actions";
 import { useDeleteDialog } from "@/components/shared/use-delete-dialog";
@@ -13,7 +13,7 @@ import { recordMessages, type RecordNouns } from "@/lib/record";
 // own (Class Setup.png, Subject.png): the rows, a pencil that opens the edit
 // page, a trash button that asks first, and the pagination.
 
-type RecordListProps<Row extends { id: number }> = {
+type RecordListProps<Row extends { id: RowId }> = {
   nouns: RecordNouns;
   list: ListPage<Row>;
   /** The data columns; Action (edit, delete) is added at the end. */
@@ -38,9 +38,13 @@ type RecordListProps<Row extends { id: number }> = {
   /** On the right of the card title, e.g. a SearchBox. */
   headerAction?: ReactNode;
   tableClassName?: string;
+  /** More buttons after a row's pencil and trash (Staff 2.png). */
+  moreActions?: (row: Row) => ReactNode;
+  /** The Action column's width when it holds more buttons; w-32 by default. */
+  actionClassName?: string;
 };
 
-export function RecordList<Row extends { id: number }>({
+export function RecordList<Row extends { id: RowId }>({
   nouns,
   list,
   columns,
@@ -54,9 +58,11 @@ export function RecordList<Row extends { id: number }>({
   selectable = false,
   headerAction,
   tableClassName,
+  moreActions,
+  actionClassName = "w-32",
 }: RecordListProps<Row>) {
   const m = recordMessages(nouns);
-  const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
+  const [selected, setSelected] = useState<ReadonlySet<Row["id"]>>(new Set());
   const { askOne, deleting, dialog } = useDeleteDialog<Row>({
     messages: m,
     describe: describe ?? ((row) => m.willBeDeleted(rowName(row))),
@@ -69,13 +75,14 @@ export function RecordList<Row extends { id: number }>({
     {
       key: "action",
       header: "Action",
-      className: "w-32 text-right",
+      className: `${actionClassName} text-right`,
       cell: (row) => (
         <RowActions
           name={rowName(row)}
           edit={{ href: editHref(row) }}
           onDelete={() => askOne(row)}
           disabled={deleting}
+          more={moreActions?.(row)}
         />
       ),
     },

@@ -79,15 +79,12 @@ export const RANK_MAX = 20;
 export const SIBLINGS_MIN = 0;
 export const SIBLINGS_MAX = 20;
 
-/**
- * The password a student gets when the admin picks "Default Password
- * (123456)". Shorter than the password policy on purpose: the student must
- * choose a new one at the first sign-in (must_change_password, PRD §3.5).
- */
-export const DEFAULT_PASSWORD = "123456";
-
-export const PASSWORD_MODES = ["DEFAULT", "CUSTOM"] as const;
-export type PasswordMode = (typeof PASSWORD_MODES)[number];
+// The Account Information password: shared with Create Staff.
+export {
+  DEFAULT_PASSWORD,
+  PASSWORD_MODES,
+  type PasswordMode,
+} from "@/features/auth/schemas";
 
 /**
  * The login email of a student without an email of their own. ".invalid" is

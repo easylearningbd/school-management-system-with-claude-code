@@ -3,12 +3,14 @@
 import { useState, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { toast } from "@/components/ui/sonner";
+import type { RowId } from "@/components/shared/data-table";
 import type { ActionResult } from "@/lib/action-result";
 import type { RecordMessages } from "@/lib/record";
 
-type Pending<Row> = { kind: "one"; row: Row } | { kind: "many"; ids: number[] };
+type Pending<Row extends { id: RowId }> =
+  { kind: "one"; row: Row } | { kind: "many"; ids: Row["id"][] };
 
-type DeleteDialogOptions<Row extends { id: number }> = {
+type DeleteDialogOptions<Row extends { id: RowId }> = {
   messages: RecordMessages;
   /** The first line of the dialog for one row, e.g. "“One” will be deleted." */
   describe: (row: Row) => string;
@@ -17,14 +19,14 @@ type DeleteDialogOptions<Row extends { id: number }> = {
   remove: (id: unknown) => Promise<ActionResult>;
   removeMany?: (ids: unknown) => Promise<ActionResult<{ count: number }>>;
   /** The rows are gone: deleted now, or by someone else before. */
-  onGone?: (ids: number[], kind: "one" | "many") => void;
+  onGone?: (ids: Row["id"][], kind: "one" | "many") => void;
 };
 
 /**
  * "Delete this class? This cannot be undone." for one row or the ticked
  * ones: asks, runs the server action, shows the toast. Render `dialog`.
  */
-export function useDeleteDialog<Row extends { id: number }>({
+export function useDeleteDialog<Row extends { id: RowId }>({
   messages: m,
   describe,
   title,
@@ -33,7 +35,7 @@ export function useDeleteDialog<Row extends { id: number }>({
   onGone,
 }: DeleteDialogOptions<Row>): {
   askOne: (row: Row) => void;
-  askMany: (ids: number[]) => void;
+  askMany: (ids: Row["id"][]) => void;
   deleting: boolean;
   dialog: ReactNode;
 } {

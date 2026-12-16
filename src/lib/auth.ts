@@ -18,6 +18,7 @@ import {
   registerSchema,
   usernameLoginSchema,
 } from "@/features/auth/schemas";
+import { isInactiveAccount } from "@/lib/account-status";
 import { prisma } from "@/lib/db";
 
 // The answer Better Auth gives for a wrong email or password. A refused portal
@@ -29,23 +30,14 @@ function invalidCredentials(): APIError {
   });
 }
 
-// BR-P6: an inactive student's account can't start a session. Checked after
-// the portal, so a wrong portal still says only "invalid".
+// BR-P6: an inactive student's or staff member's account can't start a
+// session. Checked after the portal, so a wrong portal still says only
+// "invalid".
 function accountInactive(): APIError {
   return new APIError("FORBIDDEN", {
     message: AUTH_MESSAGES.accountInactive,
     code: ACCOUNT_INACTIVE_CODE,
   });
-}
-
-/** Whether a student user's student record is set to Inactive. */
-async function isInactiveStudent(userId: string): Promise<boolean> {
-  const student = await prisma.student.findUnique({
-    where: { userId },
-    select: { status: true },
-  });
-  // Self-registered students have no student record: they stay as they are.
-  return student?.status === "INACTIVE";
 }
 
 function validationError(message: string | undefined): APIError {
@@ -74,7 +66,8 @@ export const auth = betterAuth({
         required: true,
         defaultValue: "student",
         // Never read from the request: public sign-up can only ever create a
-        // student. Admin and teacher accounts come from the seed.
+        // student. Admin accounts come from the seed; teacher accounts also
+        // from Create Staff, which sets the role on the server.
         input: false,
       },
       // Profile fields. The public /update-user endpoint must not write them:
@@ -149,7 +142,7 @@ export const auth = betterAuth({
           ) {
             throw invalidCredentials();
           }
-          if (role === "student" && (await isInactiveStudent(session.userId))) {
+          if (await isInactiveAccount(session.userId, role)) {
             throw accountInactive();
           }
         },

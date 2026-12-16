@@ -6,7 +6,8 @@ import { prisma } from "@/lib/db";
 import type { ListPage, SearchParams } from "@/lib/pagination";
 import { choiceLabel } from "../class-setup/rules";
 import { ACADEMIC_PATH } from "../entities";
-import { subjectLabel, TEACHER_ROLE } from "./rules";
+import { offeredTeachers } from "@/features/staff/teachers";
+import { subjectLabel } from "./rules";
 import type {
   SubjectAssignOptions,
   SubjectAssignRecord,
@@ -103,12 +104,14 @@ export async function getSubjectAssign(
 /**
  * The Subject and Teacher choices. Subjects: the active ones by name,
  * "Name (Code)", plus any inactive one the edited assign still has (BR-G2).
- * Teachers: users with the Teacher role, by name.
+ * Teachers: users with the Teacher role, by name, but inactive staff
+ * (BR-P6), unless the edited assign has them: "Name (Inactive)".
  */
 export async function subjectAssignOptions(
   editing: SubjectAssignRecord | null,
 ): Promise<SubjectAssignOptions> {
   const keptSubjects = editing?.rows.map((row) => row.subjectId) ?? [];
+  const keptTeachers = editing?.rows.map((row) => row.teacherId) ?? [];
   const [subjects, teachers] = await Promise.all([
     prisma.subject.findMany({
       where:
@@ -119,9 +122,9 @@ export async function subjectAssignOptions(
       select: { id: true, name: true, code: true, status: true },
     }),
     prisma.user.findMany({
-      where: { role: TEACHER_ROLE },
+      where: offeredTeachers(keptTeachers),
       orderBy: [{ name: "asc" }, { email: "asc" }],
-      select: { id: true, name: true },
+      select: { id: true, name: true, staff: { select: { status: true } } },
     }),
   ]);
   return {
@@ -134,7 +137,7 @@ export async function subjectAssignOptions(
     })),
     teachers: teachers.map((teacher) => ({
       id: teacher.id,
-      label: teacher.name,
+      label: choiceLabel(teacher.name, teacher.staff?.status ?? "ACTIVE"),
     })),
   };
 }

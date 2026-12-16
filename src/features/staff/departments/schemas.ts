@@ -35,5 +35,9 @@ export type DepartmentRow = {
   managerName: string | null;
 };
 
-/** A Select Manager option: the account id and "Name (email)". */
-export type ManagerChoice = { id: string; label: string };
+/**
+ * A Select Manager option: the account id and "Name (email)". An inactive
+ * staff member is offered only to the department they already manage, as
+ * "Name (email) (Inactive)".
+ */
+export type ManagerChoice = { id: string; label: string; inactive: boolean };

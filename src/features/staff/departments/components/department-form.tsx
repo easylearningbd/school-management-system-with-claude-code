@@ -146,11 +146,17 @@ export function DepartmentForm({
         {(field) => (
           <Select {...field} {...register("managerUserId")}>
             <option value="">Select One</option>
-            {managers.map((manager) => (
-              <option key={manager.id} value={manager.id}>
-                {manager.label}
-              </option>
-            ))}
+            {managers
+              // An inactive staff member stays only where they manage now.
+              .filter(
+                (manager) =>
+                  !manager.inactive || manager.id === editing?.managerUserId,
+              )
+              .map((manager) => (
+                <option key={manager.id} value={manager.id}>
+                  {manager.label}
+                </option>
+              ))}
           </Select>
         )}
       </FormField>
