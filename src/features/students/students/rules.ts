@@ -1,7 +1,7 @@
 // Student rules (PRD §4.3 Students, §6.2 student, BR-P1…BR-P6, BR-G5). Pure:
 // the form, the server actions and the unit tests share them.
 import type { FieldErrors } from "@/lib/action-result";
-import { parseRecordId } from "@/lib/record";
+import { parseRecordId, type RecordStatusValue } from "@/lib/record";
 import {
   SAVE_MAX_BYTES,
   SAVE_MAX_NEW_DOCUMENTS,
@@ -148,10 +148,11 @@ export const STUDENT_MESSAGES = {
   sectionGone: "The selected section is no longer available",
   shiftGone: "The selected shift is no longer available",
   categoryGone: "The selected category is no longer available",
+  departmentGone: "The selected department is no longer available",
   guardianGone: "The selected guardian is no longer available",
   noSession:
     "There is no academic session to enrol the student in. Add one first.",
-  departmentUnavailable: "Not available yet",
+  noDepartments: "No active departments yet. Add one in Staff ▸ Departments.",
   siblingsFailed: "We couldn't load the siblings. Please try again.",
   deleteAlso: "This also deletes the student's login account and documents.",
   hasRecords:
@@ -193,16 +194,34 @@ export function saveFilesProblem(
   return null;
 }
 
+/**
+ * The rows a select offers (BR-G2): the active ones, and on edit the
+ * student's own saved one (keptId) even when it has become inactive, so an
+ * edit may keep what it has. A Prisma where; the rows' labels then say
+ * "(Inactive)" (choiceLabel).
+ */
+export function activeOrKept(
+  keptId: number | null | undefined,
+):
+  | { status: RecordStatusValue }
+  | { OR: [{ status: RecordStatusValue }, { id: number }] } {
+  return keptId == null
+    ? { status: "ACTIVE" }
+    : { OR: [{ status: "ACTIVE" }, { id: keptId }] };
+}
+
 /** What the form may offer, as the server loads it for this save. */
 export type StudentChoices = {
   /** Each offered class with the sections it offers. */
   classes: readonly { id: number; sections: readonly { id: number }[] }[];
   shiftIds: ReadonlySet<number>;
   categoryIds: ReadonlySet<number>;
+  departmentIds: ReadonlySet<number>;
   guardianIds: ReadonlySet<number>;
 };
 
 export type StudentChoiceValues = {
+  departmentId: number;
   classId: number;
   sectionId: number;
   shiftId: number | null;
@@ -211,10 +230,10 @@ export type StudentChoiceValues = {
 };
 
 /**
- * Which chosen class, section, shift, category or guardian can't be used
- * (inactive, deleted, or the section not linked in Class Setup: BR-A1,
- * BR-G2). The server builds the choices with the student's own current ones
- * kept, so an edit may keep what it has. Empty when all are fine.
+ * Which chosen department, class, section, shift, category or guardian
+ * can't be used (inactive, deleted, or the section not linked in Class
+ * Setup: BR-A1, BR-G2). The server builds the choices with activeOrKept, so
+ * an edit may keep what it has. Empty when all are fine.
  */
 export function choiceProblems(
   values: StudentChoiceValues,
@@ -222,6 +241,9 @@ export function choiceProblems(
 ): FieldErrors {
   const M = STUDENT_MESSAGES;
   const errors: FieldErrors = {};
+  if (!choices.departmentIds.has(values.departmentId)) {
+    errors.departmentId = M.departmentGone;
+  }
   const schoolClass = choices.classes.find((c) => c.id === values.classId);
   if (!schoolClass) errors.classId = M.classGone;
   else if (!schoolClass.sections.some((s) => s.id === values.sectionId)) {
@@ -250,8 +272,12 @@ export function fullName(student: {
   return `${student.firstName} ${student.lastName}`;
 }
 
-/** The list's filters in the URL: ?class=, ?section= and ?q=. */
-export const FILTER_PARAM = { class: "class", section: "section" } as const;
+/** The list's filters in the URL: ?class=, ?section=, ?department= and ?q=. */
+export const FILTER_PARAM = {
+  class: "class",
+  section: "section",
+  department: "department",
+} as const;
 
 export const SEARCH_MAX_LENGTH = 100;
 /** More words than this are not searched. */
@@ -263,6 +289,7 @@ export type StudentListFilter = {
   classId: number | null;
   /** Only with a class: a section is chosen within the class. */
   sectionId: number | null;
+  departmentId: number | null;
   /** The keyword's words; each must match the student somewhere. */
   words: string[];
 };
@@ -280,13 +307,14 @@ export function parseStudentFilter(params: {
     classId === null
       ? null
       : parseRecordId(first(params[FILTER_PARAM.section]));
+  const departmentId = parseRecordId(first(params[FILTER_PARAM.department]));
   const words = first(params.q)
     .trim()
     .slice(0, SEARCH_MAX_LENGTH)
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, SEARCH_MAX_WORDS);
-  return { classId, sectionId, words };
+  return { classId, sectionId, departmentId, words };
 }
 
 /** Whether a keyword word can be a roll number (1–9999). */

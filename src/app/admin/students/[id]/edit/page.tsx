@@ -1,6 +1,8 @@
 // A-32 Student Edit: PRD §4.3 Students, Admin Dashboard/Student Edit.png. The
 // create form at /[id]/edit, filled in, with the working session's class,
-// section, shift and roll. An id that is not a student shows 404.
+// section, shift and roll. The student's own department, class, shift,
+// category and guardian stay offered even when inactive. An id that is not
+// a student shows 404.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { updateStudent } from "@/features/students/students/actions";
@@ -27,6 +29,7 @@ export default async function EditStudentPage({
   if (!student) notFound();
   const [options, siblings] = await Promise.all([
     studentFormOptions({
+      departmentId: student.departmentId,
       classId: student.enrollment?.classId,
       sectionId: student.enrollment?.sectionId,
       shiftId: student.enrollment?.shiftId,

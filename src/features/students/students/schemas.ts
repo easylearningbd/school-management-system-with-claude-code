@@ -157,6 +157,7 @@ const fields = {
   /** Edit: delete the saved photo (unless a new one is chosen). */
   removeImage: z.boolean(),
   // Academic Information
+  departmentId: requiredId(required("Department")),
   classId: requiredId(required("Class")),
   sectionId: requiredId(required("Section")),
   shiftId: optionalId(),
@@ -423,6 +424,7 @@ export type StudentChoice = { id: number; label: string };
 
 /** What the form's selects offer (the student's own choices kept on edit). */
 export type StudentFormOptions = {
+  departments: StudentChoice[];
   classes: ClassSectionChoice[];
   shifts: StudentChoice[];
   categories: StudentChoice[];
@@ -450,6 +452,8 @@ export type StudentRecord = {
   studentCategoryId: number | null;
   status: RecordStatusValue;
   image: SavedFile | null;
+  /** NULL for a student saved before departments existed. */
+  departmentId: number | null;
   /** The working session's enrollment, or null when not enrolled in it. */
   enrollment: {
     classId: number;
@@ -501,6 +505,7 @@ export type StudentRow = {
   admissionNo: string;
   imageFileId: number | null;
   rollNo: number | null;
+  departmentName: string | null;
   className: string | null;
   sectionName: string | null;
   guardianName: string;
@@ -528,6 +533,7 @@ export type StudentProfile = {
   /** "04 Apr 2018". */
   dateOfBirth: string;
   gender: GenderValue | null;
+  department: string | null;
   mobile: string | null;
   email: string | null;
   nationality: string | null;

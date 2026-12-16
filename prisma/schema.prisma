@@ -40,11 +40,13 @@ model User {
   sessions           Session[]
   accounts           Account[]
   // Relation fields only: the subjects this teacher teaches (Subject Assign),
-  // the files this user uploaded, and the student record of a student user
-  // made by Student Create (self-registered students have none).
+  // the files this user uploaded, the student record of a student user
+  // made by Student Create (self-registered students have none), and the
+  // departments this staff member manages.
   subjectAssignItems SubjectAssignItem[]
   uploadedFiles      UploadedFile[]
   student            Student?
+  managedDepartments Department[]
 
   @@unique([email])
   @@map("user")
@@ -340,6 +342,32 @@ model StudentCategory {
   @@map("student_category")
 }
 
+// A-49 Department (PRD §6.2, BR-G1): a name + status table, not
+// session-scoped, used by staff and by students (OQ-27). The name is unique
+// ignoring case (utf8mb4_unicode_ci). The manager points at the login
+// account, not a staff row: every staff member has one (PRD §6 staff.user_id),
+// and the Staff module isn't built yet, so today the dropdown lists teacher
+// accounts. When it comes, only the dropdown's query changes, not this
+// table. Restrict: a manager's account can't be deleted while it manages a
+// department.
+model Department {
+  id            Int          @id @default(autoincrement())
+  name          String       @unique @db.VarChar(100)
+  managerUserId String?      @map("manager_user_id")
+  status        RecordStatus @default(ACTIVE)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  manager User? @relation(fields: [managerUserId], references: [id], onDelete: Restrict)
+
+  // Relation field only: the department's students. Staff will point here
+  // too (staff.department_id).
+  students Student[]
+
+  @@index([managerUserId])
+  @@map("department")
+}
+
 // Every uploaded file (PRD §6.1, BR-G5, §8.1). The bytes live on disk under
 // UPLOAD_DIR, outside public/, with a random name; this row says what they
 // are and who sent them. Files are served only by /api/files/[id], which asks
@@ -431,10 +459,12 @@ enum Gender {
 // admin has its own login account (user_id, role "student"), made in the
 // same transaction (BR-P5). Class, section, shift and roll are per academic
 // session, in student_enrollment, so Promote Students can add the next year.
-// No department_id yet: the Department module adds it as a nullable column
-// (OQ-27). Every foreign key is Restrict: the student actions delete the
-// rows that point here first, in one transaction, and later records
-// (attendance, marks, fees) then stop a delete.
+// department_id (A-49, OQ-27: the staff department list) is required by the
+// form but NULL in the database for students saved before departments
+// existed; they get one when next edited. Every foreign key is Restrict: the
+// student actions delete the rows that point here first, in one
+// transaction, and later records (attendance, marks, fees) then stop a
+// delete.
 model Student {
   id                   Int          @id @default(autoincrement())
   userId               String       @unique @map("user_id")
@@ -451,6 +481,7 @@ model Student {
   // A+ A- B+ B- AB+ AB- O+ O-, checked by the form's schema.
   bloodGroup           String?      @map("blood_group") @db.VarChar(3)
   studentCategoryId    Int?         @map("student_category_id")
+  departmentId         Int?         @map("department_id")
   guardianId           Int          @map("guardian_id")
   attendedPreviously   Boolean      @default(false) @map("attended_previously")
   previousSchoolInfo   String?      @map("previous_school_info") @db.Text
@@ -479,6 +510,7 @@ model Student {
 
   user               User                @relation(fields: [userId], references: [id], onDelete: Restrict)
   studentCategory    StudentCategory?    @relation(fields: [studentCategoryId], references: [id], onDelete: Restrict)
+  department         Department?         @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   guardian           Guardian            @relation(fields: [guardianId], references: [id], onDelete: Restrict)
   previousSchoolFile UploadedFile?       @relation("StudentPreviousSchoolFile", fields: [previousSchoolFileId], references: [id], onDelete: Restrict)
   imageFile          UploadedFile?       @relation("StudentImage", fields: [imageFileId], references: [id], onDelete: Restrict)
@@ -486,6 +518,7 @@ model Student {
   documents          StudentDocument[]
 
   @@index([studentCategoryId])
+  @@index([departmentId])
   @@index([guardianId])
   @@map("student")
 }

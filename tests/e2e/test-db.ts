@@ -67,6 +67,7 @@ const NAME_STATUS_TABLES = [
   "section",
   "shift",
   "student_category",
+  "department",
 ] as const;
 export type NameStatusTableName = (typeof NAME_STATUS_TABLES)[number];
 
@@ -425,6 +426,29 @@ export function allStorageKeys(): Promise<string[]> {
   });
 }
 
+export type DepartmentDbRecord = {
+  id: number;
+  name: string;
+  status: string;
+  /** The manager's login email, or null for none. */
+  managerEmail: string | null;
+};
+
+/** The departments whose name starts with `prefix`, oldest first. */
+export function departmentsNamed(
+  prefix: string,
+): Promise<DepartmentDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<DepartmentDbRecord[]>(
+      `SELECT d.id, d.name, d.status, u.email AS managerEmail
+         FROM department d LEFT JOIN user u ON u.id = d.manager_user_id
+        WHERE d.name LIKE ? ORDER BY d.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
 export type StudentDbRecord = {
   id: number;
   admissionNo: string;
@@ -439,6 +463,8 @@ export type StudentDbRecord = {
   previousSchoolInfo: string | null;
   attendedPreviously: number;
   mustChangePassword: number;
+  /** The student's department, or null for none. */
+  departmentName: string | null;
   /** The login account's columns. */
   username: string | null;
   loginEmail: string;
@@ -457,8 +483,10 @@ export function studentsAdmitted(prefix: string): Promise<StudentDbRecord[]> {
               s.previous_school_info AS previousSchoolInfo,
               s.attended_previously AS attendedPreviously,
               s.must_change_password AS mustChangePassword,
+              d.name AS departmentName,
               u.username, u.email AS loginEmail, u.name AS userName, u.role
          FROM student s JOIN user u ON u.id = s.user_id
+         LEFT JOIN department d ON d.id = s.department_id
         WHERE s.admission_no LIKE ? ORDER BY s.id`,
       [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
     );

@@ -14,6 +14,7 @@ import { StudentList } from "@/features/students/students/components/student-lis
 import {
   listStudents,
   studentListClasses,
+  studentListDepartments,
 } from "@/features/students/students/queries";
 import { requireRole, teacherStudentScope } from "@/lib/permissions";
 import { getWorkingSession } from "@/lib/session";
@@ -25,7 +26,7 @@ export default async function TeacherStudentsPage({
 }: PageProps<"/teacher/students">) {
   await requireRole("teacher");
   const session = await getWorkingSession();
-  const [list, classes] = await Promise.all([
+  const [list, classes, departments] = await Promise.all([
     listStudents(
       TEACHER_STUDENTS_PATH.students,
       await searchParams,
@@ -33,6 +34,7 @@ export default async function TeacherStudentsPage({
       teacherStudentScope(),
     ),
     studentListClasses(),
+    studentListDepartments(),
   ]);
   return (
     <>
@@ -53,7 +55,7 @@ export default async function TeacherStudentsPage({
           </Button>
         }
       />
-      <StudentList list={list} classes={classes} />
+      <StudentList list={list} classes={classes} departments={departments} />
     </>
   );
 }

@@ -1,7 +1,8 @@
 // Setup tables that are just a name and a status: Class, Section, Shift and
-// Student Category now; Exam Type, Department, Designation and the other
-// BR-G1 tables later. Pure, so the form, the server actions and the tests
-// share one set of rules and messages.
+// Student Category now; Exam Type, Designation and the other BR-G1 tables
+// later. Department (A-49) adds a manager, so it has its own schema but the
+// same name rules and messages. Pure, so the form, the server actions and
+// the tests share one set of rules and messages.
 import * as z from "zod";
 import {
   recordMessages,

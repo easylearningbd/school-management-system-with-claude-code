@@ -2,10 +2,10 @@
 
 // A-32 Student Create / Edit: admin only (PRD §2.2); teachers only read.
 // Each action checks the role first, validates with the form's schema, then
-// applies the rules the schema can't: the chosen class-section, shift,
-// category and guardian must still be offered (BR-A1, BR-G2), and Admission
-// No, Roll No (per class-section in the working session), email and username
-// must be free. The checks say so first; the unique indexes (P2002) have the
+// applies the rules the schema can't: the chosen department, class-section,
+// shift, category and guardian must still be offered (BR-A1, BR-G2), and
+// Admission No, Roll No (per class-section in the working session), email
+// and username must be free. The checks say so first; the unique indexes (P2002) have the
 // last word, and the checks then name the field.
 //
 // BR-P5: the student's login (a Better Auth user with a credential account)
@@ -189,6 +189,7 @@ export async function updateStudent(
       where: { id: studentId.data },
       select: {
         userId: true,
+        departmentId: true,
         studentCategoryId: true,
         guardianId: true,
         user: { select: { username: true, email: true } },
@@ -201,6 +202,7 @@ export async function updateStudent(
     if (!existing) return gone(m, PATH);
     const enrolled = existing.enrollments[0];
     const refused = await refusedChoices(values, {
+      departmentId: existing.departmentId,
       classId: enrolled?.classId,
       sectionId: enrolled?.sectionId,
       shiftId: enrolled?.shiftId,
@@ -478,6 +480,7 @@ function studentColumns(values: StudentValues) {
     religion: values.religion,
     bloodGroup: values.bloodGroup,
     studentCategoryId: values.studentCategoryId,
+    departmentId: values.departmentId,
     guardianId: values.guardianId,
     status: values.status,
     attendedPreviously: values.attendedPreviously,
@@ -511,8 +514,9 @@ function placement(values: StudentValues) {
 }
 
 /**
- * Which chosen class-section, shift, category or guardian is no longer
- * offered; null when all are. `keep` holds the student's own on edit.
+ * Which chosen department, class-section, shift, category or guardian is no
+ * longer offered; null when all are. `keep` holds the student's own on
+ * edit.
  */
 async function refusedChoices(
   values: StudentValues,
@@ -523,6 +527,7 @@ async function refusedChoices(
     classes: options.classes,
     shiftIds: new Set(options.shifts.map((choice) => choice.id)),
     categoryIds: new Set(options.categories.map((choice) => choice.id)),
+    departmentIds: new Set(options.departments.map((choice) => choice.id)),
     guardianIds: new Set(options.guardians.map((choice) => choice.id)),
   };
   const errors = choiceProblems(values, choices);

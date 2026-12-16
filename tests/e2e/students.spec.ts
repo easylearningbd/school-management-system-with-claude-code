@@ -1,15 +1,15 @@
 // A-31 Student List, A-32 Student Create / Edit, A-55 Student Details, T-02
 // and T-18 (the teacher's read-only list and details), PRD §4.3 Students,
 // run against the TEST database. Everything it makes is this run's own:
-// classes, sections, a shift, a category and guardians named
+// classes, sections, a shift, a category, departments and guardians named
 // "ZZ Test ST<run> …" (guardian mobiles start 000), and students whose
 // Admission No starts "ZZT-<RUN>-". It never edits or deletes anything else,
 // and deletes its own records through the UI at the end: the students first
-// (which removes their accounts), then the guardians, category, shift, Class
-// Setup, classes and sections. Test files are made in a temp folder outside
-// the project. The database is only read (test-db.ts). It runs last
-// (playwright.config.ts): the other checklists count classes, sections,
-// shifts, categories and guardians.
+// (which removes their accounts), then the guardians, category, shift,
+// departments, Class Setup, classes and sections. Test files are made in a
+// temp folder outside the project. The database is only read (test-db.ts).
+// It runs last (playwright.config.ts): the other checklists count classes,
+// sections, shifts, categories, departments and guardians.
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
@@ -50,6 +50,7 @@ const SECTIONS = "/admin/academic/sections";
 const SHIFTS = "/admin/academic/shifts";
 const SETUPS = "/admin/academic/class-setup";
 const CATEGORIES = "/admin/students/categories";
+const DEPARTMENTS = "/admin/staff/departments";
 const GUARDIANS = "/admin/guardians";
 const PASSWORD_PAGE = "/dashboard/profile/password";
 
@@ -62,6 +63,12 @@ const SEC_1 = name("Sec 1");
 const SEC_2 = name("Sec 2");
 const SHIFT = name("Shift");
 const CATEGORY = name("Category");
+// A and B are active; C is inactive. FULL moves to B, which then goes
+// inactive; every other student is in A.
+const DEPT_A = name("Dept A");
+const DEPT_B = name("Dept B");
+const DEPT_C = name("Dept C");
+const inactive = (label: string) => `${label} (Inactive)`;
 // Six digits of this run, so its mobile numbers are its own.
 const RUN_DIGITS = String(
   parseInt(createHash("sha256").update(RUN).digest("hex").slice(0, 8), 16) %
@@ -85,6 +92,8 @@ type StudentForm = {
   dateOfBirth: string;
   admissionDate: string;
   sectionName: string;
+  /** Dept A when left out. */
+  department?: string;
 };
 const fullNameOf = (s: { firstName: string }) => `${s.firstName} ${LAST}`;
 
@@ -133,7 +142,8 @@ const OTHER: StudentForm = {
 };
 // FULL after the edit.
 const EDITED_ROLL = "9876";
-const EXTRA_COUNT = 8;
+// Nine more, so Dept A has eleven students: its filter has a page 2.
+const EXTRA_COUNT = 9;
 
 // Passwords are made per run and never printed.
 const FULL_PASSWORD = `Pw${randomBytes(9).toString("hex")}7`;
@@ -219,9 +229,11 @@ async function addNameStatus(
   page: Page,
   pagePath: string,
   recordName: string,
+  status: "Active" | "Inactive" = "Active",
 ): Promise<void> {
   await showPage(page, `${pagePath}?perPage=100`);
   await field(page, "name").fill(recordName);
+  await field(page, "status").selectOption({ label: status });
   await submit(page).click();
   await expect(
     page.getByRole("rowheader", { name: recordName, exact: true }),
@@ -256,6 +268,21 @@ async function chooseGuardian(
   await expect(box).toHaveValue(guardianLabel(guardian));
 }
 
+/** Sets a department Active or Inactive on the Department page. */
+async function setDepartmentStatus(
+  page: Page,
+  departmentName: string,
+  status: "Active" | "Inactive",
+): Promise<void> {
+  await showPage(page, `${DEPARTMENTS}?perPage=100`);
+  await page
+    .getByRole("button", { name: `Edit ${departmentName}`, exact: true })
+    .click();
+  await field(page, "status").selectOption({ label: status });
+  await submit(page, "Update").click();
+  await expect(toast(page, "Department updated successfully")).toBeVisible();
+}
+
 /** Fills the required fields of Student Create. */
 async function fillRequired(page: Page, s: StudentForm): Promise<void> {
   await field(page, "admissionNo").fill(s.admissionNo);
@@ -263,6 +290,9 @@ async function fillRequired(page: Page, s: StudentForm): Promise<void> {
   await field(page, "firstName").fill(s.firstName);
   await field(page, "lastName").fill(LAST);
   await field(page, "dateOfBirth").fill(s.dateOfBirth);
+  await field(page, "departmentId").selectOption({
+    label: s.department ?? DEPT_A,
+  });
   await field(page, "classId").selectOption({ label: CLASS_1 });
   await field(page, "sectionId").selectOption({ label: s.sectionName });
   await field(page, "admissionDate").fill(s.admissionDate);
@@ -377,7 +407,7 @@ test.describe("Student pages", () => {
     }
   });
 
-  test("makes its classes, sections, Class Setup, shift, category and guardians", async ({
+  test("makes its classes, sections, Class Setup, shift, category, departments and guardians", async ({
     page,
   }) => {
     await signInViaApi(page, ACCOUNTS.admin);
@@ -387,6 +417,9 @@ test.describe("Student pages", () => {
     await addNameStatus(page, SECTIONS, SEC_2);
     await addNameStatus(page, SHIFTS, SHIFT);
     await addNameStatus(page, CATEGORIES, CATEGORY);
+    await addNameStatus(page, DEPARTMENTS, DEPT_A);
+    await addNameStatus(page, DEPARTMENTS, DEPT_B);
+    await addNameStatus(page, DEPARTMENTS, DEPT_C, "Inactive");
 
     // Class 1 links Sec 1 and Sec 2; Class 2 has no setup.
     await showPage(page, `${SETUPS}/new`);
@@ -404,6 +437,13 @@ test.describe("Student pages", () => {
     });
     expect(await classSetupOf(CLASS_2)).toBeNull();
     expect(
+      (await recordsNamed("department", prefix)).map((d) => [d.name, d.status]),
+    ).toEqual([
+      [DEPT_A, "ACTIVE"],
+      [DEPT_B, "ACTIVE"],
+      [DEPT_C, "INACTIVE"],
+    ]);
+    expect(
       (await guardiansNamed(prefix)).map((g) => [g.name, g.status]),
     ).toEqual([
       [GUARDIAN.name, "ACTIVE"],
@@ -411,7 +451,7 @@ test.describe("Student pages", () => {
     ]);
   });
 
-  test("matches the designs: the list and the form; Class 2 and the inactive guardian are not offered", async ({
+  test("matches the designs: the list and the form; Class 2, Dept C and the inactive guardian are not offered", async ({
     page,
   }) => {
     await signIn(page, "admin", LIST);
@@ -450,11 +490,19 @@ test.describe("Student pages", () => {
     await expect(
       page.getByRole("combobox", { name: "Filter by section" }),
     ).toBeDisabled();
-    await expect(
-      page.getByRole("combobox", {
-        name: "Filter by department (not available yet)",
-      }),
-    ).toBeDisabled();
+    const departmentFilter = page.getByRole("combobox", {
+      name: "Filter by department",
+    });
+    await expect(departmentFilter).toBeEnabled();
+    await expect(departmentFilter).toHaveValue("");
+    // Every department by name, inactive ones marked.
+    const departmentOptions = await departmentFilter
+      .locator("option")
+      .allTextContents();
+    expect(departmentOptions[0]).toBe("Select Department");
+    expect(
+      departmentOptions.filter((label) => label.startsWith(prefix)),
+    ).toEqual([DEPT_A, DEPT_B, inactive(DEPT_C)]);
     await expect(
       page.getByRole("searchbox", { name: "Search students" }),
     ).toHaveAttribute("placeholder", "Enter Keyword");
@@ -496,8 +544,23 @@ test.describe("Student pages", () => {
       "Account Information",
       "Upload Documents",
     ]);
-    await expect(field(page, "department")).toBeDisabled();
-    await expect(main.getByText("Not available yet")).toBeVisible();
+    // Department * is the Academic Information card's first field; only
+    // the active departments are offered.
+    const academic = main.getByRole("region", {
+      name: "Academic Information",
+    });
+    await expect(academic.locator("label").first()).toHaveText("Department*");
+    await expect(field(page, "departmentId")).toBeEnabled();
+    await expect(field(page, "departmentId")).toHaveValue("");
+    const departmentChoices = await field(page, "departmentId")
+      .locator("option")
+      .allTextContents();
+    expect(departmentChoices[0]).toBe("Select Department");
+    expect(
+      departmentChoices.filter((label) => label.startsWith(prefix)),
+    ).toEqual([DEPT_A, DEPT_B]);
+    await expect(main.getByText("No active departments yet")).toHaveCount(0);
+    await expect(main.getByText("Not available yet")).toHaveCount(0);
     await expect(field(page, "status")).toHaveValue("ACTIVE");
     await expect(field(page, "rankInFamily")).toHaveValue("1");
     await expect(field(page, "siblingsCount")).toHaveValue("0");
@@ -568,6 +631,7 @@ test.describe("Student pages", () => {
       ["firstName", "First Name is required"],
       ["lastName", "Last Name is required"],
       ["dateOfBirth", "Date Of Birth is required"],
+      ["departmentId", "Department is required"],
       ["classId", "Class is required"],
       ["sectionId", "Section is required"],
       ["admissionDate", "Admission Date is required"],
@@ -651,7 +715,7 @@ test.describe("Student pages", () => {
       "",
       "1",
       "1",
-      "N/A",
+      DEPT_A,
       `${CLASS_1}${SEC_1}`,
       GUARDIAN.name,
       "N/A",
@@ -670,6 +734,7 @@ test.describe("Student pages", () => {
       mustChangePassword: 1,
       email: null,
       imageFileId: null,
+      departmentName: DEPT_A,
     });
     expect(await loginRowsOf(saved.userId)).toEqual({
       users: 1,
@@ -802,6 +867,7 @@ test.describe("Student pages", () => {
       mustChangePassword: 0,
       attendedPreviously: 1,
       previousSchoolInfo: FULL.previousSchoolInfo,
+      departmentName: DEPT_A,
     });
     expect(saved.imageFileId).not.toBeNull();
     expect(saved.previousSchoolFileId).not.toBeNull();
@@ -986,7 +1052,7 @@ test.describe("Student pages", () => {
     ]);
   });
 
-  test("edit: filled in; section and roll change; a new photo replaces the old file; documents removed and added", async ({
+  test("edit: filled in; department, section and roll change; a new photo replaces the old file; documents removed and added", async ({
     page,
   }) => {
     const before = await studentOf(FULL.admissionNo);
@@ -1014,6 +1080,9 @@ test.describe("Student pages", () => {
     await expect(field(page, "admissionNo")).toHaveValue(FULL.admissionNo);
     await expect(field(page, "firstName")).toHaveValue(FULL.firstName);
     await expect(field(page, "dateOfBirth")).toHaveValue(FULL.dateOfBirth);
+    await expect(
+      field(page, "departmentId").locator("option:checked"),
+    ).toHaveText(DEPT_A);
     await expect(field(page, "classId")).toHaveValue(/\d+/);
     await expect(field(page, "sectionId").locator("option:checked")).toHaveText(
       SEC_1,
@@ -1029,6 +1098,7 @@ test.describe("Student pages", () => {
     const saved = page.getByRole("list", { name: "Saved documents" });
     await expect(saved.getByRole("listitem")).toHaveCount(3);
 
+    await field(page, "departmentId").selectOption({ label: DEPT_B });
     await field(page, "sectionId").selectOption({ label: SEC_2 });
     await field(page, "rollNo").fill(EDITED_ROLL);
     await fileInput(page, "image").setInputFiles(file("new-photo.jpg"));
@@ -1043,6 +1113,7 @@ test.describe("Student pages", () => {
 
     const after = await studentOf(FULL.admissionNo);
     expect(after.imageFileId).not.toBe(before.imageFileId);
+    expect(after.departmentName).toBe(DEPT_B);
     expect(await enrollmentsOf(after.id)).toEqual([
       {
         session: "2026",
@@ -1070,6 +1141,54 @@ test.describe("Student pages", () => {
     await expect(
       rowOf(page, FULL.admissionNo).getByRole("cell").nth(2),
     ).toHaveText(EDITED_ROLL);
+    await expect(
+      rowOf(page, FULL.admissionNo).getByRole("cell").nth(3),
+    ).toHaveText(DEPT_B);
+  });
+
+  test("department: kept on reopen; once inactive it stays the student's, marked (Inactive), and saves; new students aren't offered it", async ({
+    page,
+  }) => {
+    const saved = await studentOf(FULL.admissionNo);
+    const edit = `${LIST}/${saved.id}/edit`;
+    await signIn(page, "admin", edit);
+    await expect(
+      field(page, "departmentId").locator("option:checked"),
+    ).toHaveText(DEPT_B);
+
+    await setDepartmentStatus(page, DEPT_B, "Inactive");
+    expect(
+      (await recordsNamed("department", DEPT_B)).map((d) => d.status),
+    ).toEqual(["INACTIVE"]);
+
+    // Student Create offers the active departments only.
+    await showPage(page, NEW);
+    const offered = await field(page, "departmentId")
+      .locator("option")
+      .allTextContents();
+    expect(offered.filter((label) => label.startsWith(prefix))).toEqual([
+      DEPT_A,
+    ]);
+
+    // The student's own stays offered and chosen, and saves as it is.
+    await showPage(page, edit);
+    const department = field(page, "departmentId");
+    await expect(department.locator("option:checked")).toHaveText(
+      inactive(DEPT_B),
+    );
+    expect(
+      (await department.locator("option").allTextContents()).filter((label) =>
+        label.startsWith(prefix),
+      ),
+    ).toEqual([DEPT_A, inactive(DEPT_B)]);
+    await submit(page, "Update").click();
+    await expectPath(page, LIST);
+    await expect(toast(page, "Student updated successfully")).toBeVisible();
+    expect((await studentOf(FULL.admissionNo)).departmentName).toBe(DEPT_B);
+    await showPage(page, searchList(FULL.admissionNo));
+    await expect(
+      rowOf(page, FULL.admissionNo).getByRole("cell").nth(3),
+    ).toHaveText(DEPT_B);
   });
 
   test("Inactive ends the student's session and refuses sign-in; Active lets them in again", async ({
@@ -1139,10 +1258,10 @@ test.describe("Student pages", () => {
     }
   });
 
-  test("list: class and section filters, the keyword, and SL running on to page 2", async ({
+  test("list: class, section and department filters, the keyword, and SL running on to page 2", async ({
     page,
   }) => {
-    // Eight more students in Sec 1, so this run has eleven.
+    // Nine more students in Sec 1 and Dept A, so this run has twelve.
     await signIn(page, "admin", NEW);
     for (let n = 1; n <= EXTRA_COUNT; n += 1) {
       await showPage(page, NEW);
@@ -1168,11 +1287,12 @@ test.describe("Student pages", () => {
     await expect
       .poll(() => new URL(page.url()).searchParams.get("q"))
       .toBe(ADMISSION_PREFIX);
-    await expect(bodyRows(page)).toHaveCount(1);
+    await expect(bodyRows(page)).toHaveCount(2);
     await expect(bodyRows(page).first().getByRole("cell").nth(1)).toHaveText(
       "11",
     );
-    await expect(bodyRows(page).first()).toContainText(MINIMAL.admissionNo);
+    await expect(bodyRows(page).first()).toContainText(FULL.admissionNo);
+    await expect(bodyRows(page).last()).toContainText(MINIMAL.admissionNo);
 
     // Class, then section: only Sec 2's two students.
     await showPage(page, searchList(ADMISSION_PREFIX));
@@ -1196,6 +1316,72 @@ test.describe("Student pages", () => {
     await showPage(page);
     await expect(sectionFilter).toHaveValue(/\d+/);
     await expect(bodyRows(page)).toHaveCount(2);
+
+    // Department with them: Sec 2 has OTHER in Dept A and FULL in Dept B.
+    const departmentFilter = page.getByRole("combobox", {
+      name: "Filter by department",
+    });
+    await departmentFilter.selectOption({ label: DEPT_A });
+    await expect(bodyRows(page)).toHaveCount(1);
+    await expect(bodyRows(page).first()).toContainText(OTHER.admissionNo);
+    await departmentFilter.selectOption({ label: inactive(DEPT_B) });
+    await expect(bodyRows(page)).toHaveCount(1);
+    await expect(bodyRows(page).first()).toContainText(FULL.admissionNo);
+    await expect(bodyRows(page).first().getByRole("cell").nth(3)).toHaveText(
+      DEPT_B,
+    );
+    const filtered = new URL(page.url()).searchParams;
+    expect(filtered.get("class")).toMatch(/^\d+$/);
+    expect(filtered.get("section")).toMatch(/^\d+$/);
+    expect(filtered.get("department")).toMatch(/^\d+$/);
+    expect(filtered.get("q")).toBe(ADMISSION_PREFIX);
+
+    // Department alone: Dept A's eleven, over two pages; page 2 and a
+    // refresh keep the filter, and a new choice starts at page 1.
+    await showPage(page, searchList(ADMISSION_PREFIX));
+    await departmentFilter.selectOption({ label: DEPT_A });
+    await expect
+      .poll(() => new URL(page.url()).searchParams.has("department"))
+      .toBe(true);
+    const deptA = new URL(page.url()).searchParams.get("department") ?? "";
+    await expect(bodyRows(page)).toHaveCount(10);
+    await pagination.getByRole("link", { name: "Page 2" }).click();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("page"))
+      .toBe("2");
+    expect(new URL(page.url()).searchParams.get("department")).toBe(deptA);
+    await expect(bodyRows(page)).toHaveCount(1);
+    await expect(bodyRows(page).first()).toContainText(MINIMAL.admissionNo);
+    await showPage(page);
+    await expect(departmentFilter).toHaveValue(deptA);
+    await expect(bodyRows(page)).toHaveCount(1);
+    await departmentFilter.selectOption({ label: inactive(DEPT_B) });
+    await expect
+      .poll(() => new URL(page.url()).searchParams.has("page"))
+      .toBe(false);
+    await expect(bodyRows(page)).toHaveCount(1);
+    await expect(bodyRows(page).first()).toContainText(FULL.admissionNo);
+
+    // With the keyword: FULL is not in Dept A.
+    await showPage(
+      page,
+      `${LIST}?${new URLSearchParams({ q: FULL.firstName, department: deptA })}`,
+    );
+    await expect(page.getByText("No Data Available")).toBeVisible();
+    await expect(departmentFilter).toHaveValue(deptA);
+
+    // An id that isn't a department is ignored: all twelve, placeholder shown.
+    for (const department of ["abc", "999999999"]) {
+      await showPage(page, searchList(ADMISSION_PREFIX, { department }));
+      await expect(departmentFilter, department).toHaveValue("");
+      await expect(bodyRows(page), department).toHaveCount(10);
+      await expect(
+        page
+          .getByRole("navigation", { name: "Pagination" })
+          .getByRole("link", { name: "Page 2" }),
+        department,
+      ).toBeVisible();
+    }
 
     // The keyword: first name, "First Last", Admission No, roll, mobile.
     const keywords: [string, string][] = [
@@ -1279,6 +1465,7 @@ test.describe("Student pages", () => {
         `Admission Number${FULL.admissionNo}`,
         "Date Of Birth06 May 2016",
         "GenderFemale",
+        `Department${DEPT_B}`,
       ].join(""),
     );
     const contact = main.getByRole("region", { name: "Contact Details" });
@@ -1463,7 +1650,7 @@ test.describe("Student pages", () => {
     }
   });
 
-  test("a guardian, class, section, shift, category or Class Setup with students can't be removed", async ({
+  test("a guardian, class, section, shift, category, department or Class Setup with students can't be removed", async ({
     page,
   }) => {
     // Guardian, with its students in the Childs column.
@@ -1490,8 +1677,14 @@ test.describe("Student pages", () => {
     ).toBeVisible();
     expect(await guardiansNamed(GUARDIAN.name)).toHaveLength(2);
 
-    // Category, class, section and shift.
+    // Category, department, class, section and shift.
     const named: [string, string, string, string][] = [
+      [
+        DEPARTMENTS,
+        DEPT_A,
+        "Delete this department?",
+        "This department has students and can't be deleted.",
+      ],
       [
         CATEGORIES,
         CATEGORY,
@@ -1529,6 +1722,9 @@ test.describe("Student pages", () => {
         page.getByRole("rowheader", { name: recordName, exact: true }),
       ).toBeVisible();
     }
+    expect(
+      (await recordsNamed("department", prefix)).map((d) => d.name),
+    ).toEqual([DEPT_A, DEPT_B, DEPT_C]);
     // Bulk, with one class in use: nothing is deleted.
     await showPage(page, `${CLASSES}?perPage=100`);
     for (const className of [CLASS_1, CLASS_2]) {
@@ -1571,7 +1767,7 @@ test.describe("Student pages", () => {
     });
   });
 
-  test("a teacher: Students in the sidebar, the read-only list and details, photos but not documents", async ({
+  test("a teacher: Students in the sidebar, the read-only list, filters and details, photos but not documents", async ({
     page,
   }) => {
     const saved = await studentOf(FULL.admissionNo);
@@ -1618,7 +1814,17 @@ test.describe("Student pages", () => {
       .getByRole("navigation", { name: "Pagination" })
       .getByRole("link", { name: "Page 2" })
       .click();
+    await expect(bodyRows(page)).toHaveCount(2);
+    // The department filter: Dept B has FULL only, Dept A the eleven others.
+    const departmentFilter = page.getByRole("combobox", {
+      name: "Filter by department",
+    });
+    await departmentFilter.selectOption({ label: inactive(DEPT_B) });
     await expect(bodyRows(page)).toHaveCount(1);
+    await expect(bodyRows(page).first()).toContainText(FULL.admissionNo);
+    await departmentFilter.selectOption({ label: DEPT_A });
+    await expect(bodyRows(page)).toHaveCount(10);
+    await expect(rowOf(page, FULL.admissionNo)).toHaveCount(0);
     await showPage(
       page,
       `${TEACHER_LIST}?${new URLSearchParams({ q: FULL.firstName })}`,
@@ -1626,6 +1832,7 @@ test.describe("Student pages", () => {
     const row = rowOf(page, FULL.admissionNo);
     await expect(row).toHaveCount(1);
     await expect(row.getByRole("button")).toHaveCount(0);
+    await expect(row.getByRole("cell").nth(2)).toHaveText(DEPT_B);
     // The photo is decorative (alt=""): the name is next to it.
     await loaded(row.locator("img"));
 
@@ -1648,6 +1855,9 @@ test.describe("Student pages", () => {
     await expect(main.getByRole("link", { name: "Edit" })).toHaveCount(0);
     await expect(main.getByRole("button", { name: "Delete" })).toHaveCount(0);
     await loaded(main.locator("img").first());
+    await expect(
+      main.getByRole("region", { name: "Personal Details" }),
+    ).toContainText(`GenderFemaleDepartment${DEPT_B}`);
     await tabs(page).getByRole("link", { name: "Guardian" }).click();
     await expectPath(page, `${TEACHER_LIST}/${saved.id}?tab=guardian`);
     await expect(main).toContainText(GUARDIAN.name);
@@ -1669,10 +1879,12 @@ test.describe("Student pages", () => {
       NEW,
       `${LIST}/${saved.id}`,
       `${LIST}/${saved.id}/edit`,
+      DEPARTMENTS,
     ]) {
       await page.goto(target);
       await expectPath(page, HOME.teacher.path);
     }
+    await expect(nav(page).getByText("Departments")).toHaveCount(0);
     await page.goto(`${TEACHER_LIST}/999999999`);
     await expect(page.getByText("This page could not be found.")).toBeVisible();
   });
@@ -1704,6 +1916,7 @@ test.describe("Student pages", () => {
         `${LIST}/${saved.id}/edit`,
         TEACHER_LIST,
         `${TEACHER_LIST}/${minimal.id}`,
+        DEPARTMENTS,
       ]) {
         await page.goto(target);
         await expectPath(page, HOME.student.path);
@@ -1784,7 +1997,7 @@ test.describe("Student pages", () => {
 });
 
 test.describe("Student pages for other roles", () => {
-  const adminPaths = [LIST, NEW, `${LIST}/1`, `${LIST}/1/edit`];
+  const adminPaths = [LIST, NEW, `${LIST}/1`, `${LIST}/1/edit`, DEPARTMENTS];
 
   test("a teacher is sent from the admin pages to the teacher dashboard", async ({
     page,
@@ -1824,8 +2037,8 @@ test.describe("Student pages for other roles", () => {
 
 /**
  * Deletes this run's records through the UI: the students (from the list,
- * which also removes their accounts), the guardians, the category and
- * shift, the Class Setup, then the classes and sections. Checks that none is
+ * which also removes their accounts), the guardians, the category, shift
+ * and departments, the Class Setup, then the classes and sections. Checks that none is
  * left and that UPLOAD_DIR holds exactly the files the file table lists.
  * Runs even when a test failed.
  */
@@ -1869,6 +2082,9 @@ async function cleanUp(browser: Browser): Promise<void> {
     for (const [pagePath, recordName, title] of [
       [CATEGORIES, CATEGORY, "Delete this student category?"],
       [SHIFTS, SHIFT, "Delete this shift?"],
+      [DEPARTMENTS, DEPT_A, "Delete this department?"],
+      [DEPARTMENTS, DEPT_B, "Delete this department?"],
+      [DEPARTMENTS, DEPT_C, "Delete this department?"],
     ] as const) {
       await showPage(page, `${pagePath}?perPage=100`);
       const button = page.getByRole("button", {
@@ -1918,6 +2134,7 @@ async function cleanUp(browser: Browser): Promise<void> {
       "section",
       "shift",
       "student_category",
+      "department",
     ] as const) {
       expect(await recordsNamed(table, prefix), table).toEqual([]);
     }

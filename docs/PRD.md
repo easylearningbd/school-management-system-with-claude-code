@@ -572,10 +572,10 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 
 **A-31 Student List: `/admin/students`** (`Admin Dashboard/Student List 2.png`; built Dec 2026)
 - Title "Student List", breadcrumb Home > Student List. **Export** and **Bulk Update** (OQ-28) are shown but not built (disabled, "Not available yet"); **+ Add Student** opens A-32.
-- **Card header:** the title, **Select Class** (classes with a Class Setup, inactive ones marked "(Inactive)"), **Select Section** (that class's linked sections; disabled until a class is chosen), **Select Department** (disabled until the Staff module) and **Enter Keyword**. The filters live in the URL (`?class=`, `?section=`, `?q=`), combine, start again at page 1 and are kept by the pagination and a refresh.
+- **Card header:** the title, **Select Class** (classes with a Class Setup, inactive ones marked "(Inactive)"), **Select Section** (that class's linked sections; disabled until a class is chosen), **Select Department** (every A-49 department by name, inactive ones marked "(Inactive)") and **Enter Keyword**. The filters live in the URL (`?class=`, `?section=`, `?department=`, `?q=`), combine, start again at page 1 and are kept by the pagination and a refresh. A `?department=` that is not a department (not a number, or no such row) is ignored: the list shows every student and the filter "Select Department".
 - **Keyword:** up to 5 words; each must match the first name, last name, Admission No, mobile or (1–4 digits) the roll number, ignoring case. "First Last" finds the student.
 - Students enrolled in the **working session** only, newest first; 10 per page (10/25/50/100); SL runs on across pages; the pagination shows "…" for long lists.
-- **Table:** select-all and row checkboxes (no bulk action yet), SL, Name (32 px photo or the grey default, the name linking to A-55, the Admission No below), Roll No, Department ("N/A" until departments exist), Class (Section) on two lines, Guardian, Gender, Mobile, Status, Action (pencil → A-32 edit, trash). Empty values show "N/A".
+- **Table:** select-all and row checkboxes (no bulk action yet), SL, Name (32 px photo or the grey default, the name linking to A-55, the Admission No below), Roll No, Department (the name, or "N/A" for a student saved before departments existed), Class (Section) on two lines, Guardian, Gender, Mobile, Status, Action (pencil → A-32 edit, trash). Empty values show "N/A".
 - **Delete** asks "Delete Erica Foster?" / "This also deletes the student's login account and documents." / "This cannot be undone." One transaction deletes the student's documents, enrollments, the student, their file rows and the user (sessions and accounts go with it); the files are removed after the commit. Toast "Student deleted successfully". Once attendance, marks or fees point at students (`onDelete: Restrict`), a student with records can't be deleted: "This student has records and can't be deleted. Set the student Inactive instead."
 - Export will download the **current filtered list**. The file format is OQ-28.
 
@@ -600,7 +600,8 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
   - **Fields and messages** (one Zod schema for form and server; every field trimmed, empty optional fields saved as NULL):
     - Admission No * (1–20 letters, digits or hyphens; unique ignoring case: "A student with this Admission No already exists"). Roll No * (1–9999; unique in the class-section of the working session: "Roll No 14 is already used in Three (B)").
     - First Name *, Last Name * (1–50), Arabic Name (≤ 100, typed right to left when Arabic), Date Of Birth * (a real date in the past, after 1900: BR-P2), Gender (Male, Female), Religion (Islam, Hindu, Christian, Buddhist, Other), Blood (A+ … O−), Category (active student categories), Status * (default Active), Image (100 X 100 Px; BR-G5).
-    - Department: disabled, "Not available yet" (Staff module). Class * and Section * (`ClassSectionSelect`), Shift (active shifts), Admission Date * (not in the future, not before the Date Of Birth).
+    - **Department *** is the first field of Academic Information: the active A-49 departments by name (BR-G2), placeholder "Select Department" ("Department is required"; a department deleted or made inactive meanwhile: "The selected department is no longer available"). On Edit the student's own department stays offered and chosen when it has become inactive, as "Name (Inactive)", and saves unchanged. A student saved before departments existed starts on "Select Department" and gets one at the next save. With no active department the field says "No active departments yet. Add one in Staff ▸ Departments." The same list as staff (OQ-27).
+    - Class * and Section * (`ClassSectionSelect`), Shift (active shifts), Admission Date * (not in the future, not before the Date Of Birth).
     - **Attend School Previously** shows Previous School Information (≤ 1000) and Previous School Documents (one document, BR-G5). Unticking and saving clears both and deletes the file.
     - **Select Guardian *** is a searchable list of the active guardians, "Name (Mobile)" ("Guardian is required"). Choosing one shows a **Siblings** card: "Siblings N", "Students already linked to this guardian", and one card per student (Roll No, Class, Date Of Birth, Admission Date, Email, Mobile). The design's Siblings Discount card is left out (fees).
     - Mobile and Emergency Contact use the guardian mobile rule; Email is valid and unique among **all** users ("This email is already used by another account"). Residence Address ≤ 255, the other text fields at their column sizes (6.2). Rank In Family default 1 (1–20); Number Of Brothers/sisters default 0 (0–20).
@@ -614,7 +615,7 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - **Cards:** Class Section ("Three - (B)" in the working session, or "Not enrolled"), Attendance ("—", "— Leaves"), Admission Date ("03 Oct 2026"), Due Fees ("—", "Outstanding balance"). Attendance will show its percentage with 2 decimals.
 - **Header:** the photo (or the grey default), the name, "Admission No: …", "Roll: …"; **Edit** (→ A-32) and **Delete** (the A-31 confirmation, then back to the list).
 - **Tabs:** Profile, Guardian, Fees, Result, Exam, Attendance, Leave (the design's Siblings tab is left out: Student Edit shows the siblings). `?tab=` in the URL; only the open tab is loaded; an unknown tab opens Profile.
-  - **Profile:** Personal Details (under it the name): Name, Admission Number, Date Of Birth, Gender. Contact Details (under it the mobile): Mobile, Email, Nationality, Place Of Birth, Address. Empty values show "N/A".
+  - **Profile:** Personal Details (under it the name): Name, Admission Number, Date Of Birth, Gender, Department. Contact Details (under it the mobile): Mobile, Email, Nationality, Place Of Birth, Address. Empty values show "N/A".
   - **Guardian:** Father Details (Name, Phone, Profession, Nationality), Mother Details (Name, Phone, Profession), Guardian Details (Name, Phone, Email, Relation, Profession). The guardian record has no father or mother email, so those rows are left out.
   - **Fees:** Fees Overview (Total Fees, Total Paid, Total Due, Total Discount, Total Fine) and the table SL, Group, Type, Due Date, Amount ($), Discount ($), Tax ($), Payable ($), Status, Fine Type, Percentage, Fine ($).
   - **Result:** Subject Code, Subject Name, Type, Mark, Grade (the per-exam total cards come with the Examination module).
@@ -771,11 +772,17 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - Cancel / Submit.
 - **Saving** creates the staff record and the auth user (role from Roles) in one transaction.
 
-**A-49 Department: `/admin/staff/departments`** (`Admin Dashboard/Staff Department.png`)
+**A-49 Department: `/admin/staff/departments`** (`Admin Dashboard/Staff Department 2.png`; the older `Staff Department.png` says "Sr No"; built Dec 2026)
 - Two-panel page.
 - **Add Department:** Name *, Status *, Select Manager (staff).
-- **Table:** Sr No, Name, Manager, Status, Action.
+- **Table:** SL, Name, Manager, Status, Action.
 - The same department list is used for students (OQ-27).
+- **Built (Dec 2026), as `Staff Department 2.png`:** admin only; sidebar Staff ▸ Departments. Title "Department", breadcrumb "Home > Department". No checkboxes, so no bulk delete.
+  - **Add Department:** Name * ("Enter Name"; BR-G1), Status * (default Active), **Select Manager** ("Select One" = no manager, saved as NULL). Until the Staff module exists the managers are the **teacher accounts**, sorted by name and shown as "Name (email)"; the Staff module will widen this to every staff member's account. Submit.
+  - **Table:** SL, Name, Manager (the name, or "N/A"), Status, Action (Edit, Delete). Sorted by name; SL runs on across pages; 10 per page (10/25/50/100), `?page=` and `?perPage=` in the URL; empty: "No Data Available".
+  - **Edit** (no design): as A-33: the row loads into the left form, titled **Edit Department**, with **Cancel** and **Update**.
+  - **Messages:** "Name is required", "Name must be 100 characters or less", "A department with this name already exists" (any case or spacing; also when the unique index refuses), "Status is required", "The selected manager is no longer available" (the account was deleted, or is not a teacher). Toasts "Department created successfully" / "updated successfully" / "deleted successfully". Delete asks "Delete this department?" / "This cannot be undone."; a department deleted meanwhile gives "This department no longer exists".
+  - **Delete:** a department that students have can't be deleted: "This department has students and can't be deleted." (BR-G3; also when the foreign key refuses). Staff will be counted here too once the Staff module exists.
 
 **A-50 Designation: `/admin/staff/designations`** (`Admin Dashboard/Staff Designation.png`)
 - Two-panel page. **Add Designation:** Name *, Status *.
@@ -1029,7 +1036,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-46 | Fees Master add | Admin | `/admin/fees/masters/new` | Add a fee master | `Admin Dashboard/Fees Master add.png` |
 | A-47 | Staff list | Admin | `/admin/staff` | Manage staff | `Admin Dashboard/Staff.png` |
 | A-48 | Create Staff | Admin | `/admin/staff/new` | Add staff + login | `Admin Dashboard/Staff Add.png` |
-| A-49 | Department | Admin | `/admin/staff/departments` | Departments | `Admin Dashboard/Staff Department.png` |
+| A-49 | Department | Admin | `/admin/staff/departments` | Departments | `Admin Dashboard/Staff Department 2.png` |
 | A-50 | Designation | Admin | `/admin/staff/designations` | Designations | `Admin Dashboard/Staff Designation.png` |
 | A-51 | My Profile | Admin | `/admin/profile` | Own profile | `Admin Dashboard/Admin Profile.png` |
 | A-52 | Update Password | Admin | `/admin/profile/password` | Change own password | `Admin Dashboard/Admin Password Update.png` |
@@ -1172,13 +1179,13 @@ Note: Better Auth requires an email on every user. A student without an email ge
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `department` | id, name (unique), manager_staff_id (nullable), status | Used by staff and students (OQ-27) |
+| `department` | id, name (unique, VARCHAR(100)), manager_user_id (nullable → `user`), status, created_at, updated_at. Built Dec 2026. The manager is **`manager_user_id`, not `manager_staff_id`**: there is no `staff` table yet, so the manager is a login account (teacher accounts until the Staff module); a staff record has exactly one user (`staff.user_id` unique), so the same id still names the staff member later and no data has to move. `onDelete: Restrict` | Used by students now and by staff later (OQ-27); n–1 `user` (manager) |
 | `designation` | id, name (unique), status | |
 | `staff` | id, user_id (unique), staff_code (unique, "Staff Id"), designation_id, department_id, first_name, last_name, father_name, mother_name, gender, date_of_birth, joining_date, marital_status, email (unique), phone (unique), emergency_contact, basic_salary, current_address, permanent_address, image_file_id, status | Role is read from `user.role`; 1–n `staff_document` |
 | `staff_document` | id, staff_id, name, file_id | |
 | `guardian` | id, name (100), phone (20, as typed), phone_digits (20, unique: the phone's digits, set by the server), email (255, lower case), profession (100), relation (50), address (255), position (100), place_of_work (150), image_file_id → file (unique), father_name (100), father_profession (100), father_nationality (100), father_phone (20), father_id_number (50), father_image_file_id → file (unique), mother_name (100), mother_profession (100), mother_phone (20), mother_id_number (50), mother_image_file_id → file (unique), status, created_at, updated_at. Only name, phone and status are required. The file links use `onDelete: Restrict`. Built Dec 2026 (OQ-7) | 1–n `student` (`student.guardian_id`, BR-P3) |
 | `student_category` | id, name (unique), status | Model `StudentCategory`. Not session-scoped. `student.student_category_id` points here: nullable, with `onDelete: Restrict` (BR-G3) |
-| `student` | id, user_id (unique), admission_no (unique, VARCHAR(20)), first_name, last_name (VARCHAR(50)), arabic_name (100), date_of_birth (DATE), gender (`MALE`/`FEMALE`, nullable), religion (20), blood_group (3), student_category_id (nullable), guardian_id, admission_date (DATE), attended_previously, previous_school_info (TEXT), previous_school_file_id (unique, nullable → file), mobile, emergency_contact (20), email (unique, nullable), residence_address, health_status (255), place_of_birth, nationality, spoken_language, id_certificate (100), cpr_number (50), rank_in_family (default 1), siblings_count (default 0), image_file_id (unique, nullable → file), must_change_password (default false), status, created_at, updated_at. Built Dec 2026; department_id comes with the Staff module. Every relation is `onDelete: Restrict` | 1–n `student_enrollment`, `student_document` |
+| `student` | id, user_id (unique), admission_no (unique, VARCHAR(20)), first_name, last_name (VARCHAR(50)), arabic_name (100), date_of_birth (DATE), gender (`MALE`/`FEMALE`, nullable), religion (20), blood_group (3), student_category_id (nullable), guardian_id, admission_date (DATE), attended_previously, previous_school_info (TEXT), previous_school_file_id (unique, nullable → file), mobile, emergency_contact (20), email (unique, nullable), residence_address, health_status (255), place_of_birth, nationality, spoken_language, id_certificate (100), cpr_number (50), rank_in_family (default 1), siblings_count (default 0), image_file_id (unique, nullable → file), must_change_password (default false), status, created_at, updated_at. Built Dec 2026; department_id (nullable → department) added Dec 2026 with A-49: required by the form, NULL in the database for students saved before departments existed. Every relation is `onDelete: Restrict` | 1–n `student_enrollment`, `student_document` |
 | `student_enrollment` [S] | id, student_id, session_id, class_id, section_id, shift_id (nullable), roll_no (SMALLINT), status, created_at, updated_at. Unique (student, session); unique (session, class, section, roll_no). Built Dec 2026; every relation Restrict | The student's class for a session. Promotion creates a new row. |
 | `student_document` | id, student_id, name (VARCHAR(100)), file_id (unique), created_at. Built Dec 2026 without `kind`: the previous school document is `student.previous_school_file_id` | Deleted with the student, in the delete's transaction (Restrict keys) |
 
@@ -1223,6 +1230,7 @@ Note: Better Auth requires an email on every user. A student without an email ge
   - `student` n–1 `guardian`.
   - `staff` n–1 `department`, n–1 `designation`.
   - `student` n–1 `department`, n–1 `student_category`.
+  - `department` n–1 `user` (manager, optional).
 - **Enrollment:** `student` 1–n `student_enrollment` (one per session). It links the student to class, section, shift and roll no for that session. **Every student-facing query uses the enrollment for the current session.**
 - **Class and section:** `class` n–n `section` (through `class_setup`). This set of valid class-section pairs is used by subject assign, routines, exam assign, marks, homework, attendance, admission fees and enrollment.
 - **Subjects and teachers:** `subject_assign` (class-section, session) 1–n items (subject + teacher). This defines a student's subjects, the subjects available in routines, exams and homework, and teachers' assignments (OQ-2).
@@ -1531,6 +1539,7 @@ Each question lists what it affects and, where there is one, the default used un
   - Who sets the "current" session?
   - *Built so far (Dec 2026):* the `academic_session` table (name, is_current, status). The seed adds "2026" as current only when no session is current (the demo seed also adds "2025"). The admin top-bar dropdown switches the working session; the choice is kept per browser in an httpOnly cookie, checked on the server. Teachers see the current session read-only. There is still no screen to add, close or make current a session; the "Manage academic sessions" link is left out until there is.
 - **OQ-27 Departments for students.** History / Science / Business are used for both staff departments and student "departments". Should students have a separate "Group / Stream" list?
+  - *Built so far (Dec 2026):* students use the same A-49 department list for now (`student.department_id`, required on Student Create / Edit). A separate Group / Stream list is still open; it would be a new table and a new student column, added alongside.
 - **OQ-37 Promotion.** How are roll numbers set in the new class? Are failed students excluded, or held back, automatically?
 
 **Examinations**

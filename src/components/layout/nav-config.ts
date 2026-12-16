@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { ACADEMIC_PATH } from "@/features/academic/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
+import { STAFF_PATH } from "@/features/staff/entities";
 import {
   STUDENTS_PATH,
   TEACHER_STUDENTS_PATH,
@@ -193,7 +194,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         group("Staff", BriefcaseBusiness, [
           "Staff list",
           "Add staff",
-          "Departments",
+          ["Departments", STAFF_PATH.departments],
           "Designations",
         ]),
       ],

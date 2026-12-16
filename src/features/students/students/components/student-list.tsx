@@ -16,7 +16,7 @@ import {
   studentEditPath,
 } from "../../entities";
 import { GENDER_LABEL, STUDENT_MESSAGES } from "../rules";
-import type { StudentRow } from "../schemas";
+import type { StudentChoice, StudentRow } from "../schemas";
 import { StudentFilters } from "./student-filters";
 
 // The Student List table (Student List 2.png): SL, Name (photo, name and
@@ -64,8 +64,8 @@ function columnsFor(role: "admin" | "teacher"): DataTableColumn<StudentRow>[] {
     {
       key: "department",
       header: "Department",
-      // Departments come with the Staff module.
-      cell: () => NA,
+      className: "wrap-anywhere",
+      cell: (row) => row.departmentName ?? NA,
     },
     {
       key: "class",
@@ -111,12 +111,21 @@ type StudentListProps = {
   list: ListPage<StudentRow>;
   /** The Select Class / Select Section filters' choices. */
   classes: readonly ClassSectionChoice[];
+  /** The Select Department filter's choices. */
+  departments: readonly StudentChoice[];
   /** deleteStudent on the admin's list; left out, the list is read-only. */
   remove?: (id: unknown) => Promise<ActionResult>;
 };
 
-export function StudentList({ list, classes, remove }: StudentListProps) {
-  const filters = <StudentFilters classes={classes} />;
+export function StudentList({
+  list,
+  classes,
+  departments,
+  remove,
+}: StudentListProps) {
+  const filters = (
+    <StudentFilters classes={classes} departments={departments} />
+  );
   if (!remove) {
     return (
       <RecordTable

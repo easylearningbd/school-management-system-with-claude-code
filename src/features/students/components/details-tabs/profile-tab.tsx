@@ -5,7 +5,8 @@ import { DetailCard } from "./detail-card";
 import { NA, type DetailsTabProps } from "./types";
 
 // Profile tab (Student Details Profile.png): Personal Details under the
-// name, Contact Details under the mobile.
+// name (with the Department after the Gender), Contact Details under the
+// mobile.
 export async function ProfileTab({ studentId }: DetailsTabProps) {
   const profile = await getStudentProfile(studentId);
   // Deleted between the page's check and this read.
@@ -23,6 +24,7 @@ export async function ProfileTab({ studentId }: DetailsTabProps) {
             label: "Gender",
             value: profile.gender ? GENDER_LABEL[profile.gender] : null,
           },
+          { label: "Department", value: profile.department },
         ]}
       />
       <DetailCard

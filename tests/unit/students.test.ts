@@ -3,6 +3,7 @@
 // limits, the choices the server still offers, and the FormData round trip.
 import { describe, expect, it } from "vitest";
 import {
+  activeOrKept,
   choiceProblems,
   classSectionLabel,
   DETAILS_TABS,
@@ -52,6 +53,7 @@ function form(overrides: Partial<StudentInput> = {}): StudentInput {
     status: "ACTIVE",
     image: undefined,
     removeImage: false,
+    departmentId: "6",
     classId: "3",
     sectionId: "2",
     shiftId: "",
@@ -101,6 +103,7 @@ describe("studentSchema", () => {
       arabicName: null,
       gender: null,
       studentCategoryId: null,
+      departmentId: 6,
       classId: 3,
       sectionId: 2,
       shiftId: null,
@@ -121,6 +124,7 @@ describe("studentSchema", () => {
         firstName: "  ",
         lastName: "",
         dateOfBirth: "",
+        departmentId: "",
         classId: "",
         sectionId: "",
         admissionDate: "",
@@ -134,6 +138,7 @@ describe("studentSchema", () => {
       firstName: "First Name is required",
       lastName: "Last Name is required",
       dateOfBirth: "Date Of Birth is required",
+      departmentId: "Department is required",
       classId: "Class is required",
       sectionId: "Section is required",
       admissionDate: "Admission Date is required",
@@ -355,9 +360,11 @@ describe("choiceProblems", () => {
     classes: [{ id: 3, sections: [{ id: 2 }, { id: 4 }] }],
     shiftIds: new Set([1]),
     categoryIds: new Set([5]),
+    departmentIds: new Set([6]),
     guardianIds: new Set([7]),
   };
   const ok = {
+    departmentId: 6,
     classId: 3,
     sectionId: 2,
     shiftId: null,
@@ -381,14 +388,36 @@ describe("choiceProblems", () => {
     });
     expect(
       choiceProblems(
-        { ...ok, shiftId: 2, studentCategoryId: 6, guardianId: 8 },
+        {
+          ...ok,
+          departmentId: 8,
+          shiftId: 2,
+          studentCategoryId: 6,
+          guardianId: 8,
+        },
         choices,
       ),
     ).toEqual({
+      departmentId: M.departmentGone,
       shiftId: M.shiftGone,
       studentCategoryId: M.categoryGone,
       guardianId: M.guardianGone,
     });
+  });
+
+  it("refuses an inactive department for a new student, but keeps the student's saved one", () => {
+    // Department 9 has become inactive. A new student is offered the active
+    // ones only; an edit also gets the student's own (activeOrKept).
+    expect(activeOrKept(null)).toEqual({ status: "ACTIVE" });
+    expect(activeOrKept(9)).toEqual({
+      OR: [{ status: "ACTIVE" }, { id: 9 }],
+    });
+    const forNew = { ...choices, departmentIds: new Set([6]) };
+    const forEdit = { ...choices, departmentIds: new Set([6, 9]) };
+    expect(choiceProblems({ ...ok, departmentId: 9 }, forNew)).toEqual({
+      departmentId: M.departmentGone,
+    });
+    expect(choiceProblems({ ...ok, departmentId: 9 }, forEdit)).toEqual({});
   });
 });
 
@@ -456,18 +485,45 @@ describe("parseStudentFilter and rollNoOf", () => {
   it("reads the class, the section within it, and the keyword's words", () => {
     expect(
       parseStudentFilter({ class: "3", section: "2", q: "  Erica   Foster " }),
-    ).toEqual({ classId: 3, sectionId: 2, words: ["Erica", "Foster"] });
+    ).toEqual({
+      classId: 3,
+      sectionId: 2,
+      departmentId: null,
+      words: ["Erica", "Foster"],
+    });
+  });
+
+  it("reads the department, alone or with the class and the keyword", () => {
+    expect(parseStudentFilter({ department: "6" })).toMatchObject({
+      classId: null,
+      departmentId: 6,
+    });
+    expect(
+      parseStudentFilter({ department: "6", class: "3", section: "2", q: "x" }),
+    ).toEqual({ classId: 3, sectionId: 2, departmentId: 6, words: ["x"] });
+    for (const department of ["abc", "0", "-1", "1.5", ""]) {
+      expect(parseStudentFilter({ department }).departmentId).toBeNull();
+    }
+    expect(
+      parseStudentFilter({ department: ["x", "6"] }).departmentId,
+    ).toBeNull();
   });
 
   it("ignores a section without a class, and odd values", () => {
     expect(parseStudentFilter({ section: "2" })).toEqual({
       classId: null,
       sectionId: null,
+      departmentId: null,
       words: [],
     });
     expect(
       parseStudentFilter({ class: ["x", "3"], section: "-1", q: ["a b", "c"] }),
-    ).toEqual({ classId: null, sectionId: null, words: ["a", "b"] });
+    ).toEqual({
+      classId: null,
+      sectionId: null,
+      departmentId: null,
+      words: ["a", "b"],
+    });
   });
 
   it("searches five words at most", () => {

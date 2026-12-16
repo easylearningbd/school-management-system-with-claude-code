@@ -31,7 +31,7 @@ const groupPages = ROLES.flatMap((role) =>
 describe("sidebar groups", () => {
   it("have built pages in more than one group", () => {
     const groups = new Set(groupPages.map(([, label]) => label));
-    expect(groups).toEqual(new Set(["Academic", "Student Info"]));
+    expect(groups).toEqual(new Set(["Academic", "Student Info", "Staff"]));
   });
 
   it.each(groupPages)(
@@ -106,6 +106,40 @@ describe("the admin's Student Info group (PRD §4.1, Student Category 2.png)", (
       ),
     );
     expect(section?.label).toBe("Students");
+  });
+});
+
+describe("the admin's Staff group (A-49, Staff Department 2.png)", () => {
+  const staff = groupsOf("admin").find((group) => group.label === "Staff");
+
+  it("lists the designed pages; Departments is built", () => {
+    expect(staff?.items).toEqual([
+      { label: "Staff list" },
+      { label: "Add staff" },
+      { label: "Departments", href: "/admin/staff/departments" },
+      { label: "Designations" },
+    ]);
+  });
+
+  it("opens on the Department page, with that page current", () => {
+    const pathname = "/admin/staff/departments";
+    expect(staff && isGroupActive(staff, pathname)).toBe(true);
+    expect(staff && currentChildHref(staff, pathname)).toBe(pathname);
+  });
+
+  it("is not in the teacher's or the student's menu", () => {
+    for (const role of ["teacher", "student"] as const) {
+      const labels = NAV[role].flatMap((s) => [
+        s.label,
+        ...s.items.flatMap((item) =>
+          item.kind === "group"
+            ? [item.label, ...item.items.map((child) => child.label)]
+            : [item.label],
+        ),
+      ]);
+      expect(labels, role).not.toContain("Departments");
+      expect(labels, role).not.toContain("Staff");
+    }
   });
 });
 

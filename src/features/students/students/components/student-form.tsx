@@ -61,10 +61,10 @@ import {
 import { StudentSiblings } from "./student-siblings";
 
 // A-32 Student Create (Student Create 2.png) and Student Edit (Student
-// Edit.png): Basic, Academic, Guardian (with the guardian's other students),
-// Contact, Other and Account Information, then Upload Documents. Department
-// waits for the Staff module; "+ Import" is not built yet. On edit the
-// username is shown but fixed, and the password is not part of the form.
+// Edit.png): Basic, Academic (Department first), Guardian (with the
+// guardian's other students), Contact, Other and Account Information, then
+// Upload Documents. "+ Import" is not built yet. On edit the username is
+// shown but fixed, and the password is not part of the form.
 
 type StudentFormProps = {
   /** The student being edited, or null on the Create page. */
@@ -95,6 +95,7 @@ const EMPTY: StudentInput = {
   status: "ACTIVE",
   image: undefined,
   removeImage: false,
+  departmentId: "",
   classId: "",
   sectionId: "",
   shiftId: "",
@@ -146,6 +147,9 @@ function defaultsOf(student: StudentRecord | null): StudentInput {
       BLOOD_GROUPS.find((value) => value === student.bloodGroup) ?? "",
     studentCategoryId: idText(student.studentCategoryId),
     status: student.status,
+    // A student saved before departments existed starts on "Select
+    // Department": saving asks for one.
+    departmentId: idText(student.departmentId),
     classId: idText(student.enrollment?.classId),
     sectionId: idText(student.enrollment?.sectionId),
     shiftId: idText(student.enrollment?.shiftId),
@@ -487,13 +491,22 @@ export function StudentForm({
       <FormPageCard title="Academic Information">
         <div className={GRID}>
           <FormField
-            id="department"
+            id="departmentId"
             label="Department"
-            hint={M.departmentUnavailable}
+            required
+            error={errors.departmentId?.message}
+            hint={
+              options.departments.length === 0 ? M.noDepartments : undefined
+            }
           >
             {(field) => (
-              <Select {...field} disabled>
+              <Select {...field} {...register("departmentId")}>
                 <option value="">Select Department</option>
+                {options.departments.map((choice) => (
+                  <option key={choice.id} value={String(choice.id)}>
+                    {choice.label}
+                  </option>
+                ))}
               </Select>
             )}
           </FormField>

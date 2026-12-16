@@ -1,7 +1,7 @@
 // A-31 Student List: PRD §4.3 Students, Admin Dashboard/Student List 2.png.
-// The working session's students; ?class=, ?section= and ?q= filter,
-// ?page= and ?perPage= choose the rows; + Add Student and the pencils open
-// the form, a name opens the details.
+// The working session's students; ?class=, ?section=, ?department= and ?q=
+// filter, ?page= and ?perPage= choose the rows; + Add Student and the
+// pencils open the form, a name opens the details.
 import { Download, PencilLine, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
@@ -14,6 +14,7 @@ import { StudentList } from "@/features/students/students/components/student-lis
 import {
   listStudents,
   studentListClasses,
+  studentListDepartments,
 } from "@/features/students/students/queries";
 import { requireRole } from "@/lib/permissions";
 import { getWorkingSession } from "@/lib/session";
@@ -25,13 +26,14 @@ export default async function StudentsPage({
 }: PageProps<"/admin/students">) {
   await requireRole("admin");
   const session = await getWorkingSession();
-  const [list, classes] = await Promise.all([
+  const [list, classes, departments] = await Promise.all([
     listStudents(
       STUDENTS_PATH.students,
       await searchParams,
       session?.id ?? null,
     ),
     studentListClasses(),
+    studentListDepartments(),
   ]);
   return (
     <>
@@ -69,7 +71,12 @@ export default async function StudentsPage({
           </div>
         }
       />
-      <StudentList list={list} classes={classes} remove={deleteStudent} />
+      <StudentList
+        list={list}
+        classes={classes}
+        departments={departments}
+        remove={deleteStudent}
+      />
     </>
   );
 }

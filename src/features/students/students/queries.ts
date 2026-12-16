@@ -11,6 +11,7 @@ import { prisma } from "@/lib/db";
 import { formatDate, toIsoDate } from "@/lib/format";
 import type { ListPage, SearchParams } from "@/lib/pagination";
 import {
+  activeOrKept,
   fullName,
   parseStudentFilter,
   rollNoOf,
@@ -29,6 +30,7 @@ import type {
 
 /** The student's own choices, kept offered on edit even if now inactive. */
 export type KeptChoices = {
+  departmentId: number | null;
   classId: number;
   sectionId: number;
   shiftId: number | null;
@@ -36,18 +38,11 @@ export type KeptChoices = {
   guardianId: number;
 };
 
-/** Active rows, plus the kept one; `(Inactive)` marks a kept inactive one. */
-function activeOrKept(keepId: number | null | undefined) {
-  return keepId == null
-    ? { status: "ACTIVE" as const }
-    : { OR: [{ status: "ACTIVE" as const }, { id: keepId }] };
-}
-
 /**
- * What Student Create / Edit offer: classes with their Class Setup sections
- * (ClassSectionSelect), and the active shifts, categories and guardians
- * (BR-G2). On edit, `keep` holds the student's own, offered even when they
- * have become inactive.
+ * What Student Create / Edit offer: the active departments by name, classes
+ * with their Class Setup sections (ClassSectionSelect), and the active
+ * shifts, categories and guardians (BR-G2). On edit, `keep` holds the
+ * student's own, offered even when they have become inactive.
  */
 export async function studentFormOptions(
   keep?: Partial<KeptChoices>,
@@ -56,24 +51,30 @@ export async function studentFormOptions(
     keep?.classId != null && keep.sectionId != null
       ? { classId: keep.classId, sectionId: keep.sectionId }
       : undefined;
-  const [classes, shifts, categories, guardians] = await Promise.all([
-    classSectionChoices(pair),
-    prisma.shift.findMany({
-      where: activeOrKept(keep?.shiftId),
-      orderBy: { id: "asc" },
-      select: { id: true, name: true, status: true },
-    }),
-    prisma.studentCategory.findMany({
-      where: activeOrKept(keep?.studentCategoryId),
-      orderBy: { id: "asc" },
-      select: { id: true, name: true, status: true },
-    }),
-    prisma.guardian.findMany({
-      where: activeOrKept(keep?.guardianId),
-      orderBy: { name: "asc" },
-      select: { id: true, name: true, phone: true, status: true },
-    }),
-  ]);
+  const [departments, classes, shifts, categories, guardians] =
+    await Promise.all([
+      prisma.department.findMany({
+        where: activeOrKept(keep?.departmentId),
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+        select: { id: true, name: true, status: true },
+      }),
+      classSectionChoices(pair),
+      prisma.shift.findMany({
+        where: activeOrKept(keep?.shiftId),
+        orderBy: { id: "asc" },
+        select: { id: true, name: true, status: true },
+      }),
+      prisma.studentCategory.findMany({
+        where: activeOrKept(keep?.studentCategoryId),
+        orderBy: { id: "asc" },
+        select: { id: true, name: true, status: true },
+      }),
+      prisma.guardian.findMany({
+        where: activeOrKept(keep?.guardianId),
+        orderBy: { name: "asc" },
+        select: { id: true, name: true, phone: true, status: true },
+      }),
+    ]);
   const choice = (row: {
     id: number;
     name: string;
@@ -83,6 +84,7 @@ export async function studentFormOptions(
     label: choiceLabel(row.name, row.status),
   });
   return {
+    departments: departments.map(choice),
     classes,
     shifts: shifts.map(choice),
     categories: categories.map(choice),
@@ -131,6 +133,7 @@ export async function getStudentForEdit(
     studentCategoryId: student.studentCategoryId,
     status: student.status,
     image: savedFile(student.imageFile),
+    departmentId: student.departmentId,
     enrollment: student.enrollments[0] ?? null,
     admissionDate: toIsoDate(student.admissionDate),
     attendedPreviously: student.attendedPreviously,
@@ -210,14 +213,15 @@ export async function listSiblings(
 
 /**
  * The students a list shows: enrolled in the working session, in the chosen
- * class and section, matching every word of the keyword in a name, the
- * Admission No, the mobile or (a number) the roll number.
+ * class and section and department, matching every word of the keyword in
+ * a name, the Admission No, the mobile or (a number) the roll number.
  */
 function listWhere(
   sessionId: number,
-  { classId, sectionId, words }: StudentListFilter,
+  { classId, sectionId, departmentId, words }: StudentListFilter,
 ): Prisma.StudentWhereInput {
   return {
+    ...(departmentId === null ? {} : { departmentId }),
     enrollments: {
       some: {
         sessionId,
@@ -244,23 +248,23 @@ function listWhere(
 }
 
 /**
- * One page of the Student List, newest first, with ?class=, ?section= and
- * ?q= applied. `path` is the list asking (admin or teacher), for the
- * past-the-end redirect; `scope` the students the user may see
- * (teacherStudentScope), all if left out. No working session: no rows.
+ * One page of the Student List, newest first, with ?class=, ?section=,
+ * ?department= and ?q= applied. `path` is the list asking (admin or
+ * teacher), for the past-the-end redirect; `scope` the students the user
+ * may see (teacherStudentScope), all if left out. No working session: no
+ * rows.
  */
-export function listStudents(
+export async function listStudents(
   path: string,
   searchParams: SearchParams,
   sessionId: number | null,
   scope: Prisma.StudentWhereInput = {},
 ): Promise<ListPage<StudentRow>> {
+  const filter = await withKnownDepartment(parseStudentFilter(searchParams));
   const where: Prisma.StudentWhereInput =
     sessionId === null
       ? { id: -1 }
-      : {
-          AND: [scope, listWhere(sessionId, parseStudentFilter(searchParams))],
-        };
+      : { AND: [scope, listWhere(sessionId, filter)] };
   return listPage(
     path,
     searchParams,
@@ -280,6 +284,7 @@ export function listStudents(
           gender: true,
           mobile: true,
           status: true,
+          department: { select: { name: true } },
           guardian: { select: { name: true } },
           enrollments: {
             where: { sessionId: sessionId ?? -1 },
@@ -299,6 +304,7 @@ export function listStudents(
           admissionNo: student.admissionNo,
           imageFileId: student.imageFileId,
           rollNo: enrollment?.rollNo ?? null,
+          departmentName: student.department?.name ?? null,
           className: enrollment?.class.name ?? null,
           sectionName: enrollment?.section.name ?? null,
           guardianName: student.guardian.name,
@@ -309,6 +315,35 @@ export function listStudents(
       });
     },
   );
+}
+
+/**
+ * The filter without a department that isn't there (deleted, or a made-up
+ * id): it is ignored, as an id that isn't a number is.
+ */
+async function withKnownDepartment(
+  filter: StudentListFilter,
+): Promise<StudentListFilter> {
+  if (filter.departmentId === null) return filter;
+  const known = await prisma.department.count({
+    where: { id: filter.departmentId },
+  });
+  return known > 0 ? filter : { ...filter, departmentId: null };
+}
+
+/**
+ * The list's Select Department filter: every department by name, inactive
+ * ones too (students may still have them), marked "(Inactive)".
+ */
+export async function studentListDepartments(): Promise<StudentChoice[]> {
+  const departments = await prisma.department.findMany({
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    select: { id: true, name: true, status: true },
+  });
+  return departments.map((department) => ({
+    id: department.id,
+    label: choiceLabel(department.name, department.status),
+  }));
 }
 
 /**
@@ -405,6 +440,7 @@ export async function getStudentProfile(
       admissionNo: true,
       dateOfBirth: true,
       gender: true,
+      department: { select: { name: true } },
       mobile: true,
       email: true,
       nationality: true,
@@ -418,6 +454,7 @@ export async function getStudentProfile(
     admissionNo: student.admissionNo,
     dateOfBirth: formatDate(student.dateOfBirth),
     gender: student.gender,
+    department: student.department?.name ?? null,
     mobile: student.mobile,
     email: student.email,
     nationality: student.nationality,
