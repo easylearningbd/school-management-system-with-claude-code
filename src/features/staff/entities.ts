@@ -4,10 +4,17 @@ import type { RecordNouns } from "@/lib/record";
 
 export const STAFF_PATH = {
   departments: "/admin/staff/departments",
+  designations: "/admin/staff/designations",
 } as const;
 
 export const DEPARTMENT_NOUNS: RecordNouns = {
   singular: "department",
   plural: "departments",
   title: "Department",
+};
+
+export const DESIGNATION_NOUNS: RecordNouns = {
+  singular: "designation",
+  plural: "designations",
+  title: "Designation",
 };

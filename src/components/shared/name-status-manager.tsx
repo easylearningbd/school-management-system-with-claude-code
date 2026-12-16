@@ -10,8 +10,8 @@ import type { ListPage } from "@/lib/pagination";
 import type { RecordNouns } from "@/lib/record";
 
 // A two-panel name + status page (A-02 Class, A-03 Section, A-04 Shift,
-// A-33 Student Category). The server actions come in as props, so each page
-// passes its own.
+// A-33 Student Category, A-50 Designation). The server actions come in as
+// props, so each page passes its own.
 
 export type NameStatusActions = {
   create: (input: unknown) => Promise<ActionResult<{ id: number }>>;

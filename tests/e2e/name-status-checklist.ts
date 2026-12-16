@@ -1,7 +1,8 @@
 // The browser checklist of a name + status setup page (A-02 Class, A-03
-// Section, A-04 Shift, A-33 Student Category), run as the admin against the
-// TEST database.
-// Every record it makes is named "ZZ Test <run id> …"; it never edits or
+// Section, A-04 Shift, A-33 Student Category, A-50 Designation), run as the
+// admin against the TEST database.
+// Every record it makes is named "ZZ Test <run id> …" (or "ZZ Test <label>
+// <run id> …" when the spec gives a label); it never edits or
 // deletes anything else, and it deletes its own records through the UI at the
 // end. The database is only read (test-db.ts), to prove what was saved.
 import { createHash } from "node:crypto";
@@ -37,12 +38,15 @@ export type NameStatusPageSpec = {
   navGroup?: string;
   /** The page's link in that group. */
   navLabel: string;
+  /** A word after "ZZ Test" in every record's name ("Designation"). */
+  testLabel?: string;
 };
 
 type Status = "Active" | "Inactive";
 
 export function nameStatusChecklist(spec: NameStatusPageSpec): void {
-  const prefix = `ZZ Test ${process.env.E2E_RUN_ID}`;
+  const label = spec.testLabel === undefined ? "" : `${spec.testLabel} `;
+  const prefix = `ZZ Test ${label}${process.env.E2E_RUN_ID}`;
   const name = (suffix: string) => `${prefix} ${suffix}`;
   const duplicate = `A ${spec.singular} with this name already exists`;
   const all = `${spec.path}?perPage=100`;

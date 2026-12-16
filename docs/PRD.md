@@ -784,8 +784,13 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
   - **Messages:** "Name is required", "Name must be 100 characters or less", "A department with this name already exists" (any case or spacing; also when the unique index refuses), "Status is required", "The selected manager is no longer available" (the account was deleted, or is not a teacher). Toasts "Department created successfully" / "updated successfully" / "deleted successfully". Delete asks "Delete this department?" / "This cannot be undone."; a department deleted meanwhile gives "This department no longer exists".
   - **Delete:** a department that students have can't be deleted: "This department has students and can't be deleted." (BR-G3; also when the foreign key refuses). Staff will be counted here too once the Staff module exists.
 
-**A-50 Designation: `/admin/staff/designations`** (`Admin Dashboard/Staff Designation.png`)
+**A-50 Designation: `/admin/staff/designations`** (`Admin Dashboard/Staff Designation 2.png`; the older `Staff Designation.png` says "Sr No"; built Dec 2026)
 - Two-panel page. **Add Designation:** Name *, Status *.
+- **Built (Dec 2026), as `Staff Designation 2.png`:** the same page as A-33 (the shared name + status page, BR-G1 names, list, edit, delete), without checkboxes, so no bulk delete. Admin only; sidebar Staff ▸ Designations.
+  - Title "Designation", breadcrumb "Home > Designation"; the form card says **Add Designation** (**Edit Designation** while editing, with **Cancel** and **Update**), the table card **Designation**.
+  - **Table:** SL, Name, Status, Action (Edit, Delete). "SL" is this design's label for the serial number; it runs on across pages. Rows are ordered by id, oldest first; 10 per page (10/25/50/100), `?page=` and `?perPage=` in the URL; empty: "No Data Available".
+  - **Messages:** "Name is required", "Name must be 100 characters or less", "A designation with this name already exists" (any case or spacing; also when the unique index refuses), "Status is required". Toasts "Designation created successfully" / "updated successfully" / "deleted successfully". Delete asks "Delete this designation?" / "This cannot be undone."; a designation deleted meanwhile gives "This designation no longer exists".
+  - **Delete:** nothing points at a designation yet, so any designation can be deleted. When the Staff module adds `staff.designation_id` (nullable, `onDelete: Restrict`), a designation that staff have can't be deleted: "This designation is assigned to staff and can't be deleted." (BR-G3). The list of active designations for the Staff form comes with that form.
 
 #### Profile
 
@@ -1037,7 +1042,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-47 | Staff list | Admin | `/admin/staff` | Manage staff | `Admin Dashboard/Staff.png` |
 | A-48 | Create Staff | Admin | `/admin/staff/new` | Add staff + login | `Admin Dashboard/Staff Add.png` |
 | A-49 | Department | Admin | `/admin/staff/departments` | Departments | `Admin Dashboard/Staff Department 2.png` |
-| A-50 | Designation | Admin | `/admin/staff/designations` | Designations | `Admin Dashboard/Staff Designation.png` |
+| A-50 | Designation | Admin | `/admin/staff/designations` | Designations | `Admin Dashboard/Staff Designation 2.png` |
 | A-51 | My Profile | Admin | `/admin/profile` | Own profile | `Admin Dashboard/Admin Profile.png` |
 | A-52 | Update Password | Admin | `/admin/profile/password` | Change own password | `Admin Dashboard/Admin Password Update.png` |
 | A-53 | Parent List | Admin | `/admin/guardians` | Guardian records for Student Create | `Admin Dashboard/Guardian List.png` |
@@ -1180,7 +1185,7 @@ Note: Better Auth requires an email on every user. A student without an email ge
 | Entity | Key fields | Relationships |
 |---|---|---|
 | `department` | id, name (unique, VARCHAR(100)), manager_user_id (nullable → `user`), status, created_at, updated_at. Built Dec 2026. The manager is **`manager_user_id`, not `manager_staff_id`**: there is no `staff` table yet, so the manager is a login account (teacher accounts until the Staff module); a staff record has exactly one user (`staff.user_id` unique), so the same id still names the staff member later and no data has to move. `onDelete: Restrict` | Used by students now and by staff later (OQ-27); n–1 `user` (manager) |
-| `designation` | id, name (unique), status | |
+| `designation` | id, name (unique, VARCHAR(100)), status, created_at, updated_at. Built Dec 2026 | Used by staff later (`staff.designation_id`, nullable, `onDelete: Restrict`, BR-G3) |
 | `staff` | id, user_id (unique), staff_code (unique, "Staff Id"), designation_id, department_id, first_name, last_name, father_name, mother_name, gender, date_of_birth, joining_date, marital_status, email (unique), phone (unique), emergency_contact, basic_salary, current_address, permanent_address, image_file_id, status | Role is read from `user.role`; 1–n `staff_document` |
 | `staff_document` | id, staff_id, name, file_id | |
 | `guardian` | id, name (100), phone (20, as typed), phone_digits (20, unique: the phone's digits, set by the server), email (255, lower case), profession (100), relation (50), address (255), position (100), place_of_work (150), image_file_id → file (unique), father_name (100), father_profession (100), father_nationality (100), father_phone (20), father_id_number (50), father_image_file_id → file (unique), mother_name (100), mother_profession (100), mother_phone (20), mother_id_number (50), mother_image_file_id → file (unique), status, created_at, updated_at. Only name, phone and status are required. The file links use `onDelete: Restrict`. Built Dec 2026 (OQ-7) | 1–n `student` (`student.guardian_id`, BR-P3) |

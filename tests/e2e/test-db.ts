@@ -68,6 +68,7 @@ const NAME_STATUS_TABLES = [
   "shift",
   "student_category",
   "department",
+  "designation",
 ] as const;
 export type NameStatusTableName = (typeof NAME_STATUS_TABLES)[number];
 

@@ -368,6 +368,20 @@ model Department {
   @@map("department")
 }
 
+// A-50 Designation (PRD §6.2, BR-G1): a name + status table, not
+// session-scoped. The name is unique ignoring case (utf8mb4_unicode_ci).
+// staff.designation_id will point here when the Staff module comes: nullable
+// and onDelete: Restrict, so a designation in use can't be deleted (BR-G3).
+model Designation {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.VarChar(100)
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@map("designation")
+}
+
 // Every uploaded file (PRD §6.1, BR-G5, §8.1). The bytes live on disk under
 // UPLOAD_DIR, outside public/, with a random name; this row says what they
 // are and who sent them. Files are served only by /api/files/[id], which asks

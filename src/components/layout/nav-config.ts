@@ -195,7 +195,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           "Staff list",
           "Add staff",
           ["Departments", STAFF_PATH.departments],
-          "Designations",
+          ["Designations", STAFF_PATH.designations],
         ]),
       ],
     },
