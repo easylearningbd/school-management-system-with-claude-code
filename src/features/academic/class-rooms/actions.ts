@@ -5,6 +5,7 @@
 // (the check says so first; the unique index, P2002, has the last word).
 import { revalidatePath } from "next/cache";
 import { routineInUse } from "@/features/routines/class-routine/in-use";
+import { examRoutineInUse } from "@/features/routines/exam-routine/in-use";
 import type { ActionResult } from "@/lib/action-result";
 import {
   deleteRecord,
@@ -84,8 +85,12 @@ export async function deleteClassRoom(id: unknown): Promise<ActionResult> {
       path: PATH,
       remove: (ids) =>
         prisma.classRoom.deleteMany({ where: { id: { in: ids } } }),
-      // BR-G3: a room of the class routine stays (the foreign key too).
-      inUse: routineInUse("classRoomId", "room", "rooms"),
+      // BR-G3: a room of the class or exam routine stays (the foreign
+      // keys too).
+      inUse: [
+        routineInUse("classRoomId", "room", "rooms"),
+        examRoutineInUse("classRoomId", "room", "rooms"),
+      ],
     },
     id,
   );

@@ -2,6 +2,7 @@
 // delegates fit NameStatusTable as they are, so no wrapper code is needed.
 import "server-only";
 import { routineInUse } from "@/features/routines/class-routine/in-use";
+import { examRoutineInUse } from "@/features/routines/exam-routine/in-use";
 import { prisma } from "@/lib/db";
 import type { NameStatusResource } from "@/lib/name-status-crud";
 import {
@@ -65,6 +66,7 @@ export const CLASSES: NameStatusResource = {
       many: "Some selected classes are used in Class Setup. Nothing was deleted.",
     },
     routineInUse("classId", "class", "classes"),
+    examRoutineInUse("classId", "class", "classes"),
   ],
 };
 
@@ -87,6 +89,7 @@ export const SECTIONS: NameStatusResource = {
       many: "Some selected sections are used in Class Setup. Nothing was deleted.",
     },
     routineInUse("sectionId", "section", "sections"),
+    examRoutineInUse("sectionId", "section", "sections"),
   ],
 };
 

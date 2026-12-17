@@ -89,7 +89,7 @@ Legend:
 | Optional Subject Assign | V C E | — | — | A-11 |
 | Time Schedule, Class Room | V C E D | — | — | A-12, A-13 |
 | Class Routine | V C E D | V C E D (OQ-3: as the admin) | V own class-section, print/PDF | A-14, A-15, T-04, T-05, S-03 |
-| Exam Routine | V C E D | V C E D (as designed; OQ-3) | V own class-section, print/PDF | A-16, A-17, T-06, T-07, S-05 |
+| Exam Routine | V C E D | V C E D (OQ-3: as the admin) | V own class-section, PDF | A-16, A-17, T-06, T-07, S-05 |
 | Exam Type, Marks Grade, Exam Assign, Exam Settings | V C E D (Settings: V E) | — (exam type, grade names visible in dropdowns) | — | A-18–A-22, A-25 |
 | Marks Register (enter marks) | V C E D | V C E D | — | A-23, A-24, T-08, T-09 |
 | Marksheet | V (report, no admin design; OQ-20) | V (report) | V own | T-12, S-09 |
@@ -489,11 +489,18 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
   - On success: "Class routine saved: 2 periods added", then the calendar of that class-section and shift.
 
 **A-16 Exam Routine list: `/admin/routines/exam-routine`** (no admin design)
-- Uses the teacher list T-06 (OQ-19).
+- Uses the teacher list T-06 (OQ-19). Built Dec 2026 as one page for both roles; see T-06.
 
 **A-17 Exam Routine add: `/admin/routines/exam-routine/new`** (`Admin Dashboard/Exam Routine.png`)
 - Fields: Class *, Section *, Type * (Exam Type), Date *.
 - "Add Subject Time Room" block with **+**. Each row: Subject *, Time * (slot of type Exam), Room *. Cancel / Submit.
+- **As built (Dec 2026; T-07 is the same page):**
+  - Also an Edit page, `/admin/routines/exam-routine/[id]/edit`: the same form with **Update**. An unknown id shows the "not found" page. Breadcrumb Home › Exam Routine › Add New (or Edit).
+  - One saved routine is one class-section, exam type and **date**. An **exam** is every routine of the same session, class-section and exam type (BR-R4).
+  - Class *, Section * (only the class's linked sections; disabled until a class is chosen), Type * ("Select Type": the active exam types; one the routine already has stays, marked "(Inactive)"), Date * (typed as YYYY-MM-DD, "Enter Date", with a calendar button).
+  - The rows start empty; **+** adds one, up to one per active Exam slot. Each row: Subject * (the class-section's Subject Assign subjects, cleared when the class-section changes), Time * (an active Exam slot, "10:00 - 10:59"), Room * (an active room; one the routine already has stays), and a remove button. No rows: "Add at least one subject".
+  - Each time once a date ("Each time can be used once on this date") and each subject once ("Each subject can be used once"). All rows are checked first (BR-R4) and saved in one transaction, or none is. A clash shows under the row's Subject, Time or Room; rule 1 shows under Date.
+  - Toasts "Exam routine created successfully" / "Exam routine updated successfully", then the list.
 
 #### Examination ▸
 
@@ -504,7 +511,7 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
   - Title "Exam Type", breadcrumb "Home > Exam Type"; the form card says **Add Exam Type** (**Edit Exam Type** while editing, with **Cancel** and **Update**), the table card **Exam Type**.
   - **Table:** SL, Name, Status, Action (Edit, Delete). Rows are ordered by id, oldest first; 10 per page (10/25/50/100); empty: "No Data Available".
   - **Messages:** "Name is required", "Name must be 100 characters or less", "An exam type with this name already exists" (any case or spacing; the shared duplicate message says "An" before a vowel), "Status is required". Toasts "Exam type created successfully" / "updated successfully" / "deleted successfully". Delete asks "Delete this exam type?" / "This cannot be undone."; one deleted meanwhile gives "This exam type no longer exists".
-  - **Delete:** nothing uses exam types yet, so any can be deleted. Exam Routine and Exam Assign will add the in-use check (BR-G3): "This exam type is used by exams and can't be deleted."
+  - **Delete:** an exam type with exam routines can't be deleted (BR-G3): "This exam type is used by exam routines and can't be deleted." Exam Assign will add its own check.
   - **Seed:** the three types are base data, seeded on every `npm run db:seed` (`prisma/seed-exam.ts`), insert-only by name: an existing type is never changed, but a renamed one is added again under its seed name.
 
 **A-19 Marks Grade list: `/admin/examination/marks-grades`** (`Admin Dashboard/Marks Grade 2.png`, given with the task; built Dec 2026)
@@ -893,9 +900,15 @@ Teacher screens are the same as the admin versions unless a difference is listed
 **T-06 Exam Routine list: `/teacher/routines/exam-routine`** (`Teacher Dashboard/Exam Routine.png`)
 - **+ Add** button.
 - **Table:** Sr No, Class (Section), Type (exam type), Date, Action (Edit, Delete).
+- **As built (Dec 2026; admin A-16 is the same page; the List, View and PDF designs were given with the task):**
+  - Title "Exam Routine", **Add**. **Table:** SL, Class (Section) (the section under the class name), Type, Date ("22 Nov 2026"), Action: View, PDF, Edit, Delete. The working session's routines, newest date first, then class and section; 10 per page; empty: "No Data Available".
+  - **View** opens the "Exam Routine" modal: Type and Class (Section), then the whole exam (every date of that class-section and exam type) as Date (with its weekday), Subject, Time Schedule, Class Room. **Download PDF** and **Close**.
+  - **PDF** (the list's icon or the modal's button) saves `exam-routine-<type>-<class>-<section>.pdf` on A4 landscape. It has the S-03 header with **EXAM ROUTINE** and "Class: Three (B)  Exam Type: Final Exam  Printed At: …". The table has the dates as rows (with the weekday) and the exam's Exam slots as columns ("9:00 AM - 9:59 AM", BR-G6). Each cell shows the Subject and "Room No: 101", or "-". The footer reads "© 2026 Sunrise School. All rights reserved."; only this sheet has it, S-03 has none.
+  - **Delete** asks "Delete the Final Exam routine of Three (B) on 22 Nov 2026?" / "Its papers are deleted too. This cannot be undone.", then "Exam routine deleted successfully".
+  - Teachers have the same rights as admins on every class (OQ-3, OQ-2). The scope sits in `teacherExamRoutineScope()` in `permissions.ts`.
 
 **T-07 Exam Routine add: `/teacher/routines/exam-routine/new`** (`Teacher Dashboard/Exam Routine Add.png`)
-- Same as A-17.
+- Same as A-17, with the Edit page `/teacher/routines/exam-routine/[id]/edit` (built Dec 2026).
 
 **T-08 Marks Register list: `/teacher/examination/marks-register`** (`Teacher Dashboard/Marks Register.png`)
 - Same as A-23. Examination ▸ has **only** this item for teachers.
@@ -983,9 +996,14 @@ Every student screen shows **only the logged-in student's data**, for the curren
 - **Action** (pay online?) is not built until OQ-13 is answered.
 - **Details** opens a breakdown of the fee and any payments (no design).
 
-**S-05 Exam Routine: `/student/exam-routine`** (`Student Dashboard/Exam Routine.png`)
+**S-05 Exam Routine: `/dashboard/exam-routine`** (`Student Dashboard/Exam Routine.png`; the student pages live under `/dashboard`)
 - **Filtering:** Exam Type * (First Term Exam, Mid Term Exam, Final Exam) → Search.
 - **Result:** printable routine with the same header as S-03, title **EXAM ROUTINE**, "Exam Type · Printed At". **Table:** date/day rows × Exam-type slots; each cell shows Subject and Room. Print Now / Pdf Download.
+- **As built (Dec 2026, as the student design given with the task):**
+  - The class and section come from the student's own enrollment in the current session, never from the URL. A student with none sees "You are not enrolled in a class this session."
+  - **Filtering** card: Select Exam Type (the active exam types) → **Search** (`?type=<id>`).
+  - The result is the "Exam Routine" card, laid out like the T-06 View modal: Type and Class (Section), then Date, Subject, Time Schedule, Class Room. Its **Download PDF** saves the T-06 PDF. There is no Print Now in this design.
+  - When that type has no routine: "No exam routine found for this exam type".
 
 **S-06 Homework: `/student/homework`** (`Student Dashboard/homework.png`)
 - Page title fixed to "Homework".
@@ -1066,7 +1084,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-14 | Class Routine (timetable) | Admin | `/admin/routines/class-routine` | View/edit weekly routine | — (no design; uses T-04) |
 | A-15 | Class Routine add | Admin | `/admin/routines/class-routine/new` | Add a day's periods | `Admin Dashboard/Class Routine.png` |
 | A-16 | Exam Routine list | Admin | `/admin/routines/exam-routine` | List exam routines | — (no design; uses T-06) |
-| A-17 | Exam Routine add | Admin | `/admin/routines/exam-routine/new` | Add an exam day | `Admin Dashboard/Exam Routine.png` |
+| A-17 | Exam Routine add / edit | Admin | `/admin/routines/exam-routine/new`, `/admin/routines/exam-routine/[id]/edit` | Add or change an exam day | `Admin Dashboard/Exam Routine.png` |
 | A-18 | Exam Type | Admin | `/admin/examination/exam-types` | Manage exam types | `Admin Dashboard/Exam Type 2.png` |
 | A-19 | Marks Grade list | Admin | `/admin/examination/marks-grades` | Grading scale | `Admin Dashboard/Marks Grade 2.png` |
 | A-20 | Marks Grade add / edit | Admin | `/admin/examination/marks-grades/new`, `/admin/examination/marks-grades/[id]/edit` | Add or change a grade band | `Admin Dashboard/Marks Grade Add 2.png` |
@@ -1115,7 +1133,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | T-04 | Class Routine (timetable) | Teacher | `/teacher/routines/class-routine` | Weekly drag-and-drop timetable | `Teacher Dashboard/Class Routine.png` |
 | T-05 | Class Routine add | Teacher | `/teacher/routines/class-routine/new` | Add periods | `Teacher Dashboard/Class Routine add.png` |
 | T-06 | Exam Routine list | Teacher | `/teacher/routines/exam-routine` | List exam routines | `Teacher Dashboard/Exam Routine.png` |
-| T-07 | Exam Routine add | Teacher | `/teacher/routines/exam-routine/new` | Add an exam day | `Teacher Dashboard/Exam Routine Add.png` |
+| T-07 | Exam Routine add / edit | Teacher | `/teacher/routines/exam-routine/new`, `/teacher/routines/exam-routine/[id]/edit` | Add or change an exam day | `Teacher Dashboard/Exam Routine Add.png` |
 | T-08 | Marks Register list | Teacher | `/teacher/examination/marks-register` | Entered mark sheets | `Teacher Dashboard/Marks Register.png` |
 | T-09 | Marks Register add | Teacher | `/teacher/examination/marks-register/new` | Enter marks | `Teacher Dashboard/Marks Register Add.png` |
 | T-10 | Homework list | Teacher | `/teacher/homework` | Manage homework | `Teacher Dashboard/Homework.png` |
@@ -1135,7 +1153,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | S-02 | Subject | Student | `/student/subjects` | Own subjects + teachers | `Student Dashboard/Subject.png` |
 | S-03 | Class Routine | Student | `/dashboard/class-routine` | Printable weekly routine | `Student Dashboard/Class Routine.png` |
 | S-04 | Fees | Student | `/student/fees` | Own fees, dues, payable | `Student Dashboard/Fees.png` |
-| S-05 | Exam Routine | Student | `/student/exam-routine` | Printable exam routine | `Student Dashboard/Exam Routine.png` |
+| S-05 | Exam Routine | Student | `/dashboard/exam-routine` | Own exam routine + PDF | `Student Dashboard/Exam Routine.png` |
 | S-06 | Homework | Student | `/student/homework` | Own homework | `Student Dashboard/homework.png` |
 | S-07 | Leave Request list | Student | `/student/leave` | Own leave requests + status | `Student Dashboard/Leave Request.png` |
 | S-08 | Add Leave Request | Student | `/student/leave/new` | Apply for leave | `Student Dashboard/Add Leave Request.png` |
@@ -1212,8 +1230,8 @@ Note: Better Auth requires an email on every user. A student without an email ge
 | Entity | Key fields | Relationships |
 |---|---|---|
 | `class_routine` [S] | id, session_id, class_id, section_id, shift_id (nullable: an optional label), day (`SAT`…`FRI`, enum `Weekday`), time_schedule_id (type CLASS), subject_id, teacher_id (→ `user`), class_room_id, created_at, updated_at. **One row per period** (built Dec 2026; it replaces the planned `class_routine` + `class_routine_period`). Unique (session, class, section, day, time_schedule) `uq_routine_class_slot`; (session, day, time_schedule, teacher) `uq_routine_teacher_slot`; (session, day, time_schedule, class_room) `uq_routine_room_slot` (BR-R2) | Model `ClassRoutine`. Every foreign key is `onDelete: Restrict` (BR-G3); teacher_id is always the Subject Assign teacher of the subject (OQ-18) |
-| `exam_routine` [S] | id, session_id, class_id, section_id, exam_type_id, date. Unique (session, class, section, exam_type, date) | 1–n `exam_routine_paper` |
-| `exam_routine_paper` | id, exam_routine_id, subject_id, time_schedule_id (type EXAM), class_room_id | |
+| `exam_routine` [S] | id, session_id, class_id, section_id, exam_type_id, exam_date (`DATE`), created_at, updated_at. **One row per class-section, exam type and date** (built Dec 2026). Unique (session, class, section, exam_type, exam_date) `uq_exam_routine_day` (BR-R4 rule 1) | Model `ExamRoutine`. 1–n `exam_routine_paper`. Every foreign key is `onDelete: Restrict` (BR-G3) |
+| `exam_routine_paper` | id, exam_routine_id, subject_id, time_schedule_id (type EXAM), class_room_id, created_at, plus **copies** of its routine's session_id, class_id, section_id, exam_type_id and exam_date (no foreign keys; written with the paper, so the indexes below can span an exam). Unique (exam_routine, time_schedule) `uq_paper_routine_slot` (rule 2); (session, class, section, exam_type, subject) `uq_paper_exam_subject` (rule 3); (exam_date, time_schedule, class_room) `uq_paper_room_slot` (rule 4); (class, section, exam_date, time_schedule) `uq_paper_class_slot` (rule 5) | Model `ExamRoutinePaper`. Its routine, subject, slot and room are `onDelete: Restrict`; a routine's papers are deleted with it in the same transaction, by the code |
 
 **Examinations**
 
@@ -1338,7 +1356,7 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
   - A slot never crosses midnight: "End Time must be later than Start Time".
   - Two slots overlap when one starts before the other ends and ends after the other starts. **Back-to-back slots are allowed** (10:00–10:30 and 10:30–11:00).
   - Overlaps are checked against **every** slot of the type, **inactive ones too**; an edited slot doesn't count against itself. The message names the earliest slot hit: "This overlaps the Class slot 01:15 PM – 02:00 PM". An exact copy: "This time slot already exists". Class and Exam slots never clash.
-  - Delete is a real delete while nothing uses slots. Class Routine and Exam Routine will point here with `onDelete: Restrict`; then a used slot can't be deleted, and its type can't change.
+  - Delete is a real delete while nothing uses a slot. Class Routine and Exam Routine point here with `onDelete: Restrict` (built Dec 2026): a used slot can't be deleted, and its type can't change.
 - **BR-A6** Class Room: Room No is unique; Capacity is a whole number from 1 to 1000.
 
 ### 7.3 Students, guardians, staff
@@ -1373,6 +1391,21 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
   - Changing a subject's teacher in Subject Assign moves its periods to the new teacher in the same save, unless the new teacher already has a class at one of them (the teacher clash message, under that row's Teacher). A subject with periods can't leave Subject Assign, nor can its assign be deleted: "Chemistry is in the class routine of Three (B). Remove those periods first."
 - **Guards on earlier records (BR-G3, built Dec 2026):** a time slot used by a period can't be deleted ("This time slot is used in the class routine and can't be deleted.") or change type ("…can't change type."); a room, subject, class, section or shift with periods can't be deleted ("This room is used in the class routine and can't be deleted.", same pattern); Class Setup can't untick a section the routine uses for the class, move to another class, or be deleted while its class has periods; a teacher with periods can't be deleted ("…because they are in the class routine"). Each check runs after the ones that were there before it (students, Class Setup, Subject Assign).
 - **BR-R4** Exam Routine: the slot must be of type **Exam**. Room and class-section clash checks apply as in BR-R2 for that date and slot. The subject must be in Subject Assign.
+  - *As built (Dec 2026):* an **exam** is every routine (one per date) of the same session, class-section and exam type. Five rules, each also a unique index (§6):
+    1. one routine per class-section, exam type and date: "Three (B) already has a Final Exam routine on 22 Nov 2026. Edit that one instead." (under Date);
+    2. a slot once per date: "Each time can be used once on this date";
+    3. a subject once per exam: "Math is already in the Final Exam of Three (B) on 22 Nov 2026." (under Subject);
+    4. a room once per date and slot, whichever class: "Room 101 is already booked on 22 Nov 2026 at 10:00 – 10:59 (Four (A), Final Exam)." (under Room);
+    5. a class-section sits at most one paper per date and slot, whichever exam type: "Three (B) already has Math (Mid Term Exam) on 22 Nov 2026 at 10:00 – 10:59." (under Time).
+  - The form is checked first: class, section, exam type, Exam slots exist, Subject Assign exists, then rule 1. If those pass, each row is checked: the subject is in Subject Assign and active, the slot is an active Exam slot, the room is active (a room the routine already has may be inactive), then rules 3, 5 and 4. Each field gets at most one message.
+  - There is no check against the weekly class routine. The unique indexes have the last word: "This time was just taken. Refresh and try again." (rule 1's own message after a re-check).
+  - **Subject Assign:** a subject with papers can't leave its class-section's Subject Assign, and that assign can't be deleted: "Math is in the Final Exam routine of Three (B). Remove it there first." This runs after the class routine's check.
+  - **Guards on earlier records (BR-G3):**
+    - A used Exam slot can't be deleted ("This time slot is used in the exam routine and can't be deleted.") or change type ("This time slot is used in the exam routine and can't change type.").
+    - A room, subject, class or section in an exam routine can't be deleted ("This room is used in the exam routine and can't be deleted.", same pattern).
+    - An exam type with routines can't be deleted: "This exam type is used by exam routines and can't be deleted."
+    - Class Setup can't untick a section the exam routine uses for the class ("Section B is used in the exam routine for this class and can't be removed."). It can't move to another class ("This class is used in the exam routine, so its setup can't move to another class."), nor be deleted while its class has exam routines ("This class setup is used in the exam routine and can't be deleted.").
+    - Each guard runs after the class routine's.
 
 ### 7.5 Attendance
 - **BR-T1** Daily attendance: one status per student per date. Subject attendance: one status per student per subject per date. Statuses: Present, Absent, Late, Half Day, Leave.
@@ -1556,6 +1589,7 @@ Each question lists what it affects and, where there is one, the default used un
 - **OQ-3 Teacher routine rights.** The design lets teachers add, bulk update, drag-and-drop and delete class routines, and add exam routines. Keep that, or make routines read-only for teachers?
   - *Affects:* T-04–T-07.
   - **Answered for the class routine (Dec 2026):** teachers have the same rights as admins (add, edit, delete, drag), on every class for now (OQ-2). The scope sits in `teacherRoutineScope()` in `permissions.ts`.
+  - **Answered for the exam routine (Dec 2026):** the same. Teachers add, edit, view, download and delete exam routines on every class (`teacherExamRoutineScope()`).
 - **OQ-4 Teacher dashboard.** Teachers see school-wide totals and Fee Collection. Keep, or limit to their own classes and hide fees?
   - *Affects:* T-01.
 - **OQ-5 Teacher Website menus.** The teacher sidebar has Website Setup and Gallery. Should teachers manage website content?
@@ -1603,9 +1637,10 @@ Each question lists what it affects and, where there is one, the default used un
   - The per-row inputs of Class and Exam Routine add forms are not visible. Confirm: Subject, Teacher, Time slot, Room (exam: Subject, Time slot, Room).
   - Must the routine teacher be the teacher from Subject Assign?
   - **Answered for the class routine (Dec 2026):** rows are Subject, Teacher, Time, Room. The teacher is always the Subject Assign teacher of the subject and can't be edited (BR-R3).
+  - **Answered for the exam routine (Dec 2026):** rows are Subject, Time, Room, with no teacher (BR-R4).
 - **OQ-19 Admin routine views.** Admin has only the add forms. Should admin use the same weekly timetable (T-04) and exam routine list (T-06)?
   - *Default:* yes.
-  - *So far:* A-14 is built as T-04 (Dec 2026).
+  - **Answered (Dec 2026):** yes. A-14 is built as T-04, and A-16 as T-06 (with View, PDF, Edit and Delete): one page for both roles each.
 - **OQ-26 Sessions.** There is no screen to create or close an academic session.
   - Where should that live?
   - What fields does a session have (start and end dates)?

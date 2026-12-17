@@ -55,7 +55,7 @@ export default defineConfig({
       name: "chrome",
       dependencies: ["setup"],
       testIgnore:
-        /(class-setup|subject-assign|students|staff|class-routine)\.spec\.ts$/,
+        /(class-setup|subject-assign|students|staff|class-routine|exam-routine)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -93,6 +93,13 @@ export default defineConfig({
       name: "chrome-routine",
       dependencies: ["chrome-staff"],
       testMatch: /class-routine\.spec\.ts$/,
+    },
+    // Exam Routine adds the same kinds of records and two exam types, which
+    // Exam Type counts, and reads the Exam slots, so it runs after all.
+    {
+      name: "chrome-exam-routine",
+      dependencies: ["chrome-routine"],
+      testMatch: /exam-routine\.spec\.ts$/,
     },
   ],
   webServer: {

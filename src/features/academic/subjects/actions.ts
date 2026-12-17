@@ -5,6 +5,7 @@
 // unique (the check says so first; the unique index, P2002, has the last word).
 import { revalidatePath } from "next/cache";
 import { routineInUse } from "@/features/routines/class-routine/in-use";
+import { examRoutineInUse } from "@/features/routines/exam-routine/in-use";
 import type { ActionResult } from "@/lib/action-result";
 import {
   deleteRecord,
@@ -103,6 +104,7 @@ export async function deleteSubject(id: unknown): Promise<ActionResult> {
           many: SUBJECT_MESSAGES.someInUse,
         },
         routineInUse("subjectId", "subject", "subjects"),
+        examRoutineInUse("subjectId", "subject", "subjects"),
       ],
     },
     id,

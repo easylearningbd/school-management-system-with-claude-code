@@ -127,6 +127,7 @@ model AcademicSession {
   subjectAssigns SubjectAssign[]
   enrollments    StudentEnrollment[]
   classRoutines  ClassRoutine[]
+  examRoutines   ExamRoutine[]
 
   @@map("academic_session")
 }
@@ -152,6 +153,7 @@ model SchoolClass {
   subjectAssigns SubjectAssign[]
   enrollments    StudentEnrollment[]
   classRoutines  ClassRoutine[]
+  examRoutines   ExamRoutine[]
 
   @@map("class")
 }
@@ -168,6 +170,7 @@ model Section {
   subjectAssigns SubjectAssign[]
   enrollments    StudentEnrollment[]
   classRoutines  ClassRoutine[]
+  examRoutines   ExamRoutine[]
 
   @@map("section")
 }
@@ -243,6 +246,7 @@ model Subject {
   // Relation fields only: no column in this table.
   assignItems   SubjectAssignItem[]
   classRoutines ClassRoutine[]
+  examPapers    ExamRoutinePaper[]
 
   @@map("subject")
 }
@@ -316,6 +320,7 @@ model TimeSchedule {
 
   // Relation field only: the class routine periods in this slot.
   classRoutines ClassRoutine[]
+  examPapers    ExamRoutinePaper[]
 
   @@unique([type, startTime, endTime])
   @@map("time_schedule")
@@ -335,6 +340,7 @@ model ClassRoom {
 
   // Relation field only: the class routine periods in this room.
   classRoutines ClassRoutine[]
+  examPapers    ExamRoutinePaper[]
 
   @@map("class_room")
 }
@@ -735,6 +741,74 @@ model ClassRoutine {
   @@map("class_routine")
 }
 
+// A-16/A-17, T-06/T-07, S-05 Exam Routine (PRD §6, BR-R4): one exam day of a
+// class-section, session-scoped. An exam is every row with the same session,
+// class, section and exam type; each row is one date and holds that day's
+// papers. Rule 1: one row per exam and date (uq_exam_routine_day). Every
+// foreign key is Restrict: a routine is deleted together with its papers in
+// one transaction, and what a routine uses can't be deleted (BR-G3).
+model ExamRoutine {
+  id         Int      @id @default(autoincrement())
+  sessionId  Int      @map("session_id")
+  classId    Int      @map("class_id")
+  sectionId  Int      @map("section_id")
+  examTypeId Int      @map("exam_type_id")
+  examDate   DateTime @map("exam_date") @db.Date
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  session  AcademicSession    @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  class    SchoolClass        @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section  Section            @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  examType ExamType           @relation(fields: [examTypeId], references: [id], onDelete: Restrict)
+  papers   ExamRoutinePaper[]
+
+  @@unique([sessionId, classId, sectionId, examTypeId, examDate], name: "examDay", map: "uq_exam_routine_day")
+  @@index([classId])
+  @@index([sectionId])
+  @@index([examTypeId])
+  @@map("exam_routine")
+}
+
+// One paper of an exam day: a subject at an Exam time slot, in a room.
+// session_id, class_id, section_id, exam_type_id and exam_date are copies of
+// the parent row's values: plain columns with no foreign keys of their own.
+// They exist only so that unique indexes can enforce BR-R4 across rows. The
+// save actions always write them from the parent, in the same transaction,
+// and rewrite them when the parent changes.
+//   uq_paper_routine_slot  a time slot once per routine date (rule 2)
+//   uq_paper_exam_subject  a subject once per exam (rule 3)
+//   uq_paper_room_slot     a room once per date and slot (rule 4)
+//   uq_paper_class_slot    a class-section at most one paper per date and
+//                          slot, across exam types (rule 5)
+model ExamRoutinePaper {
+  id             Int      @id @default(autoincrement())
+  examRoutineId  Int      @map("exam_routine_id")
+  subjectId      Int      @map("subject_id")
+  timeScheduleId Int      @map("time_schedule_id")
+  classRoomId    Int      @map("class_room_id")
+  sessionId      Int      @map("session_id")
+  classId        Int      @map("class_id")
+  sectionId      Int      @map("section_id")
+  examTypeId     Int      @map("exam_type_id")
+  examDate       DateTime @map("exam_date") @db.Date
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  examRoutine  ExamRoutine  @relation(fields: [examRoutineId], references: [id], onDelete: Restrict)
+  subject      Subject      @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  timeSchedule TimeSchedule @relation(fields: [timeScheduleId], references: [id], onDelete: Restrict)
+  classRoom    ClassRoom    @relation(fields: [classRoomId], references: [id], onDelete: Restrict)
+
+  @@unique([examRoutineId, timeScheduleId], name: "routineSlot", map: "uq_paper_routine_slot")
+  @@unique([sessionId, classId, sectionId, examTypeId, subjectId], name: "examSubject", map: "uq_paper_exam_subject")
+  @@unique([examDate, timeScheduleId, classRoomId], name: "roomSlot", map: "uq_paper_room_slot")
+  @@unique([classId, sectionId, examDate, timeScheduleId], name: "classSlot", map: "uq_paper_class_slot")
+  @@index([subjectId])
+  @@index([timeScheduleId])
+  @@index([classRoomId])
+  @@map("exam_routine_paper")
+}
+
 // A-18 Exam Type (PRD §6, BR-G1): a name + status table, not
 // session-scoped. The name is unique ignoring case (utf8mb4_unicode_ci).
 // exam_routine and exam_assign will point here with onDelete: Restrict, so
@@ -745,6 +819,8 @@ model ExamType {
   status    RecordStatus @default(ACTIVE)
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
+
+  examRoutines ExamRoutine[]
 
   @@map("exam_type")
 }

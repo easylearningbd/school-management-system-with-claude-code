@@ -151,6 +151,15 @@ export function teacherRoutineScope(): Prisma.ClassRoutineWhereInput {
 }
 
 /**
+ * The exam routines a teacher reads and edits on T-06 / T-07 (OQ-3: the
+ * same rights as admins; OQ-2): every class for now, narrowed here with
+ * teacherRoutineScope when OQ-2 is answered.
+ */
+export function teacherExamRoutineScope(): Prisma.ExamRoutineWhereInput {
+  return {};
+}
+
+/**
  * Whether `user` may open a stored file (/api/files/[id], PRD §8.1). Admins
  * see every file. Teachers see guardian and student photos, as they see the
  * guardian (T-17) and student (T-02) lists, but no documents and no staff

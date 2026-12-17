@@ -1,15 +1,15 @@
 "use client";
 
 import { Download, Printer } from "lucide-react";
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Card, CardHeader } from "@/components/shared/card";
+import { SheetHeader } from "@/components/shared/print-sheet";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime } from "@/lib/format";
-import { SCHOOL_INFO } from "@/lib/school";
+import { downloadSheetPdf } from "@/lib/pdf-download";
 import { cellKey, periodsByCell } from "../calendar";
 import type { StudentClassRoutine } from "../queries";
 import {
@@ -24,12 +24,8 @@ import {
 // ROUTINE, the class, section and print time, then a table of days ×
 // Class slots. Print Now prints the sheet alone (A4 landscape; the print
 // styles hide everything else). Pdf Download draws the same sheet into an
-// A4 landscape PDF: html-to-image takes a picture of the sheet as it is on
-// the page and jsPDF puts it on the page, so the PDF matches what is shown
-// (PRD §8.3).
-
-const A4 = { width: 297, height: 210 } as const;
-const PDF_MARGIN = 10;
+// A4 landscape PDF (downloadSheetPdf), so the PDF matches what is shown
+// (PRD §8.3). The sheet has no footer: S-03 is drawn without one.
 
 export function StudentRoutine({
   routine,
@@ -59,42 +55,10 @@ export function StudentRoutine({
     setMaking(true);
     try {
       restamp();
-      // Loaded on demand: only this button needs them.
-      const [{ toPng }, { jsPDF }] = await Promise.all([
-        import("html-to-image"),
-        import("jspdf"),
-      ]);
-      const image = await toPng(sheet, {
-        pixelRatio: 2,
-        backgroundColor: "#ffffff",
-      });
-      const pdf = new jsPDF({
-        orientation: "landscape",
-        unit: "mm",
-        format: "a4",
-        compress: true,
-      });
-      const { width, height } = pdf.getImageProperties(image);
-      // As large as the page allows, keeping the sheet's shape.
-      const scale = Math.min(
-        (A4.width - 2 * PDF_MARGIN) / width,
-        (A4.height - 2 * PDF_MARGIN) / height,
+      await downloadSheetPdf(
+        sheet,
+        routinePdfName(routine.className, routine.sectionName),
       );
-      const w = width * scale;
-      const h = height * scale;
-      // Stored uncompressed, the sheet's pixels make a file of about 9 MB;
-      // deflated ("FAST"), a few hundred KB, with no loss.
-      pdf.addImage(
-        image,
-        "PNG",
-        (A4.width - w) / 2,
-        PDF_MARGIN,
-        w,
-        h,
-        undefined,
-        "FAST",
-      );
-      pdf.save(routinePdfName(routine.className, routine.sectionName));
     } catch {
       toast.error(M.pdfFailed);
     } finally {
@@ -141,34 +105,17 @@ export function StudentRoutine({
           // Always paper-white, also in the dark theme: it is what prints.
           className="mx-auto min-w-[900px] bg-white p-8 text-slate-900 print:min-w-0 print:p-0"
         >
-          <header className="flex flex-col items-center gap-1 text-center">
-            <Image
-              src={SCHOOL_INFO.logo}
-              alt=""
-              width={246}
-              height={32}
-              unoptimized
-              className="h-9 w-auto"
-            />
-            <p className="mt-1 text-xl font-bold">{SCHOOL_INFO.name}</p>
-            {SCHOOL_INFO.address ? (
-              <p className="text-sm text-slate-600">{SCHOOL_INFO.address}</p>
-            ) : null}
-            <h2 className="mt-2 text-lg font-bold tracking-wider text-sunrise-700">
-              CLASS ROUTINE
-            </h2>
-            <p className="flex flex-wrap justify-center gap-x-6 text-sm">
-              <span>
-                Class: <strong>{routine.className}</strong>
-              </span>
-              <span>
-                Section: <strong>{routine.sectionName}</strong>
-              </span>
-              <span>
-                Printed At: <strong>{stamp}</strong>
-              </span>
-            </p>
-          </header>
+          <SheetHeader title="CLASS ROUTINE">
+            <span>
+              Class: <strong>{routine.className}</strong>
+            </span>
+            <span>
+              Section: <strong>{routine.sectionName}</strong>
+            </span>
+            <span>
+              Printed At: <strong>{stamp}</strong>
+            </span>
+          </SheetHeader>
           {routine.slots.length === 0 ? (
             <p className="mt-6 text-center text-sm text-slate-600">
               {M.noSlots}

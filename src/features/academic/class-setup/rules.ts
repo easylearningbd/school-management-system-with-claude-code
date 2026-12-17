@@ -59,13 +59,16 @@ export function classSetupErrors(
 }
 
 /**
- * BR-A1: the sections an edit unticks that Subject Assign (or the class
- * routine) still uses for the class, by name: "Section A is used…",
+ * BR-A1: the sections an edit unticks that Subject Assign (or the class or
+ * exam routine) still uses for the class, by name: "Section A is used…",
  * "Sections A and B are used…".
  */
 export function sectionsInUseMessage(
   names: readonly string[],
-  usedIn: "Subject Assign" | "the class routine" = "Subject Assign",
+  usedIn:
+    | "Subject Assign"
+    | "the class routine"
+    | "the exam routine" = "Subject Assign",
 ): string {
   const tail = `used in ${usedIn} for this class and can't be removed.`;
   if (names.length === 1) return `Section ${names[0]} is ${tail}`;

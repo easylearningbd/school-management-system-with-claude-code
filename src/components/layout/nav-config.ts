@@ -37,7 +37,10 @@ import {
 import { ACADEMIC_PATH } from "@/features/academic/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
 import { EXAMINATION_PATH } from "@/features/examination/entities";
-import { CLASS_ROUTINE_PATH } from "@/features/routines/entities";
+import {
+  CLASS_ROUTINE_PATH,
+  EXAM_ROUTINE_PATH,
+} from "@/features/routines/entities";
 import { STAFF_PATH } from "@/features/staff/entities";
 import {
   STUDENTS_PATH,
@@ -171,7 +174,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         ]),
         group("Routines", CalendarClock, [
           ["Class routine", CLASS_ROUTINE_PATH.admin],
-          "Exam routine",
+          ["Exam routine", EXAM_ROUTINE_PATH.admin],
         ]),
         group("Homework", NotebookPen, [
           "Homework",
@@ -242,7 +245,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
       items: [
         group("Routines", CalendarClock, [
           ["Class routine", CLASS_ROUTINE_PATH.teacher],
-          "Exam routine",
+          ["Exam routine", EXAM_ROUTINE_PATH.teacher],
         ]),
         group("Examination", ClipboardList, ["Marks Register"]),
         group("Homework", NotebookPen, ["Homework", "Submissions"]),
@@ -276,7 +279,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         link("Class routine", CalendarClock, CLASS_ROUTINE_PATH.student),
         link("Attendance", CalendarCheck),
         link("Homework", NotebookPen),
-        link("Exam routine", CalendarDays),
+        link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
         link("Marksheet", FileText),
         link("Fees", Wallet),
         link("Leave", CalendarX),
@@ -297,7 +300,7 @@ export const STUDENT_TABS: readonly NavLink[] = [
 export const STUDENT_MORE: readonly NavLink[] = [
   link("My subjects", BookOpen),
   link("Attendance", CalendarCheck),
-  link("Exam routine", CalendarDays),
+  link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
   link("Fees", Wallet),
   link("Leave", CalendarX),
   link("Profile", User),

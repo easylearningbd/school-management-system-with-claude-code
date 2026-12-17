@@ -28,9 +28,8 @@ export async function updateExamType(
   return updateNameStatus(EXAM_TYPES, id, input);
 }
 
-// A real delete. Once exam routine and exam assign use exam types,
-// EXAM_TYPES gets an in-use check (BR-G3) and their foreign keys will refuse
-// it too.
+// A real delete, unless an exam routine uses the type (BR-G3: EXAM_TYPES'
+// in-use check; the foreign key refuses it too).
 export async function deleteExamType(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   return deleteNameStatus(EXAM_TYPES, id);

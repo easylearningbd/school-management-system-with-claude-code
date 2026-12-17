@@ -20,7 +20,11 @@ const classRoom = {
 };
 // The class routine's periods, by the room they use.
 const classRoutine = { findMany: vi.fn() };
-vi.mock("@/lib/db", () => ({ prisma: { classRoom, classRoutine } }));
+// The exam routine's papers, by the room they use.
+const examRoutinePaper = { findMany: vi.fn() };
+vi.mock("@/lib/db", () => ({
+  prisma: { classRoom, classRoutine, examRoutinePaper },
+}));
 
 const { revalidatePath } = await import("next/cache");
 const { logActionError } = await import("@/lib/errors");
@@ -135,6 +139,7 @@ describe("class room actions", () => {
     classRoom.update.mockResolvedValue({ id: 4 });
     classRoom.deleteMany.mockResolvedValue({ count: 1 });
     classRoutine.findMany.mockResolvedValue([]);
+    examRoutinePaper.findMany.mockResolvedValue([]);
   });
 
   it("creates a room with the parsed values", async () => {
@@ -251,5 +256,31 @@ describe("class room actions", () => {
       .mockResolvedValueOnce([{ classRoomId: 4 }]);
     classRoom.deleteMany.mockRejectedValue(prismaError("P2003"));
     expect(await deleteClassRoom(4)).toEqual(IN_ROUTINE);
+  });
+
+  const IN_EXAMS = {
+    ok: false,
+    error: "This room is used in the exam routine and can't be deleted.",
+    code: "IN_USE",
+  };
+
+  it("refuses a room an exam paper uses, after the class routine's check", async () => {
+    examRoutinePaper.findMany.mockResolvedValue([{ classRoomId: 4 }]);
+    expect(await deleteClassRoom(4)).toEqual(IN_EXAMS);
+    expect(classRoutine.findMany).toHaveBeenCalled();
+    expect(examRoutinePaper.findMany).toHaveBeenCalledWith({
+      where: { classRoomId: { in: [4] } },
+      select: { classRoomId: true },
+      distinct: ["classRoomId"],
+    });
+    expect(classRoom.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("names the exam routine when the foreign key refuses it (a paper added meanwhile)", async () => {
+    examRoutinePaper.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ classRoomId: 4 }]);
+    classRoom.deleteMany.mockRejectedValue(prismaError("P2003"));
+    expect(await deleteClassRoom(4)).toEqual(IN_EXAMS);
   });
 });

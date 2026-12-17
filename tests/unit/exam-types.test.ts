@@ -78,7 +78,9 @@ const examType = {
     return { count: before - rows.length };
   }),
 };
-vi.mock("@/lib/db", () => ({ prisma: { examType } }));
+// The exam routines, by exam type (the delete check, BR-G3).
+const examRoutine = { findMany: vi.fn() };
+vi.mock("@/lib/db", () => ({ prisma: { examType, examRoutine } }));
 
 const { revalidatePath } = await import("next/cache");
 const { requireRole } = await import("@/lib/permissions");
@@ -100,6 +102,7 @@ function seed(...records: Omit<NameStatusRow, "id">[]): void {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  examRoutine.findMany.mockResolvedValue([]);
   failNextCreate = null;
   seed(
     { name: "First Term Exam", status: "ACTIVE" },
@@ -322,6 +325,32 @@ describe("deleteExamType", () => {
       ok: false,
       error: "This exam type no longer exists",
       code: "NOT_FOUND",
+    });
+  });
+
+  it("refuses an exam type an exam routine uses, and keeps it", async () => {
+    examRoutine.findMany.mockResolvedValue([{ examTypeId: 2 }]);
+    expect(await actions.deleteExamType(2)).toEqual({
+      ok: false,
+      error: "This exam type is used by exam routines and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(examRoutine.findMany).toHaveBeenCalledWith({
+      where: { examTypeId: { in: [2] } },
+      select: { examTypeId: true },
+      distinct: ["examTypeId"],
+    });
+    expect(examType.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("says so too when the foreign key refuses it (a routine added meanwhile)", async () => {
+    examRoutine.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ examTypeId: 2 }]);
+    examType.deleteMany.mockRejectedValueOnce(prismaError("P2003"));
+    expect(await actions.deleteExamType(2)).toMatchObject({
+      error: "This exam type is used by exam routines and can't be deleted.",
+      code: "IN_USE",
     });
   });
 

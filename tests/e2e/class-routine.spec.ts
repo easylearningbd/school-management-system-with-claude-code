@@ -490,10 +490,9 @@ test.describe("Class Routine", () => {
     await expect(
       nav(page).getByRole("link", { name: "Class routine", exact: true }),
     ).toHaveAttribute("aria-current", "page");
-    // Not built yet: shown, but disabled.
     await expect(
       nav(page).getByRole("link", { name: "Exam routine" }),
-    ).toHaveAttribute("aria-disabled", "true");
+    ).toHaveAttribute("href", "/admin/routines/exam-routine");
     await expect(
       page.getByRole("link", { name: "Add", exact: true }),
     ).toBeVisible();

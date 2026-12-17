@@ -780,3 +780,78 @@ export function settingValue(key: string): Promise<string | null> {
     return rows[0]?.value ?? null;
   });
 }
+
+export type ExamPaperDbRecord = {
+  routineId: number;
+  className: string;
+  sectionName: string;
+  examTypeName: string;
+  /** "2026-11-22": the routine's date. */
+  examDate: string;
+  /** The paper's own copy of the date (it must match the routine's). */
+  paperDate: string;
+  /** The paper's copies of the routine's class, section and exam type match. */
+  copiesMatch: boolean;
+  timeScheduleId: number;
+  subjectCode: string;
+  roomNo: string;
+};
+
+/**
+ * The exam papers of the classes whose name starts with `prefix`, in any
+ * session, by date, then time slot.
+ */
+export function examPapersOf(prefix: string): Promise<ExamPaperDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<
+      (Omit<ExamPaperDbRecord, "copiesMatch"> & { copiesMatch: number })[]
+    >(
+      `SELECT r.id AS routineId, c.name AS className, s.name AS sectionName,
+              t.name AS examTypeName,
+              DATE_FORMAT(r.exam_date, '%Y-%m-%d') AS examDate,
+              DATE_FORMAT(p.exam_date, '%Y-%m-%d') AS paperDate,
+              (p.session_id = r.session_id AND p.class_id = r.class_id
+                AND p.section_id = r.section_id
+                AND p.exam_type_id = r.exam_type_id) AS copiesMatch,
+              p.time_schedule_id AS timeScheduleId,
+              sub.code AS subjectCode, room.room_no AS roomNo
+         FROM exam_routine_paper p
+         JOIN exam_routine r ON r.id = p.exam_routine_id
+         JOIN \`class\` c ON c.id = r.class_id
+         JOIN section s ON s.id = r.section_id
+         JOIN exam_type t ON t.id = r.exam_type_id
+         JOIN subject sub ON sub.id = p.subject_id
+         JOIN class_room room ON room.id = p.class_room_id
+        WHERE c.name LIKE ?
+        ORDER BY r.exam_date, p.time_schedule_id, s.name`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({
+      ...row,
+      copiesMatch: Number(row.copiesMatch) === 1,
+    }));
+  });
+}
+
+/** The exam routines (dates) of the classes whose name starts with `prefix`. */
+export function examRoutineCount(prefix: string): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: number | bigint }[]>(
+      `SELECT COUNT(*) AS n FROM exam_routine r
+         JOIN \`class\` c ON c.id = r.class_id
+        WHERE c.name LIKE ?`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
+/** Every exam routine (date), of any class or session. */
+export function allExamRoutineCount(): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: number | bigint }[]>(
+      "SELECT COUNT(*) AS n FROM exam_routine",
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}

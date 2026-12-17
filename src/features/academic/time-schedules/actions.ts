@@ -6,6 +6,7 @@
 // has the last word on an exact copy (P2002).
 import { revalidatePath } from "next/cache";
 import { routineInUse } from "@/features/routines/class-routine/in-use";
+import { examRoutineInUse } from "@/features/routines/exam-routine/in-use";
 import type { ActionResult } from "@/lib/action-result";
 import {
   deleteRecord,
@@ -63,9 +64,8 @@ export async function updateTimeSchedule(
   const values = parsed.data;
 
   try {
-    if (await typeLocked(slotId.data, values.type)) {
-      return fieldRefused(m, "type", TIME_SCHEDULE_MESSAGES.typeInUse);
-    }
+    const locked = await typeLocked(slotId.data, values.type);
+    if (locked) return fieldRefused(m, "type", locked);
     const clash = await clashWithSaved(values, slotId.data);
     if (clash) return clashed(clash);
     await prisma.timeSchedule.update({
@@ -83,9 +83,9 @@ export async function updateTimeSchedule(
   }
 }
 
-// A real delete, unless a period of the class routine uses the slot (BR-G3;
-// the foreign key, onDelete: Restrict, has the last word). Exam Routine adds
-// its own check here when it comes.
+// A real delete, unless a period of the class routine or a paper of the exam
+// routine uses the slot (BR-G3; the foreign keys, onDelete: Restrict, have
+// the last word).
 export async function deleteTimeSchedule(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   return deleteRecord(
@@ -95,31 +95,40 @@ export async function deleteTimeSchedule(id: unknown): Promise<ActionResult> {
       path: PATH,
       remove: (ids) =>
         prisma.timeSchedule.deleteMany({ where: { id: { in: ids } } }),
-      inUse: routineInUse("timeScheduleId", "time slot", "time slots"),
+      inUse: [
+        routineInUse("timeScheduleId", "time slot", "time slots"),
+        examRoutineInUse("timeScheduleId", "time slot", "time slots"),
+      ],
     },
     id,
   );
 }
 
 /**
- * Whether the edit changes the type of a slot the class routine uses: its
- * periods would then sit in an exam slot. Its times may change (the periods
- * move with it); a slot that is gone is left to update's P2025.
+ * Why the edit may not change the slot's type, or null: the class routine's
+ * periods would then sit in an exam slot, or the exam routine's papers in a
+ * class slot. Its times may change (the periods and papers move with it); a
+ * slot that is gone is left to update's P2025.
  */
 async function typeLocked(
   slotId: number,
   type: SlotTimes["type"],
-): Promise<boolean> {
+): Promise<string | null> {
   const saved = await prisma.timeSchedule.findUnique({
     where: { id: slotId },
     select: { type: true },
   });
-  if (!saved || saved.type === type) return false;
+  if (!saved || saved.type === type) return null;
   const period = await prisma.classRoutine.findFirst({
     where: { timeScheduleId: slotId },
     select: { id: true },
   });
-  return period !== null;
+  if (period) return TIME_SCHEDULE_MESSAGES.typeInUse;
+  const paper = await prisma.examRoutinePaper.findFirst({
+    where: { timeScheduleId: slotId },
+    select: { id: true },
+  });
+  return paper ? TIME_SCHEDULE_MESSAGES.typeInExamRoutine : null;
 }
 
 /**

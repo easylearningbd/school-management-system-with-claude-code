@@ -13,8 +13,9 @@ const MAX_ROWS = 50;
 /**
  * A select's value ("" until something is chosen) as a record id. A number
  * is accepted too, so the parsed values can be checked again on the server.
+ * The exam routine's forms use it too.
  */
-function selectedId(message: string) {
+export function selectedId(message: string) {
   return z
     .union([z.string(), z.number()], { error: message })
     .transform((value, ctx) => {

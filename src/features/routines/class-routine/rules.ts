@@ -169,7 +169,7 @@ export function classSectionName(className: string, sectionName: string) {
 }
 
 /** A name as a file name part: "Three" → "three", "Class 1 (Day)" → "class-1-day". */
-function fileNamePart(text: string): string {
+export function fileNamePart(text: string): string {
   const part = text
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")

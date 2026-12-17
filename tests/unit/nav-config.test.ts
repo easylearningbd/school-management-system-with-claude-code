@@ -8,6 +8,7 @@ import {
   isCurrentPage,
   isGroupActive,
   NAV,
+  STUDENT_MORE,
   STUDENT_TABS,
   type NavGroup,
 } from "@/components/layout/nav-config";
@@ -210,15 +211,28 @@ describe("the Class Routine entries (A-14, T-04, S-03)", () => {
   const routines = (role: "admin" | "teacher") =>
     groupsOf(role).find((group) => group.label === "Routines");
 
-  it("opens the admin's and the teacher's calendars, Exam routine still to come", () => {
+  it("opens the admin's and the teacher's calendars and exam routines", () => {
     expect(routines("admin")?.items).toEqual([
       { label: "Class routine", href: "/admin/routines/class-routine" },
-      { label: "Exam routine" },
+      { label: "Exam routine", href: "/admin/routines/exam-routine" },
     ]);
     expect(routines("teacher")?.items).toEqual([
       { label: "Class routine", href: "/teacher/routines/class-routine" },
-      { label: "Exam routine" },
+      { label: "Exam routine", href: "/teacher/routines/exam-routine" },
     ]);
+  });
+
+  it("keeps Exam routine current on its list, Add and Edit pages (A-16, A-17, T-06, T-07)", () => {
+    for (const role of ["admin", "teacher"] as const) {
+      const group = routines(role);
+      for (const page of ["", "/new", "/12/edit"]) {
+        const pathname = `/${role}/routines/exam-routine${page}`;
+        expect(group && isGroupActive(group, pathname)).toBe(true);
+        expect(group && currentChildHref(group, pathname)).toBe(
+          `/${role}/routines/exam-routine`,
+        );
+      }
+    }
   });
 
   it("keeps Class routine current on the Add page", () => {
@@ -257,6 +271,19 @@ describe("the Class Routine entries (A-14, T-04, S-03)", () => {
     });
     expect(STUDENT_TABS.find((tab) => tab.label === "Routine")?.href).toBe(
       "/dashboard/class-routine",
+    );
+  });
+
+  it("links the student's Exam routine, in the menu and the phone's More (S-05)", () => {
+    const links = NAV.student.flatMap((section) => section.items);
+    expect(links.find((item) => item.label === "Exam routine")).toMatchObject({
+      href: "/dashboard/exam-routine",
+    });
+    expect(
+      STUDENT_MORE.find((item) => item.label === "Exam routine")?.href,
+    ).toBe("/dashboard/exam-routine");
+    expect(currentLinkHref("student", "/dashboard/exam-routine")).toBe(
+      "/dashboard/exam-routine",
     );
   });
 

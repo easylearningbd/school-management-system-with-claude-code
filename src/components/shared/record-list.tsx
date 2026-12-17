@@ -40,6 +40,8 @@ type RecordListProps<Row extends { id: RowId }> = {
   tableClassName?: string;
   /** More buttons after a row's pencil and trash (Staff 2.png). */
   moreActions?: (row: Row) => ReactNode;
+  /** Buttons before a row's pencil (Exam Routine: view and PDF). */
+  leadingActions?: (row: Row) => ReactNode;
   /** The Action column's width when it holds more buttons; w-32 by default. */
   actionClassName?: string;
 };
@@ -59,6 +61,7 @@ export function RecordList<Row extends { id: RowId }>({
   headerAction,
   tableClassName,
   moreActions,
+  leadingActions,
   actionClassName = "w-32",
 }: RecordListProps<Row>) {
   const m = recordMessages(nouns);
@@ -83,6 +86,7 @@ export function RecordList<Row extends { id: RowId }>({
           onDelete={() => askOne(row)}
           disabled={deleting}
           more={moreActions?.(row)}
+          leading={leadingActions?.(row)}
         />
       ),
     },

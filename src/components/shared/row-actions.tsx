@@ -12,6 +12,8 @@ type RowActionsProps = {
   disabled?: boolean;
   /** More buttons after the trash, as a design draws them (Staff 2.png). */
   more?: ReactNode;
+  /** Buttons before the pencil (Exam Routine: view and PDF). */
+  leading?: ReactNode;
 };
 
 /** The outlined pencil and trash buttons of a table row (Class.png). */
@@ -21,10 +23,12 @@ export function RowActions({
   onDelete,
   disabled,
   more,
+  leading,
 }: RowActionsProps) {
   const pencil = <Icon icon={Pencil} size={16} />;
   return (
     <div className="inline-flex items-center gap-2">
+      {leading}
       {"href" in edit ? (
         <IconLink label={`Edit ${name}`} icon={pencil} href={edit.href} />
       ) : (

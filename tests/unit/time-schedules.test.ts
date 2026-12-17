@@ -29,7 +29,11 @@ const timeSchedule = {
 };
 // The class routine's periods, by the slot they sit in.
 const classRoutine = { findMany: vi.fn(), findFirst: vi.fn() };
-vi.mock("@/lib/db", () => ({ prisma: { timeSchedule, classRoutine } }));
+// The exam routine's papers, by the slot they sit in.
+const examRoutinePaper = { findMany: vi.fn(), findFirst: vi.fn() };
+vi.mock("@/lib/db", () => ({
+  prisma: { timeSchedule, classRoutine, examRoutinePaper },
+}));
 
 const { revalidatePath } = await import("next/cache");
 const { logActionError } = await import("@/lib/errors");
@@ -272,6 +276,8 @@ describe("time schedule actions", () => {
     timeSchedule.deleteMany.mockResolvedValue({ count: 1 });
     classRoutine.findMany.mockResolvedValue([]);
     classRoutine.findFirst.mockResolvedValue(null);
+    examRoutinePaper.findMany.mockResolvedValue([]);
+    examRoutinePaper.findFirst.mockResolvedValue(null);
   });
 
   it("creates a slot with the parsed values", async () => {
@@ -442,6 +448,38 @@ describe("time schedule actions", () => {
       },
     });
     expect(classRoutine.findFirst).toHaveBeenCalledWith({
+      where: { timeScheduleId: 7 },
+      select: { id: true },
+    });
+    expect(timeSchedule.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses to delete a slot an exam paper uses (BR-G3)", async () => {
+    examRoutinePaper.findMany.mockResolvedValue([{ timeScheduleId: 7 }]);
+    expect(await deleteTimeSchedule(7)).toEqual({
+      ok: false,
+      error: "This time slot is used in the exam routine and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(examRoutinePaper.findMany).toHaveBeenCalledWith({
+      where: { timeScheduleId: { in: [7] } },
+      select: { timeScheduleId: true },
+      distinct: ["timeScheduleId"],
+    });
+    expect(timeSchedule.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses to change the type of a slot an exam paper uses", async () => {
+    timeSchedule.findUnique.mockResolvedValue({ type: "EXAM" });
+    examRoutinePaper.findFirst.mockResolvedValue({ id: 5 });
+    expect(await updateTimeSchedule(7, GOOD)).toEqual({
+      ok: false,
+      error: "Check the highlighted fields.",
+      fieldErrors: {
+        type: "This time slot is used in the exam routine and can't change type.",
+      },
+    });
+    expect(examRoutinePaper.findFirst).toHaveBeenCalledWith({
       where: { timeScheduleId: 7 },
       select: { id: true },
     });

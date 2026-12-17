@@ -21,8 +21,10 @@ const subject = {
 const subjectAssignItem = { findMany: vi.fn() };
 // The class routine's periods, by subject (the second delete check).
 const classRoutine = { findMany: vi.fn() };
+// The exam routine's papers, by subject (the third delete check).
+const examRoutinePaper = { findMany: vi.fn() };
 vi.mock("@/lib/db", () => ({
-  prisma: { subject, subjectAssignItem, classRoutine },
+  prisma: { subject, subjectAssignItem, classRoutine, examRoutinePaper },
 }));
 
 const { revalidatePath } = await import("next/cache");
@@ -147,6 +149,7 @@ describe("subject actions", () => {
     subject.deleteMany.mockResolvedValue({ count: 1 });
     subjectAssignItem.findMany.mockResolvedValue([]);
     classRoutine.findMany.mockResolvedValue([]);
+    examRoutinePaper.findMany.mockResolvedValue([]);
   });
 
   it("creates a subject with the normalized values", async () => {
@@ -268,6 +271,21 @@ describe("subject actions", () => {
     expect(await deleteSubject(7)).toMatchObject({
       error: "This subject is used in Subject Assign and can't be deleted.",
     });
+  });
+
+  it("refuses a subject an exam paper uses, after Subject Assign and the class routine", async () => {
+    examRoutinePaper.findMany.mockResolvedValue([{ subjectId: 7 }]);
+    expect(await deleteSubject(7)).toEqual({
+      ok: false,
+      error: "This subject is used in the exam routine and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(examRoutinePaper.findMany).toHaveBeenCalledWith({
+      where: { subjectId: { in: [7] } },
+      select: { subjectId: true },
+      distinct: ["subjectId"],
+    });
+    expect(subject.deleteMany).not.toHaveBeenCalled();
   });
 
   it("says so too when the foreign key refuses it (P2003)", async () => {

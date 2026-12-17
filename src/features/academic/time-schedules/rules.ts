@@ -27,6 +27,8 @@ export const TIME_SCHEDULE_MESSAGES = {
   duplicate: "This time slot already exists",
   typeInUse:
     "This time slot is used in the class routine and can't change type.",
+  typeInExamRoutine:
+    "This time slot is used in the exam routine and can't change type.",
 } as const;
 
 const M = TIME_SCHEDULE_MESSAGES;
