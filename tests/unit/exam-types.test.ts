@@ -80,7 +80,9 @@ const examType = {
 };
 // The exam routines, by exam type (the delete check, BR-G3).
 const examRoutine = { findMany: vi.fn() };
-vi.mock("@/lib/db", () => ({ prisma: { examType, examRoutine } }));
+// The exam assigns, by exam type (asked with the routines).
+const examAssign = { groupBy: vi.fn() };
+vi.mock("@/lib/db", () => ({ prisma: { examType, examRoutine, examAssign } }));
 
 const { revalidatePath } = await import("next/cache");
 const { requireRole } = await import("@/lib/permissions");
@@ -94,6 +96,8 @@ const { listExamTypes } =
 const m = nameStatusMessages(EXAM_TYPE_NOUNS);
 const PATH = "/admin/examination/exam-types";
 const CHECK = "Check the highlighted fields.";
+const IN_USE_MESSAGE =
+  "This exam type is used by exam routines or exam assigns and can't be deleted.";
 
 function seed(...records: Omit<NameStatusRow, "id">[]): void {
   rows = records.map((record, index) => ({ id: index + 1, ...record }));
@@ -103,6 +107,7 @@ function seed(...records: Omit<NameStatusRow, "id">[]): void {
 beforeEach(() => {
   vi.clearAllMocks();
   examRoutine.findMany.mockResolvedValue([]);
+  examAssign.groupBy.mockResolvedValue([]);
   failNextCreate = null;
   seed(
     { name: "First Term Exam", status: "ACTIVE" },
@@ -332,7 +337,7 @@ describe("deleteExamType", () => {
     examRoutine.findMany.mockResolvedValue([{ examTypeId: 2 }]);
     expect(await actions.deleteExamType(2)).toEqual({
       ok: false,
-      error: "This exam type is used by exam routines and can't be deleted.",
+      error: IN_USE_MESSAGE,
       code: "IN_USE",
     });
     expect(examRoutine.findMany).toHaveBeenCalledWith({
@@ -349,7 +354,32 @@ describe("deleteExamType", () => {
       .mockResolvedValueOnce([{ examTypeId: 2 }]);
     examType.deleteMany.mockRejectedValueOnce(prismaError("P2003"));
     expect(await actions.deleteExamType(2)).toMatchObject({
-      error: "This exam type is used by exam routines and can't be deleted.",
+      error: IN_USE_MESSAGE,
+      code: "IN_USE",
+    });
+  });
+
+  it("refuses an exam type an exam assign uses, and keeps it", async () => {
+    examAssign.groupBy.mockResolvedValue([{ examTypeId: 2 }]);
+    expect(await actions.deleteExamType(2)).toEqual({
+      ok: false,
+      error: IN_USE_MESSAGE,
+      code: "IN_USE",
+    });
+    expect(examAssign.groupBy).toHaveBeenCalledWith({
+      by: ["examTypeId"],
+      where: { examTypeId: { in: [2] } },
+    });
+    expect(examType.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("says so too when the foreign key refuses it (an exam assign added meanwhile)", async () => {
+    examAssign.groupBy
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ examTypeId: 2 }]);
+    examType.deleteMany.mockRejectedValueOnce(prismaError("P2003"));
+    expect(await actions.deleteExamType(2)).toMatchObject({
+      error: IN_USE_MESSAGE,
       code: "IN_USE",
     });
   });

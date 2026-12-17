@@ -5,12 +5,12 @@ import {
   EXAM_TYPE_NOUNS,
   EXAMINATION_PATH,
 } from "@/features/examination/entities";
-import { EXAM_TYPE_IN_USE } from "@/features/routines/exam-routine/in-use";
+import { EXAM_TYPE_IN_USE } from "@/features/examination/exam-types/in-use";
 import { prisma } from "@/lib/db";
 import type { NameStatusResource } from "@/lib/name-status-crud";
 
-// BR-G3: an exam type of an exam routine stays (its foreign key,
-// onDelete: Restrict, too). Exam Assign adds its own check when it comes.
+// BR-G3: an exam type of an exam routine or exam assign stays (their
+// foreign keys, onDelete: Restrict, too).
 export const EXAM_TYPES: NameStatusResource = {
   table: prisma.examType,
   nouns: EXAM_TYPE_NOUNS,

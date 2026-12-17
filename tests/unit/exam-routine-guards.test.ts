@@ -34,6 +34,8 @@ const db = {
   subjectAssign: { findFirst: vi.fn() },
   classRoutine: { findFirst: vi.fn(), findMany: vi.fn() },
   examRoutine: { findFirst: vi.fn(), findMany: vi.fn() },
+  // Asked after the exam routine (exam-assign-guards.test.ts).
+  examAssign: { findFirst: vi.fn(), groupBy: vi.fn() },
   $transaction: vi.fn(),
 };
 vi.mock("@/lib/db", () => ({ prisma: db }));
@@ -64,6 +66,8 @@ beforeEach(() => {
   ]) {
     table.findFirst.mockResolvedValue(null);
   }
+  db.examAssign.findFirst.mockResolvedValue(null);
+  db.examAssign.groupBy.mockResolvedValue([]);
   for (const table of [db.schoolClass, db.section, db.classSetup]) {
     table.deleteMany.mockResolvedValue({ count: 1 });
   }

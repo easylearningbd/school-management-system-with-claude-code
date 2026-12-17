@@ -23,8 +23,16 @@ const subjectAssignItem = { findMany: vi.fn() };
 const classRoutine = { findMany: vi.fn() };
 // The exam routine's papers, by subject (the third delete check).
 const examRoutinePaper = { findMany: vi.fn() };
+// Exam assigns, by subject (the fourth delete check).
+const examAssign = { groupBy: vi.fn() };
 vi.mock("@/lib/db", () => ({
-  prisma: { subject, subjectAssignItem, classRoutine, examRoutinePaper },
+  prisma: {
+    subject,
+    subjectAssignItem,
+    classRoutine,
+    examRoutinePaper,
+    examAssign,
+  },
 }));
 
 const { revalidatePath } = await import("next/cache");
@@ -150,6 +158,7 @@ describe("subject actions", () => {
     subjectAssignItem.findMany.mockResolvedValue([]);
     classRoutine.findMany.mockResolvedValue([]);
     examRoutinePaper.findMany.mockResolvedValue([]);
+    examAssign.groupBy.mockResolvedValue([]);
   });
 
   it("creates a subject with the normalized values", async () => {
@@ -285,6 +294,21 @@ describe("subject actions", () => {
       select: { subjectId: true },
       distinct: ["subjectId"],
     });
+    expect(subject.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses a subject an exam assign uses, after the exam routine", async () => {
+    examAssign.groupBy.mockResolvedValue([{ subjectId: 7 }]);
+    expect(await deleteSubject(7)).toEqual({
+      ok: false,
+      error: "This subject is used in exam assigns and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(examAssign.groupBy).toHaveBeenCalledWith({
+      by: ["subjectId"],
+      where: { subjectId: { in: [7] } },
+    });
+    expect(examRoutinePaper.findMany).toHaveBeenCalled();
     expect(subject.deleteMany).not.toHaveBeenCalled();
   });
 

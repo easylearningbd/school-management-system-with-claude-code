@@ -314,11 +314,11 @@ describe("the Examination menus (PRD §4.1; A-18, A-19, A-20, A-25)", () => {
       ]),
     ]);
 
-  it("gives the admin Type, Marks Grade, Exam Assign, Marks Register and Settings; the unbuilt two disabled", () => {
+  it("gives the admin Type, Marks Grade, Exam Assign, Marks Register and Settings; Marks Register disabled", () => {
     expect(examination("admin")?.items).toEqual([
       { label: "Type", href: "/admin/examination/exam-types" },
       { label: "Marks Grade", href: "/admin/examination/marks-grades" },
-      { label: "Exam Assign" },
+      { label: "Exam Assign", href: "/admin/examination/exam-assign" },
       { label: "Marks Register" },
       { label: "Settings", href: "/admin/examination/settings" },
     ]);
@@ -343,6 +343,12 @@ describe("the Examination menus (PRD §4.1; A-18, A-19, A-20, A-25)", () => {
     [
       "/admin/examination/marks-grades/7/edit",
       "/admin/examination/marks-grades",
+    ],
+    ["/admin/examination/exam-assign", "/admin/examination/exam-assign"],
+    ["/admin/examination/exam-assign/new", "/admin/examination/exam-assign"],
+    [
+      "/admin/examination/exam-assign/12/edit",
+      "/admin/examination/exam-assign",
     ],
     ["/admin/examination/settings", "/admin/examination/settings"],
   ])("opens the group on %s with %s current", (pathname, current) => {

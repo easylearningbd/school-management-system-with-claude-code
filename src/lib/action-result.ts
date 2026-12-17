@@ -9,7 +9,9 @@ export type ActionErrorCode =
   /** The record was deleted meanwhile (in another tab, by another admin). */
   | "NOT_FOUND"
   /** Other records use it, so it can't be deleted (BR-G3). */
-  | "IN_USE";
+  | "IN_USE"
+  /** Some of what would be saved exists already, so nothing was saved. */
+  | "DUPLICATE";
 
 export type ActionResult<T = undefined> =
   | { ok: true; data?: T }

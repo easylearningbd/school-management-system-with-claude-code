@@ -128,6 +128,7 @@ model AcademicSession {
   enrollments    StudentEnrollment[]
   classRoutines  ClassRoutine[]
   examRoutines   ExamRoutine[]
+  examAssigns    ExamAssign[]
 
   @@map("academic_session")
 }
@@ -154,6 +155,7 @@ model SchoolClass {
   enrollments    StudentEnrollment[]
   classRoutines  ClassRoutine[]
   examRoutines   ExamRoutine[]
+  examAssigns    ExamAssign[]
 
   @@map("class")
 }
@@ -171,6 +173,7 @@ model Section {
   enrollments    StudentEnrollment[]
   classRoutines  ClassRoutine[]
   examRoutines   ExamRoutine[]
+  examAssigns    ExamAssign[]
 
   @@map("section")
 }
@@ -247,6 +250,7 @@ model Subject {
   assignItems   SubjectAssignItem[]
   classRoutines ClassRoutine[]
   examPapers    ExamRoutinePaper[]
+  examAssigns   ExamAssign[]
 
   @@map("subject")
 }
@@ -811,8 +815,8 @@ model ExamRoutinePaper {
 
 // A-18 Exam Type (PRD §6, BR-G1): a name + status table, not
 // session-scoped. The name is unique ignoring case (utf8mb4_unicode_ci).
-// exam_routine and exam_assign will point here with onDelete: Restrict, so
-// an exam type in use can't be deleted (BR-G3).
+// exam_routine and exam_assign point here with onDelete: Restrict, so an
+// exam type in use can't be deleted (BR-G3).
 model ExamType {
   id        Int          @id @default(autoincrement())
   name      String       @unique @db.VarChar(100)
@@ -821,6 +825,7 @@ model ExamType {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   examRoutines ExamRoutine[]
+  examAssigns  ExamAssign[]
 
   @@map("exam_type")
 }
@@ -843,6 +848,57 @@ model MarksGrade {
   updatedAt   DateTime     @updatedAt @map("updated_at")
 
   @@map("marks_grade")
+}
+
+// A-21/A-22 Exam Assign (PRD §6, BR-E2, OQ-15): which subject a class-section
+// sits in an exam type, and its marks, session-scoped [S]. One row per
+// session, exam type, class, section and subject (uq_exam_assign); the Add
+// page makes one per exam type x section x subject chosen. total_mark is the
+// sum of the parts, computed on the server with Decimal. Every foreign key
+// is Restrict, so what an assign uses can't be deleted (BR-G3).
+// marks_register will point at exam_assign (Restrict): then an assign with
+// marks can't be deleted or have its parts removed.
+model ExamAssign {
+  id         Int      @id @default(autoincrement())
+  sessionId  Int      @map("session_id")
+  examTypeId Int      @map("exam_type_id")
+  classId    Int      @map("class_id")
+  sectionId  Int      @map("section_id")
+  subjectId  Int      @map("subject_id")
+  totalMark  Decimal  @map("total_mark") @db.Decimal(6, 2)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  session  AcademicSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  examType ExamType         @relation(fields: [examTypeId], references: [id], onDelete: Restrict)
+  class    SchoolClass      @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section  Section          @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  subject  Subject          @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  parts    ExamAssignPart[]
+
+  @@unique([sessionId, examTypeId, classId, sectionId, subjectId], name: "combination", map: "uq_exam_assign")
+  @@index([examTypeId])
+  @@index([classId])
+  @@index([sectionId])
+  @@index([subjectId])
+  @@map("exam_assign")
+}
+
+// One part of an assign's mark distribution ("Written 70", "MCQ 30"), in the
+// order sort_order gives. A title is unique per assign ignoring case
+// (utf8mb4_unicode_ci); the parts are replaced together with the assign's
+// total, in one transaction.
+model ExamAssignPart {
+  id           Int     @id @default(autoincrement())
+  examAssignId Int     @map("exam_assign_id")
+  title        String  @db.VarChar(50)
+  mark         Decimal @db.Decimal(6, 2)
+  sortOrder    Int     @map("sort_order") @db.SmallInt
+
+  examAssign ExamAssign @relation(fields: [examAssignId], references: [id], onDelete: Restrict)
+
+  @@unique([examAssignId, title], name: "assignTitle", map: "uq_exam_assign_part_title")
+  @@map("exam_assign_part")
 }
 
 // School-wide settings (PRD §6), one row per key: exam_pass_mark (A-25,

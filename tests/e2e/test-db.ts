@@ -855,3 +855,69 @@ export function allExamRoutineCount(): Promise<number> {
     return Number(rows[0]?.n ?? 0);
   });
 }
+
+export type ExamAssignDbRecord = {
+  id: number;
+  session: string;
+  examTypeName: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  /** "100.00": the DECIMAL(6,2) column as text. */
+  totalMark: string;
+  /** Its mark rows in their order: "Written 70.00". */
+  parts: string[];
+};
+
+/**
+ * The exam assigns of the classes whose name starts with `prefix`, in any
+ * session, oldest first.
+ */
+export function examAssignsOf(prefix: string): Promise<ExamAssignDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const assigns = await connection.query<Omit<ExamAssignDbRecord, "parts">[]>(
+      `SELECT a.id, s.name AS session, t.name AS examTypeName,
+              c.name AS className, x.name AS sectionName,
+              j.name AS subjectName, CAST(a.total_mark AS CHAR) AS totalMark
+         FROM exam_assign a
+         JOIN academic_session s ON s.id = a.session_id
+         JOIN exam_type t ON t.id = a.exam_type_id
+         JOIN class c ON c.id = a.class_id
+         JOIN section x ON x.id = a.section_id
+         JOIN subject j ON j.id = a.subject_id
+        WHERE c.name LIKE ? ORDER BY a.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    const result: ExamAssignDbRecord[] = [];
+    for (const assign of assigns) {
+      const parts = await connection.query<{ part: string }[]>(
+        `SELECT CONCAT(title, ' ', CAST(mark AS CHAR)) AS part
+           FROM exam_assign_part
+          WHERE exam_assign_id = ? ORDER BY sort_order, id`,
+        [assign.id],
+      );
+      result.push({ ...assign, parts: parts.map((row) => row.part) });
+    }
+    return result;
+  });
+}
+
+/** Every exam assign, of any class or session. */
+export function allExamAssignCount(): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: number | bigint }[]>(
+      "SELECT COUNT(*) AS n FROM exam_assign",
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
+/** Every exam assign part, of any assign: none is left without its assign. */
+export function allExamAssignPartCount(): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: number | bigint }[]>(
+      "SELECT COUNT(*) AS n FROM exam_assign_part",
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}

@@ -5,10 +5,13 @@
 // (BR-G4), applies the rules (rules.ts) and writes in one transaction. The
 // class routine follows the assign (BR-R1, OQ-18): a subject with periods
 // can't leave it, and a new teacher takes over the subject's periods. A
-// subject with exam papers can't leave it either (BR-R4).
+// subject with exam papers (BR-R4) or exam assigns (BR-G3) can't leave it
+// either.
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { SESSION_MESSAGES } from "@/features/academic-session/rules";
+import { examAssignsOf } from "@/features/examination/exam-assign/in-use";
+import { assignsLeftBehind } from "@/features/examination/exam-assign/rules";
 import { CLASS_ROUTINE_PATH } from "@/features/routines/entities";
 import { examPapersOf } from "@/features/routines/exam-routine/in-use";
 import { papersLeftBehind } from "@/features/routines/exam-routine/rules";
@@ -115,6 +118,13 @@ export async function updateSubjectAssign(
         values,
       );
       if (examLeft) return { refusal: refusedBy(examLeft) };
+      const assignsLeft = await examAssignsLeft(
+        tx,
+        session.id,
+        checked.saved,
+        values,
+      );
+      if (assignsLeft) return { refusal: refusedBy(assignsLeft) };
 
       await tx.subjectAssign.update({
         where: { id: assignId.data },
@@ -182,10 +192,10 @@ export async function updateSubjectAssign(
 
 // A real delete of the working session's assign: its rows go with it
 // (onDelete: Cascade); the class, section, subjects and teachers stay. An
-// assign whose class-section has periods in the session's class routine, or
-// papers in its exam routine, can't be deleted (BR-G3): no foreign key points
-// from class_routine or exam_routine_paper to the assign, so this check is
-// the guard.
+// assign whose class-section has periods in the session's class routine,
+// papers in its exam routine or exam assigns can't be deleted (BR-G3): no
+// foreign key points from class_routine, exam_routine_paper or exam_assign
+// to the assign, so this check is the guard.
 export async function deleteSubjectAssign(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   const session = await getWorkingSession();
@@ -215,8 +225,8 @@ export async function deleteSubjectAssign(id: unknown): Promise<ActionResult> {
 }
 
 /**
- * The subject the delete would leave periods or exam papers of, as the
- * message says it.
+ * The subject the delete would leave periods, exam papers or exam assigns
+ * of, as the message says it.
  */
 async function periodsOfDeleted(
   assignId: number,
@@ -230,7 +240,8 @@ async function periodsOfDeleted(
   const { periods, classSection } = await routineOf(prisma, sessionId, assign);
   return (
     periodsLeftBehind(periods, [], classSection) ??
-    (await examPapersLeft(prisma, sessionId, assign, null))
+    (await examPapersLeft(prisma, sessionId, assign, null)) ??
+    (await examAssignsLeft(prisma, sessionId, assign, null))
   );
 }
 
@@ -254,6 +265,28 @@ async function examPapersLeft(
     values.sectionId === saved.sectionId;
   const kept = samePair ? values.rows.map((row) => row.subjectId) : [];
   return papersLeftBehind(papers, kept, classSection);
+}
+
+/**
+ * Exam Assign's say in an edit or delete (BR-G3): a subject with exam
+ * assigns of the class-section in the session may not leave the assign
+ * (every subject does when it moves to another class-section, or on a
+ * delete, `values` null).
+ */
+async function examAssignsLeft(
+  db: Db,
+  sessionId: number,
+  saved: Pair,
+  values: SubjectAssignValues | null,
+): Promise<string | null> {
+  const { subjects, classSection } = await examAssignsOf(db, sessionId, saved);
+  if (subjects.length === 0) return null;
+  const samePair =
+    values !== null &&
+    values.classId === saved.classId &&
+    values.sectionId === saved.sectionId;
+  const kept = samePair ? values.rows.map((row) => row.subjectId) : [];
+  return assignsLeftBehind(subjects, kept, classSection);
 }
 
 /** A refusal of the whole form, told as a toast. */

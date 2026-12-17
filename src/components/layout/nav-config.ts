@@ -184,7 +184,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         group("Examination", ClipboardList, [
           ["Type", EXAMINATION_PATH.examTypes],
           ["Marks Grade", EXAMINATION_PATH.marksGrades],
-          "Exam Assign",
+          ["Exam Assign", EXAMINATION_PATH.examAssign],
           "Marks Register",
           ["Settings", EXAMINATION_PATH.settings],
         ]),

@@ -259,7 +259,7 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Finance:** Fees ▸ (Group, Type, Master)
     - **Staff:** Staff Manage ▸ (Staff, Department, Designation)
     - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Students (A-31), Guardian (A-53) and Student Category are links so far; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
-    - **Examination (built Dec 2026):** Examination ▸ Type, Marks Grade, Exam Assign, Marks Register, Settings, in that order. Exam Assign and Marks Register are shown but unavailable (no link, "Not available yet") until they are built. The shell design's Results, Marksheet and Merit list items are not in the admin menu.
+    - **Examination (built Dec 2026):** Examination ▸ Type, Marks Grade, Exam Assign, Marks Register, Settings, in that order. Marks Register is shown but unavailable (no link, "Not available yet") until it is built; Exam Assign is built (Dec 2026). The shell design's Results, Marksheet and Merit list items are not in the admin menu.
   - **Teacher:**
     - Dashboard
     - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks)
@@ -511,7 +511,7 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
   - Title "Exam Type", breadcrumb "Home > Exam Type"; the form card says **Add Exam Type** (**Edit Exam Type** while editing, with **Cancel** and **Update**), the table card **Exam Type**.
   - **Table:** SL, Name, Status, Action (Edit, Delete). Rows are ordered by id, oldest first; 10 per page (10/25/50/100); empty: "No Data Available".
   - **Messages:** "Name is required", "Name must be 100 characters or less", "An exam type with this name already exists" (any case or spacing; the shared duplicate message says "An" before a vowel), "Status is required". Toasts "Exam type created successfully" / "updated successfully" / "deleted successfully". Delete asks "Delete this exam type?" / "This cannot be undone."; one deleted meanwhile gives "This exam type no longer exists".
-  - **Delete:** an exam type with exam routines can't be deleted (BR-G3): "This exam type is used by exam routines and can't be deleted." Exam Assign will add its own check.
+  - **Delete:** an exam type with exam routines or exam assigns can't be deleted (BR-G3): "This exam type is used by exam routines or exam assigns and can't be deleted."
   - **Seed:** the three types are base data, seeded on every `npm run db:seed` (`prisma/seed-exam.ts`), insert-only by name: an existing type is never changed, but a renamed one is added again under its seed name.
 
 **A-19 Marks Grade list: `/admin/examination/marks-grades`** (`Admin Dashboard/Marks Grade 2.png`, given with the task; built Dec 2026)
@@ -547,12 +547,25 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - **+ Add Exam Assign** button.
 - Filters: Class, Section, Exam Type, Subject, keyword.
 - **Table:** Sr No, Exam Title, Class (Section), Subjects, Total Mark, Mark Distribution (for example "Written 100"), Action.
+- **Built (Dec 2026), as `Exam Assign 2.png` (given with the task; the repo has `Exam Assign.png`):** admin only; sidebar Examination ▸ Exam Assign (also current, with its group open, on the add and edit pages).
+  - Title "Exam Assign", breadcrumb "Home > Exam Assign", **+ Add Exam Assign** → `/admin/examination/exam-assign/new`.
+  - The table card "Exam Assign" has **Select Class**, **Select Section** (the class's sections; disabled until a class is chosen), **Select Exam Type**, **Select Subject** and "Enter Keyword". Their choices are what the working session's exam assigns use (an inactive one is marked "(Inactive)"). The filters live in the URL (`?class=&section=&type=&subject=&q=`), work together, start again at page 1, and are kept by the pagination and a refresh; a value that isn't one of the choices is ignored. The keyword is split into words (at most 5); each word must match the exam type, class, section or subject name or a part title, any case.
+  - **Table:** SL, Exam Title, Class (Section) ("One (A)"), Subjects, Total Mark ("100" or "33.50"), Mark Distribution (one line per part: title on the left, mark on the right), Action (Edit, Delete). The working session's assigns, newest first; 10 per page (10/25/50/100); empty: "No Data Available".
+  - **Delete** asks "Delete Final Exam · One (A) · English?" / "Its mark distribution is deleted too."; its parts and the assign go in one transaction; toast "Exam assign deleted successfully". One deleted meanwhile gives "This exam assign no longer exists".
 
-**A-22 Exam Assign add: `/admin/examination/exam-assign/new`** (`Admin Dashboard/Exam Assign Add.png`)
+**A-22 Exam Assign add / edit: `/admin/examination/exam-assign/new`, `/admin/examination/exam-assign/[id]/edit`** (`Admin Dashboard/Exam Assign Add.png`)
 - Fields: Exam Type * (multi-select chips), Class *, Section *, Subjects * (multi-select).
 - **Mark distribution:** for each subject, one or more parts (name + mark). Total Mark = sum of the parts.
 - The design does not show the section control or the distribution inputs (OQ-15). Cancel / Submit.
 - Saving creates one exam-assign record per **exam type × section × subject**.
+- **Built (Dec 2026), as `Exam Assign Add 2.png` (given with the task; the repo has `Exam Assign Add.png`):** admin only. Title "Exam Assign", breadcrumb "Home > Exam Assign > Add New", one card "Exam Assign" in two columns:
+  - **Exam Type *** (multi-select chips of the active exam types; the design has no star, added because a type is required) | **Class *** (the classes with an active Class Setup);
+  - **Section *** (checkboxes of the class's active linked sections, shown once a class is chosen; another class clears them) | **Subjects *** (multi-select, star added too; enabled once a section is ticked; only the subjects in this session's active Subject Assign of **every** ticked section, by name). Unticking or ticking a section drops the chosen subjects that are no longer common, with their cards; with none in common: "The selected sections have no subjects in common in Subject Assign."
+  - The multi-select (`components/shared/multi-select.tsx`): chips with ×, typing filters, Enter toggles, Backspace on an empty search removes the last chip, Escape closes.
+  - **One card per chosen subject**, in the order chosen: the subject's name, a **+** that adds a mark row (10 at most), rows of **Title *** (the first row "Written") + **Marks *** + trash, and the live "Total Mark: 100". Above the buttons, live: "Creates 8 exam assigns". Cancel / Submit → the list with "8 exam assigns created successfully".
+  - **Messages:** "Select at least one exam type", "Select a class", "Select at least one section", "Select at least one subject"; per card "Add at least one mark row", "Title is required", "Title must be 50 characters or less", "Each title can be used once in English", "Marks must be a number greater than 0", "Marks can have at most 2 decimals", "Total Mark can't be more than 1000". A subject a section's Subject Assign no longer has: "English is not in the Subject Assign of One (B)."
+  - **Already assigned (BR-E2):** a banner names every combination that exists, and nothing is saved: "Already assigned, so nothing was saved: Final Exam · One (A) · English; Mid Term Exam · One (A) · English."
+- **Edit `/admin/examination/exam-assign/[id]/edit` (no design):** the same card, breadcrumb "Home > Exam Assign > Edit"; Exam Type, Class, Section and Subjects are shown read-only; the one card is editable with its live total. **Update** replaces the rows and recomputes the total in one transaction ("Exam assign updated successfully"). An unknown, malformed or other-session id gives the 404 page.
 
 **A-23 Marks Register list: `/admin/examination/marks-register`** (`Admin Dashboard/Marks Register.png`)
 - **+ Add Marks Register** button.
@@ -1088,8 +1101,8 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-18 | Exam Type | Admin | `/admin/examination/exam-types` | Manage exam types | `Admin Dashboard/Exam Type 2.png` |
 | A-19 | Marks Grade list | Admin | `/admin/examination/marks-grades` | Grading scale | `Admin Dashboard/Marks Grade 2.png` |
 | A-20 | Marks Grade add / edit | Admin | `/admin/examination/marks-grades/new`, `/admin/examination/marks-grades/[id]/edit` | Add or change a grade band | `Admin Dashboard/Marks Grade Add 2.png` |
-| A-21 | Exam Assign list | Admin | `/admin/examination/exam-assign` | Examined subjects + mark split | `Admin Dashboard/Exam Assign.png` |
-| A-22 | Exam Assign add | Admin | `/admin/examination/exam-assign/new` | Assign exams to subjects | `Admin Dashboard/Exam Assign Add.png` |
+| A-21 | Exam Assign list | Admin | `/admin/examination/exam-assign` | Examined subjects + mark split | `Admin Dashboard/Exam Assign 2.png` (given with the task; the repo has `Exam Assign.png`) |
+| A-22 | Exam Assign add / edit | Admin | `/admin/examination/exam-assign/new`, `/admin/examination/exam-assign/[id]/edit` | Assign exams to subjects | `Admin Dashboard/Exam Assign Add 2.png` (given with the task; the repo has `Exam Assign Add.png`) |
 | A-23 | Marks Register list | Admin | `/admin/examination/marks-register` | Entered mark sheets | `Admin Dashboard/Marks Register.png` |
 | A-24 | Marks Register add | Admin | `/admin/examination/marks-register/new` | Enter marks | `Admin Dashboard/Marks Register Add.png` |
 | A-25 | Examination Settings | Admin | `/admin/examination/settings` | Pass mark % | `Admin Dashboard/Examination Settings 2.png` |
@@ -1239,8 +1252,8 @@ Note: Better Auth requires an email on every user. A student without an email ge
 |---|---|---|
 | `exam_type` | id, name (unique, VARCHAR(100)), status, created_at, updated_at. Built Dec 2026 | |
 | `marks_grade` | id, name (unique, VARCHAR(20)), point (DECIMAL(3,2), 0.00–5.00), percent_from, percent_upto (SMALLINT: whole numbers 0–100, both ends included), remarks (VARCHAR(255), nullable), status, created_at, updated_at. Built Dec 2026 | Not session-scoped: one scale for every session |
-| `exam_assign` [S] | id, session_id, exam_type_id, class_id, section_id, subject_id, total_mark. Unique (session, exam_type, class, section, subject) | 1–n `exam_assign_part` |
-| `exam_assign_part` | id, exam_assign_id, title (e.g. "Written"), mark, sort_order | Mark distribution (OQ-15) |
+| `exam_assign` [S] | id, session_id, exam_type_id, class_id, section_id, subject_id, total_mark (DECIMAL(6,2): the sum of its parts, at most 1000), created_at, updated_at. Built Dec 2026. Unique (session, exam_type, class, section, subject) `uq_exam_assign` | Model `ExamAssign`. 1–n `exam_assign_part`. Every foreign key is `onDelete: Restrict` (BR-G3); `marks_register` will point here the same way |
+| `exam_assign_part` | id, exam_assign_id, title (VARCHAR(50), e.g. "Written"), mark (DECIMAL(6,2), > 0), sort_order (SMALLINT). Built Dec 2026. Unique (exam_assign, title) `uq_exam_assign_part_title`, any case through the collation | Model `ExamAssignPart`. Mark distribution (OQ-15). `onDelete: Restrict`: deleted with its assign by the code, in one transaction |
 | `marks_register` [S] | id, session_id, exam_assign_id (gives exam type, class, section, subject). Unique (exam_assign_id) | 1–n `marks_register_entry` |
 | `marks_register_entry` | id, marks_register_id, student_id, is_absent, obtained_total. Unique (marks_register_id, student_id) | 1–n `marks_register_entry_part` |
 | `marks_register_entry_part` | id, entry_id, exam_assign_part_id, mark | |
@@ -1403,7 +1416,7 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
   - **Guards on earlier records (BR-G3):**
     - A used Exam slot can't be deleted ("This time slot is used in the exam routine and can't be deleted.") or change type ("This time slot is used in the exam routine and can't change type.").
     - A room, subject, class or section in an exam routine can't be deleted ("This room is used in the exam routine and can't be deleted.", same pattern).
-    - An exam type with routines can't be deleted: "This exam type is used by exam routines and can't be deleted."
+    - An exam type with routines can't be deleted: "This exam type is used by exam routines or exam assigns and can't be deleted." (one message for both since Exam Assign, BR-E2).
     - Class Setup can't untick a section the exam routine uses for the class ("Section B is used in the exam routine for this class and can't be removed."). It can't move to another class ("This class is used in the exam routine, so its setup can't move to another class."), nor be deleted while its class has exam routines ("This class setup is used in the exam routine and can't be deleted.").
     - Each guard runs after the class routine's.
 
@@ -1421,6 +1434,18 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
   - the active bands should cover 0–100 (a warning is shown if there are gaps: "Active grades don't cover: 33–34, 90.");
   - point from 0.00 to 5.00, at most two decimals; names unique ignoring case.
 - **BR-E2** Exam Assign: total_mark > 0 and equal to the sum of its parts. Each part has a name and a mark > 0. Unique per session + exam type + class-section + subject.
+  - **Built (Dec 2026):** session-scoped (the working session, like Subject Assign); admin only.
+    - The Add page makes one assign per exam type × section × subject chosen (OQ-15), all or none: if any combination exists already, nothing is saved and the banner names every one; a save that races another is caught by `uq_exam_assign` (P2002) and named the same way.
+    - Each subject's parts are copied to every exam type × section chosen with it. A part has a title (1–50 characters, once per assign ignoring case and spaces) and a mark > 0 with at most 2 decimals; 1–10 parts per subject.
+    - total_mark is the sum of the parts, at most 1000, computed on the server with Prisma `Decimal` (never floats, never sent by the client): 33.5 + 66.5 = 100.00.
+    - The exam types must be active, the sections linked to the class in an active Class Setup, and each subject in this session's active Subject Assign of every chosen section ("English is not in the Subject Assign of One (B).").
+    - An edit replaces the parts and recomputes the total in one transaction; a delete takes the parts and the assign in one transaction.
+  - **Guards on earlier records (BR-G3)**, each after the exam routine's:
+    - An exam type with exam routines or exam assigns can't be deleted: "This exam type is used by exam routines or exam assigns and can't be deleted."
+    - A subject, class or section with exam assigns (in any session) can't be deleted: "This subject is used in exam assigns and can't be deleted." (same pattern).
+    - Class Setup can't untick a section exam assigns use for the class ("Section B is used in exam assigns for this class and can't be removed."), move to another class ("This class is used in exam assigns, so its setup can't move to another class."), nor be deleted ("This class setup is used in exam assigns and can't be deleted.").
+    - Subject Assign can't drop a subject with exam assigns of its class-section, nor be deleted while it has any: "English has exam assigns in One (A). Delete them first."
+    - The foreign keys (`onDelete: Restrict`) refuse these too; the checks run first and again after a refusal (P2003), so the message says why.
 - **BR-E3** Marks Register:
   - Needs an Exam Assign for the chosen combination.
   - Each part mark is between 0 and that part's maximum, with up to 2 decimals.
@@ -1654,6 +1679,7 @@ Each question lists what it affects and, where there is one, the default used un
 - **OQ-15 Exam Assign.** The section control and the mark distribution inputs are not visible.
   - Can one assign cover several sections at once?
   - What are the distribution part names (Written, MCQ, Practical, …)? Are they free text or a fixed list?
+  - **Answered (Dec 2026):** one save covers several exam types and sections (section checkboxes): one assign per exam type × section × subject. Each subject gets **one** mark distribution (rows of Title + Marks), copied to every exam type × section chosen with it. Titles are free text (the first row defaults to "Written"), at most 50 characters, once per subject ignoring case and spaces; marks > 0 with at most 2 decimals; the total (their sum, computed on the server) is at most 1000. Session-scoped like Subject Assign; admin only (teachers read assigns later, in Marks Register). BR-E2.
 - **OQ-16 Result rules.** Confirm:
   - GPA = average subject point;
   - any failed or absent subject → overall Fail / F;

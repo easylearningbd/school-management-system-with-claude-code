@@ -79,7 +79,7 @@ test.describe("Exam Type seed data", () => {
 });
 
 test.describe("Examination in the menus (PRD §4.1)", () => {
-  test("the admin's group: Type, Marks Grade, Settings built; Exam Assign and Marks Register disabled", async ({
+  test("the admin's group: Type, Marks Grade, Exam Assign, Settings built; Marks Register disabled", async ({
     page,
   }) => {
     await signInViaApi(page, ACCOUNTS.admin);
@@ -92,12 +92,13 @@ test.describe("Examination in the menus (PRD §4.1)", () => {
       "Marks Register",
       "Settings",
     ]);
-    for (const label of ["Exam Assign", "Marks Register"]) {
-      await expect(items.filter({ hasText: label }).first()).toHaveAttribute(
-        "aria-disabled",
-        "true",
-      );
-    }
+    await expect(
+      items.filter({ hasText: "Marks Register" }).first(),
+    ).toHaveAttribute("aria-disabled", "true");
+    await expect(items.filter({ hasText: "Exam Assign" })).toHaveAttribute(
+      "href",
+      "/admin/examination/exam-assign",
+    );
     await expect(items.filter({ hasText: "Marks Grade" })).toHaveAttribute(
       "href",
       "/admin/examination/marks-grades",

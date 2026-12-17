@@ -1046,7 +1046,7 @@ test.describe("Exam Routine", () => {
     await expect(
       toast(
         page,
-        "This exam type is used by exam routines and can't be deleted.",
+        "This exam type is used by exam routines or exam assigns and can't be deleted.",
       ),
     ).toBeVisible();
 

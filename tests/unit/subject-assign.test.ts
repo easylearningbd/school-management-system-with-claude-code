@@ -43,6 +43,7 @@ const db = {
   user: { findMany: vi.fn() },
   classRoutine: { findMany: vi.fn(), updateMany: vi.fn() },
   examRoutinePaper: { findMany: vi.fn() },
+  examAssign: { findMany: vi.fn() },
   $transaction: vi.fn(),
 };
 vi.mock("@/lib/db", () => ({ prisma: db }));
@@ -370,6 +371,7 @@ function goodDatabase(): void {
   db.user.findMany.mockResolvedValue([{ id: TEACHER, role: "teacher" }]);
   db.classRoutine.findMany.mockResolvedValue([]);
   db.examRoutinePaper.findMany.mockResolvedValue([]);
+  db.examAssign.findMany.mockResolvedValue([]);
 }
 
 /** An exam paper of Three (B), the assign's class-section, as examPapersOf reads it. */
@@ -821,6 +823,104 @@ describe("subject assign actions and the exam routine (BR-R4)", () => {
     db.examRoutinePaper.findMany.mockResolvedValue([
       paper(12, "Chemistry", "Final Exam"),
     ]);
+    await expect(actions.updateSubjectAssign(5, GOOD)).resolves.toEqual({
+      ok: true,
+      data: { id: 5 },
+    });
+    expect(db.subjectAssign.update).toHaveBeenCalled();
+  });
+});
+
+describe("subject assign actions and exam assigns (BR-G3)", () => {
+  const HAS_ASSIGNS =
+    "Chemistry has exam assigns in Three (B). Delete them first.";
+
+  /** A subject with exam assigns of Three (B), as examAssignsOf reads it. */
+  function assigned(subjectId: number, subjectName: string) {
+    return {
+      subjectId,
+      subject: { name: subjectName },
+      class: { name: "Three" },
+      section: { name: "B" },
+    };
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    db.$transaction.mockImplementation(
+      (run: (tx: typeof db) => Promise<unknown>) => run(db),
+    );
+    vi.mocked(getWorkingSession).mockResolvedValue({ id: 4, name: "2026" });
+    goodDatabase();
+    savedAssign();
+  });
+
+  it("refuses to delete an assign whose class-section has exam assigns", async () => {
+    db.subjectAssign.findFirst.mockResolvedValue({ classId: 3, sectionId: 7 });
+    db.examAssign.findMany.mockResolvedValue([
+      assigned(13, "Physics"),
+      assigned(12, "Chemistry"),
+    ]);
+    await expect(actions.deleteSubjectAssign(5)).resolves.toEqual({
+      ok: false,
+      // The first subject by name.
+      error: HAS_ASSIGNS,
+      code: "IN_USE",
+    });
+    expect(db.examAssign.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { sessionId: 4, classId: 3, sectionId: 7 },
+      }),
+    );
+    expect(db.subjectAssign.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("names the exam routine first when both use the class-section", async () => {
+    db.subjectAssign.findFirst.mockResolvedValue({ classId: 3, sectionId: 7 });
+    db.examRoutinePaper.findMany.mockResolvedValue([
+      {
+        subjectId: 11,
+        subject: { name: "Physics" },
+        examRoutine: {
+          examType: { name: "Final Exam" },
+          class: { name: "Three" },
+          section: { name: "B" },
+        },
+      },
+    ]);
+    db.examAssign.findMany.mockResolvedValue([assigned(12, "Chemistry")]);
+    await expect(actions.deleteSubjectAssign(5)).resolves.toMatchObject({
+      error:
+        "Physics is in the Final Exam routine of Three (B). Remove it there first.",
+    });
+  });
+
+  it("refuses to remove a subject row that has exam assigns, and writes nothing", async () => {
+    db.examAssign.findMany.mockResolvedValue([assigned(13, "Chemistry")]);
+    db.subjectAssign.findFirst.mockResolvedValue({
+      classId: 3,
+      sectionId: 7,
+      items: [{ id: 3, subjectId: 13, teacherId: TEACHER }],
+    });
+    // GOOD keeps 11 and 12, not 13.
+    await expect(actions.updateSubjectAssign(5, GOOD)).resolves.toEqual({
+      ok: false,
+      error: HAS_ASSIGNS,
+    });
+    expect(db.subjectAssign.update).not.toHaveBeenCalled();
+    expect(db.subjectAssignItem.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses to move an assign with exam assigns to another class-section", async () => {
+    db.examAssign.findMany.mockResolvedValue([assigned(12, "Chemistry")]);
+    await expect(
+      actions.updateSubjectAssign(5, { ...GOOD, sectionId: "8" }),
+    ).resolves.toEqual({ ok: false, error: HAS_ASSIGNS });
+    expect(db.subjectAssign.update).not.toHaveBeenCalled();
+  });
+
+  it("saves an edit that keeps every subject with exam assigns", async () => {
+    db.examAssign.findMany.mockResolvedValue([assigned(12, "Chemistry")]);
     await expect(actions.updateSubjectAssign(5, GOOD)).resolves.toEqual({
       ok: true,
       data: { id: 5 },

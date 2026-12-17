@@ -60,13 +60,6 @@ export function examRoutineInUse(
   };
 }
 
-/** Exam Type's own wording (A-18). */
-export const EXAM_TYPE_IN_USE: InUse = {
-  find: (ids) => usedInExamRoutine("examTypeId", ids),
-  one: "This exam type is used by exam routines and can't be deleted.",
-  many: "Some selected exam types are used by exam routines. Nothing was deleted.",
-};
-
 /**
  * The session's exam papers of a class-section, and its name for messages:
  * Subject Assign may not take away a subject they use (papersLeftBehind).

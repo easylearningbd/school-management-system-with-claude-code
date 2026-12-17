@@ -35,6 +35,12 @@ export const CLASS_SETUP_MESSAGES = {
     "This class setup is used in the exam routine and can't be deleted.",
   setupsInExamRoutine:
     "Some selected class setups are used in the exam routine. Nothing was deleted.",
+  classInExamAssign:
+    "This class is used in exam assigns, so its setup can't move to another class.",
+  setupInExamAssign:
+    "This class setup is used in exam assigns and can't be deleted.",
+  setupsInExamAssign:
+    "Some selected class setups are used in exam assigns. Nothing was deleted.",
 } as const;
 
 const M = CLASS_SETUP_MESSAGES;

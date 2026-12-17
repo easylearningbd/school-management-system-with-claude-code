@@ -29,6 +29,12 @@ export function SearchBox({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The URL as last rendered. A keystroke's timer reads it when it fires,
+  // so a filter changed meanwhile (another select in the card) stays.
+  const latestParams = useRef(searchParams);
+  useEffect(() => {
+    latestParams.current = searchParams;
+  }, [searchParams]);
 
   function cancelPending(): void {
     if (timer.current !== null) clearTimeout(timer.current);
@@ -40,7 +46,7 @@ export function SearchBox({
 
   function search(value: string): void {
     cancelPending();
-    const query = new URLSearchParams(searchParams);
+    const query = new URLSearchParams(latestParams.current);
     const keyword = value.trim();
     if ((query.get(SEARCH_PARAM) ?? "") === keyword) return;
     if (keyword) query.set(SEARCH_PARAM, keyword);
