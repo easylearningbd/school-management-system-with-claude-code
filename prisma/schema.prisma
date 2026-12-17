@@ -734,3 +734,48 @@ model ClassRoutine {
   @@index([classRoomId])
   @@map("class_routine")
 }
+
+// A-18 Exam Type (PRD §6, BR-G1): a name + status table, not
+// session-scoped. The name is unique ignoring case (utf8mb4_unicode_ci).
+// exam_routine and exam_assign will point here with onDelete: Restrict, so
+// an exam type in use can't be deleted (BR-G3).
+model ExamType {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.VarChar(100)
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@map("exam_type")
+}
+
+// A-19/A-20 Marks Grade (PRD §6, BR-E1): one band of the grading scale.
+// The percents are whole numbers 0-100 and a band includes both ends, so
+// A (70-79) and A+ (80-100) touch without overlapping. Active bands must
+// not overlap; that rule spans rows, so the save action checks it inside a
+// serializable transaction (no index can say it). The point is a Decimal,
+// never a float. Results will read the active bands (BR-E4).
+model MarksGrade {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique @db.VarChar(20)
+  point       Decimal      @db.Decimal(3, 2)
+  percentFrom Int          @map("percent_from") @db.SmallInt
+  percentUpto Int          @map("percent_upto") @db.SmallInt
+  remarks     String?      @db.VarChar(255)
+  status      RecordStatus @default(ACTIVE)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@map("marks_grade")
+}
+
+// School-wide settings (PRD §6), one row per key: exam_pass_mark (A-25,
+// BR-E4/BR-E7) so far. `key` is a MySQL keyword: Prisma quotes it, so never
+// write raw SQL with this column.
+model Setting {
+  key       String   @id @db.VarChar(50)
+  value     String   @db.VarChar(255)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("setting")
+}

@@ -259,6 +259,7 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Finance:** Fees ▸ (Group, Type, Master)
     - **Staff:** Staff Manage ▸ (Staff, Department, Designation)
     - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Students (A-31), Guardian (A-53) and Student Category are links so far; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
+    - **Examination (built Dec 2026):** Examination ▸ Type, Marks Grade, Exam Assign, Marks Register, Settings, in that order. Exam Assign and Marks Register are shown but unavailable (no link, "Not available yet") until they are built. The shell design's Results, Marksheet and Merit list items are not in the admin menu.
   - **Teacher:**
     - Dashboard
     - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks)
@@ -266,6 +267,7 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Reports:** Report ▸ (Marksheet, Merit List, Due Fees, Attendance)
     - The designed teacher sidebar also has Website Setup and Gallery; they are hidden (OQ-5).
     - **Built so far (Dec 2026, with T-17):** a Students section follows `Teacher Dashboard/Guardian List.png`: Student Info ▸ Students (T-02, built with the Students module), Guardian (T-17), then Attendance. It replaces the shell design's "My students" link; the other teacher groups keep the shell design's labels.
+    - **Examination (built Dec 2026):** the Teaching section has Routines, Examination ▸ Marks Register, Homework; a **Reports** section has Report ▸ Marksheet, Merit List. All three are unavailable (no link, "Not available yet") until they are built. The shell design's "Exams" section is gone. Due Fees stays in the Class teacher section and Attendance in Students until those modules are built; whether they move into Report (as listed above) is decided then.
   - **Student** (flat list): Dashboard, Subject, Class Routine, Fees, Exam Routine, Homeworks, Leave, Marksheet, Attendance.
 - The active item is highlighted and its group stays open.
 
@@ -495,11 +497,17 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 
 #### Examination ▸
 
-**A-18 Exam Type: `/admin/examination/exam-types`** (`Admin Dashboard/Exam Type.png`)
+**A-18 Exam Type: `/admin/examination/exam-types`** (`Admin Dashboard/Exam Type 2.png`, given with the task; built Dec 2026)
 - Two-panel page. **Add Exam Type:** Name *, Status *. The sidebar label is "Type".
 - Seed data: First Term Exam, Mid Term Exam, Final Exam.
+- **Built (Dec 2026), as `Exam Type 2.png`:** the shared name + status page (as A-33 and A-50: BR-G1 names, list, edit, delete), without checkboxes, so no bulk delete. Admin only; sidebar Examination ▸ Type.
+  - Title "Exam Type", breadcrumb "Home > Exam Type"; the form card says **Add Exam Type** (**Edit Exam Type** while editing, with **Cancel** and **Update**), the table card **Exam Type**.
+  - **Table:** SL, Name, Status, Action (Edit, Delete). Rows are ordered by id, oldest first; 10 per page (10/25/50/100); empty: "No Data Available".
+  - **Messages:** "Name is required", "Name must be 100 characters or less", "An exam type with this name already exists" (any case or spacing; the shared duplicate message says "An" before a vowel), "Status is required". Toasts "Exam type created successfully" / "updated successfully" / "deleted successfully". Delete asks "Delete this exam type?" / "This cannot be undone."; one deleted meanwhile gives "This exam type no longer exists".
+  - **Delete:** nothing uses exam types yet, so any can be deleted. Exam Routine and Exam Assign will add the in-use check (BR-G3): "This exam type is used by exams and can't be deleted."
+  - **Seed:** the three types are base data, seeded on every `npm run db:seed` (`prisma/seed-exam.ts`), insert-only by name: an existing type is never changed, but a renamed one is added again under its seed name.
 
-**A-19 Marks Grade list: `/admin/examination/marks-grades`** (`Admin Dashboard/Marks Grade.png`)
+**A-19 Marks Grade list: `/admin/examination/marks-grades`** (`Admin Dashboard/Marks Grade 2.png`, given with the task; built Dec 2026)
 - **+ Add Marks Grade** button, keyword search.
 - **Table:** Sr No, Name, Point, Percent From, Percent Upto, Remarks, Status, Action.
 - Seed data (the design's scale):
@@ -514,8 +522,19 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
   | D | 1.00 | 33–39 |
   | F | 0.00 | 0–32 |
 
-**A-20 Marks Grade add: `/admin/examination/marks-grades/new`** (`Admin Dashboard/Marks Grade Add.png`)
+- **Built (Dec 2026), as `Marks Grade 2.png`:** admin only; sidebar Examination ▸ Marks Grade (also current on the add and edit pages).
+  - Title "Marks Grade", breadcrumb "Home > Marks Grade", **+ Add Marks Grade** → `/admin/examination/marks-grades/new`. The table card "Marks Grade" has the "Enter Keyword" search (`?q=`: the name contains it, any case; a new search goes back to page 1).
+  - **Table:** SL, Name, Point (two decimals, "5.00"), Percent From, Percent Upto, Remarks ("N/A" when empty), Status, Action (Edit, Delete). Highest band first (Percent From high to low, then id); 10 per page (10/25/50/100); empty: "No Data Available".
+  - **Coverage note (BR-E1):** when the Active grades leave percentages uncovered, a yellow note above the table names them: "Active grades don't cover: 33–34, 90."
+  - **Delete** asks "Delete grade A+?" / "“A+” will be deleted." / "This cannot be undone."; toast "Marks grade deleted successfully". Nothing stores a grade (results work them out on screen, BR-E4), so there is no in-use check.
+  - **Seed:** the scale above is base data, seeded on every `npm run db:seed` only while the table is empty (Remarks = the grade name), so an edited scale is never touched.
+
+**A-20 Marks Grade add / edit: `/admin/examination/marks-grades/new`, `/admin/examination/marks-grades/[id]/edit`** (`Admin Dashboard/Marks Grade Add 2.png`, given with the task; built Dec 2026)
 - Fields: Name *, Point *, Percent From *, Percent Upto *, Remarks, Status *. Cancel / Submit.
+- **Built (Dec 2026), as `Marks Grade Add 2.png`:** title "Marks Grade", breadcrumb "Home > Marks Grade > Add New" (edit: "… > Edit"), one card "Marks Grade" in two columns: Name * | Point *, Percent From * | Percent Upto *, Remarks | Status * (default Active). Cancel / Submit; the edit page (no design) is the same form, filled in, with **Update**. An unknown or malformed id gives the 404 page.
+  - **Messages:** "Name is required", "Name must be 20 characters or less", "A grade with this name already exists" (any case or spacing); "Point is required", "Point must be between 0.00 and 5.00" (up to two decimals, saved exactly as a decimal); "Percent From is required", "Percent From must be a whole number from 0 to 100" (and the same for Percent Upto); "Percent Upto must be greater than or equal to Percent From" (under Percent Upto); "Remarks must be 255 characters or less"; "Status is required".
+  - **Overlap (BR-E1):** an Active grade may not overlap another Active grade, checked on the server inside the save transaction (serializable); the message goes under Percent From and names every clash: "75–85 overlaps A (70–79) and A+ (80–100)." An Inactive grade is not checked, so a scale can be reworked by switching grades off first.
+  - Toasts "Marks grade created successfully" / "updated successfully", then back to the list. A grade deleted meanwhile gives "This marks grade no longer exists"; a save that collides with another admin's gives "We couldn't save the marks grade. Please try again."
 
 **A-21 Exam Assign list: `/admin/examination/exam-assign`** (`Admin Dashboard/Exam Assign.png`)
 - **+ Add Exam Assign** button.
@@ -540,8 +559,12 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - If there is no Exam Assign for that combination, the grid shows: "No exam assigned for this class, section, exam type and subject."
 - Only one marks register can exist per class-section + exam type + subject. Editing reopens the same grid.
 
-**A-25 Examination Settings: `/admin/examination/settings`** (`Admin Dashboard/Examination Settings.png`)
+**A-25 Examination Settings: `/admin/examination/settings`** (`Admin Dashboard/Examination Settings 2.png`, given with the task; built Dec 2026)
 - Field: **Average Pass Marks Percentage *** (default 33). **Update** button.
+- **Built (Dec 2026), as `Examination Settings 2.png`:** admin only; sidebar Examination ▸ Settings. Title "Examination Settings", breadcrumb "Home > Examination > Examination Settings" ("Examination" has no page, so it is plain muted text), one card "Examination Settings" with the field in its left half and **Update** (check icon) at the bottom right. No list and no delete.
+  - The field shows the saved `exam_pass_mark` (33 when the row is missing). Update saves it (creating the row if needed) and stays on the page: toast "Examination settings updated successfully"; the field then shows the value as saved ("40.00" → "40").
+  - **Messages:** "Pass mark is required", "Pass mark must be a number from 0 to 100" (BR-E7: at most two decimals; 100.01, -1, "abc" and 33.333 are refused).
+  - Results read it with `getExamPassMark()` (`features/examination/settings/queries.ts`).
 
 #### Homeworks ▸
 
@@ -1044,14 +1067,14 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-15 | Class Routine add | Admin | `/admin/routines/class-routine/new` | Add a day's periods | `Admin Dashboard/Class Routine.png` |
 | A-16 | Exam Routine list | Admin | `/admin/routines/exam-routine` | List exam routines | — (no design; uses T-06) |
 | A-17 | Exam Routine add | Admin | `/admin/routines/exam-routine/new` | Add an exam day | `Admin Dashboard/Exam Routine.png` |
-| A-18 | Exam Type | Admin | `/admin/examination/exam-types` | Manage exam types | `Admin Dashboard/Exam Type.png` |
-| A-19 | Marks Grade list | Admin | `/admin/examination/marks-grades` | Grading scale | `Admin Dashboard/Marks Grade.png` |
-| A-20 | Marks Grade add | Admin | `/admin/examination/marks-grades/new` | Add a grade band | `Admin Dashboard/Marks Grade Add.png` |
+| A-18 | Exam Type | Admin | `/admin/examination/exam-types` | Manage exam types | `Admin Dashboard/Exam Type 2.png` |
+| A-19 | Marks Grade list | Admin | `/admin/examination/marks-grades` | Grading scale | `Admin Dashboard/Marks Grade 2.png` |
+| A-20 | Marks Grade add / edit | Admin | `/admin/examination/marks-grades/new`, `/admin/examination/marks-grades/[id]/edit` | Add or change a grade band | `Admin Dashboard/Marks Grade Add 2.png` |
 | A-21 | Exam Assign list | Admin | `/admin/examination/exam-assign` | Examined subjects + mark split | `Admin Dashboard/Exam Assign.png` |
 | A-22 | Exam Assign add | Admin | `/admin/examination/exam-assign/new` | Assign exams to subjects | `Admin Dashboard/Exam Assign Add.png` |
 | A-23 | Marks Register list | Admin | `/admin/examination/marks-register` | Entered mark sheets | `Admin Dashboard/Marks Register.png` |
 | A-24 | Marks Register add | Admin | `/admin/examination/marks-register/new` | Enter marks | `Admin Dashboard/Marks Register Add.png` |
-| A-25 | Examination Settings | Admin | `/admin/examination/settings` | Pass mark % | `Admin Dashboard/Examination Settings.png` |
+| A-25 | Examination Settings | Admin | `/admin/examination/settings` | Pass mark % | `Admin Dashboard/Examination Settings 2.png` |
 | A-26 | Homework list | Admin | `/admin/homework` | Manage homework | `Admin Dashboard/Homework.png` |
 | A-27 | Homework add | Admin | `/admin/homework/new` | Post homework | `Admin Dashboard/Homework add.png` |
 | A-28 | Question Group | Admin | `/admin/homework/question-groups` | Question bank groups | `Admin Dashboard/Question Group.png` |
@@ -1124,7 +1147,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 
 **Count check:** 3 Frontend + 51 Admin (A-01–A-52 without A-14 and A-16, plus P-04) + 14 Teacher + 10 Student = **78 screenshots**.
 
-Later designs, given with the feature briefs and not in `docs/reference/screenshots/`: A-53, A-54 and T-17 (Guardian), the "2" versions of Student Category, Student List, Student Create and the teacher's Student List, Student Edit, and the seven Student Details tabs (A-55; T-18 reuses them).
+Later designs, given with the feature briefs and not in `docs/reference/screenshots/`: A-53, A-54 and T-17 (Guardian), the "2" versions of Student Category, Student List, Student Create and the teacher's Student List, Student Edit, and the seven Student Details tabs (A-55; T-18 reuses them); Exam Type 2, Marks Grade 2, Marks Grade Add 2 and Examination Settings 2 (A-18–A-20, A-25).
 
 ---
 
@@ -1166,7 +1189,7 @@ Note: Better Auth requires an email on every user. A student without an email ge
 | Entity | Key fields | Relationships |
 |---|---|---|
 | `academic_session` | id, name (e.g. "2026", unique), is_current (exactly one true), status. Start and end dates: OQ-26 | Referenced by every [S] table. Model `AcademicSession`; seeded until OQ-26 |
-| `setting` | key (unique), value | Keys: school_name, school_address, school_phone, school_email, currency_symbol ("$"), **average_pass_mark** (33) |
+| `setting` | key (VARCHAR(50), primary key), value (VARCHAR(255), text), updated_at | Keys: school_name, school_address, school_phone, school_email, currency_symbol ("$"), **exam_pass_mark** (33; first planned as average_pass_mark). Built Dec 2026 with exam_pass_mark only (A-25), seeded insert-only; the other keys come with their screens |
 | `file` | id, storage_key (VARCHAR(64), unique, random), original_name (VARCHAR(255)), mime_type (VARCHAR(100), the detected type), size_bytes, uploaded_by → user (Restrict), created_at. Built Dec 2026 (Prisma model `UploadedFile`: `File` is a global class) | Referenced by any table with an upload |
 
 **Academic setup**
@@ -1196,8 +1219,8 @@ Note: Better Auth requires an email on every user. A student without an email ge
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `exam_type` | id, name (unique), status | |
-| `marks_grade` | id, name, point, percent_from, percent_upto, remarks, status | |
+| `exam_type` | id, name (unique, VARCHAR(100)), status, created_at, updated_at. Built Dec 2026 | |
+| `marks_grade` | id, name (unique, VARCHAR(20)), point (DECIMAL(3,2), 0.00–5.00), percent_from, percent_upto (SMALLINT: whole numbers 0–100, both ends included), remarks (VARCHAR(255), nullable), status, created_at, updated_at. Built Dec 2026 | Not session-scoped: one scale for every session |
 | `exam_assign` [S] | id, session_id, exam_type_id, class_id, section_id, subject_id, total_mark. Unique (session, exam_type, class, section, subject) | 1–n `exam_assign_part` |
 | `exam_assign_part` | id, exam_assign_id, title (e.g. "Written"), mark, sort_order | Mark distribution (OQ-15) |
 | `marks_register` [S] | id, session_id, exam_assign_id (gives exam type, class, section, subject). Unique (exam_assign_id) | 1–n `marks_register_entry` |
@@ -1360,24 +1383,24 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 
 ### 7.6 Examinations and results
 - **BR-E1** Marks Grade bands:
-  - percent_from ≤ percent_upto, both between 0 and 100;
-  - bands must not overlap;
-  - the active bands should cover 0–100 (a warning is shown if there are gaps);
-  - point ≥ 0.
+  - percent_from ≤ percent_upto, both whole numbers between 0 and 100, both ends included (80–100 covers 80 and 100);
+  - **Active** bands must not overlap; sharing an end counts as an overlap (70–80 and 80–100). Inactive bands are ignored. Checked on the server inside the save transaction (serializable), so two admins can't save overlapping bands at once;
+  - the active bands should cover 0–100 (a warning is shown if there are gaps: "Active grades don't cover: 33–34, 90.");
+  - point from 0.00 to 5.00, at most two decimals; names unique ignoring case.
 - **BR-E2** Exam Assign: total_mark > 0 and equal to the sum of its parts. Each part has a name and a mark > 0. Unique per session + exam type + class-section + subject.
 - **BR-E3** Marks Register:
   - Needs an Exam Assign for the chosen combination.
   - Each part mark is between 0 and that part's maximum, with up to 2 decimals.
   - **Absent** students have no part marks; they count as 0 and **fail** that subject (confirm OQ-16).
   - One register per Exam Assign.
-- **BR-E4** **Subject result:** percentage = obtained ÷ total_mark × 100. The grade and point come from the active Marks Grade band containing that percentage. The subject is **passed** if the percentage ≥ **Average Pass Marks Percentage** (Exam Settings, default 33).
+- **BR-E4** **Subject result:** percentage = obtained ÷ total_mark × 100. The grade and point come from the active Marks Grade band containing that percentage. Bands are whole numbers but a percentage need not be (79.5): the grade is the **active band with the highest Percent From ≤ the percentage** (79.5 → A, 32.99 → F); a percentage below every active band has no grade (`gradeForPercent()` in `features/examination/marks-grades/rules.ts`). The subject is **passed** if the percentage ≥ **Average Pass Marks Percentage** (Exam Settings, default 33; `getExamPassMark()`).
 - **BR-E5** **Overall result for an exam** (confirm OQ-16):
   - total = sum of obtained marks;
   - GPA = average point of the subjects, to 2 decimals, capped at the top grade point;
   - result = **Fail** if any subject is failed or absent (GPA then shown as 0.00 / F), otherwise **Pass**;
   - how the optional subject affects GPA is OQ-16.
 - **BR-E6** Merit List ranking: GPA (high to low), then total marks (high to low). Equal values share a rank (confirm OQ-16).
-- **BR-E7** Average Pass Marks Percentage is between 0 and 100. Changing it changes results on screen from then on; nothing is stored per student.
+- **BR-E7** Average Pass Marks Percentage is between 0 and 100, with at most two decimals (saved as text in `setting` key `exam_pass_mark`, e.g. "33" or "33.5"; 33 when the row is missing). Changing it changes results on screen from then on; nothing is stored per student.
 
 ### 7.7 Homework
 - **BR-H1** Class, Section, Subject, Homework Type, Status and Date are required. The subject must be in the class-section's Subject Assign.

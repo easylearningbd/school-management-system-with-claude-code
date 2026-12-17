@@ -48,7 +48,9 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
   const label = spec.testLabel === undefined ? "" : `${spec.testLabel} `;
   const prefix = `ZZ Test ${label}${process.env.E2E_RUN_ID}`;
   const name = (suffix: string) => `${prefix} ${suffix}`;
-  const duplicate = `A ${spec.singular} with this name already exists`;
+  // "A class", "An exam type", as nameStatusMessages words it.
+  const article = /^[aeiou]/i.test(spec.singular) ? "An" : "A";
+  const duplicate = `${article} ${spec.singular} with this name already exists`;
   const all = `${spec.path}?perPage=100`;
   const pageTitle = spec.pageTitle ?? spec.title;
   const serialLabel = spec.serialLabel ?? "Sr No";

@@ -1,5 +1,5 @@
-// Seed: the first admin and teacher accounts (PRD §2.1) and the first
-// academic session. Run: npm run db:seed
+// Seed: the first admin and teacher accounts (PRD §2.1), the first
+// academic session and the examination defaults. Run: npm run db:seed
 // Safe to rerun (CLAUDE.md §2): an email that already exists is skipped. Its
 // row is never updated and its password is never reset.
 // With SEED_DEMO=true it also inserts the designs' example data, insert-only.
@@ -10,6 +10,7 @@ import {
   type SlotTimes,
 } from "@/features/academic/time-schedules/rules";
 import { phoneDigits } from "@/features/students/guardians/rules";
+import { seedExamSetup } from "./seed-exam";
 
 type StaffRole = "admin" | "teacher";
 
@@ -408,6 +409,12 @@ async function main(): Promise<void> {
     console.log(`Seed finished: created ${created} / skipped ${skipped}`);
 
     await seedFirstSession(prisma);
+
+    // Base data (seed-exam.ts): the exam types, grading scale and pass mark.
+    const exam = await seedExamSetup(prisma);
+    console.log(
+      `exam types: inserted ${exam.examTypes} / marks grades: inserted ${exam.marksGrades} / settings: inserted ${exam.settings}`,
+    );
 
     if (process.env.SEED_DEMO === "true") await seedDemo(prisma);
     else console.log("Demo data skipped (set SEED_DEMO=true to add it)");

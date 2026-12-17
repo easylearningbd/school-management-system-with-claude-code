@@ -10,8 +10,11 @@
 // Gallery are left out (OQ-5). The teacher's routines sit in a Routines
 // group like the admin's (Class routine, Exam routine), in place of "My
 // routine" and the Exams section's Exam routine.
+// Examination follows PRD §4.1: the admin's group is Type, Marks Grade,
+// Exam Assign, Marks Register, Settings (Results, Marksheet and Merit list
+// are not in it); the teacher has Examination ▸ Marks Register in Teaching
+// and a Reports section with Report ▸ Marksheet, Merit List.
 import {
-  Award,
   BookOpen,
   BriefcaseBusiness,
   CalendarCheck,
@@ -19,7 +22,6 @@ import {
   CalendarDays,
   CalendarX,
   ClipboardList,
-  FilePen,
   FileText,
   Globe,
   GraduationCap,
@@ -34,6 +36,7 @@ import {
 } from "lucide-react";
 import { ACADEMIC_PATH } from "@/features/academic/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
+import { EXAMINATION_PATH } from "@/features/examination/entities";
 import { CLASS_ROUTINE_PATH } from "@/features/routines/entities";
 import { STAFF_PATH } from "@/features/staff/entities";
 import {
@@ -176,14 +179,11 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           "Question bank",
         ]),
         group("Examination", ClipboardList, [
-          "Exam types",
-          "Marks grades",
-          "Exam assign",
-          "Marks register",
-          "Results",
-          "Marksheet",
-          "Merit list",
-          "Exam settings",
+          ["Type", EXAMINATION_PATH.examTypes],
+          ["Marks Grade", EXAMINATION_PATH.marksGrades],
+          "Exam Assign",
+          "Marks Register",
+          ["Settings", EXAMINATION_PATH.settings],
         ]),
       ],
     },
@@ -244,6 +244,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Class routine", CLASS_ROUTINE_PATH.teacher],
           "Exam routine",
         ]),
+        group("Examination", ClipboardList, ["Marks Register"]),
         group("Homework", NotebookPen, ["Homework", "Submissions"]),
       ],
     },
@@ -261,12 +262,8 @@ export const NAV: Record<Role, readonly NavSection[]> = {
       ],
     },
     {
-      label: "Exams",
-      items: [
-        link("Marks register", FilePen),
-        link("Marksheet", FileText),
-        link("Merit list", Award),
-      ],
+      label: "Reports",
+      items: [group("Report", FileText, ["Marksheet", "Merit List"])],
     },
     { label: "Class teacher", items: [link("Due fees", Wallet)] },
     { label: "Account", items: [link("Profile", User)] },

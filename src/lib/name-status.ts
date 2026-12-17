@@ -73,11 +73,16 @@ export const nameStatusSchema = z.object({
 export type NameStatusInput = z.input<typeof nameStatusSchema>;
 export type NameStatusValues = z.output<typeof nameStatusSchema>;
 
+/** "A class", "An exam type": the article goes by the noun's first letter. */
+export function withArticle(noun: string): string {
+  return `${/^[aeiou]/i.test(noun) ? "An" : "A"} ${noun}`;
+}
+
 /** The record page messages, plus the duplicate-name one (BR-G1). */
 export function nameStatusMessages(nouns: RecordNouns) {
   return {
     ...recordMessages(nouns),
-    duplicate: `A ${nouns.singular} with this name already exists`,
+    duplicate: `${withArticle(nouns.singular)} with this name already exists`,
   };
 }
 

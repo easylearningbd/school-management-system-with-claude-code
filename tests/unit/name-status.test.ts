@@ -4,6 +4,7 @@ import {
   findDuplicateName,
   isSameName,
   nameStatusMessages,
+  withArticle,
   nameStatusSchema,
   normalizeName,
 } from "@/lib/name-status";
@@ -149,6 +150,17 @@ describe("nameStatusMessages", () => {
     expect(m.notFound).toBe("This class no longer exists");
     expect(m.confirmDelete).toBe("Delete this class?");
     expect(m.cannotUndo).toBe("This cannot be undone.");
+  });
+
+  it("says “An” before a noun that starts with a vowel", () => {
+    const exam = nameStatusMessages({
+      singular: "exam type",
+      plural: "exam types",
+      title: "Exam Type",
+    });
+    expect(exam.duplicate).toBe("An exam type with this name already exists");
+    expect(withArticle("designation")).toBe("A designation");
+    expect(withArticle("Exam type")).toBe("An Exam type");
   });
 
   it("counts bulk deletes in singular and plural", () => {

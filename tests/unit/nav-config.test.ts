@@ -34,7 +34,7 @@ describe("sidebar groups", () => {
   it("have built pages in more than one group", () => {
     const groups = new Set(groupPages.map(([, label]) => label));
     expect(groups).toEqual(
-      new Set(["Academic", "Routines", "Student Info", "Staff"]),
+      new Set(["Academic", "Routines", "Examination", "Student Info", "Staff"]),
     );
   });
 
@@ -247,7 +247,7 @@ describe("the Class Routine entries (A-14, T-04, S-03)", () => {
       NAV.teacher
         .find((section) => section.label === "Teaching")
         ?.items.map((item) => item.label),
-    ).toEqual(["Routines", "Homework"]);
+    ).toEqual(["Routines", "Examination", "Homework"]);
   });
 
   it("links the student's Class routine and the phone tab Routine", () => {
@@ -269,6 +269,81 @@ describe("the Class Routine entries (A-14, T-04, S-03)", () => {
     expect(currentLinkHref("student", "/dashboard/profile")).toBe("/dashboard");
     expect(currentLinkHref("admin", "/admin/routines/class-routine")).toBe(
       undefined,
+    );
+  });
+});
+
+describe("the Examination menus (PRD §4.1; A-18, A-19, A-20, A-25)", () => {
+  const examination = (role: "admin" | "teacher") =>
+    groupsOf(role).find((group) => group.label === "Examination");
+  const labelsOf = (role: Role) =>
+    NAV[role].flatMap((section) => [
+      section.label,
+      ...section.items.flatMap((item) => [
+        item.label,
+        ...(item.kind === "group"
+          ? item.items.map((child) => child.label)
+          : []),
+      ]),
+    ]);
+
+  it("gives the admin Type, Marks Grade, Exam Assign, Marks Register and Settings; the unbuilt two disabled", () => {
+    expect(examination("admin")?.items).toEqual([
+      { label: "Type", href: "/admin/examination/exam-types" },
+      { label: "Marks Grade", href: "/admin/examination/marks-grades" },
+      { label: "Exam Assign" },
+      { label: "Marks Register" },
+      { label: "Settings", href: "/admin/examination/settings" },
+    ]);
+  });
+
+  it("leaves Results, Marksheet and Merit list out of the admin's menu", () => {
+    const labels = labelsOf("admin");
+    for (const label of [
+      "Results",
+      "Marksheet",
+      "Merit list",
+      "Exam settings",
+    ]) {
+      expect(labels).not.toContain(label);
+    }
+  });
+
+  it.each([
+    ["/admin/examination/exam-types", "/admin/examination/exam-types"],
+    ["/admin/examination/marks-grades", "/admin/examination/marks-grades"],
+    ["/admin/examination/marks-grades/new", "/admin/examination/marks-grades"],
+    [
+      "/admin/examination/marks-grades/7/edit",
+      "/admin/examination/marks-grades",
+    ],
+    ["/admin/examination/settings", "/admin/examination/settings"],
+  ])("opens the group on %s with %s current", (pathname, current) => {
+    const group = examination("admin");
+    expect(group && isGroupActive(group, pathname)).toBe(true);
+    expect(group && currentChildHref(group, pathname)).toBe(current);
+  });
+
+  it("gives the teacher Examination ▸ Marks Register (disabled) after Routines", () => {
+    expect(examination("teacher")?.items).toEqual([
+      { label: "Marks Register" },
+    ]);
+  });
+
+  it("moves the teacher's Marksheet and Merit List into Reports ▸ Report", () => {
+    const reports = NAV.teacher.find((section) => section.label === "Reports");
+    expect(reports?.items).toEqual([
+      expect.objectContaining({
+        kind: "group",
+        label: "Report",
+        items: [{ label: "Marksheet" }, { label: "Merit List" }],
+      }),
+    ]);
+    expect(NAV.teacher.map((section) => section.label)).not.toContain("Exams");
+    const labels = labelsOf("teacher");
+    expect(labels.filter((label) => label === "Marksheet")).toHaveLength(1);
+    expect(labels.filter((label) => label === "Marks Register")).toHaveLength(
+      1,
     );
   });
 });

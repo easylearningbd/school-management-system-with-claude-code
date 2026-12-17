@@ -69,6 +69,7 @@ const NAME_STATUS_TABLES = [
   "student_category",
   "department",
   "designation",
+  "exam_type",
 ] as const;
 export type NameStatusTableName = (typeof NAME_STATUS_TABLES)[number];
 
@@ -740,5 +741,42 @@ export function roomsBusyAt(
       [day, timeScheduleId],
     );
     return rows.map((row) => row.roomNo);
+  });
+}
+
+export type MarksGradeDbRecord = {
+  id: number;
+  name: string;
+  /** "5.00", as the DECIMAL(3,2) column holds it. */
+  point: string;
+  percentFrom: number;
+  percentUpto: number;
+  remarks: string | null;
+  status: string;
+};
+
+/** Every marks grade, highest band first, as stored. */
+export function allMarksGrades(): Promise<MarksGradeDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<MarksGradeDbRecord[]>(
+      `SELECT id, name, CAST(point AS CHAR) AS point,
+              percent_from AS percentFrom, percent_upto AS percentUpto,
+              remarks, status
+         FROM marks_grade
+        ORDER BY percent_from DESC, id`,
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+/** The value of the setting row `key`, or null when there is none. */
+export function settingValue(key: string): Promise<string | null> {
+  return withTestDatabase(async (connection) => {
+    // `key` is a MySQL keyword: quoted.
+    const rows = await connection.query<{ value: string }[]>(
+      "SELECT value FROM setting WHERE `key` = ?",
+      [key],
+    );
+    return rows[0]?.value ?? null;
   });
 }
