@@ -2,12 +2,26 @@
 
 // A-09/A-10 Subject Assign: admin only (PRD §2.2). Each action checks the
 // role first, validates with the form's schema, reads the working session
-// (BR-G4), applies the rules (rules.ts) and writes in one transaction.
+// (BR-G4), applies the rules (rules.ts) and writes in one transaction. The
+// class routine follows the assign (BR-R1, OQ-18): a subject with periods
+// can't leave it, and a new teacher takes over the subject's periods.
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { SESSION_MESSAGES } from "@/features/academic-session/rules";
+import { CLASS_ROUTINE_PATH } from "@/features/routines/entities";
+import {
+  CLASH_INDEX,
+  CLASS_ROUTINE_MESSAGES,
+  classSectionName,
+  periodsLeftBehind,
+  teacherMoveClash,
+  teacherMoves,
+  type AssignedPeriod,
+  type AssignedTeacher,
+  type TeacherPeriod,
+} from "@/features/routines/class-routine/rules";
 import type { ActionResult, FieldErrors } from "@/lib/action-result";
-import { deleteRecord, gone, prismaCode } from "@/lib/crud";
+import { deleteRecord, gone, prismaCode, uniqueIndexOf } from "@/lib/crud";
 import { prisma } from "@/lib/db";
 import { logActionError } from "@/lib/errors";
 import { requireRole } from "@/lib/permissions";
@@ -16,6 +30,7 @@ import { getWorkingSession } from "@/lib/session";
 import { ACADEMIC_PATH, SUBJECT_ASSIGN_NOUNS } from "../entities";
 import {
   diffItems,
+  rowField,
   subjectAssignErrors,
   type SubjectAssignEditing,
   type SubjectAssignFacts,
@@ -31,6 +46,7 @@ const PATH = ACADEMIC_PATH.subjectAssign;
 
 type Saved = ActionResult<{ id: number }>;
 type Db = Prisma.TransactionClient;
+type Pair = { classId: number; sectionId: number };
 
 export async function createSubjectAssign(input: unknown): Promise<Saved> {
   await requireRole("admin");
@@ -87,6 +103,8 @@ export async function updateSubjectAssign(
       const checked = await checkEdit(tx, values, session.id, assignId.data);
       if (checked === "gone") return "gone" as const;
       if (checked.errors) return { errors: checked.errors };
+      const routine = await routineCheck(tx, session.id, checked.saved, values);
+      if ("refusal" in routine) return routine;
 
       await tx.subjectAssign.update({
         where: { id: assignId.data },
@@ -117,12 +135,29 @@ export async function updateSubjectAssign(
           })),
         });
       }
+      // OQ-18: the periods go with the subject's new teacher. The teacher's
+      // unique index refuses a clash a check missed (P2002).
+      for (const move of routine.moves) {
+        await tx.classRoutine.updateMany({
+          where: {
+            sessionId: session.id,
+            classId: checked.saved.classId,
+            sectionId: checked.saved.sectionId,
+            subjectId: move.subjectId,
+          },
+          data: { teacherId: move.teacherId },
+        });
+      }
       return "saved" as const;
     });
     if (outcome === "gone") return gone(m, PATH);
-    if (outcome !== "saved") return refused(outcome.errors);
-    revalidatePath(PATH);
-    return { ok: true, data: { id: assignId.data } };
+    if (outcome === "saved") {
+      revalidatePath(PATH);
+      revalidateRoutine();
+      return { ok: true, data: { id: assignId.data } };
+    }
+    if ("refusal" in outcome) return outcome.refusal;
+    return refused(outcome.errors);
   } catch (error) {
     if (prismaCode(error) === "P2025") return gone(m, PATH);
     return explainFailure(
@@ -136,12 +171,23 @@ export async function updateSubjectAssign(
 }
 
 // A real delete of the working session's assign: its rows go with it
-// (onDelete: Cascade); the class, section, subjects and teachers stay.
-// Nothing points at an assign yet. Routines and exams will: then a delete
-// in use must be refused here (BR-G3).
+// (onDelete: Cascade); the class, section, subjects and teachers stay. An
+// assign whose class-section has periods in the session's routine can't be
+// deleted (BR-G3): no foreign key points from class_routine to the assign,
+// so this check is the guard. Exams add theirs here when they come.
 export async function deleteSubjectAssign(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   const session = await getWorkingSession();
+  const assignId = recordIdSchema.safeParse(id);
+  if (assignId.success && session) {
+    try {
+      const left = await periodsOfDeleted(assignId.data, session.id);
+      if (left) return { ok: false, error: left, code: "IN_USE" };
+    } catch (error) {
+      logActionError("delete subject assign", error);
+      return { ok: false, error: m.deleteFailed };
+    }
+  }
   return deleteRecord(
     {
       nouns: SUBJECT_ASSIGN_NOUNS,
@@ -157,6 +203,139 @@ export async function deleteSubjectAssign(id: unknown): Promise<ActionResult> {
   );
 }
 
+/** The subject the delete would leave periods of, as the message says it. */
+async function periodsOfDeleted(
+  assignId: number,
+  sessionId: number,
+): Promise<string | null> {
+  const assign = await prisma.subjectAssign.findFirst({
+    where: { id: assignId, sessionId },
+    select: { classId: true, sectionId: true },
+  });
+  if (!assign) return null;
+  const { periods, classSection } = await routineOf(prisma, sessionId, assign);
+  return periodsLeftBehind(periods, [], classSection);
+}
+
+/**
+ * The class routine's say in an edit (BR-R1, BR-R2, OQ-18): refused when a
+ * subject with periods leaves the assign (every subject does when the assign
+ * moves to another class-section), or when a subject's new teacher already
+ * has a class at one of its periods. Otherwise the teachers its periods must
+ * move to.
+ */
+async function routineCheck(
+  db: Db,
+  sessionId: number,
+  saved: Pair,
+  values: SubjectAssignValues,
+): Promise<{ refusal: ActionResult<never> } | { moves: AssignedTeacher[] }> {
+  const { periods, classSection } = await routineOf(db, sessionId, saved);
+  if (periods.length === 0) return { moves: [] };
+  const samePair =
+    values.classId === saved.classId && values.sectionId === saved.sectionId;
+  const kept = samePair ? values.rows.map((row) => row.subjectId) : [];
+  const left = periodsLeftBehind(periods, kept, classSection);
+  if (left) return { refusal: { ok: false, error: left } };
+
+  const moves = teacherMoves(periods, values.rows);
+  if (moves.length === 0) return { moves };
+  const busy = await busyPeriods(db, sessionId, moves);
+  const clash = teacherMoveClash(periods, moves, busy);
+  if (!clash) return { moves };
+  const index = values.rows.findIndex(
+    (row) => row.subjectId === clash.subjectId,
+  );
+  return {
+    refusal: refused({ [rowField(index, "teacherId")]: clash.message }),
+  };
+}
+
+/** The class-section's periods in the session, and its name for messages. */
+async function routineOf(
+  db: Db,
+  sessionId: number,
+  pair: Pair,
+): Promise<{ periods: AssignedPeriod[]; classSection: string }> {
+  const rows = await db.classRoutine.findMany({
+    where: { sessionId, classId: pair.classId, sectionId: pair.sectionId },
+    orderBy: [{ day: "asc" }, { timeSchedule: { startTime: "asc" } }],
+    select: {
+      day: true,
+      timeScheduleId: true,
+      subjectId: true,
+      teacherId: true,
+      subject: { select: { name: true } },
+      class: { select: { name: true } },
+      section: { select: { name: true } },
+    },
+  });
+  const [first] = rows;
+  return {
+    periods: rows.map((row) => ({
+      day: row.day,
+      timeScheduleId: row.timeScheduleId,
+      subjectId: row.subjectId,
+      subjectName: row.subject.name,
+      teacherId: row.teacherId,
+    })),
+    classSection: first
+      ? classSectionName(first.class.name, first.section.name)
+      : "",
+  };
+}
+
+/** The session's periods of the teachers the periods would move to. */
+async function busyPeriods(
+  db: Db,
+  sessionId: number,
+  moves: readonly AssignedTeacher[],
+): Promise<TeacherPeriod[]> {
+  const rows = await db.classRoutine.findMany({
+    where: {
+      sessionId,
+      teacherId: { in: moves.map((move) => move.teacherId) },
+    },
+    select: {
+      id: true,
+      day: true,
+      classId: true,
+      sectionId: true,
+      timeScheduleId: true,
+      teacherId: true,
+      classRoomId: true,
+      class: { select: { name: true } },
+      section: { select: { name: true } },
+      subject: { select: { name: true } },
+      teacher: { select: { name: true } },
+      classRoom: { select: { roomNo: true } },
+      timeSchedule: { select: { startTime: true, endTime: true } },
+    },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    day: row.day,
+    classId: row.classId,
+    sectionId: row.sectionId,
+    timeScheduleId: row.timeScheduleId,
+    teacherId: row.teacherId,
+    classRoomId: row.classRoomId,
+    className: row.class.name,
+    sectionName: row.section.name,
+    subjectName: row.subject.name,
+    teacherName: row.teacher.name,
+    roomNo: row.classRoom.roomNo,
+    slot: row.timeSchedule,
+  }));
+}
+
+/** The routine pages show the periods' teachers. */
+function revalidateRoutine(): void {
+  for (const path of Object.values(CLASS_ROUTINE_PATH)) {
+    revalidatePath(path, "layout");
+  }
+}
+
 /**
  * The checks of an edit, which may keep what the assign already uses: reads
  * the assign as saved first ("gone" when the session has no such assign).
@@ -169,6 +348,7 @@ async function checkEdit(
 ): Promise<
   | {
       errors: FieldErrors | null;
+      saved: Pair;
       items: { id: number; subjectId: number; teacherId: string }[];
     }
   | "gone"
@@ -192,6 +372,7 @@ async function checkEdit(
   const facts = await readFacts(db, values, sessionId);
   return {
     errors: subjectAssignErrors(values, facts, editing),
+    saved: { classId: saved.classId, sectionId: saved.sectionId },
     items: saved.items,
   };
 }
@@ -258,9 +439,10 @@ function refused(fieldErrors: FieldErrors): ActionResult<never> {
 
 /**
  * The database refused the write: the class-section got an assign meanwhile
- * (P2002), or a choice was deleted meanwhile (P2003), between the checks and
- * the write. Check again to say which; anything else is logged and shown as
- * a plain message.
+ * (P2002), a choice was deleted meanwhile (P2003), or a moved period's new
+ * teacher got a class at its time (P2002 on the routine's teacher index),
+ * between the checks and the write. Check again to say which; anything else
+ * is logged and shown as a plain message.
  */
 async function explainFailure(
   error: unknown,
@@ -282,6 +464,16 @@ async function explainFailure(
         const checked = await checkEdit(prisma, values, sessionId, assignId);
         if (checked === "gone") return gone(m, PATH);
         if (checked.errors) return refused(checked.errors);
+        const routine = await routineCheck(
+          prisma,
+          sessionId,
+          checked.saved,
+          values,
+        );
+        if ("refusal" in routine) return routine.refusal;
+        if (uniqueIndexOf(error) === CLASH_INDEX.teacher) {
+          return { ok: false, error: CLASS_ROUTINE_MESSAGES.slotTaken };
+        }
       }
     } catch (recheckError) {
       logActionError(action, recheckError);

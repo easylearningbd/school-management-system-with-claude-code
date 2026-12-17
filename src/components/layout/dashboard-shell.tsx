@@ -12,6 +12,7 @@ import { Topbar } from "@/components/layout/topbar";
 import { Icon } from "@/components/ui/icon";
 import type { SessionBar } from "@/features/academic-session/rules";
 import type { Role } from "@/features/auth/rules";
+import { cn } from "@/lib/utils";
 
 // The signed-in frame shared by the three dashboards: sidebar, top bar and
 // page area. Widths:
@@ -19,6 +20,7 @@ import type { Role } from "@/features/auth/rules";
 //                  sheet, students use the tab bar and its More sheet
 //   tablet (md):   76px icon rail; "Expand sidebar" opens the sheet
 //   desktop (xl):  264px sidebar, which can collapse to the rail
+// Printed, only the page area shows (PRD §8.3 printable pages).
 
 export type ShellUser = { name: string; email: string; initials: string };
 
@@ -62,14 +64,17 @@ export function DashboardShell({
   const closeMore = () => setMoreOpen(false);
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen bg-background print:block print:min-h-0 print:bg-white">
       <Sidebar
         role={role}
-        className={collapsed ? "hidden" : "hidden xl:flex"}
+        className={cn(collapsed ? "hidden" : "hidden xl:flex", "print:hidden")}
       />
       <SidebarRail
         role={role}
-        className={collapsed ? "hidden md:flex" : "hidden md:flex xl:hidden"}
+        className={cn(
+          collapsed ? "hidden md:flex" : "hidden md:flex xl:hidden",
+          "print:hidden",
+        )}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -82,14 +87,14 @@ export function DashboardShell({
           onOpenMenu={() => setMenuOpen(true)}
           menuOpen={menuOpen}
         />
-        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6">
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6 print:block print:p-0">
           {children}
         </main>
         {student ? (
           <StudentTabBar
             moreOpen={moreOpen}
             onToggleMore={() => setMoreOpen((value) => !value)}
-            className="sticky bottom-0 z-30 md:hidden"
+            className="sticky bottom-0 z-30 md:hidden print:hidden"
           />
         ) : null}
       </div>

@@ -105,7 +105,7 @@ export function Topbar({
   return (
     <header
       className={cn(
-        "relative flex h-16 items-center justify-between gap-2 border-b border-border bg-card pr-3",
+        "relative flex h-16 items-center justify-between gap-2 border-b border-border bg-card pr-3 print:hidden",
         student ? "pl-4" : "pl-2",
         "md:px-4 xl:h-auto xl:min-h-16 xl:flex-wrap xl:gap-3 xl:px-6",
       )}

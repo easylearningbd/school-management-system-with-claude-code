@@ -3,11 +3,13 @@ import {
   formatCalendarDate,
   formatClockTime,
   formatDate,
+  formatDateTime,
   formatLongDate,
   formatWeekdayDate,
   fromIsoDate,
   greetingFor,
   initialsOf,
+  formatShortClockTime,
   todayAtSchool,
   toIsoDate,
 } from "@/lib/format";
@@ -114,4 +116,36 @@ describe("formatClockTime", () => {
       expect(formatClockTime(text)).toBe(text);
     },
   );
+});
+
+describe("formatShortClockTime (BR-G6, the printable routine)", () => {
+  it.each([
+    ["09:00", "9:00 AM"],
+    ["09:59", "9:59 AM"],
+    ["10:00", "10:00 AM"],
+    ["12:00", "12:00 PM"],
+    ["13:30", "1:30 PM"],
+    ["00:05", "12:05 AM"],
+  ])("%s → %s", (time, shown) => {
+    expect(formatShortClockTime(time)).toBe(shown);
+  });
+
+  it.each(["", "9:00", "24:00", "noon"])("leaves %j as it is", (text) => {
+    expect(formatShortClockTime(text)).toBe(text);
+  });
+});
+
+describe("formatDateTime (printouts)", () => {
+  it("stamps the moment at the school", () => {
+    // 23:40 UTC on 14 Dec is 05:40 on 15 Dec in Dhaka.
+    expect(formatDateTime(at("2026-12-14T23:40:00Z"))).toBe(
+      "15 Dec 2026, 05:40 AM",
+    );
+    expect(formatDateTime(at("2026-12-15T08:05:00Z"))).toBe(
+      "15 Dec 2026, 02:05 PM",
+    );
+    expect(formatDateTime(at("2026-12-15T18:00:00Z"))).toBe(
+      "16 Dec 2026, 12:00 AM",
+    );
+  });
 });

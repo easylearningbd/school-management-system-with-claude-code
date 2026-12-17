@@ -31,6 +31,37 @@ export function prismaCode(error: unknown): string | undefined {
     : undefined;
 }
 
+/** `value[path[0]][path[1]]…`, or undefined where a step is missing. */
+function dig(value: unknown, path: readonly string[]): unknown {
+  let current = value;
+  for (const key of path) {
+    if (typeof current !== "object" || current === null || !(key in current)) {
+      return undefined;
+    }
+    current = (current as Record<string, unknown>)[key];
+  }
+  return current;
+}
+
+/**
+ * The unique index a P2002 names, or null. With the MariaDB driver adapter
+ * Prisma gives it as meta.driverAdapterError.cause.constraint.index (seen
+ * with Prisma 7.10.1); meta.target is read too, as other setups give it.
+ */
+export function uniqueIndexOf(error: unknown): string | null {
+  if (prismaCode(error) !== "P2002") return null;
+  const meta: unknown = (error as { meta?: unknown }).meta;
+  const index = dig(meta, [
+    "driverAdapterError",
+    "cause",
+    "constraint",
+    "index",
+  ]);
+  if (typeof index === "string") return index;
+  const target = dig(meta, ["target"]);
+  return typeof target === "string" ? target : null;
+}
+
 /**
  * One page of rows, as ?page= and ?perPage= ask. A page past the end (the
  * last row of the last page was deleted, or an old link) redirects to the

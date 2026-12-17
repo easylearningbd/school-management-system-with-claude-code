@@ -1,6 +1,7 @@
 // Each academic setup table, tied to its page and its nouns. The Prisma
 // delegates fit NameStatusTable as they are, so no wrapper code is needed.
 import "server-only";
+import { routineInUse } from "@/features/routines/class-routine/in-use";
 import { prisma } from "@/lib/db";
 import type { NameStatusResource } from "@/lib/name-status-crud";
 import {
@@ -11,9 +12,10 @@ import {
 } from "./entities";
 
 // BR-G3: a class, section or shift that students are enrolled in (in any
-// session), or a class or section in a Class Setup, can't be deleted. The
-// foreign keys (onDelete: Restrict) refuse it too; these checks say why
-// first, students first. Later users (routines…) add their own checks here.
+// session), a class or section in a Class Setup, or one the class routine
+// uses can't be deleted. The foreign keys (onDelete: Restrict) refuse it
+// too; these checks say why first, students first. Later users (exam
+// routine…) add their own checks here.
 
 type EnrollmentColumn = "classId" | "sectionId" | "shiftId";
 
@@ -62,6 +64,7 @@ export const CLASSES: NameStatusResource = {
       one: "This class is used in Class Setup and can't be deleted.",
       many: "Some selected classes are used in Class Setup. Nothing was deleted.",
     },
+    routineInUse("classId", "class", "classes"),
   ],
 };
 
@@ -83,6 +86,7 @@ export const SECTIONS: NameStatusResource = {
       one: "This section is used in Class Setup and can't be deleted.",
       many: "Some selected sections are used in Class Setup. Nothing was deleted.",
     },
+    routineInUse("sectionId", "section", "sections"),
   ],
 };
 
@@ -90,5 +94,8 @@ export const SHIFTS: NameStatusResource = {
   table: prisma.shift,
   nouns: SHIFT_NOUNS,
   path: ACADEMIC_PATH.shifts,
-  inUse: studentsCheck("shiftId", "shift", "shifts"),
+  inUse: [
+    studentsCheck("shiftId", "shift", "shifts"),
+    routineInUse("shiftId", "shift", "shifts"),
+  ],
 };

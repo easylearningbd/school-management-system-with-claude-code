@@ -23,6 +23,12 @@ export const CLASS_SETUP_MESSAGES = {
     "This class setup is used in Subject Assign and can't be deleted.",
   setupsInUse:
     "Some selected class setups are used in Subject Assign. Nothing was deleted.",
+  classInRoutine:
+    "This class is used in the class routine, so its setup can't move to another class.",
+  setupInRoutine:
+    "This class setup is used in the class routine and can't be deleted.",
+  setupsInRoutine:
+    "Some selected class setups are used in the class routine. Nothing was deleted.",
 } as const;
 
 const M = CLASS_SETUP_MESSAGES;

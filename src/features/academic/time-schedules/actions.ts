@@ -5,6 +5,7 @@
 // not overlap another slot of its type. The unique index (type, start, end)
 // has the last word on an exact copy (P2002).
 import { revalidatePath } from "next/cache";
+import { routineInUse } from "@/features/routines/class-routine/in-use";
 import type { ActionResult } from "@/lib/action-result";
 import {
   deleteRecord,
@@ -62,6 +63,9 @@ export async function updateTimeSchedule(
   const values = parsed.data;
 
   try {
+    if (await typeLocked(slotId.data, values.type)) {
+      return fieldRefused(m, "type", TIME_SCHEDULE_MESSAGES.typeInUse);
+    }
     const clash = await clashWithSaved(values, slotId.data);
     if (clash) return clashed(clash);
     await prisma.timeSchedule.update({
@@ -79,9 +83,9 @@ export async function updateTimeSchedule(
   }
 }
 
-// A real delete. Nothing points at a slot yet. Class Routine and Exam Routine
-// will, with onDelete: Restrict: then this needs an `inUse` check that names
-// them (BR-G3), and update must refuse to change a used slot's type.
+// A real delete, unless a period of the class routine uses the slot (BR-G3;
+// the foreign key, onDelete: Restrict, has the last word). Exam Routine adds
+// its own check here when it comes.
 export async function deleteTimeSchedule(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   return deleteRecord(
@@ -91,9 +95,31 @@ export async function deleteTimeSchedule(id: unknown): Promise<ActionResult> {
       path: PATH,
       remove: (ids) =>
         prisma.timeSchedule.deleteMany({ where: { id: { in: ids } } }),
+      inUse: routineInUse("timeScheduleId", "time slot", "time slots"),
     },
     id,
   );
+}
+
+/**
+ * Whether the edit changes the type of a slot the class routine uses: its
+ * periods would then sit in an exam slot. Its times may change (the periods
+ * move with it); a slot that is gone is left to update's P2025.
+ */
+async function typeLocked(
+  slotId: number,
+  type: SlotTimes["type"],
+): Promise<boolean> {
+  const saved = await prisma.timeSchedule.findUnique({
+    where: { id: slotId },
+    select: { type: true },
+  });
+  if (!saved || saved.type === type) return false;
+  const period = await prisma.classRoutine.findFirst({
+    where: { timeScheduleId: slotId },
+    select: { id: true },
+  });
+  return period !== null;
 }
 
 /**

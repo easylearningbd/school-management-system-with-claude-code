@@ -102,6 +102,7 @@ export const STAFF_MESSAGES = {
 /** What stops a staff member's delete (BR-G3), as the message says it. */
 export const DELETE_BLOCKERS = {
   subjectAssign: "are assigned in Subject Assign",
+  classRoutine: "are in the class routine",
   manager: "manage a department",
   files: "uploaded files",
 } as const;

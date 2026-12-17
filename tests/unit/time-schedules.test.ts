@@ -1,6 +1,6 @@
 // A-12 Time Schedule: the form's schema, BR-A5 (end after start, no overlap
-// within a type) and the actions' clash, missing-record and database-error
-// handling, against a mocked table.
+// within a type) and the actions' clash, in-use (the class routine),
+// missing-record and database-error handling, against a mocked table.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as z from "zod";
 import { Prisma } from "@/generated/prisma/client";
@@ -22,11 +22,14 @@ vi.mock("@/lib/permissions", () => ({ requireRole: vi.fn() }));
 
 const timeSchedule = {
   findMany: vi.fn(),
+  findUnique: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
   deleteMany: vi.fn(),
 };
-vi.mock("@/lib/db", () => ({ prisma: { timeSchedule } }));
+// The class routine's periods, by the slot they sit in.
+const classRoutine = { findMany: vi.fn(), findFirst: vi.fn() };
+vi.mock("@/lib/db", () => ({ prisma: { timeSchedule, classRoutine } }));
 
 const { revalidatePath } = await import("next/cache");
 const { logActionError } = await import("@/lib/errors");
@@ -263,9 +266,12 @@ describe("time schedule actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     timeSchedule.findMany.mockResolvedValue([]);
+    timeSchedule.findUnique.mockResolvedValue({ type: "CLASS" });
     timeSchedule.create.mockResolvedValue({ id: 7 });
     timeSchedule.update.mockResolvedValue({ id: 7 });
     timeSchedule.deleteMany.mockResolvedValue({ count: 1 });
+    classRoutine.findMany.mockResolvedValue([]);
+    classRoutine.findFirst.mockResolvedValue(null);
   });
 
   it("creates a slot with the parsed values", async () => {
@@ -399,5 +405,61 @@ describe("time schedule actions", () => {
       error: "This time schedule no longer exists",
       code: "NOT_FOUND",
     });
+  });
+
+  const IN_ROUTINE = {
+    ok: false,
+    error: "This time slot is used in the class routine and can't be deleted.",
+    code: "IN_USE",
+  };
+
+  it("refuses to delete a slot the class routine uses (BR-G3)", async () => {
+    classRoutine.findMany.mockResolvedValue([{ timeScheduleId: 7 }]);
+    expect(await deleteTimeSchedule(7)).toEqual(IN_ROUTINE);
+    expect(classRoutine.findMany).toHaveBeenCalledWith({
+      where: { timeScheduleId: { in: [7] } },
+      select: { timeScheduleId: true },
+      distinct: ["timeScheduleId"],
+    });
+    expect(timeSchedule.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("says so too when the foreign key refuses it (a period added meanwhile)", async () => {
+    classRoutine.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ timeScheduleId: 7 }]);
+    timeSchedule.deleteMany.mockRejectedValue(prismaError("P2003"));
+    expect(await deleteTimeSchedule(7)).toEqual(IN_ROUTINE);
+  });
+
+  it("refuses to change the type of a slot the class routine uses", async () => {
+    classRoutine.findFirst.mockResolvedValue({ id: 3 });
+    expect(await updateTimeSchedule(7, { ...GOOD, type: "EXAM" })).toEqual({
+      ok: false,
+      error: "Check the highlighted fields.",
+      fieldErrors: {
+        type: "This time slot is used in the class routine and can't change type.",
+      },
+    });
+    expect(classRoutine.findFirst).toHaveBeenCalledWith({
+      where: { timeScheduleId: 7 },
+      select: { id: true },
+    });
+    expect(timeSchedule.update).not.toHaveBeenCalled();
+  });
+
+  it("lets a used slot change its times, and an unused one its type", async () => {
+    classRoutine.findFirst.mockResolvedValue({ id: 3 });
+    expect(
+      await updateTimeSchedule(7, { ...GOOD, endTime: "22:45" }),
+    ).toMatchObject({ ok: true });
+    // Same type: the routine isn't even asked.
+    expect(classRoutine.findFirst).not.toHaveBeenCalled();
+
+    classRoutine.findFirst.mockResolvedValue(null);
+    expect(
+      await updateTimeSchedule(7, { ...GOOD, type: "EXAM" }),
+    ).toMatchObject({ ok: true });
+    expect(timeSchedule.update).toHaveBeenCalledTimes(2);
   });
 });

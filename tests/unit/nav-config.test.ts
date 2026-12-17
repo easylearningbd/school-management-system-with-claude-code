@@ -4,9 +4,11 @@
 import { describe, expect, it } from "vitest";
 import {
   currentChildHref,
+  currentLinkHref,
   isCurrentPage,
   isGroupActive,
   NAV,
+  STUDENT_TABS,
   type NavGroup,
 } from "@/components/layout/nav-config";
 import type { Role } from "@/features/auth/rules";
@@ -31,7 +33,9 @@ const groupPages = ROLES.flatMap((role) =>
 describe("sidebar groups", () => {
   it("have built pages in more than one group", () => {
     const groups = new Set(groupPages.map(([, label]) => label));
-    expect(groups).toEqual(new Set(["Academic", "Student Info", "Staff"]));
+    expect(groups).toEqual(
+      new Set(["Academic", "Routines", "Student Info", "Staff"]),
+    );
   });
 
   it.each(groupPages)(
@@ -199,5 +203,72 @@ describe("the teacher's Students section (Teacher Dashboard/Guardian List.png)",
     ]);
     expect(labels).not.toContain("Website Setup");
     expect(labels).not.toContain("Gallery");
+  });
+});
+
+describe("the Class Routine entries (A-14, T-04, S-03)", () => {
+  const routines = (role: "admin" | "teacher") =>
+    groupsOf(role).find((group) => group.label === "Routines");
+
+  it("opens the admin's and the teacher's calendars, Exam routine still to come", () => {
+    expect(routines("admin")?.items).toEqual([
+      { label: "Class routine", href: "/admin/routines/class-routine" },
+      { label: "Exam routine" },
+    ]);
+    expect(routines("teacher")?.items).toEqual([
+      { label: "Class routine", href: "/teacher/routines/class-routine" },
+      { label: "Exam routine" },
+    ]);
+  });
+
+  it("keeps Class routine current on the Add page", () => {
+    for (const role of ["admin", "teacher"] as const) {
+      const group = routines(role);
+      const pathname = `/${role}/routines/class-routine/new`;
+      expect(group && isGroupActive(group, pathname)).toBe(true);
+      expect(group && currentChildHref(group, pathname)).toBe(
+        `/${role}/routines/class-routine`,
+      );
+    }
+  });
+
+  it("gives the teacher one Exam routine, in Routines, and no My routine", () => {
+    const labels = NAV.teacher.flatMap((section) =>
+      section.items.flatMap((item) => [
+        item.label,
+        ...(item.kind === "group"
+          ? item.items.map((child) => child.label)
+          : []),
+      ]),
+    );
+    expect(labels.filter((label) => label === "Exam routine")).toHaveLength(1);
+    expect(labels).not.toContain("My routine");
+    expect(
+      NAV.teacher
+        .find((section) => section.label === "Teaching")
+        ?.items.map((item) => item.label),
+    ).toEqual(["Routines", "Homework"]);
+  });
+
+  it("links the student's Class routine and the phone tab Routine", () => {
+    const links = NAV.student.flatMap((section) => section.items);
+    expect(links.find((item) => item.label === "Class routine")).toMatchObject({
+      href: "/dashboard/class-routine",
+    });
+    expect(STUDENT_TABS.find((tab) => tab.label === "Routine")?.href).toBe(
+      "/dashboard/class-routine",
+    );
+  });
+
+  it("marks only the longest matching link current: Class routine, not Dashboard", () => {
+    expect(currentLinkHref("student", "/dashboard/class-routine")).toBe(
+      "/dashboard/class-routine",
+    );
+    expect(currentLinkHref("student", "/dashboard")).toBe("/dashboard");
+    // A page with no link of its own keeps Dashboard current.
+    expect(currentLinkHref("student", "/dashboard/profile")).toBe("/dashboard");
+    expect(currentLinkHref("admin", "/admin/routines/class-routine")).toBe(
+      undefined,
+    );
   });
 });

@@ -36,6 +36,7 @@ type ZonedParts = {
   day: number;
   weekday: number; // 0 = Sunday
   hour: number; // 0-23
+  minute: number;
 };
 
 const zoned = new Intl.DateTimeFormat("en-US", {
@@ -44,6 +45,7 @@ const zoned = new Intl.DateTimeFormat("en-US", {
   month: "numeric",
   day: "numeric",
   hour: "numeric",
+  minute: "numeric",
   hourCycle: "h23",
   weekday: "short",
 });
@@ -59,6 +61,7 @@ function zonedParts(date: Date): ZonedParts {
     day: Number(get("day")),
     weekday: SHORT_WEEKDAYS.indexOf(get("weekday")),
     hour: Number(get("hour")),
+    minute: Number(get("minute")),
   };
 }
 
@@ -118,6 +121,7 @@ export function formatCalendarDate(date: Date): string {
     day: date.getUTCDate(),
     weekday: date.getUTCDay(),
     hour: 0,
+    minute: 0,
   });
 }
 
@@ -145,6 +149,29 @@ export function formatClockTime(time: string): string {
   const hour = Number(match[1]);
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
   return `${String(hour12).padStart(2, "0")}:${match[2]} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/**
+ * A 24-hour "HH:MM" in the BR-G6 form, without the hour's leading zero:
+ * "09:00" → "9:00 AM", "14:30" → "2:30 PM". Used where the design writes
+ * times that way (the printable class routine). Text that isn't "HH:MM"
+ * comes back unchanged.
+ */
+export function formatShortClockTime(time: string): string {
+  const padded = formatClockTime(time);
+  return padded === time ? time : padded.replace(/^0/, "");
+}
+
+/**
+ * A moment in the school's time zone, as printouts stamp it:
+ * "15 Dec 2026, 05:40 AM" (the hour keeps its zero, as Class Routine 2.png).
+ */
+export function formatDateTime(date: Date): string {
+  const parts = zonedParts(date);
+  const clock = [parts.hour, parts.minute]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+  return `${dayMonthYear(parts)}, ${formatClockTime(clock)}`;
 }
 
 /** Today's date at the school, as "2026-12-14". */

@@ -7,7 +7,9 @@
 // Category, Promote Students. Inactive Students is out of scope (PRD §10.1).
 // The teacher's Students section follows Teacher Dashboard/Guardian List.png:
 // Student Info ▸ Students, Guardian, then Attendance. Website Setup and
-// Gallery are left out (OQ-5).
+// Gallery are left out (OQ-5). The teacher's routines sit in a Routines
+// group like the admin's (Class routine, Exam routine), in place of "My
+// routine" and the Exams section's Exam routine.
 import {
   Award,
   BookOpen,
@@ -32,6 +34,7 @@ import {
 } from "lucide-react";
 import { ACADEMIC_PATH } from "@/features/academic/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
+import { CLASS_ROUTINE_PATH } from "@/features/routines/entities";
 import { STAFF_PATH } from "@/features/staff/entities";
 import {
   STUDENTS_PATH,
@@ -122,6 +125,30 @@ export function currentChildHref(
   return current;
 }
 
+/**
+ * The plain link (not a group's page) that is current: the longest href
+ * that matches, so the student's Class routine (/dashboard/class-routine)
+ * is current on its page, not Dashboard (/dashboard) as well. undefined
+ * when none matches.
+ */
+export function currentLinkHref(
+  role: Role,
+  pathname: string,
+): string | undefined {
+  let current: string | undefined;
+  for (const item of NAV[role].flatMap((section) => section.items)) {
+    if (
+      item.kind === "link" &&
+      item.href !== undefined &&
+      isCurrentPage(item.href, pathname) &&
+      item.href.length > (current?.length ?? -1)
+    ) {
+      current = item.href;
+    }
+  }
+  return current;
+}
+
 export const NAV: Record<Role, readonly NavSection[]> = {
   admin: [
     { items: [link("Dashboard", LayoutDashboard, DASHBOARD_PATH.admin)] },
@@ -139,7 +166,10 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           "Optional subjects",
           ["Time schedule", ACADEMIC_PATH.timeSchedules],
         ]),
-        group("Routines", CalendarClock, ["Class routine", "Exam routine"]),
+        group("Routines", CalendarClock, [
+          ["Class routine", CLASS_ROUTINE_PATH.admin],
+          "Exam routine",
+        ]),
         group("Homework", NotebookPen, [
           "Homework",
           "Question groups",
@@ -210,7 +240,10 @@ export const NAV: Record<Role, readonly NavSection[]> = {
     {
       label: "Teaching",
       items: [
-        link("My routine", CalendarClock),
+        group("Routines", CalendarClock, [
+          ["Class routine", CLASS_ROUTINE_PATH.teacher],
+          "Exam routine",
+        ]),
         group("Homework", NotebookPen, ["Homework", "Submissions"]),
       ],
     },
@@ -230,7 +263,6 @@ export const NAV: Record<Role, readonly NavSection[]> = {
     {
       label: "Exams",
       items: [
-        link("Exam routine", CalendarDays),
         link("Marks register", FilePen),
         link("Marksheet", FileText),
         link("Merit list", Award),
@@ -244,7 +276,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
       items: [
         link("Dashboard", LayoutDashboard, DASHBOARD_PATH.student),
         link("My subjects", BookOpen),
-        link("Class routine", CalendarClock),
+        link("Class routine", CalendarClock, CLASS_ROUTINE_PATH.student),
         link("Attendance", CalendarCheck),
         link("Homework", NotebookPen),
         link("Exam routine", CalendarDays),
@@ -260,7 +292,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
 /** The student phone tab bar; everything else sits under "More". */
 export const STUDENT_TABS: readonly NavLink[] = [
   link("Home", House, DASHBOARD_PATH.student),
-  link("Routine", CalendarClock),
+  link("Routine", CalendarClock, CLASS_ROUTINE_PATH.student),
   link("Homework", NotebookPen),
   link("Results", FileText),
 ];

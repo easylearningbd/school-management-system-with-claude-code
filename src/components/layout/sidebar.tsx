@@ -8,7 +8,7 @@ import { Fragment, useId, useState, type ReactNode } from "react";
 import { Logo } from "@/components/layout/logo";
 import {
   currentChildHref,
-  isCurrentPage,
+  currentLinkHref,
   isGroupActive,
   NAV,
   type NavGroup,
@@ -46,6 +46,7 @@ export function Sidebar({
   onNavigate,
 }: SidebarProps) {
   const pathname = usePathname();
+  const currentLink = currentLinkHref(role, pathname);
   return (
     <nav
       aria-label="Main navigation"
@@ -78,7 +79,7 @@ export function Sidebar({
                 <SidebarLink
                   key={item.label}
                   item={item}
-                  active={isCurrentPage(item.href, pathname)}
+                  active={item.href !== undefined && item.href === currentLink}
                   onNavigate={onNavigate}
                 />
               ),
@@ -244,6 +245,7 @@ export function SidebarRail({
   className?: string;
 }) {
   const pathname = usePathname();
+  const currentLink = currentLinkHref(role, pathname);
   return (
     <nav
       aria-label="Main navigation"
@@ -298,7 +300,7 @@ export function SidebarRail({
               }
               const active =
                 item.kind === "link"
-                  ? isCurrentPage(href, pathname)
+                  ? href === currentLink
                   : isGroupActive(item, pathname);
               return (
                 <Link

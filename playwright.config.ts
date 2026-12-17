@@ -54,7 +54,8 @@ export default defineConfig({
     {
       name: "chrome",
       dependencies: ["setup"],
-      testIgnore: /(class-setup|subject-assign|students|staff)\.spec\.ts$/,
+      testIgnore:
+        /(class-setup|subject-assign|students|staff|class-routine)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -85,6 +86,13 @@ export default defineConfig({
       name: "chrome-staff",
       dependencies: ["chrome-students"],
       testMatch: /staff\.spec\.ts$/,
+    },
+    // Class Routine adds a class, sections, shifts, subjects, rooms, staff and
+    // a student, which every checklist above counts or lists, so it runs last.
+    {
+      name: "chrome-routine",
+      dependencies: ["chrome-staff"],
+      testMatch: /class-routine\.spec\.ts$/,
     },
   ],
   webServer: {

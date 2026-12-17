@@ -321,16 +321,19 @@ export async function deleteStaff(userId: unknown): Promise<ActionResult> {
 
 /**
  * Why the teacher can't be deleted, in the order the messages are given:
- * they teach in Subject Assign, manage a department, or uploaded files.
+ * they teach in Subject Assign, are in the class routine, manage a
+ * department, or uploaded files.
  * null when nothing points at them.
  */
 async function deleteBlocker(userId: string): Promise<DeleteBlocker | null> {
-  const [assigned, managed, uploaded] = await Promise.all([
+  const [assigned, scheduled, managed, uploaded] = await Promise.all([
     prisma.subjectAssignItem.count({ where: { teacherId: userId } }),
+    prisma.classRoutine.count({ where: { teacherId: userId } }),
     prisma.department.count({ where: { managerUserId: userId } }),
     prisma.uploadedFile.count({ where: { uploadedById: userId } }),
   ]);
   if (assigned > 0) return "subjectAssign";
+  if (scheduled > 0) return "classRoutine";
   if (managed > 0) return "manager";
   if (uploaded > 0) return "files";
   return null;

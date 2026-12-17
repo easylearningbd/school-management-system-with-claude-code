@@ -19,7 +19,11 @@ const subject = {
 };
 // Subject Assign rows that use a subject (the delete check, BR-G3).
 const subjectAssignItem = { findMany: vi.fn() };
-vi.mock("@/lib/db", () => ({ prisma: { subject, subjectAssignItem } }));
+// The class routine's periods, by subject (the second delete check).
+const classRoutine = { findMany: vi.fn() };
+vi.mock("@/lib/db", () => ({
+  prisma: { subject, subjectAssignItem, classRoutine },
+}));
 
 const { revalidatePath } = await import("next/cache");
 const { logActionError } = await import("@/lib/errors");
@@ -142,6 +146,7 @@ describe("subject actions", () => {
     subject.update.mockResolvedValue({ id: 7 });
     subject.deleteMany.mockResolvedValue({ count: 1 });
     subjectAssignItem.findMany.mockResolvedValue([]);
+    classRoutine.findMany.mockResolvedValue([]);
   });
 
   it("creates a subject with the normalized values", async () => {
@@ -240,6 +245,29 @@ describe("subject actions", () => {
       code: "IN_USE",
     });
     expect(subject.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses a subject the class routine uses (its Subject Assign row gone)", async () => {
+    classRoutine.findMany.mockResolvedValue([{ subjectId: 7 }]);
+    expect(await deleteSubject(7)).toEqual({
+      ok: false,
+      error: "This subject is used in the class routine and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(classRoutine.findMany).toHaveBeenCalledWith({
+      where: { subjectId: { in: [7] } },
+      select: { subjectId: true },
+      distinct: ["subjectId"],
+    });
+    expect(subject.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("names Subject Assign first when both use the subject", async () => {
+    subjectAssignItem.findMany.mockResolvedValue([{ subjectId: 7 }]);
+    classRoutine.findMany.mockResolvedValue([{ subjectId: 7 }]);
+    expect(await deleteSubject(7)).toMatchObject({
+      error: "This subject is used in Subject Assign and can't be deleted.",
+    });
   });
 
   it("says so too when the foreign key refuses it (P2003)", async () => {

@@ -1,6 +1,7 @@
 // A-09/A-10 Subject Assign: the form's schema, the rules (BR-A1, BR-A3,
 // BR-G2), the row comparison of an update, and the actions against a mocked
-// database: working session, one transaction, duplicate and race handling.
+// database: working session, one transaction, duplicate and race handling,
+// and the class routine that follows the assign (BR-R1, OQ-18).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Prisma } from "@/generated/prisma/client";
 import {
@@ -40,12 +41,14 @@ const db = {
   },
   subject: { findMany: vi.fn() },
   user: { findMany: vi.fn() },
+  classRoutine: { findMany: vi.fn(), updateMany: vi.fn() },
   $transaction: vi.fn(),
 };
 vi.mock("@/lib/db", () => ({ prisma: db }));
 
 const actions = await import("@/features/academic/subject-assign/actions");
 const { getWorkingSession } = await import("@/lib/session");
+const { revalidatePath } = await import("next/cache");
 
 const TEACHER = "teacherAbc123";
 const GOOD = {
@@ -364,6 +367,82 @@ function goodDatabase(): void {
     { id: 12, status: "ACTIVE" },
   ]);
   db.user.findMany.mockResolvedValue([{ id: TEACHER, role: "teacher" }]);
+  db.classRoutine.findMany.mockResolvedValue([]);
+}
+
+/** A period of Three (B), the assign's class-section, as routineOf reads it. */
+function period(subjectId: number, subjectName: string, teacherId: string) {
+  return {
+    day: "SUN",
+    timeScheduleId: 5,
+    subjectId,
+    teacherId,
+    subject: { name: subjectName },
+    class: { name: "Three" },
+    section: { name: "B" },
+  };
+}
+
+/** Samuel Turner's period in Four (A) at the same day and slot. */
+const BUSY = {
+  id: 77,
+  day: "SUN",
+  classId: 4,
+  sectionId: 1,
+  timeScheduleId: 5,
+  teacherId: TEACHER,
+  classRoomId: 2,
+  class: { name: "Four" },
+  section: { name: "A" },
+  subject: { name: "Physics" },
+  teacher: { name: "Samuel Turner" },
+  classRoom: { roomNo: "101" },
+  timeSchedule: { startTime: "12:00", endTime: "12:59" },
+};
+
+/**
+ * The routine as the actions read it: the class-section's periods, and each
+ * time the new teachers' periods are asked for, the next of `busy` (the last
+ * one again after that).
+ */
+function routineDatabase(
+  periods: ReturnType<typeof period>[],
+  busy: (typeof BUSY)[][] = [[]],
+): void {
+  let asked = 0;
+  db.classRoutine.findMany.mockImplementation(
+    async (args: { where: { teacherId?: unknown } }) => {
+      if (args.where.teacherId === undefined) return periods;
+      const rows = busy[Math.min(asked, busy.length - 1)] ?? [];
+      asked += 1;
+      return rows;
+    },
+  );
+}
+
+/** The saved assign of Three (B): Physics (11) taught by old1. */
+function savedAssign(): void {
+  db.subjectAssign.findFirst.mockResolvedValue({
+    classId: 3,
+    sectionId: 7,
+    items: [
+      { id: 1, subjectId: 11, teacherId: "old1" },
+      { id: 2, subjectId: 12, teacherId: TEACHER },
+    ],
+  });
+  db.subjectAssign.findUnique.mockResolvedValue({ id: 5 });
+}
+
+function teacherIndexRace(): Prisma.PrismaClientKnownRequestError {
+  return new Prisma.PrismaClientKnownRequestError("unique", {
+    code: "P2002",
+    clientVersion: "test",
+    meta: {
+      driverAdapterError: {
+        cause: { constraint: { index: "uq_routine_teacher_slot" } },
+      },
+    },
+  });
 }
 
 function p2002(): Prisma.PrismaClientKnownRequestError {
@@ -516,6 +595,135 @@ describe("subject assign actions", () => {
     await expect(actions.deleteSubjectAssign(5)).resolves.toMatchObject({
       ok: false,
       code: "NOT_FOUND",
+    });
+  });
+});
+
+describe("subject assign actions and the class routine", () => {
+  const LEFT_BEHIND =
+    "Chemistry is in the class routine of Three (B). Remove those periods first.";
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    db.$transaction.mockImplementation(
+      (run: (tx: typeof db) => Promise<unknown>) => run(db),
+    );
+    vi.mocked(getWorkingSession).mockResolvedValue({ id: 4, name: "2026" });
+    goodDatabase();
+    savedAssign();
+  });
+
+  it("refuses to delete an assign whose class-section has periods", async () => {
+    db.subjectAssign.findFirst.mockResolvedValue({ classId: 3, sectionId: 7 });
+    routineDatabase([
+      period(12, "Chemistry", TEACHER),
+      period(11, "Physics", "old1"),
+    ]);
+    await expect(actions.deleteSubjectAssign(5)).resolves.toEqual({
+      ok: false,
+      // The first subject by name.
+      error: LEFT_BEHIND,
+      code: "IN_USE",
+    });
+    expect(db.classRoutine.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { sessionId: 4, classId: 3, sectionId: 7 },
+      }),
+    );
+    expect(db.subjectAssign.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses to remove a subject row that has periods, and writes nothing", async () => {
+    routineDatabase([period(13, "Chemistry", TEACHER)]);
+    db.subjectAssign.findFirst.mockResolvedValue({
+      classId: 3,
+      sectionId: 7,
+      items: [{ id: 3, subjectId: 13, teacherId: TEACHER }],
+    });
+    // GOOD keeps 11 and 12, not 13.
+    await expect(actions.updateSubjectAssign(5, GOOD)).resolves.toEqual({
+      ok: false,
+      error: LEFT_BEHIND,
+    });
+    expect(db.subjectAssign.update).not.toHaveBeenCalled();
+    expect(db.subjectAssignItem.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses to move an assign with periods to another class-section", async () => {
+    routineDatabase([period(12, "Chemistry", TEACHER)]);
+    await expect(
+      actions.updateSubjectAssign(5, { ...GOOD, sectionId: "8" }),
+    ).resolves.toEqual({ ok: false, error: LEFT_BEHIND });
+    expect(db.subjectAssign.update).not.toHaveBeenCalled();
+  });
+
+  it("moves a subject's periods to its new teacher, in the same transaction", async () => {
+    routineDatabase([period(11, "Physics", "old1")]);
+    await expect(actions.updateSubjectAssign(5, GOOD)).resolves.toEqual({
+      ok: true,
+      data: { id: 5 },
+    });
+    expect(db.$transaction).toHaveBeenCalledOnce();
+    expect(db.classRoutine.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { sessionId: 4, teacherId: { in: [TEACHER] } },
+      }),
+    );
+    expect(db.classRoutine.updateMany).toHaveBeenCalledExactlyOnceWith({
+      where: { sessionId: 4, classId: 3, sectionId: 7, subjectId: 11 },
+      data: { teacherId: TEACHER },
+    });
+    expect(revalidatePath).toHaveBeenCalledWith(
+      "/admin/routines/class-routine",
+      "layout",
+    );
+    expect(revalidatePath).toHaveBeenCalledWith(
+      "/dashboard/class-routine",
+      "layout",
+    );
+  });
+
+  it("leaves the periods alone when no teacher changes", async () => {
+    routineDatabase([period(12, "Chemistry", TEACHER)]);
+    await expect(actions.updateSubjectAssign(5, GOOD)).resolves.toMatchObject({
+      ok: true,
+    });
+    expect(db.classRoutine.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses a new teacher who already has a class then, under that row's Teacher", async () => {
+    routineDatabase([period(11, "Physics", "old1")], [[BUSY]]);
+    await expect(actions.updateSubjectAssign(5, GOOD)).resolves.toEqual({
+      ok: false,
+      error: "Check the highlighted fields.",
+      fieldErrors: {
+        "rows.0.teacherId":
+          "Samuel Turner already has a class on Sunday at 12:00 – 12:59 (Four (A)).",
+      },
+    });
+    expect(db.subjectAssign.update).not.toHaveBeenCalled();
+    expect(db.classRoutine.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("names the clash when the teacher index refuses the move (P2002)", async () => {
+    // Free when checked; the other period lands before the write.
+    routineDatabase([period(11, "Physics", "old1")], [[], [BUSY]]);
+    db.classRoutine.updateMany.mockRejectedValueOnce(teacherIndexRace());
+    await expect(actions.updateSubjectAssign(5, GOOD)).resolves.toMatchObject({
+      ok: false,
+      fieldErrors: {
+        "rows.0.teacherId":
+          "Samuel Turner already has a class on Sunday at 12:00 – 12:59 (Four (A)).",
+      },
+    });
+  });
+
+  it("says the slot was just taken when the recheck can't name it", async () => {
+    routineDatabase([period(11, "Physics", "old1")]);
+    db.classRoutine.updateMany.mockRejectedValueOnce(teacherIndexRace());
+    await expect(actions.updateSubjectAssign(5, GOOD)).resolves.toEqual({
+      ok: false,
+      error: "This slot was just taken. Refresh and try again.",
     });
   });
 });

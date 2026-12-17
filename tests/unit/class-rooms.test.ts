@@ -1,5 +1,6 @@
 // A-13 Class Room: the form's schema (BR-A6) and the actions' duplicate,
-// missing-record and database-error handling, against a mocked table.
+// missing-record, in-use (the class routine) and database-error handling,
+// against a mocked table.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as z from "zod";
 import { Prisma } from "@/generated/prisma/client";
@@ -17,7 +18,9 @@ const classRoom = {
   update: vi.fn(),
   deleteMany: vi.fn(),
 };
-vi.mock("@/lib/db", () => ({ prisma: { classRoom } }));
+// The class routine's periods, by the room they use.
+const classRoutine = { findMany: vi.fn() };
+vi.mock("@/lib/db", () => ({ prisma: { classRoom, classRoutine } }));
 
 const { revalidatePath } = await import("next/cache");
 const { logActionError } = await import("@/lib/errors");
@@ -131,6 +134,7 @@ describe("class room actions", () => {
     classRoom.create.mockResolvedValue({ id: 4 });
     classRoom.update.mockResolvedValue({ id: 4 });
     classRoom.deleteMany.mockResolvedValue({ count: 1 });
+    classRoutine.findMany.mockResolvedValue([]);
   });
 
   it("creates a room with the parsed values", async () => {
@@ -222,5 +226,30 @@ describe("class room actions", () => {
     expect(classRoom.deleteMany).toHaveBeenCalledWith({
       where: { id: { in: [4] } },
     });
+  });
+
+  const IN_ROUTINE = {
+    ok: false,
+    error: "This room is used in the class routine and can't be deleted.",
+    code: "IN_USE",
+  };
+
+  it("refuses a room the class routine uses, and deletes nothing", async () => {
+    classRoutine.findMany.mockResolvedValue([{ classRoomId: 4 }]);
+    expect(await deleteClassRoom(4)).toEqual(IN_ROUTINE);
+    expect(classRoutine.findMany).toHaveBeenCalledWith({
+      where: { classRoomId: { in: [4] } },
+      select: { classRoomId: true },
+      distinct: ["classRoomId"],
+    });
+    expect(classRoom.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("says so too when the foreign key refuses it (a period added meanwhile)", async () => {
+    classRoutine.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ classRoomId: 4 }]);
+    classRoom.deleteMany.mockRejectedValue(prismaError("P2003"));
+    expect(await deleteClassRoom(4)).toEqual(IN_ROUTINE);
   });
 });

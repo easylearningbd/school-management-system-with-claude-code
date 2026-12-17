@@ -4,6 +4,7 @@
 // first, validates with the form's schema, then applies BR-A2: the code is
 // unique (the check says so first; the unique index, P2002, has the last word).
 import { revalidatePath } from "next/cache";
+import { routineInUse } from "@/features/routines/class-routine/in-use";
 import type { ActionResult } from "@/lib/action-result";
 import {
   deleteRecord,
@@ -86,18 +87,23 @@ export async function deleteSubject(id: unknown): Promise<ActionResult> {
       path: PATH,
       remove: (ids) =>
         prisma.subject.deleteMany({ where: { id: { in: ids } } }),
-      inUse: {
-        find: async (ids) => {
-          const items = await prisma.subjectAssignItem.findMany({
-            where: { subjectId: { in: ids } },
-            select: { subjectId: true },
-            distinct: ["subjectId"],
-          });
-          return items.map((item) => item.subjectId);
+      // A subject in the class routine is in Subject Assign too, unless
+      // its row was removed meanwhile: the routine's check says so then.
+      inUse: [
+        {
+          find: async (ids) => {
+            const items = await prisma.subjectAssignItem.findMany({
+              where: { subjectId: { in: ids } },
+              select: { subjectId: true },
+              distinct: ["subjectId"],
+            });
+            return items.map((item) => item.subjectId);
+          },
+          one: SUBJECT_MESSAGES.inUse,
+          many: SUBJECT_MESSAGES.someInUse,
         },
-        one: SUBJECT_MESSAGES.inUse,
-        many: SUBJECT_MESSAGES.someInUse,
-      },
+        routineInUse("subjectId", "subject", "subjects"),
+      ],
     },
     id,
   );

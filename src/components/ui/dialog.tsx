@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 // An information modal (Subject Assign View.png): a title with an X, the
 // content, and Close at the bottom right. A native modal <dialog>, like
 // ConfirmDialog: the browser traps focus and closes it on Esc; a click on the
-// backdrop closes it too. Focus goes back to what opened it.
+// backdrop closes it too. Focus goes back to what opened it. A form dialog
+// (the class routine period) adds a subtitle and its own buttons.
 
 type DialogProps = {
   open: boolean;
@@ -18,6 +19,10 @@ type DialogProps = {
   children: ReactNode;
   /** The dialog's width, e.g. "w-[860px]". */
   className?: string;
+  /** A line under the title. */
+  description?: string;
+  /** The bottom bar's buttons, in place of Close. */
+  footer?: ReactNode;
 };
 
 export function Dialog({
@@ -26,10 +31,13 @@ export function Dialog({
   onClose,
   children,
   className,
+  description,
+  footer,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -48,6 +56,7 @@ export function Dialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
       // Esc: close through React state, never behind its back.
       onCancel={(event) => {
         event.preventDefault();
@@ -63,12 +72,16 @@ export function Dialog({
       )}
     >
       <div className="flex items-center gap-4 px-6 pt-5 pb-4">
-        <h2
-          id={titleId}
-          className="min-w-0 flex-1 text-lg font-semibold text-heading"
-        >
-          {title}
-        </h2>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 id={titleId} className="text-lg font-semibold text-heading">
+            {title}
+          </h2>
+          {description ? (
+            <p id={descriptionId} className="text-sm text-muted-foreground">
+              {description}
+            </p>
+          ) : null}
+        </div>
         <button
           type="button"
           aria-label="Close"
@@ -79,10 +92,12 @@ export function Dialog({
         </button>
       </div>
       {open ? children : null}
-      <div className="flex justify-end border-t border-border bg-muted/50 px-6 py-4">
-        <Button variant="outline" onClick={onClose}>
-          Close
-        </Button>
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-muted/50 px-6 py-4">
+        {footer ?? (
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
+        )}
       </div>
     </dialog>
   );

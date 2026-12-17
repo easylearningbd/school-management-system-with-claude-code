@@ -58,6 +58,7 @@ const store = vi.hoisted(() => ({
   users: [] as UserRow[],
   staff: [] as StaffRow[],
   assigned: 0,
+  scheduled: 0,
   managed: 0,
   uploaded: 0,
 }));
@@ -118,6 +119,7 @@ const db = vi.hoisted(() => {
     },
     session: { deleteMany: vi.fn() },
     subjectAssignItem: { count: vi.fn(async () => store.assigned) },
+    classRoutine: { count: vi.fn(async () => store.scheduled) },
     uploadedFile: {
       count: vi.fn(async () => store.uploaded),
       deleteMany: vi.fn(),
@@ -199,6 +201,7 @@ beforeEach(() => {
     },
   ];
   store.assigned = 0;
+  store.scheduled = 0;
   store.managed = 0;
   store.uploaded = 0;
 });
@@ -423,6 +426,10 @@ describe("deleteStaff: the guards (BR-G3)", () => {
       "ZZ Staff can't be deleted because they are assigned in Subject Assign. Set them Inactive instead.",
     ],
     [
+      "scheduled",
+      "ZZ Staff can't be deleted because they are in the class routine. Set them Inactive instead.",
+    ],
+    [
       "managed",
       "ZZ Staff can't be deleted because they manage a department. Set them Inactive instead.",
     ],
@@ -442,6 +449,15 @@ describe("deleteStaff: the guards (BR-G3)", () => {
       expect(db.$transaction).not.toHaveBeenCalled();
     },
   );
+
+  it("names Subject Assign before the class routine", async () => {
+    store.assigned = 1;
+    store.scheduled = 1;
+    expect(await actions.deleteStaff(STAFF_USER.id)).toMatchObject({
+      error:
+        "ZZ Staff can't be deleted because they are assigned in Subject Assign. Set them Inactive instead.",
+    });
+  });
 
   it("names a teacher without a staff row by their user name", async () => {
     store.managed = 1;

@@ -673,3 +673,72 @@ export function teachersWithoutStaff(): Promise<number> {
     return Number(rows[0]?.n ?? 0);
   });
 }
+
+/** Every class room, active or not, by id. */
+export function allClassRooms(): Promise<ClassRoomRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<ClassRoomRecord[]>(
+      "SELECT id, room_no AS roomNo, capacity, status FROM class_room ORDER BY id",
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+export type RoutinePeriodDbRecord = {
+  id: number;
+  className: string;
+  sectionName: string;
+  /** null: no shift. */
+  shiftName: string | null;
+  day: string;
+  timeScheduleId: number;
+  subjectCode: string;
+  teacherEmail: string;
+  roomNo: string;
+};
+
+/**
+ * The class routine's periods of the classes whose name starts with
+ * `prefix`, in any session, by day, then time slot.
+ */
+export function routinePeriodsOf(
+  prefix: string,
+): Promise<RoutinePeriodDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<RoutinePeriodDbRecord[]>(
+      `SELECT r.id, c.name AS className, s.name AS sectionName,
+              sh.name AS shiftName, r.day, r.time_schedule_id AS timeScheduleId,
+              sub.code AS subjectCode, u.email AS teacherEmail,
+              room.room_no AS roomNo
+         FROM class_routine r
+         JOIN \`class\` c ON c.id = r.class_id
+         JOIN section s ON s.id = r.section_id
+         LEFT JOIN shift sh ON sh.id = r.shift_id
+         JOIN subject sub ON sub.id = r.subject_id
+         JOIN user u ON u.id = r.teacher_id
+         JOIN class_room room ON room.id = r.class_room_id
+        WHERE c.name LIKE ?
+        ORDER BY r.day, r.time_schedule_id, s.name`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}
+
+/** The Room No of each period at `day` ("SUN") and slot, in the current session. */
+export function roomsBusyAt(
+  day: string,
+  timeScheduleId: number,
+): Promise<string[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ roomNo: string }[]>(
+      `SELECT room.room_no AS roomNo
+         FROM class_routine r
+         JOIN class_room room ON room.id = r.class_room_id
+         JOIN academic_session a ON a.id = r.session_id
+        WHERE a.is_current = 1 AND r.day = ? AND r.time_schedule_id = ?`,
+      [day, timeScheduleId],
+    );
+    return rows.map((row) => row.roomNo);
+  });
+}

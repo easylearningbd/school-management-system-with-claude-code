@@ -195,4 +195,13 @@ describe("sectionsInUseMessage", () => {
       "Sections A, B and C are used in Subject Assign for this class and can't be removed.",
     );
   });
+
+  it("names the sections the class routine still uses", () => {
+    expect(sectionsInUseMessage(["B"], "the class routine")).toBe(
+      "Section B is used in the class routine for this class and can't be removed.",
+    );
+    expect(sectionsInUseMessage(["A", "B"], "the class routine")).toBe(
+      "Sections A and B are used in the class routine for this class and can't be removed.",
+    );
+  });
 });

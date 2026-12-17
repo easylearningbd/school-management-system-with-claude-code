@@ -13,6 +13,8 @@ export function Toaster() {
   return (
     <SonnerToaster
       position="bottom-right"
+      // Toasts are never part of a printout.
+      className="print:hidden"
       offset={24}
       mobileOffset={16}
       // Unstyled toasts shrink to their content; the design's are 380px.

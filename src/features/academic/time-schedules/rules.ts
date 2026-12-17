@@ -25,6 +25,8 @@ export const TIME_SCHEDULE_MESSAGES = {
   endInvalid: "End Time must be a valid time",
   endNotLater: "End Time must be later than Start Time",
   duplicate: "This time slot already exists",
+  typeInUse:
+    "This time slot is used in the class routine and can't change type.",
 } as const;
 
 const M = TIME_SCHEDULE_MESSAGES;

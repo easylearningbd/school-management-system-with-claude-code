@@ -49,6 +49,8 @@ model User {
   student            Student?
   managedDepartments Department[]
   staff              Staff?
+  // The class routine periods this teacher teaches.
+  classRoutines      ClassRoutine[]
 
   @@unique([email])
   @@map("user")
@@ -124,6 +126,7 @@ model AcademicSession {
   // Relation fields only: no column in this table.
   subjectAssigns SubjectAssign[]
   enrollments    StudentEnrollment[]
+  classRoutines  ClassRoutine[]
 
   @@map("academic_session")
 }
@@ -148,6 +151,7 @@ model SchoolClass {
   classSetup     ClassSetup?
   subjectAssigns SubjectAssign[]
   enrollments    StudentEnrollment[]
+  classRoutines  ClassRoutine[]
 
   @@map("class")
 }
@@ -163,6 +167,7 @@ model Section {
   classSetups    ClassSetupSection[]
   subjectAssigns SubjectAssign[]
   enrollments    StudentEnrollment[]
+  classRoutines  ClassRoutine[]
 
   @@map("section")
 }
@@ -174,8 +179,9 @@ model Shift {
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
 
-  // Relation field only: no column in this table.
-  enrollments StudentEnrollment[]
+  // Relation fields only: no column in this table.
+  enrollments   StudentEnrollment[]
+  classRoutines ClassRoutine[]
 
   @@map("shift")
 }
@@ -234,8 +240,9 @@ model Subject {
   createdAt DateTime        @default(now()) @map("created_at")
   updatedAt DateTime        @updatedAt @map("updated_at")
 
-  // Relation field only: no column in this table.
-  assignItems SubjectAssignItem[]
+  // Relation fields only: no column in this table.
+  assignItems   SubjectAssignItem[]
+  classRoutines ClassRoutine[]
 
   @@map("subject")
 }
@@ -307,6 +314,9 @@ model TimeSchedule {
   createdAt DateTime         @default(now()) @map("created_at")
   updatedAt DateTime         @updatedAt @map("updated_at")
 
+  // Relation field only: the class routine periods in this slot.
+  classRoutines ClassRoutine[]
+
   @@unique([type, startTime, endTime])
   @@map("time_schedule")
 }
@@ -322,6 +332,9 @@ model ClassRoom {
   status    RecordStatus @default(ACTIVE)
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
+
+  // Relation field only: the class routine periods in this room.
+  classRoutines ClassRoutine[]
 
   @@map("class_room")
 }
@@ -661,4 +674,63 @@ model StaffDocument {
 
   @@index([staffId])
   @@map("staff_document")
+}
+
+// The days of the school week, Saturday first (BR-G6).
+enum Weekday {
+  SAT
+  SUN
+  MON
+  TUE
+  WED
+  THU
+  FRI
+}
+
+// A-14/A-15, T-04/T-05, S-03 Class Routine (PRD §6, BR-R1-BR-R3): one row
+// per period of a class-section's weekly routine [S]. The week repeats, so a
+// period has a day, not a date. The shift is an optional label: a
+// class-section has one period per day and slot whatever the shift. The
+// teacher is always the one Subject Assign gives for the subject (OQ-18),
+// kept here so the teacher clash can be a unique index. A period always has
+// a room: the actions pick the first free one when none is chosen.
+// The three unique indexes ARE the clash rules (BR-R2): two users saving at
+// the same moment can never double-book a class-section, a teacher or a
+// room; the actions check first only to name the clash. Every foreign key
+// is Restrict: a slot, room, subject, class, section, shift or teacher in
+// the routine can't be deleted (BR-G3).
+model ClassRoutine {
+  id             Int      @id @default(autoincrement())
+  sessionId      Int      @map("session_id")
+  classId        Int      @map("class_id")
+  sectionId      Int      @map("section_id")
+  shiftId        Int?     @map("shift_id")
+  day            Weekday
+  timeScheduleId Int      @map("time_schedule_id")
+  subjectId      Int      @map("subject_id")
+  teacherId      String   @map("teacher_id")
+  classRoomId    Int      @map("class_room_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  session      AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  class        SchoolClass     @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section      Section         @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  shift        Shift?          @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  timeSchedule TimeSchedule    @relation(fields: [timeScheduleId], references: [id], onDelete: Restrict)
+  subject      Subject         @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  teacher      User            @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  classRoom    ClassRoom       @relation(fields: [classRoomId], references: [id], onDelete: Restrict)
+
+  @@unique([sessionId, classId, sectionId, day, timeScheduleId], name: "classSlot", map: "uq_routine_class_slot")
+  @@unique([sessionId, day, timeScheduleId, teacherId], name: "teacherSlot", map: "uq_routine_teacher_slot")
+  @@unique([sessionId, day, timeScheduleId, classRoomId], name: "roomSlot", map: "uq_routine_room_slot")
+  @@index([classId])
+  @@index([sectionId])
+  @@index([shiftId])
+  @@index([timeScheduleId])
+  @@index([subjectId])
+  @@index([teacherId])
+  @@index([classRoomId])
+  @@map("class_routine")
 }

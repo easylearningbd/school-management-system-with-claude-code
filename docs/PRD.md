@@ -88,7 +88,7 @@ Legend:
 | Subject Assign (subject + teacher per class-section) | V C E D | — | V own (subject + teacher names) | A-09, A-10, S-02 |
 | Optional Subject Assign | V C E | — | — | A-11 |
 | Time Schedule, Class Room | V C E D | — | — | A-12, A-13 |
-| Class Routine | V C E D | V C E D (as designed; OQ-3) | V own class-section, print/PDF | A-14, A-15, T-04, T-05, S-03 |
+| Class Routine | V C E D | V C E D (OQ-3: as the admin) | V own class-section, print/PDF | A-14, A-15, T-04, T-05, S-03 |
 | Exam Routine | V C E D | V C E D (as designed; OQ-3) | V own class-section, print/PDF | A-16, A-17, T-06, T-07, S-05 |
 | Exam Type, Marks Grade, Exam Assign, Exam Settings | V C E D (Settings: V E) | — (exam type, grade names visible in dropdowns) | — | A-18–A-22, A-25 |
 | Marks Register (enter marks) | V C E D | V C E D | — | A-23, A-24, T-08, T-09 |
@@ -474,12 +474,17 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 #### Routines ▸
 
 **A-14 Class Routine (timetable): `/admin/routines/class-routine`** (no admin design)
-- Uses the teacher timetable view T-04 with full admin rights (OQ-19).
+- Uses the teacher timetable view T-04 with full admin rights (OQ-19). Built Dec 2026 as one page for both roles; see T-04.
 
 **A-15 Class Routine add: `/admin/routines/class-routine/new`** (`Admin Dashboard/Class Routine.png`)
 - Fields: Class *, Section *, Shift (optional), Day * (Saturday … Friday).
 - "Add Subject Teacher Time Room" block with **+**. Each row: Subject *, Teacher *, Time * (slot of type Class), Room * (Class Room).
 - The row inputs are not visible in the design (OQ-18). Cancel / Submit.
+- **As built (Dec 2026):**
+  - Breadcrumb Home › Class Routine › Add New. Class, Section and Shift come prefilled from the calendar's filters; Day starts empty.
+  - The rows start empty (as in the screenshot); **+** adds one, up to one per Class slot. Each row: Subject * (the class-section's Subject Assign), Teacher (read-only: the Subject Assign teacher, OQ-18), Time *, Room (empty = auto-assign, see BR-R2), and a remove button.
+  - Each time can be used once per day ("Each time can be used once"). All rows are checked first (BR-R1–BR-R3) and saved in one transaction, or none is; a clash is shown under the row's Time, Teacher or Room.
+  - On success: "Class routine saved: 2 periods added", then the calendar of that class-section and shift.
 
 **A-16 Exam Routine list: `/admin/routines/exam-routine`** (no admin design)
 - Uses the teacher list T-06 (OQ-19).
@@ -850,6 +855,14 @@ Teacher screens are the same as the admin versions unless a difference is listed
   - The design's hint text reads "Click an empty slot to add a class, open a card to edit, or drag a card to another slot".
 - Teacher edit rights are as designed (OQ-3).
 - Export downloads the visible routine (format OQ-28).
+- **As built (Dec 2026; admin A-14 is the same page):**
+  - The routine repeats every week: the week navigator only changes the dates shown next to the days (Saturday → Friday, school time zone), and today's row is marked "Today".
+  - The grid's columns are the active Class slots, plus an inactive one that still has periods. A card shows Subject, Teacher and "Room No: …", in one of eight subject colours, with a legend of the subjects below.
+  - **Shift:** a class-section has at most one period per day and slot whatever the shift; a period's shift is an optional label. With a Shift chosen, the grid shows that shift's periods and those with no shift; without one, every period. A period added from the grid takes the chosen shift.
+  - **Add / Edit modal** (title "Add" or "Edit", subtitle "Pick the subject and room for this period"): Day and Time (read-only), Subject *, Teacher (read-only, from Subject Assign), Room No ("Auto-assign" or a room; rooms already used at that time are listed as "(in use)" and can't be chosen). Edit adds **Delete** ("Delete Physics on Sunday at 11:00 – 11:59?"). The design's duplicate Teacher and Room No fields are shown once (10.3).
+  - **Moving a period:** drag the card's handle to another slot (mouse or touch), or, without dragging (PRD §8.3), press Space on the handle, choose a slot with the arrow keys and press Space again, or click the handle and then **Move here** on an empty slot (Esc cancels). A move keeps the subject, teacher and room, and goes through the same checks as a save.
+  - **Bulk Update** and **Export** are shown disabled until OQ-28 is answered.
+  - Teachers have the same rights as admins on every class (OQ-3, OQ-2).
 
 **T-05 Class Routine add: `/teacher/routines/class-routine/new`** (`Teacher Dashboard/Class Routine add.png`)
 - Same as A-15.
@@ -923,10 +936,16 @@ Every student screen shows **only the logged-in student's data**, for the curren
 - Read-only **table:** Sr No, Name, Code, Type, Teacher.
 - Source: Subject Assign for the student's class-section, plus their optional subject.
 
-**S-03 Class Routine: `/student/class-routine`** (`Student Dashboard/Class Routine.png`)
+**S-03 Class Routine: `/dashboard/class-routine`** (`Student Dashboard/Class Routine.png`; the student pages live under `/dashboard`)
 - **Print Now** and **Pdf Download** buttons.
 - **Printable header:** logo, "School Management System" (school name, OQ-33), school address, title **CLASS ROUTINE**, "Class · Section · Printed At {date time}".
 - **Table:** rows Saturday → Friday, columns = Class-type time slots. Each cell shows Subject, Teacher and Room, or "-".
+- **As built (Dec 2026):**
+  - Class, section and shift come from the student's own enrollment in the current session, never from the URL. A student with none sees "You are not enrolled in a class this session."
+  - The student sees their shift's periods and those with no shift (a student with no shift sees all of the class-section's periods).
+  - Header: the logo, name and address from `SCHOOL_INFO` (`src/lib/school.ts`) until OQ-33 is answered; the address line is hidden while it is empty. "Class: Three  Section: B  Printed At: 15 Dec 2026, 05:40 AM"; columns as "9:00 AM - 9:59 AM" (BR-G6); cells "Room No: 101".
+  - **Print Now** prints the page: the print styles hide the sidebar, top bar, buttons and toasts, on A4 landscape.
+  - **Pdf Download** saves `class-routine-<class>-<section>.pdf` (A4 landscape): the printable block is drawn as an image (html-to-image) into a PDF (jsPDF), so the file looks like the page.
 
 **S-04 Fees: `/student/fees`** (`Student Dashboard/Fees.png`)
 - Read-only **table:**
@@ -1091,7 +1110,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 |---|---|---|---|---|---|
 | S-01 | Dashboard | Student | `/dashboard` | Own info, counts, events | `Student Dashboard/Student Dashboard.png` |
 | S-02 | Subject | Student | `/student/subjects` | Own subjects + teachers | `Student Dashboard/Subject.png` |
-| S-03 | Class Routine | Student | `/student/class-routine` | Printable weekly routine | `Student Dashboard/Class Routine.png` |
+| S-03 | Class Routine | Student | `/dashboard/class-routine` | Printable weekly routine | `Student Dashboard/Class Routine.png` |
 | S-04 | Fees | Student | `/student/fees` | Own fees, dues, payable | `Student Dashboard/Fees.png` |
 | S-05 | Exam Routine | Student | `/student/exam-routine` | Printable exam routine | `Student Dashboard/Exam Routine.png` |
 | S-06 | Homework | Student | `/student/homework` | Own homework | `Student Dashboard/homework.png` |
@@ -1169,8 +1188,7 @@ Note: Better Auth requires an email on every user. A student without an email ge
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `class_routine` [S] | id, session_id, class_id, section_id, shift_id (nullable), day (`SAT`…`FRI`). Unique (session, class, section, shift, day) | 1–n `class_routine_period` |
-| `class_routine_period` | id, class_routine_id, subject_id, teacher_id (→ `staff`), time_schedule_id (type CLASS), class_room_id. Unique (class_routine_id, time_schedule_id) | |
+| `class_routine` [S] | id, session_id, class_id, section_id, shift_id (nullable: an optional label), day (`SAT`…`FRI`, enum `Weekday`), time_schedule_id (type CLASS), subject_id, teacher_id (→ `user`), class_room_id, created_at, updated_at. **One row per period** (built Dec 2026; it replaces the planned `class_routine` + `class_routine_period`). Unique (session, class, section, day, time_schedule) `uq_routine_class_slot`; (session, day, time_schedule, teacher) `uq_routine_teacher_slot`; (session, day, time_schedule, class_room) `uq_routine_room_slot` (BR-R2) | Model `ClassRoutine`. Every foreign key is `onDelete: Restrict` (BR-G3); teacher_id is always the Subject Assign teacher of the subject (OQ-18) |
 | `exam_routine` [S] | id, session_id, class_id, section_id, exam_type_id, date. Unique (session, class, section, exam_type, date) | 1–n `exam_routine_paper` |
 | `exam_routine_paper` | id, exam_routine_id, subject_id, time_schedule_id (type EXAM), class_room_id | |
 
@@ -1320,11 +1338,17 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 
 ### 7.4 Routines
 - **BR-R1** Class Routine: one record per class-section-shift-day. A slot (time schedule of type **Class**) can be used once per routine day.
+  - *As built (Dec 2026):* one row per period. A class-section has at most one period per day and slot, **whatever the shift**; the shift is an optional label (T-04, S-03 say who sees which). The routine repeats every week of the session.
 - **BR-R2** Clash checks on save and on drag-and-drop, for the same day and slot in the same session:
   - a **teacher** cannot be in two places at once;
   - a **room** cannot be booked twice;
   - a **class-section** cannot have two periods.
+  - *As built:* checked in that order, with messages such as "Three (B) already has Physics on Sunday at 11:00 – 11:59.", "Samuel Turner already has a class on Sunday at 12:00 – 12:59 (Four (A)).", "Room 101 is already used on Sunday at 12:00 – 12:59 by Four (A)."; three unique indexes have the last word ("This slot was just taken. Refresh and try again.").
+  - *Room:* a period always has a room. An empty Room means auto-assign: the first active room, by Room No, that is free at that day and slot; if none is, "No free room on Sunday at 12:00 – 12:59. Choose a room or free one first."
 - **BR-R3** The routine subject must be in that class-section's Subject Assign. The teacher **defaults** to the assigned teacher (confirm OQ-18 whether another teacher is allowed).
+  - *As built (OQ-18):* the teacher is always the Subject Assign teacher; it can't be changed on the routine. An inactive teacher is refused ("Samuel Turner is inactive. Change the teacher in Subject Assign first."); a class-section with no Subject Assign says "No subjects are assigned to Three (B). Add them in Subject Assign first."
+  - Changing a subject's teacher in Subject Assign moves its periods to the new teacher in the same save, unless the new teacher already has a class at one of them (the teacher clash message, under that row's Teacher). A subject with periods can't leave Subject Assign, nor can its assign be deleted: "Chemistry is in the class routine of Three (B). Remove those periods first."
+- **Guards on earlier records (BR-G3, built Dec 2026):** a time slot used by a period can't be deleted ("This time slot is used in the class routine and can't be deleted.") or change type ("…can't change type."); a room, subject, class, section or shift with periods can't be deleted ("This room is used in the class routine and can't be deleted.", same pattern); Class Setup can't untick a section the routine uses for the class, move to another class, or be deleted while its class has periods; a teacher with periods can't be deleted ("…because they are in the class routine"). Each check runs after the ones that were there before it (students, Class Setup, Subject Assign).
 - **BR-R4** Exam Routine: the slot must be of type **Exam**. Room and class-section clash checks apply as in BR-R2 for that date and slot. The subject must be in Subject Assign.
 
 ### 7.5 Attendance
@@ -1508,6 +1532,7 @@ Each question lists what it affects and, where there is one, the default used un
   - *So far:* T-17 shows teachers every guardian, and T-02 / T-18 every student of the current session. The scope sits in one helper per table, `teacherGuardianScope()` and `teacherStudentScope()` in `permissions.ts`, with `canViewFile` for their photos.
 - **OQ-3 Teacher routine rights.** The design lets teachers add, bulk update, drag-and-drop and delete class routines, and add exam routines. Keep that, or make routines read-only for teachers?
   - *Affects:* T-04–T-07.
+  - **Answered for the class routine (Dec 2026):** teachers have the same rights as admins (add, edit, delete, drag), on every class for now (OQ-2). The scope sits in `teacherRoutineScope()` in `permissions.ts`.
 - **OQ-4 Teacher dashboard.** Teachers see school-wide totals and Fee Collection. Keep, or limit to their own classes and hide fees?
   - *Affects:* T-01.
 - **OQ-5 Teacher Website menus.** The teacher sidebar has Website Setup and Gallery. Should teachers manage website content?
@@ -1554,8 +1579,10 @@ Each question lists what it affects and, where there is one, the default used un
 - **OQ-18 Routine rows.**
   - The per-row inputs of Class and Exam Routine add forms are not visible. Confirm: Subject, Teacher, Time slot, Room (exam: Subject, Time slot, Room).
   - Must the routine teacher be the teacher from Subject Assign?
+  - **Answered for the class routine (Dec 2026):** rows are Subject, Teacher, Time, Room. The teacher is always the Subject Assign teacher of the subject and can't be edited (BR-R3).
 - **OQ-19 Admin routine views.** Admin has only the add forms. Should admin use the same weekly timetable (T-04) and exam routine list (T-06)?
   - *Default:* yes.
+  - *So far:* A-14 is built as T-04 (Dec 2026).
 - **OQ-26 Sessions.** There is no screen to create or close an academic session.
   - Where should that live?
   - What fields does a session have (start and end dates)?
@@ -1627,6 +1654,7 @@ Each question lists what it affects and, where there is one, the default used un
   - Are "Arabic Name" and "CPR Number" needed?
   - Are multi-language and dark mode required?
 - **OQ-33 Brand.** The designs use "NESTSCHOOL", "Radar School", "School Management System" and an onesttech email. What is the school name, logo, address and contact details for the site and printouts?
+  - *So far:* printouts (S-03) take the name, logo and address from `SCHOOL_INFO` in `src/lib/school.ts`: "Sunrise School", the Sunrise wordmark (which already spells the name, so the name shows twice) and no address. One place to change once this is answered.
 - **OQ-34 Scope of undesigned menus.** Which items in 10.1, if any, should be added to this release? Each one needs a design or written requirements first.
 - **OQ-36 Technical choices.**
   - **ORM:** Prisma or Drizzle (both work with Better Auth and MySQL).
@@ -1645,6 +1673,7 @@ Each question lists what it affects and, where there is one, the default used un
 - **Typos:** "Sponken" → "Spoken", "Residance" → "Residence", "Eregular" → "Irregular". The student page title "homework" → "Homework".
 - **Create Staff (A-48):** the label "Genders" → "Gender" (one value is chosen). "Roles", "Designations" and "Departments" stay as designed.
 - **Student Details (A-55):** the Fees table's serial header "Si" → "SL"; the Attendance card's 12 decimals ("87.692307692308%") → 2; dates such as "2026-10-03" and "2018-04-04" → "03 Oct 2026" (BR-G6); the Guardian tab's Mother "Email" shows the mother's name, and the guardian record keeps no father or mother email, so both rows are left out.
+- **Class Routine modal (T-04):** the Period Edit design shows Teacher and Room No twice; each is shown once.
 - **Fees Master:** the Fees Type placeholder says "Select Section".
 - **Admission Fees:** the card says "Add Online Admission" and the table says "Fees Master".
 - **Public admission form:**
