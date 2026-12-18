@@ -1,3 +1,4 @@
+import type { BreadcrumbItem } from "@/components/layout/breadcrumb";
 import { PageHeader } from "@/components/layout/page-header";
 import {
   NameStatusManager,
@@ -9,7 +10,8 @@ import type { RecordNouns } from "@/lib/record";
 import type { ListPage } from "@/lib/pagination";
 
 // A whole name + status setup page: title, "Home > Class" and the two
-// panels. Admin only, like every setup table (PRD §2.2); the page checks.
+// panels. Admin only, like every setup table (PRD §2.2), but Question Group
+// (OQ-11), which teachers manage too; the page checks the role.
 type NameStatusPageProps = {
   nouns: RecordNouns;
   /**
@@ -24,6 +26,10 @@ type NameStatusPageProps = {
   nameWidth?: string;
   list: ListPage<NameStatusRow>;
   actions: NameStatusActions;
+  /** Home's link: the area's dashboard (the admin's when left out). */
+  home?: string;
+  /** Steps between Home and the page: "Homework" on Question Group 2.png. */
+  trail?: readonly BreadcrumbItem[];
 };
 
 export function NameStatusPage({
@@ -33,15 +39,14 @@ export function NameStatusPage({
   nameWidth,
   list,
   actions,
+  home = DASHBOARD_PATH.admin,
+  trail = [],
 }: NameStatusPageProps) {
   return (
     <>
       <PageHeader
         title={title}
-        breadcrumb={[
-          { label: "Home", href: DASHBOARD_PATH.admin },
-          { label: title },
-        ]}
+        breadcrumb={[{ label: "Home", href: home }, ...trail, { label: title }]}
       />
       <NameStatusManager
         nouns={nouns}

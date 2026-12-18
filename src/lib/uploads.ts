@@ -19,8 +19,8 @@ import { prisma } from "@/lib/db";
 import {
   detectDocumentType,
   detectImageType,
-  DOCUMENT_MAX_BYTES,
-  DOCUMENT_MESSAGES,
+  DOCUMENT_LIMIT,
+  type DocumentLimit,
   documentProblem,
   FILE_EXTENSION,
   IMAGE_MAX_BYTES,
@@ -88,15 +88,21 @@ export async function checkImage(file: File): Promise<Checked> {
   };
 }
 
-/** The same for a document: PDF, DOC, DOCX, JPG or PNG, at most 10 MB. */
-export async function checkDocument(file: File): Promise<Checked> {
-  const problem = await documentProblem(file);
+/**
+ * The same for a document: PDF, DOC, DOCX, JPG or PNG, at most 10 MB (or the
+ * limit given: 5 MB for homework files).
+ */
+export async function checkDocument(
+  file: File,
+  limit: DocumentLimit = DOCUMENT_LIMIT,
+): Promise<Checked> {
+  const problem = await documentProblem(file, limit);
   if (problem) return { ok: false, error: problem };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const mimeType = detectDocumentType(bytes, file.name);
-  if (mimeType === null) return { ok: false, error: DOCUMENT_MESSAGES.type };
-  if (bytes.byteLength > DOCUMENT_MAX_BYTES) {
-    return { ok: false, error: DOCUMENT_MESSAGES.size };
+  if (mimeType === null) return { ok: false, error: limit.messages.type };
+  if (bytes.byteLength > limit.maxBytes) {
+    return { ok: false, error: limit.messages.size };
   }
   return {
     ok: true,
@@ -188,6 +194,13 @@ export async function readStoredFile(
   }
 }
 
+/** The class-section a homework is for, in its session. */
+export type ClassSectionInSession = {
+  sessionId: number;
+  classId: number;
+  sectionId: number;
+};
+
 /** What a stored file is used for: canViewFile() decides from this. */
 export type FileUse = {
   /** A guardian's, father's or mother's photo. */
@@ -198,7 +211,27 @@ export type FileUse = {
   staffImage: boolean;
   /** A student's document or previous-school document, or a staff document. */
   document: boolean;
+  /**
+   * A homework's document (the teacher's file): the class-section and
+   * session it is for, and whether the homework is Active. Never marked
+   * `document`, which stays admin only.
+   */
+  homeworkDocument: (ClassSectionInSession & { active: boolean }) | null;
+  /** The user id of the student whose submission or answer file this is. */
+  submissionFileOf: string | null;
 };
+
+/**
+ * Whether a file is sent as a download, never shown in the page: every
+ * document, a homework's too. Photos open inline.
+ */
+export function servedAsDownload(use: FileUse): boolean {
+  return (
+    use.document ||
+    use.homeworkDocument !== null ||
+    use.submissionFileOf !== null
+  );
+}
 
 export type ServedFile = {
   id: number;
@@ -225,6 +258,20 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
       documentOfStudent: { select: { id: true } },
       imageOfStaff: { select: { id: true } },
       documentOfStaff: { select: { id: true } },
+      documentOfHomework: {
+        select: {
+          sessionId: true,
+          classId: true,
+          sectionId: true,
+          status: true,
+        },
+      },
+      fileOfSubmission: { select: { student: { select: { userId: true } } } },
+      fileOfAnswer: {
+        select: {
+          submission: { select: { student: { select: { userId: true } } } },
+        },
+      },
     },
   });
   if (!file) return null;
@@ -237,6 +284,9 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
     documentOfStudent,
     imageOfStaff,
     documentOfStaff,
+    documentOfHomework,
+    fileOfSubmission,
+    fileOfAnswer,
     ...served
   } = file;
   return {
@@ -252,6 +302,19 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
         previousSchoolFileOfStudent !== null ||
         documentOfStudent !== null ||
         documentOfStaff !== null,
+      homeworkDocument:
+        documentOfHomework === null
+          ? null
+          : {
+              sessionId: documentOfHomework.sessionId,
+              classId: documentOfHomework.classId,
+              sectionId: documentOfHomework.sectionId,
+              active: documentOfHomework.status === "ACTIVE",
+            },
+      submissionFileOf:
+        fileOfSubmission?.student.userId ??
+        fileOfAnswer?.submission.student.userId ??
+        null,
     },
   };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2, X } from "lucide-react";
+import { Send, Trash2, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -8,7 +8,9 @@ import { Icon } from "@/components/ui/icon";
 // Confirm delete (confirm-delete-dialog.html, PRD §8.4). A native modal
 // <dialog>: the browser traps focus, closes it on Esc and draws the backdrop.
 // Focus starts on Cancel, the safe choice. While the delete runs, nothing
-// closes it.
+// closes it. kind="confirm" is the same dialog for a step that can't be
+// undone but deletes nothing (a homework submitted once): the primary
+// colour and a send icon instead of the red trash.
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -18,6 +20,10 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   /** The delete is running: the confirm button spins, nothing closes. */
   busy: boolean;
+  /** A delete (the default) or another final step. */
+  kind?: "delete" | "confirm";
+  /** The confirm button's text while busy; "Deleting…" by default. */
+  busyLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
 };
@@ -28,9 +34,12 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   busy,
+  kind = "delete",
+  busyLabel = "Deleting…",
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
+  const confirming = kind === "confirm";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -71,9 +80,13 @@ export function ConfirmDialog({
       <div className="flex items-start gap-4 px-6 pt-6 pb-4">
         <span
           aria-hidden="true"
-          className="inline-flex size-10 flex-none items-center justify-center rounded-full bg-danger-bg text-danger-text"
+          className={
+            confirming
+              ? "inline-flex size-10 flex-none items-center justify-center rounded-full bg-primary-soft text-primary"
+              : "inline-flex size-10 flex-none items-center justify-center rounded-full bg-danger-bg text-danger-text"
+          }
         >
-          <Icon icon={Trash2} />
+          <Icon icon={confirming ? Send : Trash2} />
         </span>
         <h2
           id={titleId}
@@ -115,10 +128,10 @@ export function ConfirmDialog({
           Cancel
         </Button>
         <Button
-          variant="destructive"
-          icon={<Icon icon={Trash2} size={16} />}
+          variant={confirming ? "primary" : "destructive"}
+          icon={<Icon icon={confirming ? Send : Trash2} size={16} />}
           loading={busy}
-          loadingText="Deleting…"
+          loadingText={busyLabel}
           onClick={onConfirm}
         >
           {confirmLabel}

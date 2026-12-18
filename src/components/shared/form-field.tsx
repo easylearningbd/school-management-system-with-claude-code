@@ -108,6 +108,8 @@ type FormFieldsetProps = {
   hint?: string;
   /** The choices, e.g. one Checkbox per section. */
   children: ReactNode;
+  /** Side by side (Class Setup), or one under another (an answer's options). */
+  layout?: "row" | "column";
 };
 
 /**
@@ -121,6 +123,7 @@ export function FormFieldset({
   error,
   hint,
   children,
+  layout = "row",
 }: FormFieldsetProps) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
@@ -132,7 +135,15 @@ export function FormFieldset({
         {legend}
         {required ? <RequiredMark /> : null}
       </legend>
-      <div className="flex flex-wrap items-center gap-x-6">{children}</div>
+      <div
+        className={
+          layout === "row"
+            ? "flex flex-wrap items-center gap-x-6"
+            : "flex flex-col gap-1"
+        }
+      >
+        {children}
+      </div>
       <FieldMessage id={id} error={error} hint={hint} />
     </fieldset>
   );

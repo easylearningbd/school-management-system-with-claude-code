@@ -15,7 +15,7 @@ import { PASSWORD_PATH } from "@/features/profile/rules";
 import type { Prisma } from "@/generated/prisma/client";
 import { mustReplacePassword } from "@/lib/account-status";
 import { auth, type AuthSession } from "@/lib/auth";
-import type { FileUse } from "@/lib/uploads";
+import type { ClassSectionInSession, FileUse } from "@/lib/uploads";
 
 export type SignedIn<R extends Role = Role> = Omit<AuthSession, "user"> & {
   user: AuthSession["user"] & { role: R };
@@ -170,26 +170,65 @@ export function teacherMarksScope(): Prisma.ExamAssignWhereInput {
 }
 
 /**
+ * The homework a teacher reads, adds, edits, deletes and marks on T-10 and
+ * the Submissions page (OQ-10: the same rights as admins; OQ-2): every
+ * class for now. When OQ-2 limits teachers to the class-sections they
+ * teach, this is the one place to narrow it (submissions are reached
+ * through their homework; questions are shared by all, OQ-11).
+ */
+export function teacherHomeworkScope(): Prisma.HomeworkWhereInput {
+  return {};
+}
+
+/**
  * Whether `user` may open a stored file (/api/files/[id], PRD §8.1). Admins
  * see every file. Teachers see guardian and student photos, as they see the
- * guardian (T-17) and student (T-02) lists, but no documents and no staff
- * photos (the Staff list is admin only). A student sees their own photo
- * only. A file used as a document or a staff photo is never shown to anyone
- * but an admin, even if it were also used as another photo.
+ * guardian (T-17) and student (T-02) lists, and every homework file (OQ-2:
+ * they work on all classes, as admins), but no documents and no staff
+ * photos (the Staff list is admin only). A student sees their own photo,
+ * their own submission and answer files, and the document of an Active
+ * homework for `classSection`: the class-section the student gets homework
+ * in, in that homework's session (the caller looks it up; null for none).
+ * A file used as a document or a staff photo is never shown to anyone but
+ * an admin, even if it were also used as another photo.
  */
 export function canViewFile(
   user: { id: string; role: Role },
   file: { use: FileUse },
+  classSection: ClassSectionInSession | null = null,
 ): boolean {
-  const { guardianImage, studentImageOf, staffImage, document } = file.use;
+  const {
+    guardianImage,
+    studentImageOf,
+    staffImage,
+    document,
+    homeworkDocument,
+    submissionFileOf,
+  } = file.use;
   const adminOnly = document || staffImage;
   switch (user.role) {
     case "admin":
       return true;
     case "teacher":
-      return !adminOnly && (guardianImage || studentImageOf !== null);
+      return (
+        !adminOnly &&
+        (guardianImage ||
+          studentImageOf !== null ||
+          homeworkDocument !== null ||
+          submissionFileOf !== null)
+      );
     case "student":
-      return !adminOnly && studentImageOf === user.id;
+      return (
+        !adminOnly &&
+        (studentImageOf === user.id ||
+          submissionFileOf === user.id ||
+          (homeworkDocument !== null &&
+            homeworkDocument.active &&
+            classSection !== null &&
+            homeworkDocument.sessionId === classSection.sessionId &&
+            homeworkDocument.classId === classSection.classId &&
+            homeworkDocument.sectionId === classSection.sectionId))
+      );
     default:
       return false;
   }

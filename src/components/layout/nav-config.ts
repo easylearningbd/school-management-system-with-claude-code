@@ -14,6 +14,9 @@
 // Exam Assign, Marks Register, Settings (Results, Marksheet and Merit list
 // are not in it); the teacher has Examination ▸ Marks Register in Teaching
 // and a Reports section with Report ▸ Marksheet, Merit List.
+// Homework follows Homework 2.png: admins and teachers have Homeworks ▸
+// Homeworks, Question Group, Question List (OQ-11: teachers as admins),
+// after Examination.
 import {
   BookOpen,
   BriefcaseBusiness,
@@ -45,6 +48,11 @@ import {
   CLASS_ROUTINE_PATH,
   EXAM_ROUTINE_PATH,
 } from "@/features/routines/entities";
+import {
+  HOMEWORK_PATH,
+  QUESTION_GROUP_PATH,
+  QUESTION_PATH,
+} from "@/features/homework/entities";
 import { STAFF_PATH } from "@/features/staff/entities";
 import {
   STUDENTS_PATH,
@@ -159,6 +167,15 @@ export function currentLinkHref(
   return current;
 }
 
+/** Homeworks ▸ (Homework 2.png): the same pages in each editor area. */
+function homeworkGroup(role: "admin" | "teacher"): NavGroup {
+  return group("Homeworks", NotebookPen, [
+    ["Homeworks", HOMEWORK_PATH[role]],
+    ["Question Group", QUESTION_GROUP_PATH[role]],
+    ["Question List", QUESTION_PATH[role]],
+  ]);
+}
+
 export const NAV: Record<Role, readonly NavSection[]> = {
   admin: [
     { items: [link("Dashboard", LayoutDashboard, DASHBOARD_PATH.admin)] },
@@ -180,11 +197,6 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Class routine", CLASS_ROUTINE_PATH.admin],
           ["Exam routine", EXAM_ROUTINE_PATH.admin],
         ]),
-        group("Homework", NotebookPen, [
-          "Homework",
-          "Question groups",
-          "Question bank",
-        ]),
         group("Examination", ClipboardList, [
           ["Type", EXAMINATION_PATH.examTypes],
           ["Marks Grade", EXAMINATION_PATH.marksGrades],
@@ -192,6 +204,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Marks Register", MARKS_REGISTER_PATH.admin],
           ["Settings", EXAMINATION_PATH.settings],
         ]),
+        homeworkGroup("admin"),
       ],
     },
     {
@@ -254,7 +267,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         group("Examination", ClipboardList, [
           ["Marks Register", MARKS_REGISTER_PATH.teacher],
         ]),
-        group("Homework", NotebookPen, ["Homework", "Submissions"]),
+        homeworkGroup("teacher"),
       ],
     },
     {
@@ -284,7 +297,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         link("My subjects", BookOpen, MY_SUBJECTS_PATH.student),
         link("Class routine", CalendarClock, CLASS_ROUTINE_PATH.student),
         link("Attendance", CalendarCheck),
-        link("Homework", NotebookPen),
+        link("Homework", NotebookPen, HOMEWORK_PATH.student),
         link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
         link("Marksheet", FileText, MARKSHEET_PATH.student),
         link("Fees", Wallet),
@@ -299,7 +312,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
 export const STUDENT_TABS: readonly NavLink[] = [
   link("Home", House, DASHBOARD_PATH.student),
   link("Routine", CalendarClock, CLASS_ROUTINE_PATH.student),
-  link("Homework", NotebookPen),
+  link("Homework", NotebookPen, HOMEWORK_PATH.student),
   link("Results", FileText, MARKSHEET_PATH.student),
 ];
 

@@ -3,6 +3,7 @@
 import "server-only";
 import { routineInUse } from "@/features/routines/class-routine/in-use";
 import { examAssignInUse } from "@/features/examination/exam-assign/in-use";
+import { homeworkInUse } from "@/features/homework/homework/in-use";
 import { examRoutineInUse } from "@/features/routines/exam-routine/in-use";
 import { prisma } from "@/lib/db";
 import type { NameStatusResource } from "@/lib/name-status-crud";
@@ -69,6 +70,7 @@ export const CLASSES: NameStatusResource = {
     routineInUse("classId", "class", "classes"),
     examRoutineInUse("classId", "class", "classes"),
     examAssignInUse("classId", "class", "classes"),
+    homeworkInUse("classId", "class", "classes"),
   ],
 };
 
@@ -93,6 +95,7 @@ export const SECTIONS: NameStatusResource = {
     routineInUse("sectionId", "section", "sections"),
     examRoutineInUse("sectionId", "section", "sections"),
     examAssignInUse("sectionId", "section", "sections"),
+    homeworkInUse("sectionId", "section", "sections"),
   ],
 };
 

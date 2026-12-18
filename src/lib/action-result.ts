@@ -39,3 +39,16 @@ export function fieldErrorsOf(error: z.ZodError): FieldErrors {
   }
   return fieldErrors;
 }
+
+/**
+ * The first message of each field by its whole path ("answers.2.text"), for
+ * forms with nested fields.
+ */
+export function fieldErrorsByPath(error: z.ZodError): FieldErrors {
+  const fieldErrors: FieldErrors = {};
+  for (const issue of error.issues) {
+    const key = issue.path.map(String).join(".");
+    if (key !== "" && !(key in fieldErrors)) fieldErrors[key] = issue.message;
+  }
+  return fieldErrors;
+}

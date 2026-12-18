@@ -70,6 +70,7 @@ const NAME_STATUS_TABLES = [
   "department",
   "designation",
   "exam_type",
+  "question_group",
 ] as const;
 export type NameStatusTableName = (typeof NAME_STATUS_TABLES)[number];
 
@@ -1006,5 +1007,163 @@ export function allMarksEntryCount(): Promise<number> {
             + (SELECT COUNT(*) FROM marks_register_entry_part) AS n`,
     );
     return Number(rows[0]?.n ?? 0);
+  });
+}
+
+export type QuestionDbRecord = {
+  id: number;
+  groupName: string;
+  type: string;
+  questionText: string;
+  /** As stored: "2.00". */
+  mark: string;
+  status: string;
+  /** "text" or "text ✓" (the correct ones), in order. */
+  options: string[];
+};
+
+/** The questions whose text starts with `prefix`, oldest first, with options. */
+export function questionsOf(prefix: string): Promise<QuestionDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const questions = await connection.query<
+      Omit<QuestionDbRecord, "options">[]
+    >(
+      `SELECT q.id, g.name AS groupName, q.type, q.question_text AS questionText,
+              CAST(q.mark AS CHAR) AS mark, q.status
+         FROM question q JOIN question_group g ON g.id = q.question_group_id
+        WHERE q.question_text LIKE ? ORDER BY q.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    const result: QuestionDbRecord[] = [];
+    for (const question of questions) {
+      const options = await connection.query<
+        { optionText: string; isCorrect: number }[]
+      >(
+        `SELECT option_text AS optionText, is_correct AS isCorrect
+           FROM question_option WHERE question_id = ? ORDER BY sort_order`,
+        [question.id],
+      );
+      result.push({
+        ...question,
+        options: options.map((o) =>
+          o.isCorrect ? `${o.optionText} ✓` : o.optionText,
+        ),
+      });
+    }
+    return result;
+  });
+}
+
+export type HomeworkDbRecord = {
+  id: number;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  type: string;
+  /** As stored: "100.00". */
+  marks: string;
+  /** "2026-12-08". */
+  date: string;
+  submissionDate: string;
+  description: string | null;
+  documentFileId: number | null;
+  status: string;
+  /** In their saved order. */
+  questionIds: number[];
+};
+
+/** The homework of the classes whose name starts with `prefix`, oldest first. */
+export function homeworkOf(prefix: string): Promise<HomeworkDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<
+      (Omit<HomeworkDbRecord, "questionIds"> & { questionIds: string | null })[]
+    >(
+      `SELECT h.id, c.name AS className, s.name AS sectionName,
+              sub.name AS subjectName, h.type, CAST(h.marks AS CHAR) AS marks,
+              DATE_FORMAT(h.date, '%Y-%m-%d') AS date,
+              DATE_FORMAT(h.submission_date, '%Y-%m-%d') AS submissionDate,
+              h.description, h.document_file_id AS documentFileId, h.status,
+              (SELECT GROUP_CONCAT(hq.question_id ORDER BY hq.sort_order)
+                 FROM homework_question hq WHERE hq.homework_id = h.id) AS questionIds
+         FROM homework h
+         JOIN class c ON c.id = h.class_id
+         JOIN section s ON s.id = h.section_id
+         JOIN subject sub ON sub.id = h.subject_id
+        WHERE c.name LIKE ? ORDER BY h.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({
+      ...row,
+      questionIds: row.questionIds
+        ? String(row.questionIds).split(",").map(Number)
+        : [],
+    }));
+  });
+}
+
+export type SubmissionDbRecord = {
+  id: number;
+  homeworkId: number;
+  /** The submitting student's login. */
+  email: string;
+  fileId: number | null;
+  /** As stored: "66.00", or null until evaluated. */
+  evaluatedMark: string | null;
+  /** Who evaluated it: their login, or null. */
+  evaluatedBy: string | null;
+  /** The answers' marks in the questions' order: "2.00", or null. */
+  answerMarks: (string | null)[];
+  /** The answers' files, in the questions' order (null for none). */
+  answerFileIds: (number | null)[];
+};
+
+/** The submissions to the homework of the classes named `prefix`…, oldest first. */
+export function submissionsOf(prefix: string): Promise<SubmissionDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<
+      (Omit<SubmissionDbRecord, "answerMarks" | "answerFileIds"> & {
+        answerMarks: string | null;
+        answerFileIds: string | null;
+      })[]
+    >(
+      `SELECT hs.id, hs.homework_id AS homeworkId, u.email,
+              hs.file_id AS fileId,
+              CAST(hs.evaluated_mark AS CHAR) AS evaluatedMark,
+              (SELECT e.email FROM user e WHERE e.id = hs.evaluated_by)
+                AS evaluatedBy,
+              (SELECT GROUP_CONCAT(COALESCE(CAST(a.mark AS CHAR), 'null')
+                        ORDER BY hq.sort_order)
+                 FROM homework_answer a
+                 JOIN homework_question hq
+                   ON hq.homework_id = hs.homework_id
+                  AND hq.question_id = a.question_id
+                WHERE a.submission_id = hs.id) AS answerMarks,
+              (SELECT GROUP_CONCAT(COALESCE(a.file_id, 'null')
+                        ORDER BY hq.sort_order)
+                 FROM homework_answer a
+                 JOIN homework_question hq
+                   ON hq.homework_id = hs.homework_id
+                  AND hq.question_id = a.question_id
+                WHERE a.submission_id = hs.id) AS answerFileIds
+         FROM homework_submission hs
+         JOIN homework h ON h.id = hs.homework_id
+         JOIN class c ON c.id = h.class_id
+         JOIN student st ON st.id = hs.student_id
+         JOIN user u ON u.id = st.user_id
+        WHERE c.name LIKE ? ORDER BY hs.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    const list = (value: string | null) =>
+      value === null ? [] : String(value).split(",");
+    return rows.map((row) => ({
+      ...row,
+      id: Number(row.id),
+      homeworkId: Number(row.homeworkId),
+      fileId: row.fileId === null ? null : Number(row.fileId),
+      answerMarks: list(row.answerMarks).map((m) => (m === "null" ? null : m)),
+      answerFileIds: list(row.answerFileIds).map((f) =>
+        f === "null" ? null : Number(f),
+      ),
+    }));
   });
 }

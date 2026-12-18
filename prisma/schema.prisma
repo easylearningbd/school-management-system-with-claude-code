@@ -17,40 +17,46 @@ datasource db {
 // permanent difference and kept asking for a new migration.
 
 model User {
-  id                 String              @id
-  name               String              @db.Text
-  email              String
-  emailVerified      Boolean             @default(false) @map("email_verified")
-  image              String?             @db.Text
-  createdAt          DateTime            @default(now()) @map("created_at")
-  updatedAt          DateTime            @updatedAt @map("updated_at")
+  id                   String               @id
+  name                 String               @db.Text
+  email                String
+  emailVerified        Boolean              @default(false) @map("email_verified")
+  image                String?              @db.Text
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
   // "admin" | "teacher" | "student". The database default is the least
   // privileged role, so a row inserted without one never gains access.
-  role               String              @default("student") @db.VarChar(20)
+  role                 String               @default("student") @db.VarChar(20)
   // Profile (A-51, T-16, S-11). Only our server action writes them: they are
   // Better Auth fields with input: false. The Staff and Student modules will
   // read them from here.
-  phone              String?             @db.VarChar(20)
-  dateOfBirth        DateTime?           @map("date_of_birth") @db.Date
+  phone                String?              @db.VarChar(20)
+  dateOfBirth          DateTime?            @map("date_of_birth") @db.Date
   // Better Auth username plugin (PRD §3.1): students sign in with it too.
   // Stored in lower case, unique (the collation ignores case as well);
   // displayUsername keeps it as typed. NULL for users without one.
-  username           String?             @unique @db.VarChar(30)
-  displayUsername    String?             @map("display_username") @db.VarChar(30)
-  sessions           Session[]
-  accounts           Account[]
+  username             String?              @unique @db.VarChar(30)
+  displayUsername      String?              @map("display_username") @db.VarChar(30)
+  sessions             Session[]
+  accounts             Account[]
   // Relation fields only: the subjects this teacher teaches (Subject Assign),
   // the files this user uploaded, the student record of a student user
   // made by Student Create (self-registered students have none), the
   // departments this staff member manages, and the staff record of a
   // teacher user (seeded teachers have none until their first edit).
-  subjectAssignItems SubjectAssignItem[]
-  uploadedFiles      UploadedFile[]
-  student            Student?
-  managedDepartments Department[]
-  staff              Staff?
+  subjectAssignItems   SubjectAssignItem[]
+  uploadedFiles        UploadedFile[]
+  student              Student?
+  managedDepartments   Department[]
+  staff                Staff?
   // The class routine periods this teacher teaches.
-  classRoutines      ClassRoutine[]
+  classRoutines        ClassRoutine[]
+  // Homework (A-26-A-30): the questions and homework this user created or
+  // last changed, and the submissions they marked.
+  createdQuestions     Question[]           @relation("QuestionCreatedBy")
+  createdHomeworks     Homework[]           @relation("HomeworkCreatedBy")
+  updatedHomeworks     Homework[]           @relation("HomeworkUpdatedBy")
+  evaluatedSubmissions HomeworkSubmission[] @relation("SubmissionEvaluatedBy")
 
   @@unique([email])
   @@map("user")
@@ -130,6 +136,7 @@ model AcademicSession {
   examRoutines   ExamRoutine[]
   examAssigns    ExamAssign[]
   marksRegisters MarksRegister[]
+  homeworks      Homework[]
 
   @@map("academic_session")
 }
@@ -157,6 +164,7 @@ model SchoolClass {
   classRoutines  ClassRoutine[]
   examRoutines   ExamRoutine[]
   examAssigns    ExamAssign[]
+  homeworks      Homework[]
 
   @@map("class")
 }
@@ -175,6 +183,7 @@ model Section {
   classRoutines  ClassRoutine[]
   examRoutines   ExamRoutine[]
   examAssigns    ExamAssign[]
+  homeworks      Homework[]
 
   @@map("section")
 }
@@ -252,6 +261,7 @@ model Subject {
   classRoutines ClassRoutine[]
   examPapers    ExamRoutinePaper[]
   examAssigns   ExamAssign[]
+  homeworks     Homework[]
 
   @@map("subject")
 }
@@ -433,17 +443,22 @@ model UploadedFile {
 
   // Relation fields only: the guardian whose photo, father's photo or
   // mother's photo this file is. findServedFile() reads them for canViewFile.
-  imageOfGuardian             Guardian?        @relation("GuardianImage")
-  fatherImageOfGuardian       Guardian?        @relation("GuardianFatherImage")
-  motherImageOfGuardian       Guardian?        @relation("GuardianMotherImage")
+  imageOfGuardian             Guardian?           @relation("GuardianImage")
+  fatherImageOfGuardian       Guardian?           @relation("GuardianFatherImage")
+  motherImageOfGuardian       Guardian?           @relation("GuardianMotherImage")
   // The student whose photo or previous-school document this is, or the
   // student document it belongs to.
-  imageOfStudent              Student?         @relation("StudentImage")
-  previousSchoolFileOfStudent Student?         @relation("StudentPreviousSchoolFile")
+  imageOfStudent              Student?            @relation("StudentImage")
+  previousSchoolFileOfStudent Student?            @relation("StudentPreviousSchoolFile")
   documentOfStudent           StudentDocument?
   // The staff member whose photo this is, or the staff document it belongs to.
-  imageOfStaff                Staff?           @relation("StaffImage")
+  imageOfStaff                Staff?              @relation("StaffImage")
   documentOfStaff             StaffDocument?
+  // A homework's document (the teacher's file), a Documents submission's
+  // file, or the file of a File Submission answer.
+  documentOfHomework          Homework?
+  fileOfSubmission            HomeworkSubmission?
+  fileOfAnswer                HomeworkAnswer?
 
   @@map("file")
 }
@@ -554,15 +569,16 @@ model Student {
   createdAt            DateTime     @default(now()) @map("created_at")
   updatedAt            DateTime     @updatedAt @map("updated_at")
 
-  user               User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
-  studentCategory    StudentCategory?     @relation(fields: [studentCategoryId], references: [id], onDelete: Restrict)
-  department         Department?          @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  guardian           Guardian             @relation(fields: [guardianId], references: [id], onDelete: Restrict)
-  previousSchoolFile UploadedFile?        @relation("StudentPreviousSchoolFile", fields: [previousSchoolFileId], references: [id], onDelete: Restrict)
-  imageFile          UploadedFile?        @relation("StudentImage", fields: [imageFileId], references: [id], onDelete: Restrict)
-  enrollments        StudentEnrollment[]
-  documents          StudentDocument[]
-  marksEntries       MarksRegisterEntry[]
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  studentCategory     StudentCategory?     @relation(fields: [studentCategoryId], references: [id], onDelete: Restrict)
+  department          Department?          @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  guardian            Guardian             @relation(fields: [guardianId], references: [id], onDelete: Restrict)
+  previousSchoolFile  UploadedFile?        @relation("StudentPreviousSchoolFile", fields: [previousSchoolFileId], references: [id], onDelete: Restrict)
+  imageFile           UploadedFile?        @relation("StudentImage", fields: [imageFileId], references: [id], onDelete: Restrict)
+  enrollments         StudentEnrollment[]
+  documents           StudentDocument[]
+  marksEntries        MarksRegisterEntry[]
+  homeworkSubmissions HomeworkSubmission[]
 
   @@index([studentCategoryId])
   @@index([departmentId])
@@ -974,4 +990,209 @@ model Setting {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("setting")
+}
+
+// Homework and question bank (PRD §6, A-26-A-30, T-10, T-11, S-06; OQ-10,
+// OQ-11). Every foreign key is Restrict: the code deletes children first,
+// in one transaction, so nothing in use disappears by accident (BR-G3).
+
+// OQ-11: the answer formats of a question.
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  DESCRIPTIVE
+  FILE_SUBMISSION
+}
+
+// OQ-10: a Documents homework takes one file; a Quiz takes an answer per
+// question.
+enum HomeworkType {
+  DOCUMENTS
+  QUIZ
+}
+
+// A-28 Question Group: the shared name + status table (BR-G1; the name is
+// unique ignoring case through the collation).
+model QuestionGroup {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.VarChar(100)
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  // Relation field only: the group's questions.
+  questions Question[]
+
+  @@map("question_group")
+}
+
+// A-29/A-30 a question of the bank, used only in Quiz homework (OQ-11). A
+// question used in a homework keeps everything but its status (the actions
+// check; homework_question's Restrict key refuses the delete).
+model Question {
+  id              Int          @id @default(autoincrement())
+  questionGroupId Int          @map("question_group_id")
+  type            QuestionType
+  questionText    String       @map("question_text") @db.VarChar(1000)
+  mark            Decimal      @db.Decimal(6, 2)
+  status          RecordStatus @default(ACTIVE)
+  createdById     String       @map("created_by")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  questionGroup     QuestionGroup      @relation(fields: [questionGroupId], references: [id], onDelete: Restrict)
+  createdBy         User               @relation("QuestionCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  options           QuestionOption[]
+  homeworkQuestions HomeworkQuestion[]
+  answers           HomeworkAnswer[]
+
+  @@index([questionGroupId])
+  @@index([createdById])
+  @@map("question")
+}
+
+// One option of a choice question (Option 1-6 in the order sort_order
+// gives); is_correct marks the right answers. Replaced together with an
+// unused question, in one transaction.
+model QuestionOption {
+  id         Int      @id @default(autoincrement())
+  questionId Int      @map("question_id")
+  optionText String   @map("option_text") @db.VarChar(255)
+  isCorrect  Boolean  @map("is_correct")
+  sortOrder  Int      @map("sort_order") @db.SmallInt
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  question      Question               @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  answerOptions HomeworkAnswerOption[]
+
+  @@unique([questionId, sortOrder], name: "questionOrder", map: "uq_question_option_order")
+  @@map("question_option")
+}
+
+// A-26/A-27, T-10/T-11 a homework of a class-section and subject [S]. Marks:
+// Documents as typed; Quiz the sum of its questions' marks. The document is
+// the teacher's optional file, used by this homework only.
+model Homework {
+  id             Int          @id @default(autoincrement())
+  sessionId      Int          @map("session_id")
+  classId        Int          @map("class_id")
+  sectionId      Int          @map("section_id")
+  subjectId      Int          @map("subject_id")
+  type           HomeworkType
+  marks          Decimal      @db.Decimal(6, 2)
+  date           DateTime     @db.Date
+  submissionDate DateTime     @map("submission_date") @db.Date
+  description    String?      @db.Text
+  documentFileId Int?         @unique @map("document_file_id")
+  status         RecordStatus @default(ACTIVE)
+  createdById    String       @map("created_by")
+  updatedById    String       @map("updated_by")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  session      AcademicSession      @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  class        SchoolClass          @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section      Section              @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  subject      Subject              @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  documentFile UploadedFile?        @relation(fields: [documentFileId], references: [id], onDelete: Restrict)
+  createdBy    User                 @relation("HomeworkCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy    User                 @relation("HomeworkUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  questions    HomeworkQuestion[]
+  submissions  HomeworkSubmission[]
+
+  @@index([sessionId, classId, sectionId])
+  @@index([classId])
+  @@index([sectionId])
+  @@index([subjectId])
+  @@index([createdById])
+  @@index([updatedById])
+  @@map("homework")
+}
+
+// The questions of a Quiz homework, in the order sort_order gives. A
+// question is in a homework once.
+model HomeworkQuestion {
+  id         Int      @id @default(autoincrement())
+  homeworkId Int      @map("homework_id")
+  questionId Int      @map("question_id")
+  sortOrder  Int      @map("sort_order") @db.SmallInt
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  homework Homework @relation(fields: [homeworkId], references: [id], onDelete: Restrict)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([homeworkId, questionId], name: "homeworkQuestion", map: "uq_homework_question")
+  @@index([questionId])
+  @@map("homework_question")
+}
+
+// S-06 a student's one submission of a homework (uq_submission_student is
+// the final guard against a second one). Documents: file_id; Quiz: the
+// answers. evaluated_mark is set once every answer is marked (Quiz) or the
+// teacher enters it (Documents).
+model HomeworkSubmission {
+  id            Int       @id @default(autoincrement())
+  homeworkId    Int       @map("homework_id")
+  studentId     Int       @map("student_id")
+  fileId        Int?      @unique @map("file_id")
+  submittedAt   DateTime  @map("submitted_at")
+  evaluatedMark Decimal?  @map("evaluated_mark") @db.Decimal(6, 2)
+  evaluatedById String?   @map("evaluated_by")
+  evaluatedAt   DateTime? @map("evaluated_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  homework    Homework         @relation(fields: [homeworkId], references: [id], onDelete: Restrict)
+  student     Student          @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  file        UploadedFile?    @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  evaluatedBy User?            @relation("SubmissionEvaluatedBy", fields: [evaluatedById], references: [id], onDelete: Restrict)
+  answers     HomeworkAnswer[]
+
+  @@unique([homeworkId, studentId], name: "homeworkStudent", map: "uq_submission_student")
+  @@index([studentId])
+  @@index([evaluatedById])
+  @@map("homework_submission")
+}
+
+// The answer to one question of a Quiz submission: chosen options
+// (homework_answer_option), text (Descriptive) or a file (File Submission).
+// mark is NULL until it is marked: choice answers are marked when
+// submitted, the others by a teacher.
+model HomeworkAnswer {
+  id           Int      @id @default(autoincrement())
+  submissionId Int      @map("submission_id")
+  questionId   Int      @map("question_id")
+  answerText   String?  @map("answer_text") @db.Text
+  fileId       Int?     @unique @map("file_id")
+  mark         Decimal? @db.Decimal(6, 2)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  submission HomeworkSubmission     @relation(fields: [submissionId], references: [id], onDelete: Restrict)
+  question   Question               @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  file       UploadedFile?          @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  options    HomeworkAnswerOption[]
+
+  @@unique([submissionId, questionId], name: "submissionQuestion", map: "uq_homework_answer")
+  @@index([questionId])
+  @@map("homework_answer")
+}
+
+// An option the student chose in a choice answer.
+model HomeworkAnswerOption {
+  id               Int      @id @default(autoincrement())
+  answerId         Int      @map("answer_id")
+  questionOptionId Int      @map("question_option_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  answer         HomeworkAnswer @relation(fields: [answerId], references: [id], onDelete: Restrict)
+  questionOption QuestionOption @relation(fields: [questionOptionId], references: [id], onDelete: Restrict)
+
+  @@unique([answerId, questionOptionId], name: "answerOption", map: "uq_homework_answer_option")
+  @@index([questionOptionId])
+  @@map("homework_answer_option")
 }

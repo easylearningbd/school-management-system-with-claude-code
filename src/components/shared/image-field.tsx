@@ -3,6 +3,7 @@
 import { Download, FileText, ImageIcon, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { FileDropZone } from "@/components/shared/file-drop-zone";
 import type { FieldControlProps } from "@/components/shared/form-field";
 import { Icon } from "@/components/ui/icon";
 import { DOCUMENT_ACCEPT, IMAGE_ACCEPT, imageProblem } from "@/lib/file-type";
@@ -13,7 +14,8 @@ import { cn } from "@/lib/utils";
 // 100×100 preview (BR-G5); a document shows its name. On an edit page the
 // saved file shows until a new one is chosen; it is kept unless one is, or
 // unless the trash button removes it (Student Edit.png). The form's schema
-// checks the file (type by content, size); this only shows it.
+// checks the file (type by content, size); this only shows it. Homework
+// files use the drop-zone look instead (look="dropzone", file-drop-zone.tsx).
 
 type FileFieldProps = FieldControlProps & {
   /** The form field's name, also on the hidden file input. */
@@ -39,13 +41,25 @@ type FileFieldProps = FieldControlProps & {
   onRemove?: () => void;
   /** Shows the saved file only, with no Browse (a saved document row). */
   readOnly?: boolean;
+  /**
+   * The box with Browse, or a dashed drop zone with "Add file" (Homework
+   * Add Document.png; documents only).
+   */
+  look?: "field" | "dropzone";
 };
 
 type Preview = { file: File; url: string };
 
 const PLACEHOLDER = { image: "Choose image…", document: "Choose file…" };
 
-export function FileField({
+export function FileField({ look = "field", ...props }: FileFieldProps) {
+  // A drop zone has no preview: it is for documents (kind and currentSrc
+  // are not its props).
+  if (look === "dropzone") return <FileDropZone {...props} />;
+  return <FileBox {...props} />;
+}
+
+function FileBox({
   id,
   invalid,
   "aria-describedby": describedBy,
@@ -60,7 +74,7 @@ export function FileField({
   currentHref = null,
   onRemove,
   readOnly = false,
-}: FileFieldProps) {
+}: Omit<FileFieldProps, "look">) {
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
 

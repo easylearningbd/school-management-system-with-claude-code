@@ -94,10 +94,13 @@ export function FormPage({
 /** One titled card of a FormPage's fields, e.g. "Basic Information". */
 export function FormPageCard({
   title,
+  description,
   action,
   children,
 }: {
   title: string;
+  /** The muted line under the title (Homework Add Document.png). */
+  description?: string;
   /** A button at the right of the title, e.g. "+ Add" (Upload Documents). */
   action?: ReactNode;
   children: ReactNode;
@@ -105,7 +108,12 @@ export function FormPageCard({
   const titleId = useId();
   return (
     <Card aria-labelledby={titleId}>
-      <CardHeader title={title} titleId={titleId} action={action} />
+      <CardHeader
+        title={title}
+        titleId={titleId}
+        description={description}
+        action={action}
+      />
       <div className="p-6">{children}</div>
     </Card>
   );

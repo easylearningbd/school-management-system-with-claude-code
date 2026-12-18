@@ -40,6 +40,8 @@ type ClassSectionSelectProps<
   classHint?: string;
   /** After the user picks a class (the section is then "") or a section. */
   onPairChange?: (classId: string, sectionId: string) => void;
+  /** Both read-only, e.g. a homework that students have submitted. */
+  disabled?: boolean;
 };
 
 export function ClassSectionSelect<
@@ -54,6 +56,7 @@ export function ClassSectionSelect<
   sectionError,
   classHint,
   onPairChange,
+  disabled = false,
 }: ClassSectionSelectProps<T, Transformed>) {
   const { field: classCtl } = useController({ control, name: classField });
   const { field: sectionCtl } = useController({ control, name: sectionField });
@@ -76,6 +79,7 @@ export function ClassSectionSelect<
             ref={classCtl.ref}
             name={classCtl.name}
             value={classValue}
+            disabled={disabled}
             onBlur={classCtl.onBlur}
             onChange={(event) => {
               classCtl.onChange(event.target.value);
@@ -105,7 +109,7 @@ export function ClassSectionSelect<
             ref={sectionCtl.ref}
             name={sectionCtl.name}
             value={String(sectionCtl.value)}
-            disabled={classValue === ""}
+            disabled={disabled || classValue === ""}
             onBlur={sectionCtl.onBlur}
             onChange={(event) => {
               sectionCtl.onChange(event.target.value);

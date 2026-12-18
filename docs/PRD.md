@@ -94,8 +94,9 @@ Legend:
 | Marks Register (enter marks) | V C E D | V C E D | — | A-23, A-24, T-08, T-09 |
 | Marksheet | V (report, no admin design; OQ-20) | V (report) | V own | T-12, S-09 |
 | Merit List | V (no admin design; OQ-20) | V | — | T-13 |
-| Homework | V C E D | V C E D | V own class-section (submit: OQ-10) | A-26, A-27, T-10, T-11, S-06 |
-| Question Group, Question | V C E D | — (menu exists, no design; OQ-11) | — | A-28–A-30 |
+| Homework | V C E D | V C E D (OQ-10: as the admin) | V own class-section; submit once (OQ-10) | A-26, A-27, T-10, T-11, S-06 |
+| Homework submissions (marks) | V E | V E (OQ-10: teachers mark) | V own submission and marks | Submissions (4.3) |
+| Question Group, Question | V C E D | V C E D (OQ-11: as the admin) | — | A-28–A-30 |
 | Student (profile, enrollment, login) | V C E D, Export, Promote | V (read-only list and details; every student until OQ-2), Export | V own info (dashboard) | A-31, A-32, A-34, A-55, T-02, T-18, S-01 |
 | Student Category | V C E D | — | — | A-33 |
 | Guardian | V C E D (A-53, A-54) | V (read-only list, T-17; every guardian until OQ-2) | V own guardian name + phone | A-32, A-53, A-54, T-17, S-01 |
@@ -260,15 +261,18 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Staff:** Staff Manage ▸ (Staff, Department, Designation)
     - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Students (A-31), Guardian (A-53) and Student Category are links so far; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
     - **Examination (built Dec 2026):** Examination ▸ Type, Marks Grade, Exam Assign, Marks Register, Settings, in that order. Exam Assign and Marks Register are built (Dec 2026); the group stays open with the item highlighted on their list, add and edit pages. The shell design's Results, Marksheet and Merit list items are not in the admin menu.
+    - **Homework (built Dec 2026):** Homeworks ▸ Homeworks, Question Group, Question List, in that order (`Homework 2.png`); the group stays open with the item highlighted on their sub-pages (add, edit, Submissions).
   - **Teacher:**
     - Dashboard
-    - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks)
+    - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks, Question Group, Question List; OQ-11)
     - **Students:** Student Info ▸ (Students, Guardian), Attendance ▸ (Daily Attendance)
     - **Reports:** Report ▸ (Marksheet, Merit List, Due Fees, Attendance)
     - The designed teacher sidebar also has Website Setup and Gallery; they are hidden (OQ-5).
     - **Built so far (Dec 2026, with T-17):** a Students section follows `Teacher Dashboard/Guardian List.png`: Student Info ▸ Students (T-02, built with the Students module), Guardian (T-17), then Attendance. It replaces the shell design's "My students" link; the other teacher groups keep the shell design's labels.
     - **Examination (built Dec 2026):** the Teaching section has Routines, Examination ▸ Marks Register, Homework; a **Reports** section has Report ▸ Marksheet, Merit List. Marks Register is built (Dec 2026, T-08/T-09); Marksheet and Merit List are unavailable (no link, "Not available yet") until they are built. The shell design's "Exams" section is gone. Due Fees stays in the Class teacher section and Attendance in Students until those modules are built; whether they move into Report (as listed above) is decided then.
+    - **Homework (built Dec 2026):** the same Homeworks ▸ group as the admin's, with the same pages under `/teacher/homework` (OQ-10, OQ-11).
   - **Student** (flat list): Dashboard, Subject, Class Routine, Fees, Exam Routine, Homeworks, Leave, Marksheet, Attendance.
+    - **Homework (built Dec 2026):** the menu's **Homework** link and the phone tab bar's **Homework** open S-06 `/dashboard/homework`.
     - **Marksheet (built Dec 2026):** the menu's Marksheet and the phone tab bar's **Results** open S-09 `/dashboard/marksheet`.
     - **Subject (built Dec 2026):** the menu item keeps the shell design's label **My subjects**; it and the phone's More ▸ My subjects open S-02 `/dashboard/subjects`, highlighted there.
 - The active item is highlighted and its group stays open.
@@ -602,34 +606,72 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 
 #### Homeworks ▸
 
-**A-26 Homework list: `/admin/homework`** (`Admin Dashboard/Homework.png`)
-- **+ Add Homework** button.
-- Filters: Class, Section, Subject, keyword.
-- **Table:** Sr No, Type, Class (Section), Subject, Date, Submission Date, Marks, Document (download link), Action.
+Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teachers: T-10, T-11, on every class, OQ-2), each route checking its own role. Homework is session-scoped: the working session's only.
 
-**A-27 Homework add: `/admin/homework/new`** (`Admin Dashboard/Homework add.png`)
-- Section title: "Select Class, Subject, And Homework Details".
+**A-26 Homework list: `/admin/homework`** (`Admin Dashboard/Homework.png`; built from `Homework 2.png`)
+- Title "Homework", breadcrumb Home > Homework, **+ Add Homework**.
+- Card "Homework" with Select Class → Select Section, Select Subject and Enter Keyword, in the URL (`?class=`, `?section=`, `?subject=`, `?q=`), combined and kept by the pagination. Every keyword word must match the subject, class, section or description.
+- The working session's homework, newest date first, 10 per page.
+- **Table:** SL, Type (badge: Documents neutral, Quiz primary), Class (Section), Subject, Date, Submission Date, Marks, Document (a download link, or "—"), Action:
+  - "?" (Quiz only): the **Questions** modal, each question with its type and mark, the choice options with the correct ones ticked, and "Total: 9";
+  - eye: the Submissions page (below);
+  - pencil: edit;
+  - trash: ConfirmDialog. A homework with submissions can't be deleted: "This homework has submissions and can't be deleted." Otherwise its questions, the homework and its document go in one transaction (the file after the commit). Toast "Homework deleted successfully".
+
+**A-27 Homework add: `/admin/homework/new`** (`Admin Dashboard/Homework add.png`; built from `Homework Add Document.png` and `Homework Add Quiz.png`), and the Edit page `/admin/homework/[id]/edit`
+- Title "Homework", breadcrumb Home > Homework > Add New. Card "Homework", subtitle "Select Class, Subject, And Homework Details", three columns.
 - Fields:
-  - Class *, Section *, Subject *
-  - Homework Type * (options unknown, OQ-10)
-  - Marks (number, default 0), Status *
-  - Date * and Submission Date
-  - Description (textarea)
-  - Document (drag & drop; pdf/doc/docx/jpg/png, ≤ 10 MB)
-- Cancel / Submit.
+  - Class * → Section * (ClassSectionSelect) → Subject * (the active subjects of the class-section's active Subject Assign in the working session; changing the class or section clears it)
+  - Homework Type * (**Documents** / **Quiz**, OQ-10)
+  - Marks * (Documents: a number > 0; Quiz: read-only, the sum of the chosen questions' marks)
+  - Status * (default Active)
+  - Date * and Submission Date * (on or after Date)
+  - Description (optional, up to 5000 characters)
+  - Document (optional drop zone: pdf/doc/docx/jpg/png, at most 5 MB; on edit: keep, replace or remove)
+- **Quiz only:** a second card "Question List", subtitle "Select The Questions For This Homework.": Question Group (active groups with active questions) → a table Select, Question, Mark, Type of that group's active questions. The choices stay when switching groups; "Selected: 3 questions · 9 marks" sits above the buttons; 1–50 questions. Switching the type to Documents clears them.
+- **Edit:** prefilled. Once a student has submitted, Class, Section, Subject, Type, Marks and the questions are read-only, under the banner "Students have submitted this homework, so its class, subject, type, marks and questions can't change." (BR-H6). The server refuses them too. An unknown, invalid or another session's id shows 404.
+- Cancel / Submit. Messages: "Select a class", "Select a section", "Select a subject", "Select a homework type", "Marks must be a number greater than 0", "Date is required", "Submission Date is required", "Submission Date can't be before Date", "Select at least one question", and the document messages (5 MB). Toasts "Homework created successfully" / "Homework updated successfully".
 
-**A-28 Question Group: `/admin/homework/question-groups`** (`Admin Dashboard/Question Group.png`)
-- Two-panel page. **Add Question Group:** Name *, Status *.
+**Homework Submissions: `/admin/homework/[id]/submissions`** (no design; built in our design system; the eye on A-26 / T-10)
+- Title "Submissions", breadcrumb Home > Homework > Submissions. An unknown, invalid or another session's id shows 404.
+- Card "Homework": Class (Section), Subject, Type, Marks, Date, Submission Date, Submitted "12 / 30".
+- Card "Students": every student who gets the homework (BR-H3) and anyone else who submitted it, by name, without pagination. Columns:
+  - Student - (Admission No);
+  - Status: green "Submitted" or red "Not Submitted Yet";
+  - Submitted At ("05 Dec 2026, 5:12 AM");
+  - Answer: Documents a Download link, Quiz **View answers**, "—" if not submitted;
+  - Evaluated Marks.
+- **Documents:** Evaluated Marks is an input on each submitted row (0 to the homework's marks, at most 2 decimals; blank = not marked). One **Save**, enabled once a mark changes, saves the changed rows with who marked them and when. Toast "Marks saved successfully".
+- **Quiz:** **View answers** opens the "Answers" modal, one question after another:
+  - the student's answer: the options with ✓ on the correct ones and ✗ on a wrong choice, the text, or the file;
+  - choice questions: their mark, read-only ("Mark: 2 / 2 (auto)");
+  - Descriptive and File Submission: a mark input from 0 to the question's mark.
+  - **Save** stores the marks. The submission's evaluated marks become the total once every answer is marked; until then the table shows "Pending (2 to mark)".
+- Messages: "Marks can't be more than 100", "Marks can't be negative", "Marks can have at most 2 decimals".
+- Re-evaluating later is allowed. A save from a page that is out of date is refused: "Someone else saved these marks just now. Reload to see them."
+
+**A-28 Question Group: `/admin/homework/question-groups`** (`Admin Dashboard/Question Group.png`; built from `Question Group 2.png`)
+- The name + status page (BR-G1), like Designation: title "Question Group", breadcrumb Home > Homework > Question Group. **Add Question Group:** Name *, Status *, Submit; table SL, Name, Status, Action.
+- A group with questions can't be deleted: "This question group has questions and can't be deleted."
 - Example data: Class test, Quiz test, General test, Online test, MCQ test.
 
-**A-29 Question List: `/admin/homework/questions`** (`Admin Dashboard/Question List.png`)
-- **+ Add Question** button, keyword search.
-- **Table:** Sr No, Question Group, Question Type, Question, Mark, Status, Action.
+**A-29 Question List: `/admin/homework/questions`** (`Admin Dashboard/Question List.png`; built from `Question List 2.png`)
+- Title "Question List", breadcrumb Home > Homework > Question List, **+ Add Question**.
+- Card "Question List" with Enter Keyword (`?q=`: the question text and group).
+- Newest first, 10 per page. **Table:** SL, Question Group, Question Type ("Single Choice", "Multiple Choice", "True / False", "Descriptive", "File Submission"), Question, Mark, Status, Action (edit, delete).
+- A question used in homework can't be deleted: "This question is used in homework and can't be deleted."
 
-**A-30 Question Create: `/admin/homework/questions/new`** (`Admin Dashboard/Question Create.png`)
-- **Question card:** Question Type * (**Single Choice, Multiple Choice, True / False, Descriptive**), Question Group *, Status *, Mark *, Question *.
-- **Answer card:** Total Option * (2–6) → Option 1 … Option n *, and Answer * (which option is correct). Cancel / Submit.
-- Only Single Choice is shown in the design. The answer inputs for Multiple Choice, True/False and Descriptive, and how questions are used, are OQ-11.
+**A-30 Question Create: `/admin/homework/questions/new`** (`Admin Dashboard/Question Create.png`; built from `Question Create 2.png`, `Question Create Type.png` and `Question Create Answer.png`), and the Edit page `/admin/homework/questions/[id]/edit` ("Question Edit")
+- Title "Question Create", breadcrumb Home > Homeworks > Question List > Add New.
+- **Question card:** Question Type * (Single Choice, Multiple Choice, True / False, Descriptive, File Submission; OQ-11), Question Group * (active groups), Status * (default Active), Mark * (> 0, at most 1000, at most 2 decimals), Question * (1–1000 characters).
+- **Answer card**, by type:
+  - Single Choice: Total Option * (2–6), Option 1 … Option n * (1–255 characters, all different ignoring case and spaces), Answer * (one option);
+  - Multiple Choice: the same, with Answer * as checkboxes (at least one);
+  - True / False: Answer * True or False;
+  - Descriptive and File Submission: "No answer needed. A teacher marks this question by hand."
+  - Changing the type clears the card; lowering Total Option drops the extra options and their answers.
+- **Edit:** a question used in homework shows everything read-only but Status, with the banner "This question is used in homework, so only its status can change." (BR-H6). An inactive question stays in the homework that has it. An unused question's options are replaced in one transaction.
+- Messages: "Select a question type", "Select a question group", "Question is required", "Mark must be a number greater than 0", "Option 2 is required", "Each option must be different", "Choose the correct answer", "Choose at least one correct answer". Toasts "Question created successfully" / "updated" / "deleted".
 
 #### Students ▸ Student Info
 
@@ -639,7 +681,7 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - **Keyword:** up to 5 words; each must match the first name, last name, Admission No, mobile or (1–4 digits) the roll number, ignoring case. "First Last" finds the student.
 - Students enrolled in the **working session** only, newest first; 10 per page (10/25/50/100); SL runs on across pages; the pagination shows "…" for long lists.
 - **Table:** select-all and row checkboxes (no bulk action yet), SL, Name (32 px photo or the grey default, the name linking to A-55, the Admission No below), Roll No, Department (the name, or "N/A" for a student saved before departments existed), Class (Section) on two lines, Guardian, Gender, Mobile, Status, Action (pencil → A-32 edit, trash). Empty values show "N/A".
-- **Delete** asks "Delete Erica Foster?" / "This also deletes the student's login account and documents." / "This cannot be undone." One transaction deletes the student's documents, enrollments, the student, their file rows and the user (sessions and accounts go with it); the files are removed after the commit. Toast "Student deleted successfully". Once attendance, marks or fees point at students (`onDelete: Restrict`), a student with records can't be deleted: "This student has records and can't be deleted. Set the student Inactive instead."
+- **Delete** asks "Delete Erica Foster?" / "This also deletes the student's login account and documents." / "This cannot be undone." One transaction deletes the student's documents, enrollments, the student, their file rows and the user (sessions and accounts go with it); the files are removed after the commit. Toast "Student deleted successfully". Once attendance, marks or fees point at students (`onDelete: Restrict`), a student with records can't be deleted: "This student has records and can't be deleted. Set the student Inactive instead." Marks and homework submissions already do (Dec 2026).
 - Export will download the **current filtered list**. The file format is OQ-28.
 
 **A-32 Student Create: `/admin/students/new`** (`Admin Dashboard/Student Create 2.png`); Student Edit at `/admin/students/[id]/edit` (`Admin Dashboard/Student Edit.png`). The design notes below; what was built follows them.
@@ -945,12 +987,12 @@ Teacher screens are the same as the admin versions unless a difference is listed
 **T-09 Marks Register add: `/teacher/examination/marks-register/new`** (`Teacher Dashboard/Marks Register Add.png`; built Dec 2026)
 - Same as A-24, with the Edit page `/teacher/examination/marks-register/[id]/edit`.
 
-**T-10 Homework list: `/teacher/homework`** (`Teacher Dashboard/Homework.png`)
-- Same as A-26.
-- The Homeworks ▸ menu also lists Question Group and Question List, which have no teacher design (OQ-11). They are hidden for teachers in this release.
+**T-10 Homework list: `/teacher/homework`** (`Teacher Dashboard/Homework.png`; built Dec 2026)
+- Same as A-26, on every class (OQ-10; OQ-2 through `teacherHomeworkScope()`), with the Submissions page at `/teacher/homework/[id]/submissions`: teachers mark submissions.
+- The Homeworks ▸ menu also has Question Group and Question List. Teachers manage them exactly like admins (OQ-11): `/teacher/homework/question-groups` and `/teacher/homework/questions` (with `/new` and `/[id]/edit`), the A-28–A-30 pages.
 
-**T-11 Homework add: `/teacher/homework/new`** (no teacher design)
-- Same form as A-27.
+**T-11 Homework add: `/teacher/homework/new`** (no teacher design; built Dec 2026)
+- Same form as A-27, with the Edit page `/teacher/homework/[id]/edit`.
 
 **Reports ▸** All report pages share one layout:
 - a **"Filtering"** card with dropdowns and a **Search** button;
@@ -1043,12 +1085,22 @@ Every student screen shows **only the logged-in student's data**, for the curren
   - The result is the "Exam Routine" card, laid out like the T-06 View modal: Type and Class (Section), then Date, Subject, Time Schedule, Class Room. Its **Download PDF** saves the T-06 PDF. There is no Print Now in this design.
   - When that type has no routine: "No exam routine found for this exam type".
 
-**S-06 Homework: `/student/homework`** (`Student Dashboard/homework.png`)
-- Page title fixed to "Homework".
-- Filter: Subject.
-- **Table:** Sr No, Type, Subject, Date, Submission Date, Marks, Document (download), Status, Action.
-- Shows homework for the student's class-section with status Active.
-- Submission, and the meaning of **Status / Action**, are OQ-10. Until then the Action column only offers **View** (the description and the document).
+**S-06 Homework: `/dashboard/homework`** (`Student Dashboard/homework.png`; built Dec 2026 from `Homework 2.png`)
+- Page title fixed to "Homework" (10.3), breadcrumb Home > Homework.
+- The class-section comes from the student's own enrollment in the current session, never from the URL. A student with none sees "You are not enrolled in a class this session." Only Active homework (BR-H3).
+- Card "Homework" with **Select Subject** (the student's own subjects, `?subject=`). Newest date first, 10 per page.
+- **Table:** SL, Type, Subject, Date, Submission Date, Marks, Document (the teacher's file, or "—"), Status, Action.
+  - Status: a red "Not Submitted Yet"; or a green "Submitted" with "Evaluated Marks: 66" below it ("Evaluated Marks:" until marked).
+  - Action: not submitted and open → an upload icon; not submitted and closed → a grey "Closed" badge; submitted → an eye. Both icons open the detail page.
+- **Detail `/dashboard/homework/[id]`:** another class's, an inactive or an unknown homework shows 404. A card with the subject, type, dates, marks, status, description and document, then:
+  - **Not submitted and open:**
+    - Documents: a file (pdf/doc/docx/jpg/png, at most 5 MB) and Submit;
+    - Quiz: each question with its mark and its input: radios (Single Choice, True / False), checkboxes (Multiple Choice), a text area up to 5000 characters (Descriptive), a file (File Submission);
+    - every question must be answered ("Answer every question before submitting");
+    - Submit asks "You can submit only once. Submit now?"; toast "Homework submitted successfully".
+  - **Submitted:** read-only: Submitted At, Evaluated Marks ("66 / 100", or "Not marked yet"), and the file or the answers with each question's mark ("Not marked yet" until a teacher marks it). The correct options show only after the Submission Date.
+  - **Not submitted and closed:** "The submission date has passed." (no form).
+- The server refuses a second submission ("You have already submitted this homework."), a closed homework ("The submission date has passed."), and answers or options that are not the homework's.
 
 **S-07 Leave Request list: `/student/leave`** (`Student Dashboard/Leave Request.png`)
 - **+ Add Leave Request** button.
@@ -1135,11 +1187,12 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-23 | Marks Register list | Admin | `/admin/examination/marks-register` | Entered mark sheets, View modal | `Admin Dashboard/Marks Register.png` (`Marks Register 2.png`, `Marks Register View.png` given with the task) |
 | A-24 | Marks Register add / edit | Admin | `/admin/examination/marks-register/new`, `/admin/examination/marks-register/[id]/edit` | Enter or change marks | `Admin Dashboard/Marks Register Add.png` (`Marks Register Add 2.png` given with the task) |
 | A-25 | Examination Settings | Admin | `/admin/examination/settings` | Pass mark % | `Admin Dashboard/Examination Settings 2.png` |
-| A-26 | Homework list | Admin | `/admin/homework` | Manage homework | `Admin Dashboard/Homework.png` |
-| A-27 | Homework add | Admin | `/admin/homework/new` | Post homework | `Admin Dashboard/Homework add.png` |
-| A-28 | Question Group | Admin | `/admin/homework/question-groups` | Question bank groups | `Admin Dashboard/Question Group.png` |
-| A-29 | Question List | Admin | `/admin/homework/questions` | Question bank | `Admin Dashboard/Question List.png` |
-| A-30 | Question Create | Admin | `/admin/homework/questions/new` | Add a question | `Admin Dashboard/Question Create.png` |
+| A-26 | Homework list | Admin | `/admin/homework` | Manage homework | `Admin Dashboard/Homework.png` (`Homework 2.png` given with the task) |
+| A-27 | Homework add | Admin | `/admin/homework/new`, `/admin/homework/[id]/edit` | Post homework | `Admin Dashboard/Homework add.png` (`Homework Add Document.png`, `Homework Add Quiz.png` given with the task) |
+| — | Homework Submissions | Admin | `/admin/homework/[id]/submissions` | Mark submissions | — (no design) |
+| A-28 | Question Group | Admin | `/admin/homework/question-groups` | Question bank groups | `Admin Dashboard/Question Group.png` (`Question Group 2.png` given with the task) |
+| A-29 | Question List | Admin | `/admin/homework/questions` | Question bank | `Admin Dashboard/Question List.png` (`Question List 2.png` given with the task) |
+| A-30 | Question Create | Admin | `/admin/homework/questions/new`, `/admin/homework/questions/[id]/edit` | Add a question | `Admin Dashboard/Question Create.png` (`Question Create 2.png`, `Question Create Type.png`, `Question Create Answer.png` given with the task) |
 | A-31 | Student List | Admin | `/admin/students` | Manage students | `Admin Dashboard/Student List 2.png` |
 | A-32 | Student Create / Edit | Admin | `/admin/students/new`, `/admin/students/[id]/edit` | Add or edit a student + login | `Admin Dashboard/Student Create 2.png`, `Admin Dashboard/Student Edit.png` |
 | A-33 | Student Category | Admin | `/admin/students/categories` | Student categories | `Admin Dashboard/Student Category 2.png` (built from this one: "SL", "Irregular"); older `Admin Dashboard/Student Category.png` |
@@ -1178,8 +1231,9 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | T-07 | Exam Routine add / edit | Teacher | `/teacher/routines/exam-routine/new`, `/teacher/routines/exam-routine/[id]/edit` | Add or change an exam day | `Teacher Dashboard/Exam Routine Add.png` |
 | T-08 | Marks Register list | Teacher | `/teacher/examination/marks-register` | Entered mark sheets | `Teacher Dashboard/Marks Register.png` |
 | T-09 | Marks Register add / edit | Teacher | `/teacher/examination/marks-register/new`, `/teacher/examination/marks-register/[id]/edit` | Enter or change marks | `Teacher Dashboard/Marks Register Add.png` |
-| T-10 | Homework list | Teacher | `/teacher/homework` | Manage homework | `Teacher Dashboard/Homework.png` |
-| T-11 | Homework add | Teacher | `/teacher/homework/new` | Post homework | — (no design; uses A-27) |
+| T-10 | Homework list | Teacher | `/teacher/homework` | Manage homework; also Question Group and Question List (`/teacher/homework/question-groups`, `/teacher/homework/questions`; OQ-11) | `Teacher Dashboard/Homework.png` |
+| T-11 | Homework add | Teacher | `/teacher/homework/new`, `/teacher/homework/[id]/edit` | Post homework | — (no design; uses A-27) |
+| — | Homework Submissions | Teacher | `/teacher/homework/[id]/submissions` | Mark submissions | — (no design; as the admin's) |
 | T-12 | Marksheet | Teacher | `/teacher/reports/marksheet` | Student marksheet report | `Teacher Dashboard/Marksheet.png` |
 | T-13 | Merit List | Teacher | `/teacher/reports/merit-list` | Ranked results | `Teacher Dashboard/Merit List.png` |
 | T-14 | Due Fees | Teacher | `/teacher/reports/due-fees` | Unpaid fees report | `Teacher Dashboard/Due Fees.png` |
@@ -1196,18 +1250,18 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | S-03 | Class Routine | Student | `/dashboard/class-routine` | Printable weekly routine | `Student Dashboard/Class Routine.png` |
 | S-04 | Fees | Student | `/student/fees` | Own fees, dues, payable | `Student Dashboard/Fees.png` |
 | S-05 | Exam Routine | Student | `/dashboard/exam-routine` | Own exam routine + PDF | `Student Dashboard/Exam Routine.png` |
-| S-06 | Homework | Student | `/student/homework` | Own homework | `Student Dashboard/homework.png` |
+| S-06 | Homework | Student | `/dashboard/homework`, `/dashboard/homework/[id]` | Own homework, submit | `Student Dashboard/homework.png` (`Homework 2.png` given with the task) |
 | S-07 | Leave Request list | Student | `/student/leave` | Own leave requests + status | `Student Dashboard/Leave Request.png` |
 | S-08 | Add Leave Request | Student | `/student/leave/new` | Apply for leave | `Student Dashboard/Add Leave Request.png` |
 | S-09 | Marksheet | Student | `/dashboard/marksheet` | Own marksheet + PDF | `Student Dashboard/Marksheet.png` (`Student Marksheet 2.png` given with the task) |
 | S-10 | Attendance | Student | `/student/attendance` | Own attendance | `Student Dashboard/Attendance.png` |
 | S-11 | Profile / Password | Student | `/dashboard/profile`, `/dashboard/profile/password` | Own profile and password | — (no design; uses A-51/A-52) |
 
-- Phase 1 moved S-01 to `/dashboard`, and the protected student area is `/dashboard/*`; S-11 is built there, and so are S-02, S-03, S-05 and S-09 (routes above). The routes of S-04, S-06–S-08 and S-10 are not built yet. They are fixed when built: either moved under `/dashboard/...`, or `/student` is added to the student area in `src/features/auth/rules.ts`.
+- Phase 1 moved S-01 to `/dashboard`, and the protected student area is `/dashboard/*`; S-11 is built there, and so are S-02, S-03, S-05, S-06 and S-09 (routes above). The routes of S-04, S-07, S-08 and S-10 are not built yet. They are fixed when built: either moved under `/dashboard/...`, or `/student` is added to the student area in `src/features/auth/rules.ts`.
 
 **Count check:** 3 Frontend + 51 Admin (A-01–A-52 without A-14 and A-16, plus P-04) + 14 Teacher + 10 Student = **78 screenshots**.
 
-Later designs, given with the feature briefs and not in `docs/reference/screenshots/`: A-53, A-54 and T-17 (Guardian), the "2" versions of Student Category, Student List, Student Create and the teacher's Student List, Student Edit, and the seven Student Details tabs (A-55; T-18 reuses them); Exam Type 2, Marks Grade 2, Marks Grade Add 2 and Examination Settings 2 (A-18–A-20, A-25).
+Later designs, given with the feature briefs and not in `docs/reference/screenshots/`: A-53, A-54 and T-17 (Guardian), the "2" versions of Student Category, Student List, Student Create and the teacher's Student List, Student Edit, and the seven Student Details tabs (A-55; T-18 reuses them); Exam Type 2, Marks Grade 2, Marks Grade Add 2 and Examination Settings 2 (A-18–A-20, A-25); Question Group 2, Question List 2, Question Create 2, Question Create Type, Question Create Answer, Homework 2, Homework Add Document and Homework Add Quiz (A-26–A-30), and the student's Homework 2 (S-06).
 
 ---
 
@@ -1228,7 +1282,7 @@ Later designs, given with the feature briefs and not in `docs/reference/screensh
   - Parent records cannot be deleted while other records use them (RESTRICT).
   - Child rows of a form (routine periods, assign items, mark parts, documents) are deleted with their parent (CASCADE). Student documents are the exception so far: their keys are Restrict and the student delete removes them in its own transaction, with their file rows.
 - **Files:** uploads are stored in file storage (OQ-36). The database keeps only a `file` row.
-  - **Built (Dec 2026, with A-54):** files are stored on disk in `UPLOAD_DIR` (default `uploads/`, outside `public/`, git-ignored) as `<random uuid>.<jpg|png|webp|pdf|doc|docx>`, and served only by `GET /api/files/[id]`: 401 signed out, 404 unknown, 403 when `canViewFile` (`permissions.ts`) says no, with the stored type, `X-Content-Type-Options: nosniff` and `Cache-Control: private`. Who sees what (Dec 2026, with the Students module): admins every file; teachers guardian and student photos; a student their own photo; documents only admins. Documents are sent as attachments with their original name.
+  - **Built (Dec 2026, with A-54):** files are stored on disk in `UPLOAD_DIR` (default `uploads/`, outside `public/`, git-ignored) as `<random uuid>.<jpg|png|webp|pdf|doc|docx>`, and served only by `GET /api/files/[id]`: 401 signed out, 404 unknown, 403 when `canViewFile` (`permissions.ts`) says no, with the stored type, `X-Content-Type-Options: nosniff` and `Cache-Control: private`. Who sees what (Dec 2026, with the Students module): admins every file; teachers guardian and student photos; a student their own photo; documents only admins. With Homework (Dec 2026): teachers also see every homework document and submission file; a student sees the document of an Active homework of their class-section and session, and their own submission and answer files (BR-H7). Documents are sent as attachments with their original name.
   - A record links its files with `onDelete: Restrict`. Replacing or deleting runs in this order: check, then write the new files; one transaction creates their rows, relinks the record and deletes the old rows; after the commit the old files are deleted (a failure is logged by file id only). If the transaction fails, the new files are deleted instead.
 
 ### 6.2 Entities
@@ -1291,10 +1345,16 @@ Note: Better Auth requires an email on every user. A student without an email ge
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `homework` [S] | id, session_id, class_id, section_id, subject_id, homework_type (OQ-10), marks, date, submission_date, description, document_file_id, status, created_by | |
-| `question_group` | id, name (unique), status | 1–n `question` |
-| `question` | id, question_group_id, type (`SINGLE_CHOICE`/`MULTIPLE_CHOICE`/`TRUE_FALSE`/`DESCRIPTIVE`), question_text, mark, status | 1–n `question_option` |
-| `question_option` | id, question_id, option_text, sort_order, is_correct | |
+| `question_group` | id, name (VARCHAR(100), unique), status. Built Dec 2026 | Model `QuestionGroup`. 1–n `question`; a group with questions can't be deleted |
+| `question` | id, question_group_id, type (`SINGLE_CHOICE`/`MULTIPLE_CHOICE`/`TRUE_FALSE`/`DESCRIPTIVE`/`FILE_SUBMISSION`), question_text (VARCHAR(1000)), mark (DECIMAL(6,2)), status, created_by. Built Dec 2026 | Model `Question`. 1–n `question_option`. Used in homework: only its status changes, and it can't be deleted (BR-H6) |
+| `question_option` | id, question_id, option_text (VARCHAR(255)), is_correct, sort_order (SMALLINT). Unique (question_id, sort_order) `uq_question_option_order` | Model `QuestionOption`. None for Descriptive and File Submission; True / False has "True" and "False" |
+| `homework` [S] | id, session_id, class_id, section_id, subject_id, type (`DOCUMENTS`/`QUIZ`, OQ-10), marks (DECIMAL(6,2); a quiz's is the sum of its questions' marks), date, submission_date (DATE), description (TEXT, null), document_file_id (null, unique), status, created_by, updated_by. Index (session_id, class_id, section_id). Built Dec 2026 | Model `Homework`. 1–n `homework_question`, 1–n `homework_submission` |
+| `homework_question` | id, homework_id, question_id, sort_order. Unique (homework_id, question_id) `uq_homework_question` | Model `HomeworkQuestion`: a quiz's questions, in order |
+| `homework_submission` | id, homework_id, student_id, file_id (null, unique; Documents), submitted_at, evaluated_mark (DECIMAL(6,2), null until evaluated), evaluated_by (null), evaluated_at (null). Unique (homework_id, student_id) `uq_submission_student`: one submission per student | Model `HomeworkSubmission`. 1–n `homework_answer`. `student_id` Restrict: a student with submissions can't be deleted (A-31's "has records" message) |
+| `homework_answer` | id, submission_id, question_id, answer_text (TEXT, null), file_id (null, unique), mark (DECIMAL(6,2), null = not marked yet). Unique (submission_id, question_id) `uq_homework_answer` | Model `HomeworkAnswer`. 1–n `homework_answer_option` |
+| `homework_answer_option` | id, answer_id, question_option_id. Unique (answer_id, question_option_id) `uq_homework_answer_option` | Model `HomeworkAnswerOption`: the options the student chose |
+
+Built Dec 2026 (migration `add_homework_tables`, new tables only). Every foreign key is `onDelete: Restrict`; the code deletes in transactions. Every table has created_at and updated_at. Homework documents and submission and answer files are rows of the shared `file` table (BR-H7).
 
 **People**
 
@@ -1493,9 +1553,13 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 - **BR-E7** Average Pass Marks Percentage is between 0 and 100, with at most two decimals (saved as text in `setting` key `exam_pass_mark`, e.g. "33" or "33.5"; 33 when the row is missing). Changing it changes results on screen from then on; nothing is stored per student.
 
 ### 7.7 Homework
-- **BR-H1** Class, Section, Subject, Homework Type, Status and Date are required. The subject must be in the class-section's Subject Assign.
-- **BR-H2** Submission Date (if set) is on or after Date. Marks ≥ 0.
-- **BR-H3** Students see only homework with status Active for their own class-section and the current session.
+- **BR-H1** Class, Section, Subject, Homework Type, Marks, Status, Date and Submission Date are required. The subject must be an active subject of the class-section's active Subject Assign in the session. A quiz has 1–50 questions, and its marks are the sum of theirs.
+- **BR-H2** Submission Date is on or after Date. Marks are DECIMAL(6,2) with at most 2 decimals: a homework's and a question's are > 0 and at most 1000; an evaluated mark is 0 to its maximum (the homework's marks, or the question's mark).
+- **BR-H3** A homework is for the students with an Active enrollment in its class-section and session whose student status is Active. Students see only Active homework of their own class-section in the current session; any other is not found.
+- **BR-H4** Deadline: a homework takes submissions until the end of its Submission Date in school time (`todayAtSchool()`; `isOpen` = today ≤ the Submission Date). Each student submits exactly once (`uq_submission_student` is the last word). A Documents homework needs a file, a quiz an answer to every question; the answers and options must be the homework's.
+- **BR-H5** Marking (`autoMark`, `evaluatedTotal`): choice answers are marked on submit. Single Choice and True / False get the full mark for the correct option; Multiple Choice only for exactly the correct set (partly right is 0). Descriptive and File Submission answers, and Documents submissions, are marked by a teacher. A quiz's evaluated marks are the sum of its answers' marks once every answer is marked, and empty before (set on submit when the quiz has only choice questions). Students see the correct options only after the Submission Date. Re-evaluating is allowed.
+- **BR-H6** Locks: a question used in any homework keeps everything but its status and can't be deleted. A homework with at least one submission keeps its class, section, subject, type, marks and questions, and can't be deleted; its dates, description, document and status can still change. Earlier pages keep what homework uses (BR-G3): a class, section or subject with homework can't be deleted; Class Setup can't drop a class-section pair with homework, move to another class or be deleted while its class has homework; Subject Assign can't drop a subject with homework in the session ("English has homework in Three (A). Delete it first.").
+- **BR-H7** Files: homework documents and submission and answer files are pdf, doc, docx, jpg or png, checked by their content, at most **5 MB** each and 20 MB per save (BR-G5). A homework document is served to admins, teachers and the students the Active homework is for; submission and answer files to admins, teachers and the student who submitted them.
 
 ### 7.8 Leave
 - **BR-L1** End Date ≥ Start Date. Days = calendar days including both ends (the design shows "06 Dec – 08 Dec (3 Days)").
@@ -1598,7 +1662,7 @@ Each phase builds on the previous one and ends with working, tested screens. "Bl
 | **4. Routines** | Class routine add + weekly timetable with drag-and-drop and clash checks; exam routine list/add; printable student routines with Print / PDF | A-14, A-15, T-04, T-05, A-16, A-17, T-06, T-07, S-03, S-05 | A full week's routine and an exam routine can be built; the student prints both | OQ-3, OQ-18, OQ-19 |
 | **5. Attendance** | Daily and subject attendance entry with statistics; reports (Short/Details view); student attendance page | A-37, A-38, A-39, T-03, T-15, S-10 | A teacher takes attendance for a class; admin and student see it in reports | OQ-2, OQ-20, OQ-21, OQ-39 |
 | **6. Examinations and results** | Marks Grade; Exam Assign with mark distribution; Exam Settings; Marks Register (admin + teacher); Marksheet (teacher + student); Merit List | A-19–A-25, T-08, T-09, T-12, T-13, S-09 | Marks entered for a class produce correct marksheets and a merit list (unit-tested against Section 7.6) | OQ-15, OQ-16, OQ-20 |
-| **7. Homework and question bank** | Homework (admin, teacher, student view); Question Group, Question List, Question Create | A-26, A-27, T-10, T-11, S-06, A-28, A-29, A-30 | Teacher posts homework with a document; the student sees and downloads it | OQ-10, OQ-11 |
+| **7. Homework and question bank** | Homework (admin, teacher, student submit, teacher marks); Question Group, Question List, Question Create | A-26, A-27, T-10, T-11, S-06, A-28, A-29, A-30, Submissions (built Dec 2026) | Teacher posts homework with a document; the student sees and downloads it, submits once, and sees the marks | OQ-10, OQ-11 (answered) |
 | **8. Leave** | Student leave requests; admin request log with approve/reject; admin add; link to attendance | S-07, S-08, A-41, A-42 | Student applies → admin approves → student sees APPROVED; attendance pre-fills Leave | OQ-6, OQ-22 |
 | **9. Fees** | Fees Master; fee assignment and collection (minimal, once OQ-12 is answered); student Fees page; Due Fees report; Admission Fees | A-45, A-46, S-04, T-14, A-36 | Fees assigned to a class show correctly as payable / due; Due Fees lists unpaid students | OQ-9, OQ-12, OQ-13, OQ-14 |
 | **10. Public website and online admission** | Public layout; Home; About; Online Admission form; admin application list; seeded site content, news, gallery, events | P-01, P-02, P-03, A-35 | A visitor submits an application and it appears in the admin list | OQ-8, OQ-30, OQ-33 |
@@ -1642,7 +1706,7 @@ Each question lists what it affects and, where there is one, the default used un
 - **OQ-2 Teacher data scope.** Should teachers see and work only with the class-sections and subjects assigned to them in Subject Assign?
   - *Affects:* T-02–T-17, 2.2.
   - *Default:* as designed, all classes.
-  - *So far:* T-17 shows teachers every guardian, and T-02 / T-18 every student of the current session. The scope sits in one helper per table, `teacherGuardianScope()` and `teacherStudentScope()` in `permissions.ts`, with `canViewFile` for their photos.
+  - *So far:* T-17 shows teachers every guardian, and T-02 / T-18 every student of the current session. The scope sits in one helper per table, `teacherGuardianScope()` and `teacherStudentScope()` in `permissions.ts`, with `canViewFile` for their photos. Teachers manage and mark every homework (`teacherHomeworkScope()`), and see every homework file.
 - **OQ-3 Teacher routine rights.** The design lets teachers add, bulk update, drag-and-drop and delete class routines, and add exam routines. Keep that, or make routines read-only for teachers?
   - *Affects:* T-04–T-07.
   - **Answered for the class routine (Dec 2026):** teachers have the same rights as admins (add, edit, delete, drag), on every class for now (OQ-2). The scope sits in `teacherRoutineScope()` in `permissions.ts`.
@@ -1735,10 +1799,12 @@ Each question lists what it affects and, where there is one, the default used un
 - **OQ-10 Homework.**
   - What are the Homework Type options?
   - The student page has Status and Action columns: do students submit homework online (file upload / text)? Do teachers grade submissions?
+  - **Answered (Dec 2026):** Homework Type is **Documents** (the student uploads one file) or **Quiz** (questions from the question bank). Students submit online, exactly once, until the end of the Submission Date in school time. Teachers mark the submissions on the Submissions page (BR-H4, BR-H5), with the admins' rights on every homework page and every class (OQ-2: `teacherHomeworkScope()`).
 - **OQ-11 Question bank.**
   - How are questions used: online tests for students, printed tests, or attached to homework?
   - What answer formats do Multiple Choice, True/False and Descriptive use?
   - Do teachers manage questions?
+  - **Answered (Dec 2026):** questions are used only in Quiz homework. Answer formats: Single Choice (2–6 options, one correct), Multiple Choice (2–6, at least one correct), True / False, Descriptive (text, marked by hand) and a fifth type, File Submission (a file, marked by hand). Teachers manage Question Group and Question List exactly like admins.
 
 **Leave**
 - **OQ-22 Leave rules.**

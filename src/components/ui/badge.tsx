@@ -23,6 +23,11 @@ const TONES = {
     pill: "border-border bg-muted text-foreground",
     dot: "bg-muted-foreground",
   },
+  // The brand colour, e.g. a Quiz homework's type (Homework 2.png).
+  primary: {
+    pill: "border-primary/30 bg-primary-soft text-primary",
+    dot: "bg-primary",
+  },
 } as const;
 
 export type BadgeTone = keyof typeof TONES;

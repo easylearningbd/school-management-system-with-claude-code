@@ -55,7 +55,7 @@ export default defineConfig({
       name: "chrome",
       dependencies: ["setup"],
       testIgnore:
-        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects)\.spec\.ts$/,
+        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -123,6 +123,21 @@ export default defineConfig({
       name: "chrome-student-subjects",
       dependencies: ["chrome-marks-register"],
       testMatch: /student-subjects\.spec\.ts$/,
+    },
+    // Homework adds question groups, a department, a designation and a
+    // teacher, which the checklists above count, so it runs after all.
+    {
+      name: "chrome-homework",
+      dependencies: ["chrome-student-subjects"],
+      testMatch: /homework\.spec\.ts$/,
+    },
+    // Homework submissions adds a class, sections, subjects, a teacher,
+    // students with a login, questions and homework that can't be deleted
+    // once submitted (they stay in school_test), so it runs after all.
+    {
+      name: "chrome-homework-submissions",
+      dependencies: ["chrome-homework"],
+      testMatch: /homework-submissions\.spec\.ts$/,
     },
   ],
   webServer: {

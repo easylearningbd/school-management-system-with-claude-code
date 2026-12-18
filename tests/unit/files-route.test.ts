@@ -1,7 +1,9 @@
 // GET /api/files/[id] and canViewFile (PRD §8.1): 401 signed out, 404 for an
 // unknown id, 403 when the role may not see the file, and the stored type
-// with nosniff and private caching when it may. Documents are downloads.
+// with nosniff and private caching when it may. Documents are downloads,
+// homework files too.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ClassSectionInSession, FileUse } from "@/lib/uploads";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({
@@ -13,13 +15,22 @@ vi.mock("@/lib/auth", () => ({ auth: { api: { getSession: vi.fn() } } }));
 // requireRole reads the student's must-change-password flag; the route only
 // uses getCurrentUser, so the database is never asked.
 vi.mock("@/lib/db", () => ({ prisma: {} }));
-vi.mock("@/lib/uploads", () => ({
-  findServedFile: vi.fn(),
-  readStoredFile: vi.fn(),
+vi.mock("@/lib/uploads", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/uploads")>();
+  return {
+    servedAsDownload: actual.servedAsDownload,
+    findServedFile: vi.fn(),
+    readStoredFile: vi.fn(),
+  };
+});
+// The class-section a student gets homework in, looked up by the route.
+vi.mock("@/features/students/enrollment", () => ({
+  getHomeworkClassSection: vi.fn(),
 }));
 
 const { auth } = await import("@/lib/auth");
 const uploads = await import("@/lib/uploads");
+const enrollment = await import("@/features/students/enrollment");
 const { canViewFile } = await import("@/lib/permissions");
 const { GET } = await import("@/app/api/files/[id]/route");
 
@@ -39,17 +50,14 @@ const PNG_BYTES = new Uint8Array([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
 ]);
 
-type Use = {
-  guardianImage: boolean;
-  studentImageOf: string | null;
-  staffImage: boolean;
-  document: boolean;
-};
+type Use = FileUse;
 const NO_USE: Use = {
   guardianImage: false,
   studentImageOf: null,
   staffImage: false,
   document: false,
+  homeworkDocument: null,
+  submissionFileOf: null,
 };
 const GUARDIAN_PHOTO: Use = { ...NO_USE, guardianImage: true };
 // Photos of the signed-in test student ("u-student") and of another student.
@@ -57,6 +65,20 @@ const OWN_PHOTO: Use = { ...NO_USE, studentImageOf: "u-student" };
 const OTHER_PHOTO: Use = { ...NO_USE, studentImageOf: "u-other" };
 const DOCUMENT: Use = { ...NO_USE, document: true };
 const STAFF_PHOTO: Use = { ...NO_USE, staffImage: true };
+// The document of an Active homework for class 3, section 4 in session 2,
+// and the class-sections a student may be in.
+const ZZ_A: ClassSectionInSession = { sessionId: 2, classId: 3, sectionId: 4 };
+const HOMEWORK_DOC: Use = {
+  ...NO_USE,
+  homeworkDocument: { ...ZZ_A, active: true },
+};
+const INACTIVE_HOMEWORK_DOC: Use = {
+  ...NO_USE,
+  homeworkDocument: { ...ZZ_A, active: false },
+};
+// The signed-in test student's submission (or answer) file, and another's.
+const OWN_SUBMISSION: Use = { ...NO_USE, submissionFileOf: "u-student" };
+const OTHER_SUBMISSION: Use = { ...NO_USE, submissionFileOf: "u-other" };
 
 function storedFile(use: Use, originalName = "photo.png") {
   return {
@@ -86,7 +108,8 @@ describe("canViewFile", () => {
   const can = (
     user: typeof admin | typeof teacher | typeof student,
     use: Use,
-  ) => canViewFile(user, { use });
+    classSection: ClassSectionInSession | null = null,
+  ) => canViewFile(user, { use }, classSection);
 
   it("lets an admin see every file, documents too", () => {
     for (const use of [
@@ -96,6 +119,10 @@ describe("canViewFile", () => {
       DOCUMENT,
       STAFF_PHOTO,
       NO_USE,
+      HOMEWORK_DOC,
+      INACTIVE_HOMEWORK_DOC,
+      OWN_SUBMISSION,
+      OTHER_SUBMISSION,
     ]) {
       expect(can(admin, use)).toBe(true);
     }
@@ -125,6 +152,39 @@ describe("canViewFile", () => {
     expect(can(student, NO_USE)).toBe(false);
   });
 
+  it("lets a teacher see every homework document and every submission file (OQ-2)", () => {
+    expect(can(teacher, HOMEWORK_DOC)).toBe(true);
+    expect(can(teacher, INACTIVE_HOMEWORK_DOC)).toBe(true);
+    expect(can(teacher, OWN_SUBMISSION)).toBe(true);
+    expect(can(teacher, OTHER_SUBMISSION)).toBe(true);
+  });
+
+  it("lets a student see an Active homework's document only in its own class-section and session", () => {
+    expect(can(student, HOMEWORK_DOC, ZZ_A)).toBe(true);
+    expect(can(student, HOMEWORK_DOC, { ...ZZ_A, sectionId: 5 })).toBe(false);
+    expect(can(student, HOMEWORK_DOC, { ...ZZ_A, classId: 9 })).toBe(false);
+    expect(can(student, HOMEWORK_DOC, { ...ZZ_A, sessionId: 1 })).toBe(false);
+    // Not enrolled (or the lookup was not made): never.
+    expect(can(student, HOMEWORK_DOC, null)).toBe(false);
+    // An inactive homework is hidden from students (BR-H3), its file too.
+    expect(can(student, INACTIVE_HOMEWORK_DOC, ZZ_A)).toBe(false);
+  });
+
+  it("lets a student see their own submission and answer files only", () => {
+    expect(can(student, OWN_SUBMISSION)).toBe(true);
+    expect(can(student, OTHER_SUBMISSION)).toBe(false);
+    // Being in the same class-section changes nothing for another's file.
+    expect(can(student, OTHER_SUBMISSION, ZZ_A)).toBe(false);
+  });
+
+  it("keeps existing files exactly as before: a homework enrollment opens nothing else", () => {
+    for (const use of [GUARDIAN_PHOTO, OTHER_PHOTO, DOCUMENT, STAFF_PHOTO]) {
+      expect(can(student, use, ZZ_A)).toBe(can(student, use, null));
+    }
+    expect(can(student, OWN_PHOTO, ZZ_A)).toBe(true);
+    expect(can(teacher, DOCUMENT, ZZ_A)).toBe(false);
+  });
+
   it("never shows a document to anyone but an admin, whatever else uses it", () => {
     const both: Use = { ...OWN_PHOTO, guardianImage: true, document: true };
     expect(can(teacher, both)).toBe(false);
@@ -136,6 +196,14 @@ describe("canViewFile", () => {
     };
     expect(can(teacher, staffToo)).toBe(false);
     expect(can(student, staffToo)).toBe(false);
+    // Even a homework or submission use doesn't open an admin-only file.
+    const homeworkToo: Use = {
+      ...HOMEWORK_DOC,
+      ...OWN_SUBMISSION,
+      document: true,
+    };
+    expect(can(teacher, homeworkToo)).toBe(false);
+    expect(can(student, homeworkToo, ZZ_A)).toBe(false);
   });
 });
 
@@ -221,6 +289,56 @@ describe("GET /api/files/[id]", () => {
       expect(new Uint8Array(await response.arrayBuffer())).toEqual(PNG_BYTES);
     },
   );
+
+  it("looks up a student's class-section in the homework's session, and serves the document as a download", async () => {
+    signIn("student");
+    vi.mocked(uploads.findServedFile).mockResolvedValue({
+      ...storedFile(HOMEWORK_DOC, "worksheet.pdf"),
+      mimeType: "application/pdf",
+    });
+    vi.mocked(enrollment.getHomeworkClassSection).mockResolvedValue({
+      classId: 3,
+      sectionId: 4,
+    });
+    const response = await get("7");
+    expect(enrollment.getHomeworkClassSection).toHaveBeenCalledWith(
+      "u-student",
+      2,
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Disposition")).toMatch(/^attachment;/);
+
+    // Another section, or no enrollment: 403, and the file is not read.
+    vi.mocked(uploads.readStoredFile).mockClear();
+    vi.mocked(enrollment.getHomeworkClassSection).mockResolvedValue({
+      classId: 3,
+      sectionId: 5,
+    });
+    expect((await get("7")).status).toBe(403);
+    vi.mocked(enrollment.getHomeworkClassSection).mockResolvedValue(null);
+    expect((await get("7")).status).toBe(403);
+    expect(uploads.readStoredFile).not.toHaveBeenCalled();
+  });
+
+  it("serves a submission file to its student and teachers, as a download; 403 to another student", async () => {
+    vi.mocked(uploads.findServedFile).mockResolvedValue(
+      storedFile(OWN_SUBMISSION, "answer.png"),
+    );
+    signIn("student");
+    const own = await get("7");
+    expect(own.status).toBe(200);
+    expect(own.headers.get("Content-Disposition")).toMatch(/^attachment;/);
+    signIn("teacher");
+    expect((await get("7")).status).toBe(200);
+
+    vi.mocked(uploads.findServedFile).mockResolvedValue(
+      storedFile(OTHER_SUBMISSION, "answer.png"),
+    );
+    signIn("student");
+    expect((await get("7")).status).toBe(403);
+    // Only a homework document needs the enrollment.
+    expect(enrollment.getHomeworkClassSection).not.toHaveBeenCalled();
+  });
 
   it("answers 404 and logs only the id when the file is missing on disk", async () => {
     signIn("admin");

@@ -69,7 +69,8 @@ export function sectionsInUseMessage(
     | "Subject Assign"
     | "the class routine"
     | "the exam routine"
-    | "exam assigns" = "Subject Assign",
+    | "exam assigns"
+    | "homework" = "Subject Assign",
 ): string {
   const tail = `used in ${usedIn} for this class and can't be removed.`;
   if (names.length === 1) return `Section ${names[0]} is ${tail}`;

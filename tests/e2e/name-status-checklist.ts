@@ -123,7 +123,7 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
       ).toBeVisible();
       const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
       await expect(
-        breadcrumb.getByRole("link", { name: "Home" }),
+        breadcrumb.getByRole("link", { name: "Home", exact: true }),
       ).toHaveAttribute("href", HOME.admin.path);
       await expect(
         breadcrumb.getByText(pageTitle, { exact: true }),

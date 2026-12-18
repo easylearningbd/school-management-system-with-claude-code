@@ -4,6 +4,7 @@ import {
   formatClockTime,
   formatDate,
   formatDateTime,
+  formatListDateTime,
   formatLongDate,
   formatWeekdayDate,
   fromIsoDate,
@@ -146,6 +147,18 @@ describe("formatDateTime (printouts)", () => {
     );
     expect(formatDateTime(at("2026-12-15T18:00:00Z"))).toBe(
       "16 Dec 2026, 12:00 AM",
+    );
+  });
+});
+
+describe("formatListDateTime (lists)", () => {
+  it("drops the hour's leading zero", () => {
+    // 23:12 UTC on 4 Dec is 05:12 on 5 Dec in Dhaka.
+    expect(formatListDateTime(at("2026-12-04T23:12:00Z"))).toBe(
+      "05 Dec 2026, 5:12 AM",
+    );
+    expect(formatListDateTime(at("2026-12-15T06:30:00Z"))).toBe(
+      "15 Dec 2026, 12:30 PM",
     );
   });
 });

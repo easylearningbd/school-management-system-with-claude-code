@@ -174,6 +174,19 @@ export function formatDateTime(date: Date): string {
   return `${dayMonthYear(parts)}, ${formatClockTime(clock)}`;
 }
 
+/**
+ * A moment in the school's time zone as lists show it (BR-G6), the hour
+ * without its leading zero: "05 Dec 2026, 5:12 AM" (a homework's Submitted
+ * At).
+ */
+export function formatListDateTime(date: Date): string {
+  const parts = zonedParts(date);
+  const clock = [parts.hour, parts.minute]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+  return `${dayMonthYear(parts)}, ${formatShortClockTime(clock)}`;
+}
+
 /** Today's date at the school, as "2026-12-14". */
 export function todayAtSchool(now: Date = new Date()): string {
   const { year, month, day } = zonedParts(now);

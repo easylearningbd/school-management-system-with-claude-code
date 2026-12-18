@@ -35,7 +35,14 @@ describe("sidebar groups", () => {
   it("have built pages in more than one group", () => {
     const groups = new Set(groupPages.map(([, label]) => label));
     expect(groups).toEqual(
-      new Set(["Academic", "Routines", "Examination", "Student Info", "Staff"]),
+      new Set([
+        "Academic",
+        "Routines",
+        "Examination",
+        "Homeworks",
+        "Student Info",
+        "Staff",
+      ]),
     );
   });
 
@@ -261,7 +268,7 @@ describe("the Class Routine entries (A-14, T-04, S-03)", () => {
       NAV.teacher
         .find((section) => section.label === "Teaching")
         ?.items.map((item) => item.label),
-    ).toEqual(["Routines", "Examination", "Homework"]);
+    ).toEqual(["Routines", "Examination", "Homeworks"]);
   });
 
   it("links the student's Class routine and the phone tab Routine", () => {
@@ -433,6 +440,84 @@ describe("the Examination menus (PRD §4.1; A-18, A-19, A-20, A-25)", () => {
     expect(labels.filter((label) => label === "Marksheet")).toHaveLength(1);
     expect(labels.filter((label) => label === "Marks Register")).toHaveLength(
       1,
+    );
+  });
+});
+
+describe("the Homeworks menus (Homework 2.png; A-26-A-30, T-10, T-11, S-06)", () => {
+  const homeworks = (role: "admin" | "teacher") =>
+    groupsOf(role).find((group) => group.label === "Homeworks");
+  const labelsOf = (role: Role) =>
+    NAV[role].flatMap((section) =>
+      section.items.flatMap((item) => [
+        item.label,
+        ...(item.kind === "group"
+          ? item.items.map((child) => child.label)
+          : []),
+      ]),
+    );
+
+  it.each(["admin", "teacher"] as const)(
+    "gives the %s Homeworks, Question Group and Question List, all built",
+    (role) => {
+      expect(homeworks(role)?.items).toEqual([
+        { label: "Homeworks", href: `/${role}/homework` },
+        { label: "Question Group", href: `/${role}/homework/question-groups` },
+        { label: "Question List", href: `/${role}/homework/questions` },
+      ]);
+    },
+  );
+
+  it("puts the admin's Homeworks after Examination, as designed", () => {
+    const academics = NAV.admin.find(
+      (section) => section.label === "Academics",
+    );
+    expect(academics?.items.map((item) => item.label)).toEqual([
+      "Academic",
+      "Routines",
+      "Examination",
+      "Homeworks",
+    ]);
+  });
+
+  it("drops the teacher's old Submissions item and the admin's Question bank", () => {
+    expect(labelsOf("teacher")).not.toContain("Submissions");
+    expect(labelsOf("admin")).not.toContain("Question bank");
+    expect(labelsOf("admin")).not.toContain("Question groups");
+  });
+
+  it.each(["admin", "teacher"] as const)(
+    "keeps the right %s item current on every homework page",
+    (role) => {
+      const group = homeworks(role);
+      if (!group) throw new Error("no Homeworks group");
+      const base = `/${role}/homework`;
+      for (const [pathname, current] of [
+        [base, base],
+        [`${base}/new`, base],
+        [`${base}/7/edit`, base],
+        [`${base}/7/submissions`, base],
+        [`${base}/question-groups`, `${base}/question-groups`],
+        [`${base}/questions`, `${base}/questions`],
+        [`${base}/questions/new`, `${base}/questions`],
+        [`${base}/questions/3/edit`, `${base}/questions`],
+      ] as const) {
+        expect(isGroupActive(group, pathname)).toBe(true);
+        expect(currentChildHref(group, pathname)).toBe(current);
+      }
+    },
+  );
+
+  it("links the student's Homework and the phone tab Homework (S-06)", () => {
+    const links = NAV.student.flatMap((section) => section.items);
+    expect(links.find((item) => item.label === "Homework")).toMatchObject({
+      href: "/dashboard/homework",
+    });
+    expect(STUDENT_TABS.find((tab) => tab.label === "Homework")?.href).toBe(
+      "/dashboard/homework",
+    );
+    expect(currentLinkHref("student", "/dashboard/homework/5")).toBe(
+      "/dashboard/homework",
     );
   });
 });

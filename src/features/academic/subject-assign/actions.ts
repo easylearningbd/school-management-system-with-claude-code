@@ -12,6 +12,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { SESSION_MESSAGES } from "@/features/academic-session/rules";
 import { examAssignsOf } from "@/features/examination/exam-assign/in-use";
 import { assignsLeftBehind } from "@/features/examination/exam-assign/rules";
+import { homeworkSubjectsOf } from "@/features/homework/homework/in-use";
+import { homeworkLeftBehind } from "@/features/homework/rules";
 import { CLASS_ROUTINE_PATH } from "@/features/routines/entities";
 import { examPapersOf } from "@/features/routines/exam-routine/in-use";
 import { papersLeftBehind } from "@/features/routines/exam-routine/rules";
@@ -125,6 +127,13 @@ export async function updateSubjectAssign(
         values,
       );
       if (assignsLeft) return { refusal: refusedBy(assignsLeft) };
+      const homeworkLeft = await homeworkLeftOf(
+        tx,
+        session.id,
+        checked.saved,
+        values,
+      );
+      if (homeworkLeft) return { refusal: refusedBy(homeworkLeft) };
 
       await tx.subjectAssign.update({
         where: { id: assignId.data },
@@ -193,9 +202,9 @@ export async function updateSubjectAssign(
 // A real delete of the working session's assign: its rows go with it
 // (onDelete: Cascade); the class, section, subjects and teachers stay. An
 // assign whose class-section has periods in the session's class routine,
-// papers in its exam routine or exam assigns can't be deleted (BR-G3): no
-// foreign key points from class_routine, exam_routine_paper or exam_assign
-// to the assign, so this check is the guard.
+// papers in its exam routine, exam assigns or homework can't be deleted
+// (BR-G3): no foreign key points from class_routine, exam_routine_paper,
+// exam_assign or homework to the assign, so this check is the guard.
 export async function deleteSubjectAssign(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   const session = await getWorkingSession();
@@ -225,8 +234,8 @@ export async function deleteSubjectAssign(id: unknown): Promise<ActionResult> {
 }
 
 /**
- * The subject the delete would leave periods, exam papers or exam assigns
- * of, as the message says it.
+ * The subject the delete would leave periods, exam papers, exam assigns or
+ * homework of, as the message says it.
  */
 async function periodsOfDeleted(
   assignId: number,
@@ -241,7 +250,8 @@ async function periodsOfDeleted(
   return (
     periodsLeftBehind(periods, [], classSection) ??
     (await examPapersLeft(prisma, sessionId, assign, null)) ??
-    (await examAssignsLeft(prisma, sessionId, assign, null))
+    (await examAssignsLeft(prisma, sessionId, assign, null)) ??
+    (await homeworkLeftOf(prisma, sessionId, assign, null))
   );
 }
 
@@ -287,6 +297,32 @@ async function examAssignsLeft(
     values.sectionId === saved.sectionId;
   const kept = samePair ? values.rows.map((row) => row.subjectId) : [];
   return assignsLeftBehind(subjects, kept, classSection);
+}
+
+/**
+ * Homework's say in an edit or delete (BR-G3): a subject with homework of
+ * the class-section in the session may not leave the assign (every subject
+ * does when it moves to another class-section, or on a delete, `values`
+ * null).
+ */
+async function homeworkLeftOf(
+  db: Db,
+  sessionId: number,
+  saved: Pair,
+  values: SubjectAssignValues | null,
+): Promise<string | null> {
+  const { subjects, classSection } = await homeworkSubjectsOf(
+    db,
+    sessionId,
+    saved,
+  );
+  if (subjects.length === 0) return null;
+  const samePair =
+    values !== null &&
+    values.classId === saved.classId &&
+    values.sectionId === saved.sectionId;
+  const kept = samePair ? values.rows.map((row) => row.subjectId) : [];
+  return homeworkLeftBehind(subjects, kept, classSection);
 }
 
 /** A refusal of the whole form, told as a toast. */

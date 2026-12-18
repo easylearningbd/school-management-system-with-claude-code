@@ -83,6 +83,31 @@ export const DOCUMENT_MESSAGES = {
   size: "Document must be 10 MB or smaller",
 } as const;
 
+/** The size limit of a kind of document, with its messages. */
+export type DocumentLimit = {
+  maxBytes: number;
+  messages: { type: string; size: string };
+};
+
+/** Student and staff documents (BR-G5). */
+export const DOCUMENT_LIMIT: DocumentLimit = {
+  maxBytes: DOCUMENT_MAX_BYTES,
+  messages: DOCUMENT_MESSAGES,
+};
+
+/** Homework files (OQ-10): the teacher's document and the students' files. */
+export const HOMEWORK_FILE_MAX_BYTES = 5 * 1024 * 1024;
+
+export const HOMEWORK_FILE_MESSAGES = {
+  type: DOCUMENT_MESSAGES.type,
+  size: "Document must be 5 MB or smaller",
+} as const;
+
+export const HOMEWORK_FILE_LIMIT: DocumentLimit = {
+  maxBytes: HOMEWORK_FILE_MAX_BYTES,
+  messages: HOMEWORK_FILE_MESSAGES,
+};
+
 /** How many leading bytes the type checks read. */
 const SIGNATURE_LENGTH = 12;
 const JPEG = [0xff, 0xd8, 0xff];
@@ -143,12 +168,18 @@ export async function imageProblem(file: Blob): Promise<string | null> {
   return null;
 }
 
-/** The same for a document: the type by content, then the size. */
-export async function documentProblem(file: File): Promise<string | null> {
+/**
+ * The same for a document: the type by content, then the size, against the
+ * limit of its kind (10 MB, or 5 MB for homework).
+ */
+export async function documentProblem(
+  file: File,
+  limit: DocumentLimit = DOCUMENT_LIMIT,
+): Promise<string | null> {
   if (detectDocumentType(await head(file), file.name) === null) {
-    return DOCUMENT_MESSAGES.type;
+    return limit.messages.type;
   }
-  if (file.size > DOCUMENT_MAX_BYTES) return DOCUMENT_MESSAGES.size;
+  if (file.size > limit.maxBytes) return limit.messages.size;
   return null;
 }
 
@@ -165,15 +196,24 @@ export const optionalImageSchema = z
     if (problem) ctx.addIssue({ code: "custom", message: problem });
   });
 
+/** An optional document field of the given limit, checked by content. */
+function optionalDocumentSchemaFor(limit: DocumentLimit) {
+  return z
+    .instanceof(File, { error: limit.messages.type })
+    .optional()
+    .superRefine(async (file, ctx) => {
+      if (file === undefined) return;
+      const problem = await documentProblem(file, limit);
+      if (problem) ctx.addIssue({ code: "custom", message: problem });
+    });
+}
+
 /**
  * An optional document field: nothing chosen, or a PDF, DOC, DOCX, JPG or
  * PNG of at most 10 MB, checked by content. Async: run it with parseAsync.
  */
-export const optionalDocumentSchema = z
-  .instanceof(File, { error: DOCUMENT_MESSAGES.type })
-  .optional()
-  .superRefine(async (file, ctx) => {
-    if (file === undefined) return;
-    const problem = await documentProblem(file);
-    if (problem) ctx.addIssue({ code: "custom", message: problem });
-  });
+export const optionalDocumentSchema = optionalDocumentSchemaFor(DOCUMENT_LIMIT);
+
+/** The same for a homework file: at most 5 MB. */
+export const optionalHomeworkFileSchema =
+  optionalDocumentSchemaFor(HOMEWORK_FILE_LIMIT);
