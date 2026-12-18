@@ -17,10 +17,10 @@ import { EXAM_ROUTINE_PATH } from "@/features/routines/entities";
 import { StudentExamRoutine } from "@/features/routines/exam-routine/components/student-exam-routine";
 import {
   activeExamTypeChoices,
-  studentExamEnrollment,
   studentExamSheet,
 } from "@/features/routines/exam-routine/queries";
 import { EXAM_ROUTINE_MESSAGES as M } from "@/features/routines/exam-routine/rules";
+import { getStudentClassSection } from "@/features/students/enrollment";
 import { requireRole } from "@/lib/permissions";
 import { parseRecordId } from "@/lib/record";
 import { getWorkingSession } from "@/lib/session";
@@ -44,7 +44,7 @@ export default async function StudentExamRoutinePage({
   const { user } = await requireRole("student");
   const session = await getWorkingSession();
   const enrolled = session
-    ? (await studentExamEnrollment(user.id, session.id)) !== null
+    ? (await getStudentClassSection(user.id, session.id)) !== null
     : false;
   const header = (
     <PageHeader

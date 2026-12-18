@@ -13,6 +13,9 @@ export const ACADEMIC_PATH = {
   timeSchedules: "/admin/academic/time-schedules",
 } as const;
 
+/** S-02 My Subjects: the student's own subjects (student pages live under /dashboard). */
+export const MY_SUBJECTS_PATH = { student: "/dashboard/subjects" } as const;
+
 export const CLASS_NOUNS: RecordNouns = {
   singular: "class",
   plural: "classes",

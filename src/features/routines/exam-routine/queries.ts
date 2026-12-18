@@ -4,6 +4,7 @@
 import "server-only";
 import type { ClassSectionChoice } from "@/components/shared/class-section-select";
 import { classSectionChoices } from "@/features/academic/class-setup/queries";
+import { getStudentClassSection } from "@/features/students/enrollment";
 import type { Prisma } from "@/generated/prisma/client";
 import { listPage } from "@/lib/crud";
 import { prisma } from "@/lib/db";
@@ -282,20 +283,6 @@ export async function activeExamTypeChoices(): Promise<Choice[]> {
 }
 
 /**
- * S-05: the student's own enrollment in the session (class and section from
- * the session's user, never from the URL), or null when they have none.
- */
-export async function studentExamEnrollment(
-  userId: string,
-  sessionId: number,
-): Promise<{ classId: number; sectionId: number } | null> {
-  return prisma.studentEnrollment.findFirst({
-    where: { sessionId, student: { userId } },
-    select: { classId: true, sectionId: true },
-  });
-}
-
-/**
  * S-05: the signed-in student's exam of `examTypeId`, for their own
  * class-section only. Any class or section a caller might pass is ignored:
  * the only inputs are the user, the session and the exam type.
@@ -305,7 +292,7 @@ export async function studentExamSheet(
   sessionId: number,
   examTypeId: number,
 ): Promise<ExamSheet | null> {
-  const enrollment = await studentExamEnrollment(userId, sessionId);
+  const enrollment = await getStudentClassSection(userId, sessionId);
   if (!enrollment) return null;
   return examSheet(sessionId, { ...enrollment, examTypeId });
 }

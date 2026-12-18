@@ -34,7 +34,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { ACADEMIC_PATH } from "@/features/academic/entities";
+import { ACADEMIC_PATH, MY_SUBJECTS_PATH } from "@/features/academic/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
 import {
   EXAMINATION_PATH,
@@ -281,7 +281,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
     {
       items: [
         link("Dashboard", LayoutDashboard, DASHBOARD_PATH.student),
-        link("My subjects", BookOpen),
+        link("My subjects", BookOpen, MY_SUBJECTS_PATH.student),
         link("Class routine", CalendarClock, CLASS_ROUTINE_PATH.student),
         link("Attendance", CalendarCheck),
         link("Homework", NotebookPen),
@@ -304,7 +304,7 @@ export const STUDENT_TABS: readonly NavLink[] = [
 ];
 
 export const STUDENT_MORE: readonly NavLink[] = [
-  link("My subjects", BookOpen),
+  link("My subjects", BookOpen, MY_SUBJECTS_PATH.student),
   link("Attendance", CalendarCheck),
   link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
   link("Fees", Wallet),

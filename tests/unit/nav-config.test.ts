@@ -274,6 +274,19 @@ describe("the Class Routine entries (A-14, T-04, S-03)", () => {
     );
   });
 
+  it("links the student's My subjects, in the menu and the phone's More (S-02)", () => {
+    const links = NAV.student.flatMap((section) => section.items);
+    expect(links.find((item) => item.label === "My subjects")).toMatchObject({
+      href: "/dashboard/subjects",
+    });
+    expect(
+      STUDENT_MORE.find((item) => item.label === "My subjects")?.href,
+    ).toBe("/dashboard/subjects");
+    expect(currentLinkHref("student", "/dashboard/subjects")).toBe(
+      "/dashboard/subjects",
+    );
+  });
+
   it("links the student's Exam routine, in the menu and the phone's More (S-05)", () => {
     const links = NAV.student.flatMap((section) => section.items);
     expect(links.find((item) => item.label === "Exam routine")).toMatchObject({

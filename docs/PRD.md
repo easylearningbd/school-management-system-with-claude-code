@@ -270,6 +270,7 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Examination (built Dec 2026):** the Teaching section has Routines, Examination ▸ Marks Register, Homework; a **Reports** section has Report ▸ Marksheet, Merit List. Marks Register is built (Dec 2026, T-08/T-09); Marksheet and Merit List are unavailable (no link, "Not available yet") until they are built. The shell design's "Exams" section is gone. Due Fees stays in the Class teacher section and Attendance in Students until those modules are built; whether they move into Report (as listed above) is decided then.
   - **Student** (flat list): Dashboard, Subject, Class Routine, Fees, Exam Routine, Homeworks, Leave, Marksheet, Attendance.
     - **Marksheet (built Dec 2026):** the menu's Marksheet and the phone tab bar's **Results** open S-09 `/dashboard/marksheet`.
+    - **Subject (built Dec 2026):** the menu item keeps the shell design's label **My subjects**; it and the phone's More ▸ My subjects open S-02 `/dashboard/subjects`, highlighted there.
 - The active item is highlighted and its group stays open.
 
 **Page header and footer**
@@ -996,9 +997,18 @@ Every student screen shows **only the logged-in student's data**, for the curren
 - **Student Info card:** photo, full name, Admission No, Class (Section), Roll No, Guardian Name, Mobile Number.
 - **Upcoming Events:** a date header (today) and the next events. Each row has a date tile (day + weekday), title, and date/time; today's event shows "Today".
 
-**S-02 Subject: `/student/subjects`** (`Student Dashboard/Subject.png`)
+**S-02 Subject: `/dashboard/subjects`** (`Student Dashboard/Subject.png`; the student pages live under `/dashboard`)
 - Read-only **table:** Sr No, Name, Code, Type, Teacher.
 - Source: Subject Assign for the student's class-section, plus their optional subject.
+- **As built (Dec 2026, as `Subject 2.png` given with the task):**
+  - Student only; the menu's **My subjects** (sidebar and the phone's More sheet) opens it and is highlighted there.
+  - Title "Subject", breadcrumb "Home > Subject", one card "Subject" with the columns **SL, Name, Code, Type, Teacher**. Type is a pill: Theory with a grey dot, Practical with a green dot. Teacher is the name with the email below it, smaller and muted. No buttons, filters, search or row actions; the table scrolls sideways on a phone.
+  - Rows: the subjects of the **Active** Subject Assign for the student's class-section in the current session, only **Active** subjects, each with its assigned teacher. The class-section comes from the student's own enrollment, never from the URL (`?class=`/`?section=` change nothing).
+  - Sorted by **code**, numbers in order ("102" before "1000"), then by name.
+  - **Optional subjects** are listed like the others. "Plus their optional subject" (a student's own optional subject, A-11) waits for that feature.
+  - **No pagination:** a class has a handful of subjects, so the whole list is shown (an intended exception to "10 per page").
+  - A student with no enrollment this session sees "You are not enrolled in a class this session." With no Active assign, or no Active subject in it: "No subjects have been assigned to your class yet".
+  - Read fresh on every visit (no caching), so a change in Subject Assign or Subject shows on the next load.
 
 **S-03 Class Routine: `/dashboard/class-routine`** (`Student Dashboard/Class Routine.png`; the student pages live under `/dashboard`)
 - **Print Now** and **Pdf Download** buttons.
@@ -1182,7 +1192,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | ID | Screen | Role | Route | Purpose | Source screenshot |
 |---|---|---|---|---|---|
 | S-01 | Dashboard | Student | `/dashboard` | Own info, counts, events | `Student Dashboard/Student Dashboard.png` |
-| S-02 | Subject | Student | `/student/subjects` | Own subjects + teachers | `Student Dashboard/Subject.png` |
+| S-02 | Subject | Student | `/dashboard/subjects` | Own subjects + teachers | `Student Dashboard/Subject.png` (`Subject 2.png` given with the task) |
 | S-03 | Class Routine | Student | `/dashboard/class-routine` | Printable weekly routine | `Student Dashboard/Class Routine.png` |
 | S-04 | Fees | Student | `/student/fees` | Own fees, dues, payable | `Student Dashboard/Fees.png` |
 | S-05 | Exam Routine | Student | `/dashboard/exam-routine` | Own exam routine + PDF | `Student Dashboard/Exam Routine.png` |
@@ -1193,7 +1203,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | S-10 | Attendance | Student | `/student/attendance` | Own attendance | `Student Dashboard/Attendance.png` |
 | S-11 | Profile / Password | Student | `/dashboard/profile`, `/dashboard/profile/password` | Own profile and password | — (no design; uses A-51/A-52) |
 
-- Phase 1 moved S-01 to `/dashboard`, and the protected student area is `/dashboard/*`; S-11 is built there. The routes of S-02–S-10 above are not built yet. They are fixed when built: either moved under `/dashboard/...`, or `/student` is added to the student area in `src/features/auth/rules.ts`.
+- Phase 1 moved S-01 to `/dashboard`, and the protected student area is `/dashboard/*`; S-11 is built there, and so are S-02, S-03, S-05 and S-09 (routes above). The routes of S-04, S-06–S-08 and S-10 are not built yet. They are fixed when built: either moved under `/dashboard/...`, or `/student` is added to the student area in `src/features/auth/rules.ts`.
 
 **Count check:** 3 Frontend + 51 Admin (A-01–A-52 without A-14 and A-16, plus P-04) + 14 Teacher + 10 Student = **78 screenshots**.
 

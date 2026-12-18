@@ -3,7 +3,11 @@
 import { ChevronRight, Ellipsis, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { STUDENT_MORE, STUDENT_TABS } from "@/components/layout/nav-config";
+import {
+  currentLinkHref,
+  STUDENT_MORE,
+  STUDENT_TABS,
+} from "@/components/layout/nav-config";
 import { UnavailableLink } from "@/components/shared/unavailable";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -92,8 +96,15 @@ export function StudentTabBar({
   );
 }
 
-/** The sheet above the tab bar with the pages that have no tab. */
+const MORE_ITEM = "flex h-12 items-center gap-3 rounded-lg px-3 text-sm";
+
+/**
+ * The sheet above the tab bar with the pages that have no tab. A built page
+ * is a link that closes the sheet; the current page's is marked; the others
+ * are shown but unavailable, as in the sidebar.
+ */
 export function MoreSheetPanel({ onClose }: { onClose: () => void }) {
+  const current = currentLinkHref("student", usePathname());
   return (
     <div className="rounded-t-xl bg-popover px-3 pt-2 pb-3 shadow-xl">
       <span
@@ -111,20 +122,45 @@ export function MoreSheetPanel({ onClose }: { onClose: () => void }) {
           <Icon icon={X} />
         </button>
       </div>
-      {STUDENT_MORE.map((item) => (
-        <UnavailableLink
-          key={item.label}
-          className="flex h-12 items-center gap-3 rounded-lg px-3 text-sm text-popover-foreground"
-        >
-          <Icon icon={item.icon} className="text-muted-foreground" />
-          <span className="flex-1">{item.label}</span>
-          <Icon
-            icon={ChevronRight}
-            size={16}
-            className="text-muted-foreground"
-          />
-        </UnavailableLink>
-      ))}
+      {STUDENT_MORE.map((item) => {
+        const content = (
+          <>
+            <Icon icon={item.icon} className="text-muted-foreground" />
+            <span className="flex-1">{item.label}</span>
+            <Icon
+              icon={ChevronRight}
+              size={16}
+              className="text-muted-foreground"
+            />
+          </>
+        );
+        if (!item.href) {
+          return (
+            <UnavailableLink
+              key={item.label}
+              className={cn(MORE_ITEM, "text-popover-foreground")}
+            >
+              {content}
+            </UnavailableLink>
+          );
+        }
+        const active = item.href === current;
+        return (
+          <Link
+            key={item.label}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            onClick={onClose}
+            className={cn(
+              MORE_ITEM,
+              "transition-colors duration-150 ease-out hover:bg-accent motion-reduce:transition-none",
+              active ? "bg-accent text-link" : "text-popover-foreground",
+            )}
+          >
+            {content}
+          </Link>
+        );
+      })}
     </div>
   );
 }
