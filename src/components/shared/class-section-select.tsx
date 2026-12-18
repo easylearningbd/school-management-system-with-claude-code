@@ -38,6 +38,8 @@ type ClassSectionSelectProps<
   sectionError?: string;
   /** Under Class, e.g. when there is no class to choose. */
   classHint?: string;
+  /** After the user picks a class (the section is then "") or a section. */
+  onPairChange?: (classId: string, sectionId: string) => void;
 };
 
 export function ClassSectionSelect<
@@ -51,6 +53,7 @@ export function ClassSectionSelect<
   classError,
   sectionError,
   classHint,
+  onPairChange,
 }: ClassSectionSelectProps<T, Transformed>) {
   const { field: classCtl } = useController({ control, name: classField });
   const { field: sectionCtl } = useController({ control, name: sectionField });
@@ -78,6 +81,7 @@ export function ClassSectionSelect<
               classCtl.onChange(event.target.value);
               // Another class has other sections.
               sectionCtl.onChange("");
+              onPairChange?.(event.target.value, "");
             }}
           >
             <option value="">Select Class</option>
@@ -103,7 +107,10 @@ export function ClassSectionSelect<
             value={String(sectionCtl.value)}
             disabled={classValue === ""}
             onBlur={sectionCtl.onBlur}
-            onChange={(event) => sectionCtl.onChange(event.target.value)}
+            onChange={(event) => {
+              sectionCtl.onChange(event.target.value);
+              onPairChange?.(classValue, event.target.value);
+            }}
           >
             <option value="">Select Section</option>
             {sections.map((section) => (

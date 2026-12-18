@@ -36,7 +36,11 @@ import {
 } from "lucide-react";
 import { ACADEMIC_PATH } from "@/features/academic/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
-import { EXAMINATION_PATH } from "@/features/examination/entities";
+import {
+  EXAMINATION_PATH,
+  MARKS_REGISTER_PATH,
+  MARKSHEET_PATH,
+} from "@/features/examination/entities";
 import {
   CLASS_ROUTINE_PATH,
   EXAM_ROUTINE_PATH,
@@ -185,7 +189,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Type", EXAMINATION_PATH.examTypes],
           ["Marks Grade", EXAMINATION_PATH.marksGrades],
           ["Exam Assign", EXAMINATION_PATH.examAssign],
-          "Marks Register",
+          ["Marks Register", MARKS_REGISTER_PATH.admin],
           ["Settings", EXAMINATION_PATH.settings],
         ]),
       ],
@@ -247,7 +251,9 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Class routine", CLASS_ROUTINE_PATH.teacher],
           ["Exam routine", EXAM_ROUTINE_PATH.teacher],
         ]),
-        group("Examination", ClipboardList, ["Marks Register"]),
+        group("Examination", ClipboardList, [
+          ["Marks Register", MARKS_REGISTER_PATH.teacher],
+        ]),
         group("Homework", NotebookPen, ["Homework", "Submissions"]),
       ],
     },
@@ -280,7 +286,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         link("Attendance", CalendarCheck),
         link("Homework", NotebookPen),
         link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
-        link("Marksheet", FileText),
+        link("Marksheet", FileText, MARKSHEET_PATH.student),
         link("Fees", Wallet),
         link("Leave", CalendarX),
         link("Profile", User),
@@ -294,7 +300,7 @@ export const STUDENT_TABS: readonly NavLink[] = [
   link("Home", House, DASHBOARD_PATH.student),
   link("Routine", CalendarClock, CLASS_ROUTINE_PATH.student),
   link("Homework", NotebookPen),
-  link("Results", FileText),
+  link("Results", FileText, MARKSHEET_PATH.student),
 ];
 
 export const STUDENT_MORE: readonly NavLink[] = [

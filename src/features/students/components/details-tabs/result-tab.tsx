@@ -1,9 +1,24 @@
+import { studentResults } from "@/features/examination/results/queries";
+import { ExamResultTable } from "./exam-result-tables";
 import { RecordsTable } from "./records-table";
+import type { DetailsTabProps } from "./types";
 
-// Result tab (Student Details Result.png). Marks come with the Examination
-// module; until then the table is empty and the per-exam totals are left
-// out. With it, this tab shows one table per exam of the working session.
-export function ResultTab() {
+// Result tab (A-55, T-18): one table per exam type of the working session
+// with at least one of the student's marks in their class and section, and
+// its Total, Percentage, GPA and Result under it (BR-E4/E5, computed on
+// every load). A subject without marks shows "-"; until every subject has
+// marks the result is "Incomplete", without a GPA. None: the empty table.
+export async function ResultTab({ studentId, sessionId }: DetailsTabProps) {
+  const results = await studentResults(studentId, sessionId);
+  if (results.length > 0) {
+    return (
+      <div className="flex flex-col gap-8">
+        {results.map((result) => (
+          <ExamResultTable key={result.examTypeId} result={result} />
+        ))}
+      </div>
+    );
+  }
   return (
     <RecordsTable
       title="Results"

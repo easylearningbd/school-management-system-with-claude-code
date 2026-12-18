@@ -26,6 +26,7 @@ import {
 import { ExamAssignEditForm } from "./exam-assign-edit-form";
 import { ExamAssignForm } from "./exam-assign-form";
 import { ExamAssignList } from "./exam-assign-list";
+import { ExamAssignLocked } from "./exam-assign-locked";
 
 export async function ExamAssignListPage({
   searchParams,
@@ -81,6 +82,7 @@ export async function ExamAssignEditPage({ id }: { id: string }) {
   const session = await getWorkingSession();
   const assign = await getExamAssignForEdit(assignId, session?.id ?? null);
   if (!assign) notFound();
+  if (assign.locked) return <ExamAssignLocked assign={assign} />;
   return (
     <ExamAssignEditForm
       assign={assign}

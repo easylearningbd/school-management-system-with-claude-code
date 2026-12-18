@@ -1,6 +1,12 @@
 "use client";
 
-import { CircleAlert, CircleCheck, X, type LucideIcon } from "lucide-react";
+import {
+  CircleAlert,
+  CircleCheck,
+  Info,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import type { CSSProperties } from "react";
 import { toast as sonner, Toaster as SonnerToaster } from "sonner";
 import { cn } from "@/lib/utils";
@@ -25,11 +31,16 @@ export function Toaster() {
   );
 }
 
-const TONES: Record<"success" | "error", { Icon: LucideIcon; color: string }> =
-  {
-    success: { Icon: CircleCheck, color: "text-success" },
-    error: { Icon: CircleAlert, color: "text-danger" },
-  };
+const TONES: Record<
+  "success" | "error" | "info",
+  { Icon: LucideIcon; color: string }
+> = {
+  success: { Icon: CircleCheck, color: "text-success" },
+  error: { Icon: CircleAlert, color: "text-danger" },
+  // A note, nothing went wrong (Marks Register: "Marks for English are
+  // already entered. You are editing them now.").
+  info: { Icon: Info, color: "text-info" },
+};
 
 type ToastCardProps = {
   tone: keyof typeof TONES;
@@ -88,4 +99,6 @@ export const toast = {
     show("success", title, description),
   error: (title: string, description?: string) =>
     show("error", title, description),
+  info: (title: string, description?: string) =>
+    show("info", title, description),
 };

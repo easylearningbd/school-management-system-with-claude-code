@@ -55,7 +55,7 @@ export default defineConfig({
       name: "chrome",
       dependencies: ["setup"],
       testIgnore:
-        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign)\.spec\.ts$/,
+        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -107,6 +107,14 @@ export default defineConfig({
       name: "chrome-exam-assign",
       dependencies: ["chrome-exam-routine"],
       testMatch: /exam-assign\.spec\.ts$/,
+    },
+    // Marks Register adds a class, a section, subjects, exam assigns, an exam
+    // type, a teacher and students with a login, which the checklists above
+    // count, so it runs after all.
+    {
+      name: "chrome-marks-register",
+      dependencies: ["chrome-exam-assign"],
+      testMatch: /marks-register\.spec\.ts$/,
     },
   ],
   webServer: {

@@ -921,3 +921,90 @@ export function allExamAssignPartCount(): Promise<number> {
     return Number(rows[0]?.n ?? 0);
   });
 }
+
+export type MarksRegisterDbRecord = {
+  id: number;
+  session: string;
+  examTypeName: string;
+  sectionName: string;
+  subjectName: string;
+  /**
+   * Each entry as "<admission no> Absent 0.00" or "<admission no> 85.00
+   * (Written 60.00, MCQ 25.00)", by admission no.
+   */
+  entries: string[];
+};
+
+/**
+ * The marks registers (A-24) of the classes whose name starts with
+ * `prefix`, in any session, oldest first, with their entries.
+ */
+export function marksRegistersOf(
+  prefix: string,
+): Promise<MarksRegisterDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const registers = await connection.query<
+      Omit<MarksRegisterDbRecord, "entries">[]
+    >(
+      `SELECT r.id, s.name AS session, t.name AS examTypeName,
+              x.name AS sectionName, j.name AS subjectName
+         FROM marks_register r
+         JOIN exam_assign a ON a.id = r.exam_assign_id
+         JOIN academic_session s ON s.id = r.session_id
+         JOIN exam_type t ON t.id = a.exam_type_id
+         JOIN class c ON c.id = a.class_id
+         JOIN section x ON x.id = a.section_id
+         JOIN subject j ON j.id = a.subject_id
+        WHERE c.name LIKE ? ORDER BY r.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    const result: MarksRegisterDbRecord[] = [];
+    for (const register of registers) {
+      const entries = await connection.query<
+        {
+          id: number;
+          admissionNo: string;
+          isAbsent: number;
+          obtainedTotal: string;
+        }[]
+      >(
+        `SELECT e.id, st.admission_no AS admissionNo, e.is_absent AS isAbsent,
+                CAST(e.obtained_total AS CHAR) AS obtainedTotal
+           FROM marks_register_entry e
+           JOIN student st ON st.id = e.student_id
+          WHERE e.marks_register_id = ? ORDER BY st.admission_no`,
+        [register.id],
+      );
+      const lines: string[] = [];
+      for (const entry of entries) {
+        const parts = await connection.query<{ part: string }[]>(
+          `SELECT CONCAT(p.title, ' ', CAST(ep.mark AS CHAR)) AS part
+             FROM marks_register_entry_part ep
+             JOIN exam_assign_part p ON p.id = ep.exam_assign_part_id
+            WHERE ep.entry_id = ? ORDER BY p.sort_order, p.id`,
+          [entry.id],
+        );
+        lines.push(
+          entry.isAbsent
+            ? `${entry.admissionNo} Absent ${entry.obtainedTotal}`
+            : `${entry.admissionNo} ${entry.obtainedTotal} (${parts
+                .map((row) => row.part)
+                .join(", ")})`,
+        );
+      }
+      result.push({ ...register, entries: lines });
+    }
+    return result;
+  });
+}
+
+/** Every marks register entry, of any register: none is left without one. */
+export function allMarksEntryCount(): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: number | bigint }[]>(
+      `SELECT (SELECT COUNT(*) FROM marks_register_entry)
+            + (SELECT COUNT(*) FROM marks_register_entry_part) AS n`,
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}

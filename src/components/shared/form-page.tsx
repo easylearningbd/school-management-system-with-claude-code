@@ -30,6 +30,8 @@ type FormPageProps = {
   submitLabel: string;
   /** "Submitting…" / "Updating…" while the action runs. */
   savingLabel: string;
+  /** An icon before the Submit label, where the design draws one. */
+  submitIcon?: ReactNode;
   saving: boolean;
   onSubmit: FormEventHandler<HTMLFormElement>;
   children: ReactNode;
@@ -43,6 +45,7 @@ export function FormPage({
   cancelHref,
   submitLabel,
   savingLabel,
+  submitIcon,
   saving,
   onSubmit,
   children,
@@ -53,6 +56,7 @@ export function FormPage({
       cancelHref={cancelHref}
       submitLabel={submitLabel}
       savingLabel={savingLabel}
+      submitIcon={submitIcon}
       saving={saving}
     />
   );
@@ -111,10 +115,11 @@ function FormButtons({
   cancelHref,
   submitLabel,
   savingLabel,
+  submitIcon,
   saving,
 }: Pick<
   FormPageProps,
-  "cancelHref" | "submitLabel" | "savingLabel" | "saving"
+  "cancelHref" | "submitLabel" | "savingLabel" | "submitIcon" | "saving"
 >) {
   return (
     <div className="flex justify-end gap-2">
@@ -134,6 +139,7 @@ function FormButtons({
         size="lg"
         loading={saving}
         loadingText={savingLabel}
+        icon={submitIcon}
       >
         {submitLabel}
       </Button>

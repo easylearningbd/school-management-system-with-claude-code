@@ -15,6 +15,35 @@ export function examAssignEditPath(id: number): string {
   return `${EXAMINATION_PATH.examAssign}/${id}/edit`;
 }
 
+/** The two areas that enter marks (OQ-3: teachers as admins, every class). */
+export type MarksEditorRole = "admin" | "teacher";
+
+/** A-23/A-24 (admin) and T-08/T-09 (teacher): the same pages in each area. */
+export const MARKS_REGISTER_PATH = {
+  admin: "/admin/examination/marks-register",
+  teacher: "/teacher/examination/marks-register",
+} as const;
+
+export function marksRegisterNewPath(role: MarksEditorRole): string {
+  return `${MARKS_REGISTER_PATH[role]}/new`;
+}
+
+export function marksRegisterEditPath(
+  role: MarksEditorRole,
+  id: number,
+): string {
+  return `${MARKS_REGISTER_PATH[role]}/${id}/edit`;
+}
+
+/** S-09: the student's own marksheet (the student pages live under /dashboard). */
+export const MARKSHEET_PATH = { student: "/dashboard/marksheet" } as const;
+
+export const MARKS_REGISTER_NOUNS: RecordNouns = {
+  singular: "marks register",
+  plural: "marks registers",
+  title: "Marks Register",
+};
+
 export const EXAM_ASSIGN_NOUNS: RecordNouns = {
   singular: "exam assign",
   plural: "exam assigns",

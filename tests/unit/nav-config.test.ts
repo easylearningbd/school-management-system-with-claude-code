@@ -314,12 +314,15 @@ describe("the Examination menus (PRD §4.1; A-18, A-19, A-20, A-25)", () => {
       ]),
     ]);
 
-  it("gives the admin Type, Marks Grade, Exam Assign, Marks Register and Settings; Marks Register disabled", () => {
+  it("gives the admin Type, Marks Grade, Exam Assign, Marks Register and Settings, all built", () => {
     expect(examination("admin")?.items).toEqual([
       { label: "Type", href: "/admin/examination/exam-types" },
       { label: "Marks Grade", href: "/admin/examination/marks-grades" },
       { label: "Exam Assign", href: "/admin/examination/exam-assign" },
-      { label: "Marks Register" },
+      {
+        label: "Marks Register",
+        href: "/admin/examination/marks-register",
+      },
       { label: "Settings", href: "/admin/examination/settings" },
     ]);
   });
@@ -351,16 +354,56 @@ describe("the Examination menus (PRD §4.1; A-18, A-19, A-20, A-25)", () => {
       "/admin/examination/exam-assign",
     ],
     ["/admin/examination/settings", "/admin/examination/settings"],
+    ["/admin/examination/marks-register", "/admin/examination/marks-register"],
+    [
+      "/admin/examination/marks-register/new",
+      "/admin/examination/marks-register",
+    ],
+    [
+      "/admin/examination/marks-register/4/edit",
+      "/admin/examination/marks-register",
+    ],
   ])("opens the group on %s with %s current", (pathname, current) => {
     const group = examination("admin");
     expect(group && isGroupActive(group, pathname)).toBe(true);
     expect(group && currentChildHref(group, pathname)).toBe(current);
   });
 
-  it("gives the teacher Examination ▸ Marks Register (disabled) after Routines", () => {
+  it("gives the teacher Examination ▸ Marks Register after Routines", () => {
     expect(examination("teacher")?.items).toEqual([
-      { label: "Marks Register" },
+      {
+        label: "Marks Register",
+        href: "/teacher/examination/marks-register",
+      },
     ]);
+  });
+
+  it.each([
+    "/teacher/examination/marks-register",
+    "/teacher/examination/marks-register/new",
+    "/teacher/examination/marks-register/4/edit",
+  ])(
+    "opens the teacher's group on %s with Marks Register current",
+    (pathname) => {
+      const group = examination("teacher");
+      expect(group && isGroupActive(group, pathname)).toBe(true);
+      expect(group && currentChildHref(group, pathname)).toBe(
+        "/teacher/examination/marks-register",
+      );
+    },
+  );
+
+  it("links the student's Marksheet and the phone tab Results (S-09)", () => {
+    const links = NAV.student.flatMap((section) => section.items);
+    expect(links.find((item) => item.label === "Marksheet")).toMatchObject({
+      href: "/dashboard/marksheet",
+    });
+    expect(STUDENT_TABS.find((tab) => tab.label === "Results")?.href).toBe(
+      "/dashboard/marksheet",
+    );
+    expect(currentLinkHref("student", "/dashboard/marksheet")).toBe(
+      "/dashboard/marksheet",
+    );
   });
 
   it("moves the teacher's Marksheet and Merit List into Reports ▸ Report", () => {

@@ -259,7 +259,7 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Finance:** Fees ▸ (Group, Type, Master)
     - **Staff:** Staff Manage ▸ (Staff, Department, Designation)
     - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Students (A-31), Guardian (A-53) and Student Category are links so far; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
-    - **Examination (built Dec 2026):** Examination ▸ Type, Marks Grade, Exam Assign, Marks Register, Settings, in that order. Marks Register is shown but unavailable (no link, "Not available yet") until it is built; Exam Assign is built (Dec 2026). The shell design's Results, Marksheet and Merit list items are not in the admin menu.
+    - **Examination (built Dec 2026):** Examination ▸ Type, Marks Grade, Exam Assign, Marks Register, Settings, in that order. Exam Assign and Marks Register are built (Dec 2026); the group stays open with the item highlighted on their list, add and edit pages. The shell design's Results, Marksheet and Merit list items are not in the admin menu.
   - **Teacher:**
     - Dashboard
     - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks)
@@ -267,8 +267,9 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Reports:** Report ▸ (Marksheet, Merit List, Due Fees, Attendance)
     - The designed teacher sidebar also has Website Setup and Gallery; they are hidden (OQ-5).
     - **Built so far (Dec 2026, with T-17):** a Students section follows `Teacher Dashboard/Guardian List.png`: Student Info ▸ Students (T-02, built with the Students module), Guardian (T-17), then Attendance. It replaces the shell design's "My students" link; the other teacher groups keep the shell design's labels.
-    - **Examination (built Dec 2026):** the Teaching section has Routines, Examination ▸ Marks Register, Homework; a **Reports** section has Report ▸ Marksheet, Merit List. All three are unavailable (no link, "Not available yet") until they are built. The shell design's "Exams" section is gone. Due Fees stays in the Class teacher section and Attendance in Students until those modules are built; whether they move into Report (as listed above) is decided then.
+    - **Examination (built Dec 2026):** the Teaching section has Routines, Examination ▸ Marks Register, Homework; a **Reports** section has Report ▸ Marksheet, Merit List. Marks Register is built (Dec 2026, T-08/T-09); Marksheet and Merit List are unavailable (no link, "Not available yet") until they are built. The shell design's "Exams" section is gone. Due Fees stays in the Class teacher section and Attendance in Students until those modules are built; whether they move into Report (as listed above) is decided then.
   - **Student** (flat list): Dashboard, Subject, Class Routine, Fees, Exam Routine, Homeworks, Leave, Marksheet, Attendance.
+    - **Marksheet (built Dec 2026):** the menu's Marksheet and the phone tab bar's **Results** open S-09 `/dashboard/marksheet`.
 - The active item is highlighted and its group stays open.
 
 **Page header and footer**
@@ -566,11 +567,17 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
   - **Messages:** "Select at least one exam type", "Select a class", "Select at least one section", "Select at least one subject"; per card "Add at least one mark row", "Title is required", "Title must be 50 characters or less", "Each title can be used once in English", "Marks must be a number greater than 0", "Marks can have at most 2 decimals", "Total Mark can't be more than 1000". A subject a section's Subject Assign no longer has: "English is not in the Subject Assign of One (B)."
   - **Already assigned (BR-E2):** a banner names every combination that exists, and nothing is saved: "Already assigned, so nothing was saved: Final Exam · One (A) · English; Mid Term Exam · One (A) · English."
 - **Edit `/admin/examination/exam-assign/[id]/edit` (no design):** the same card, breadcrumb "Home > Exam Assign > Edit"; Exam Type, Class, Section and Subjects are shown read-only; the one card is editable with its live total. **Update** replaces the rows and recomputes the total in one transaction ("Exam assign updated successfully"). An unknown, malformed or other-session id gives the 404 page.
+- **Locked by marks (built Dec 2026):** once an assign has a marks register (A-24), its Edit page shows the fields and the mark distribution read-only (title and mark per row, Total Mark) under the note "Marks are entered for this exam assign, so its mark distribution can't be changed.", with only Cancel; Update is refused the same way. Its delete is refused: "This exam assign has marks in Marks Register and can't be deleted. Delete its marks register first." Both are checked first and again after a foreign-key refusal (P2003).
 
-**A-23 Marks Register list: `/admin/examination/marks-register`** (`Admin Dashboard/Marks Register.png`)
+**A-23 Marks Register list: `/admin/examination/marks-register`** (`Admin Dashboard/Marks Register.png`; `Marks Register 2.png` and `Marks Register View.png` given with the task; built Dec 2026)
 - **+ Add Marks Register** button.
 - Filters: Class, Section, Exam Type, Subject, keyword.
 - **Table:** Sr No, Exam Type, Class (Section), Subject, Action (Edit, Delete).
+- **Built (Dec 2026):** admin and teacher (OQ-3: same rights; OQ-2: every class, through `teacherMarksScope()`). Title and card "Marks Register", breadcrumb "Home > Marks Register". The working session's registers (BR-G4), newest first.
+  - **Filters** in the card header, as on the Exam Assign list: Select Class → Select Section (disabled until a class), Select Exam Type, Select Subject and "Enter Keyword" (each word in the exam type, class, section or subject); all in the URL (`?class=`, `?section=`, `?type=`, `?subject=`, `?q=`), kept by paging and a refresh. Only choices with registers are offered.
+  - **Table:** SL, Exam Type, Class (Section), Subject, Action: eye (View), pencil (→ `/[id]/edit`), trash. "Show 10 Per Page"; empty: "No Data Available".
+  - **Delete** asks "Delete the marks of Final Exam · Three (B) · English?" / "Every student's marks for this subject are deleted."; the entry marks, entries and register go in one transaction; toast "Marks register deleted successfully".
+  - **View** (`Marks Register View.png`): a modal "Student & Mark" (the register's name under it, X and Close). Columns Student Name, Total Mark ("77 / 100"), Mark Distribution (title left, mark bold right). An absent student shows "0 / 100" and an "Absent" badge; an active student of the class-section without an entry shows "-" and "Not entered"; by name.
 
 **A-24 Marks Register add: `/admin/examination/marks-register/new`** (`Admin Dashboard/Marks Register Add.png`)
 - Fields: Class *, Section *, Exam Type *, Subject *.
@@ -578,6 +585,12 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
 - **Grid columns:** **Student - (Admission No)**, **Total Mark** (from Exam Assign), **Mark Distribution** (one number input per part, limited to that part's maximum), **Absent** (checkbox; when ticked, the mark inputs are cleared and disabled). Cancel / Submit.
 - If there is no Exam Assign for that combination, the grid shows: "No exam assigned for this class, section, exam type and subject."
 - Only one marks register can exist per class-section + exam type + subject. Editing reopens the same grid.
+- **Built (Dec 2026), as `Marks Register Add 2.png`:** breadcrumb "Home > Marks Register > Add New", card "Marks Register". Class * → Section * (Class Setup's sections) → Exam Type * → Subject *, in four columns; changing one clears the ones after it. Exam Type lists the exam types with an Exam Assign for the class-section in the working session (none: "No exam assigned for this class and section yet."); Subject lists the subjects with an Exam Assign for class + section + exam type.
+  - **Grid:** the students with an **active** enrollment in the class-section and an active record, by first then last name (none: "No active students in this class and section."). Student - (Admission No); Total Mark; Mark Distribution (the part's title over a number input, placeholder "0", max = the part's mark); Absent (clears and disables the row's inputs; unticking gives empty inputs). Cancel; Submit (check icon) → the list with "Marks register created successfully".
+  - **Rows (BR-E3):** complete (every part has a mark), Absent, or blank (not entered: nothing is saved for it; a blank input is never 0). A partly filled row is an error.
+  - **Messages:** "Select a class", "Select a section", "Select an exam type", "Select a subject"; under an input "Enter a mark", "Written can't be more than 70", "Marks can't be negative", "Marks can have at most 2 decimals"; above the grid "Enter marks for at least one student" or "Fix the marks of 3 students" (the page scrolls to it).
+  - **Already entered:** choosing a subject whose assign has a register opens its Edit page with the note "Marks for English are already entered. You are editing them now." A save that finds one made meanwhile (the unique index) does the same.
+- **Edit `/admin/examination/marks-register/[id]/edit` (built Dec 2026):** breadcrumb "Home > Marks Register > Edit"; Class, Section, Exam Type and Subject read-only; the grid filled in, plus any student with marks who has left the class ("(Not in class)"). Submit saves every row again ("Marks register updated successfully"). The form carries the register's `updated_at`: a save from an outdated copy (another editor saved meanwhile) is refused with "Someone else saved these marks just now. Reload to see them." and nothing is written. An unknown, malformed or other-session id gives the 404 page.
 
 **A-25 Examination Settings: `/admin/examination/settings`** (`Admin Dashboard/Examination Settings 2.png`, given with the task; built Dec 2026)
 - Field: **Average Pass Marks Percentage *** (default 33). **Update** button.
@@ -668,10 +681,12 @@ _Source: `Admin Dashboard/Admin Dashboard.png` (Overview 2.1)_. All numbers are 
   - **Guardian:** Father Details (Name, Phone, Profession, Nationality), Mother Details (Name, Phone, Profession), Guardian Details (Name, Phone, Email, Relation, Profession). The guardian record has no father or mother email, so those rows are left out.
   - **Fees:** Fees Overview (Total Fees, Total Paid, Total Due, Total Discount, Total Fine) and the table SL, Group, Type, Due Date, Amount ($), Discount ($), Tax ($), Payable ($), Status, Fine Type, Percentage, Fine ($).
   - **Result:** Subject Code, Subject Name, Type, Mark, Grade (the per-exam total cards come with the Examination module).
+    - **Built (Dec 2026):** one table per exam type of the working session with at least one of the student's marks in their class-section, titled by the exam type; Type is Theory / Practical; Mark is "77 / 100", "Absent" (red) or "-" (not entered). Under each table: Total and Percentage (of the subjects with marks), GPA and Result (Pass / Fail badge); while a subject has no marks the result is "Incomplete" and the GPA "-" (BR-E4, BR-E5).
   - **Exam:** Exam Title, Class (Section), Subjects, Total Mark, Mark Distribution.
+    - **Built (Dec 2026):** the Exam Assigns of the student's class-section in the working session, as the Exam Assign list shows them.
   - **Attendance:** Attendance Overview (Total, Attended, Absent, Late, Half, Leave) and Date, Attendance, Note.
   - **Leave:** Leave Overview (Total Request, Approved, Pending, Rejected) and Date, Type, Days, Status, Request By, Approved By.
-  - Until their modules exist, Fees, Result, Exam, Attendance and Leave show "—" and "No Data Available / Please Add New Entity Regarding This Table".
+  - Until their modules exist, Fees, Attendance and Leave show "—" and "No Data Available / Please Add New Entity Regarding This Table"; Result and Exam show that empty table when the student has no enrollment in the working session or nothing to show yet.
 
 **A-33 Student Category ("Category List"): `/admin/students/categories`** (`Admin Dashboard/Student Category 2.png`; the older `Student Category.png` says "Sr No" and has the "Eregular" typo)
 - Two-panel page. **Add Student Category:** Name *, Status *.
@@ -923,11 +938,11 @@ Teacher screens are the same as the admin versions unless a difference is listed
 **T-07 Exam Routine add: `/teacher/routines/exam-routine/new`** (`Teacher Dashboard/Exam Routine Add.png`)
 - Same as A-17, with the Edit page `/teacher/routines/exam-routine/[id]/edit` (built Dec 2026).
 
-**T-08 Marks Register list: `/teacher/examination/marks-register`** (`Teacher Dashboard/Marks Register.png`)
-- Same as A-23. Examination ▸ has **only** this item for teachers.
+**T-08 Marks Register list: `/teacher/examination/marks-register`** (`Teacher Dashboard/Marks Register.png`; built Dec 2026)
+- Same as A-23, with the View modal (one page component for both roles). Examination ▸ has **only** this item for teachers.
 
-**T-09 Marks Register add: `/teacher/examination/marks-register/new`** (`Teacher Dashboard/Marks Register Add.png`)
-- Same as A-24.
+**T-09 Marks Register add: `/teacher/examination/marks-register/new`** (`Teacher Dashboard/Marks Register Add.png`; built Dec 2026)
+- Same as A-24, with the Edit page `/teacher/examination/marks-register/[id]/edit`.
 
 **T-10 Homework list: `/teacher/homework`** (`Teacher Dashboard/Homework.png`)
 - Same as A-26.
@@ -1034,10 +1049,14 @@ Every student screen shows **only the logged-in student's data**, for the curren
 - Fields: **Leave Type *** (active types with Role = Student), **Start Date ***, **End Date ***, Description, Attachment (drag & drop). Cancel / Submit.
 - There is no role, class, student or status field. The request is for the logged-in student and always starts as **PENDING**.
 
-**S-09 Marksheet: `/student/marksheet`** (`Student Dashboard/Marksheet.png`)
+**S-09 Marksheet: `/dashboard/marksheet`** (`Student Dashboard/Marksheet.png`; `Student Marksheet 2.png` given with the task; built Dec 2026)
 - **Filtering:** Exam Type * → Search.
 - **Result:** the student's own marksheet, with the same content as T-12. Printable / PDF.
 - Shown only when marks exist for that exam. Whether results need to be "published" first is OQ-16.
+- **Built (Dec 2026):** route `/dashboard/marksheet` (like S-03 and S-05). Title "Marksheet", breadcrumb "Home > Marksheet"; the card "Filtering" with "Select Exam Type" (the active exam types) and Search → `?type=<id>`. The class, section and roll come from the student's enrollment in the current session, never the URL; not enrolled: "You are not enrolled in a class this session."
+  - **Published** (OQ-16): when every Exam Assign of that exam type for the student's class-section has the student's entry (marks or Absent). Until then: "Result not published yet". There is no publish step.
+  - **The marksheet** (a paper-white sheet, also in the dark theme): the school's header (`SheetHeader`), **MARKSHEET** and the exam type; Student Name, Admission No, Roll, Class (Section), Exam Type; the table Subject Code, Subject Name, Full Mark, Obtained Mark ("Absent" in red), Grade, Point; Total ("412.50 / 500"), Percentage ("82.50%"), GPA ("4.60"), Result (green Pass / red Fail); the footer (`SheetFooter`).
+  - **Download PDF:** the sheet on one A4 **portrait** page, `marksheet-<exam-type>-<admission-no>.pdf`.
 
 **S-10 Attendance: `/student/attendance`** (`Student Dashboard/Attendance.png`)
 - **Filtering:** View (Short View / Details View), Month (YYYY-MM), Date → Search.
@@ -1103,8 +1122,8 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-20 | Marks Grade add / edit | Admin | `/admin/examination/marks-grades/new`, `/admin/examination/marks-grades/[id]/edit` | Add or change a grade band | `Admin Dashboard/Marks Grade Add 2.png` |
 | A-21 | Exam Assign list | Admin | `/admin/examination/exam-assign` | Examined subjects + mark split | `Admin Dashboard/Exam Assign 2.png` (given with the task; the repo has `Exam Assign.png`) |
 | A-22 | Exam Assign add / edit | Admin | `/admin/examination/exam-assign/new`, `/admin/examination/exam-assign/[id]/edit` | Assign exams to subjects | `Admin Dashboard/Exam Assign Add 2.png` (given with the task; the repo has `Exam Assign Add.png`) |
-| A-23 | Marks Register list | Admin | `/admin/examination/marks-register` | Entered mark sheets | `Admin Dashboard/Marks Register.png` |
-| A-24 | Marks Register add | Admin | `/admin/examination/marks-register/new` | Enter marks | `Admin Dashboard/Marks Register Add.png` |
+| A-23 | Marks Register list | Admin | `/admin/examination/marks-register` | Entered mark sheets, View modal | `Admin Dashboard/Marks Register.png` (`Marks Register 2.png`, `Marks Register View.png` given with the task) |
+| A-24 | Marks Register add / edit | Admin | `/admin/examination/marks-register/new`, `/admin/examination/marks-register/[id]/edit` | Enter or change marks | `Admin Dashboard/Marks Register Add.png` (`Marks Register Add 2.png` given with the task) |
 | A-25 | Examination Settings | Admin | `/admin/examination/settings` | Pass mark % | `Admin Dashboard/Examination Settings 2.png` |
 | A-26 | Homework list | Admin | `/admin/homework` | Manage homework | `Admin Dashboard/Homework.png` |
 | A-27 | Homework add | Admin | `/admin/homework/new` | Post homework | `Admin Dashboard/Homework add.png` |
@@ -1148,7 +1167,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | T-06 | Exam Routine list | Teacher | `/teacher/routines/exam-routine` | List exam routines | `Teacher Dashboard/Exam Routine.png` |
 | T-07 | Exam Routine add / edit | Teacher | `/teacher/routines/exam-routine/new`, `/teacher/routines/exam-routine/[id]/edit` | Add or change an exam day | `Teacher Dashboard/Exam Routine Add.png` |
 | T-08 | Marks Register list | Teacher | `/teacher/examination/marks-register` | Entered mark sheets | `Teacher Dashboard/Marks Register.png` |
-| T-09 | Marks Register add | Teacher | `/teacher/examination/marks-register/new` | Enter marks | `Teacher Dashboard/Marks Register Add.png` |
+| T-09 | Marks Register add / edit | Teacher | `/teacher/examination/marks-register/new`, `/teacher/examination/marks-register/[id]/edit` | Enter or change marks | `Teacher Dashboard/Marks Register Add.png` |
 | T-10 | Homework list | Teacher | `/teacher/homework` | Manage homework | `Teacher Dashboard/Homework.png` |
 | T-11 | Homework add | Teacher | `/teacher/homework/new` | Post homework | — (no design; uses A-27) |
 | T-12 | Marksheet | Teacher | `/teacher/reports/marksheet` | Student marksheet report | `Teacher Dashboard/Marksheet.png` |
@@ -1170,7 +1189,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | S-06 | Homework | Student | `/student/homework` | Own homework | `Student Dashboard/homework.png` |
 | S-07 | Leave Request list | Student | `/student/leave` | Own leave requests + status | `Student Dashboard/Leave Request.png` |
 | S-08 | Add Leave Request | Student | `/student/leave/new` | Apply for leave | `Student Dashboard/Add Leave Request.png` |
-| S-09 | Marksheet | Student | `/student/marksheet` | Own marksheet | `Student Dashboard/Marksheet.png` |
+| S-09 | Marksheet | Student | `/dashboard/marksheet` | Own marksheet + PDF | `Student Dashboard/Marksheet.png` (`Student Marksheet 2.png` given with the task) |
 | S-10 | Attendance | Student | `/student/attendance` | Own attendance | `Student Dashboard/Attendance.png` |
 | S-11 | Profile / Password | Student | `/dashboard/profile`, `/dashboard/profile/password` | Own profile and password | — (no design; uses A-51/A-52) |
 
@@ -1252,11 +1271,11 @@ Note: Better Auth requires an email on every user. A student without an email ge
 |---|---|---|
 | `exam_type` | id, name (unique, VARCHAR(100)), status, created_at, updated_at. Built Dec 2026 | |
 | `marks_grade` | id, name (unique, VARCHAR(20)), point (DECIMAL(3,2), 0.00–5.00), percent_from, percent_upto (SMALLINT: whole numbers 0–100, both ends included), remarks (VARCHAR(255), nullable), status, created_at, updated_at. Built Dec 2026 | Not session-scoped: one scale for every session |
-| `exam_assign` [S] | id, session_id, exam_type_id, class_id, section_id, subject_id, total_mark (DECIMAL(6,2): the sum of its parts, at most 1000), created_at, updated_at. Built Dec 2026. Unique (session, exam_type, class, section, subject) `uq_exam_assign` | Model `ExamAssign`. 1–n `exam_assign_part`. Every foreign key is `onDelete: Restrict` (BR-G3); `marks_register` will point here the same way |
+| `exam_assign` [S] | id, session_id, exam_type_id, class_id, section_id, subject_id, total_mark (DECIMAL(6,2): the sum of its parts, at most 1000), created_at, updated_at. Built Dec 2026. Unique (session, exam_type, class, section, subject) `uq_exam_assign` | Model `ExamAssign`. 1–n `exam_assign_part`. Every foreign key is `onDelete: Restrict` (BR-G3); `marks_register` points here the same way, one per assign |
 | `exam_assign_part` | id, exam_assign_id, title (VARCHAR(50), e.g. "Written"), mark (DECIMAL(6,2), > 0), sort_order (SMALLINT). Built Dec 2026. Unique (exam_assign, title) `uq_exam_assign_part_title`, any case through the collation | Model `ExamAssignPart`. Mark distribution (OQ-15). `onDelete: Restrict`: deleted with its assign by the code, in one transaction |
-| `marks_register` [S] | id, session_id, exam_assign_id (gives exam type, class, section, subject). Unique (exam_assign_id) | 1–n `marks_register_entry` |
-| `marks_register_entry` | id, marks_register_id, student_id, is_absent, obtained_total. Unique (marks_register_id, student_id) | 1–n `marks_register_entry_part` |
-| `marks_register_entry_part` | id, entry_id, exam_assign_part_id, mark | |
+| `marks_register` [S] | id, session_id, exam_assign_id (gives exam type, class, section, subject), created_at, updated_at (DATETIME(3): the edit form's copy check). Built Dec 2026. Unique (exam_assign_id) `uq_marks_register_assign` | Model `MarksRegister`. 1–n `marks_register_entry`. Every foreign key is `onDelete: Restrict`; a delete removes the entry parts, entries and register in one transaction |
+| `marks_register_entry` | id, marks_register_id, student_id, is_absent (default false), obtained_total (DECIMAL(6,2): the sum of its parts, computed on the server; 0 when absent). Built Dec 2026. Unique (marks_register_id, student_id) `uq_marks_entry_student` | Model `MarksRegisterEntry`. 1–n `marks_register_entry_part`. A student not entered has no row. `student_id` Restrict: a student with marks can't be deleted (A-31's "has records" message) |
+| `marks_register_entry_part` | id, entry_id, exam_assign_part_id, mark (DECIMAL(6,2), 0 to the part's mark, at most 2 decimals). Built Dec 2026. Unique (entry_id, exam_assign_part_id) `uq_marks_entry_part` | Model `MarksRegisterEntryPart`. None for an absent student. `exam_assign_part_id` Restrict: the assign's distribution is locked once it has marks |
 
 **Homework and question bank**
 
@@ -1451,12 +1470,15 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
   - Each part mark is between 0 and that part's maximum, with up to 2 decimals.
   - **Absent** students have no part marks; they count as 0 and **fail** that subject (confirm OQ-16).
   - One register per Exam Assign.
+  - **Built (Dec 2026):** a student's row is **complete** (every part has a mark), **Absent** (no part marks, obtained_total 0) or **blank** (not entered: no row is saved). A partly filled row is an error; a blank input is never saved as 0; at least one row must be entered. The server checks that the assign is in the working session, that every student is the grid's (active enrollment + active student, or already in the register) and every part the assign's, and computes obtained_total itself (Decimal). Once an assign has a register its mark distribution is locked and it can't be deleted (A-22). Two editors: a save from an outdated copy is refused ("Reload"), never silently overwritten. Rules: `features/examination/marks-register/rules.ts`.
 - **BR-E4** **Subject result:** percentage = obtained ÷ total_mark × 100. The grade and point come from the active Marks Grade band containing that percentage. Bands are whole numbers but a percentage need not be (79.5): the grade is the **active band with the highest Percent From ≤ the percentage** (79.5 → A, 32.99 → F); a percentage below every active band has no grade (`gradeForPercent()` in `features/examination/marks-grades/rules.ts`). The subject is **passed** if the percentage ≥ **Average Pass Marks Percentage** (Exam Settings, default 33; `getExamPassMark()`).
+  - **Built (Dec 2026, decided with the Marks Register):** the results use `buildMarksheet()` in `features/examination/results/rules.ts`, computed on every load and never stored. The grade and point are the active band where Percent From ≤ **floor(percentage)** ≤ Percent Upto (79.5 → 79 → A). With bands that leave no gaps (the seeded 7 cover 0–100) this is the same grade as above; in a gap it gives no grade ("-", point 0.00) where `gradeForPercent()` would give the band below. `gradeForPercent()` is kept but not used by results. Passed = percentage ≥ the pass mark, compared exactly (Decimal). A failed or absent subject shows grade **F**, point 0.00.
 - **BR-E5** **Overall result for an exam** (confirm OQ-16):
   - total = sum of obtained marks;
   - GPA = average point of the subjects, to 2 decimals, capped at the top grade point;
   - result = **Fail** if any subject is failed or absent (GPA then shown as 0.00 / F), otherwise **Pass**;
   - how the optional subject affects GPA is OQ-16.
+  - **Built (Dec 2026, OQ-16 defaults):** GPA = the average point, rounded half up to 2 decimals, capped at the highest active point; any failed or absent subject → Result **Fail** and GPA 0.00; optional subjects count like the others. The result exists only when every Exam Assign of the exam type for the class-section has the student's entry ("complete"); before that the marksheet is "not published" (S-09) or "Incomplete" (A-55), with the totals of the subjects entered so far.
 - **BR-E6** Merit List ranking: GPA (high to low), then total marks (high to low). Equal values share a rank (confirm OQ-16).
 - **BR-E7** Average Pass Marks Percentage is between 0 and 100, with at most two decimals (saved as text in `setting` key `exam_pass_mark`, e.g. "33" or "33.5"; 33 when the row is missing). Changing it changes results on screen from then on; nothing is stored per student.
 
@@ -1686,6 +1708,7 @@ Each question lists what it affects and, where there is one, the default used un
   - how the optional subject counts (for example only points above 2.00 are added);
   - merit list order and tie-break;
   - whether results must be "published" before students can see their marksheet.
+  - **Defaults built (Dec 2026, with the Marks Register):** GPA = average subject point, rounded half up, capped at the top point; any failed or absent subject → Fail, GPA 0.00, the subject's grade F; optional subjects count the same as the others; there is **no publish step**: a student sees the marksheet once every subject of that exam has their marks (or Absent), "Result not published yet" before; once an Exam Assign has marks its distribution is locked and it can't be deleted. Merit list order and tie-break stay open (T-13).
 - **OQ-20 Report outputs.** No result layout is designed for Marksheet, Merit List, Due Fees or the Attendance reports (Short View / Details View). The admin "Report" menu is also not designed.
   - Approve the expected content in 4.4.
   - Should admin use the same report screens?

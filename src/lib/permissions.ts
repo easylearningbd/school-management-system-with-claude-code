@@ -160,6 +160,16 @@ export function teacherExamRoutineScope(): Prisma.ExamRoutineWhereInput {
 }
 
 /**
+ * The exam assigns whose marks a teacher reads and enters on T-08 / T-09
+ * (OQ-3: the same rights as admins; OQ-2): every class for now. When OQ-2
+ * limits teachers to the class-sections they teach, this is the one place
+ * to narrow it (a register is reached through its assign).
+ */
+export function teacherMarksScope(): Prisma.ExamAssignWhereInput {
+  return {};
+}
+
+/**
  * Whether `user` may open a stored file (/api/files/[id], PRD §8.1). Admins
  * see every file. Teachers see guardian and student photos, as they see the
  * guardian (T-17) and student (T-02) lists, but no documents and no staff

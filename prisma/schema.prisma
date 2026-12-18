@@ -129,6 +129,7 @@ model AcademicSession {
   classRoutines  ClassRoutine[]
   examRoutines   ExamRoutine[]
   examAssigns    ExamAssign[]
+  marksRegisters MarksRegister[]
 
   @@map("academic_session")
 }
@@ -553,14 +554,15 @@ model Student {
   createdAt            DateTime     @default(now()) @map("created_at")
   updatedAt            DateTime     @updatedAt @map("updated_at")
 
-  user               User                @relation(fields: [userId], references: [id], onDelete: Restrict)
-  studentCategory    StudentCategory?    @relation(fields: [studentCategoryId], references: [id], onDelete: Restrict)
-  department         Department?         @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  guardian           Guardian            @relation(fields: [guardianId], references: [id], onDelete: Restrict)
-  previousSchoolFile UploadedFile?       @relation("StudentPreviousSchoolFile", fields: [previousSchoolFileId], references: [id], onDelete: Restrict)
-  imageFile          UploadedFile?       @relation("StudentImage", fields: [imageFileId], references: [id], onDelete: Restrict)
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  studentCategory    StudentCategory?     @relation(fields: [studentCategoryId], references: [id], onDelete: Restrict)
+  department         Department?          @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  guardian           Guardian             @relation(fields: [guardianId], references: [id], onDelete: Restrict)
+  previousSchoolFile UploadedFile?        @relation("StudentPreviousSchoolFile", fields: [previousSchoolFileId], references: [id], onDelete: Restrict)
+  imageFile          UploadedFile?        @relation("StudentImage", fields: [imageFileId], references: [id], onDelete: Restrict)
   enrollments        StudentEnrollment[]
   documents          StudentDocument[]
+  marksEntries       MarksRegisterEntry[]
 
   @@index([studentCategoryId])
   @@index([departmentId])
@@ -856,8 +858,8 @@ model MarksGrade {
 // page makes one per exam type x section x subject chosen. total_mark is the
 // sum of the parts, computed on the server with Decimal. Every foreign key
 // is Restrict, so what an assign uses can't be deleted (BR-G3).
-// marks_register will point at exam_assign (Restrict): then an assign with
-// marks can't be deleted or have its parts removed.
+// marks_register points at exam_assign (Restrict): an assign with marks
+// can't be deleted or have its parts removed.
 model ExamAssign {
   id         Int      @id @default(autoincrement())
   sessionId  Int      @map("session_id")
@@ -869,12 +871,14 @@ model ExamAssign {
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
-  session  AcademicSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict)
-  examType ExamType         @relation(fields: [examTypeId], references: [id], onDelete: Restrict)
-  class    SchoolClass      @relation(fields: [classId], references: [id], onDelete: Restrict)
-  section  Section          @relation(fields: [sectionId], references: [id], onDelete: Restrict)
-  subject  Subject          @relation(fields: [subjectId], references: [id], onDelete: Restrict)
-  parts    ExamAssignPart[]
+  session       AcademicSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  examType      ExamType         @relation(fields: [examTypeId], references: [id], onDelete: Restrict)
+  class         SchoolClass      @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section       Section          @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  subject       Subject          @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  parts         ExamAssignPart[]
+  // Relation field only: marks_register holds the key (one per assign).
+  marksRegister MarksRegister?
 
   @@unique([sessionId, examTypeId, classId, sectionId, subjectId], name: "combination", map: "uq_exam_assign")
   @@index([examTypeId])
@@ -895,10 +899,70 @@ model ExamAssignPart {
   mark         Decimal @db.Decimal(6, 2)
   sortOrder    Int     @map("sort_order") @db.SmallInt
 
-  examAssign ExamAssign @relation(fields: [examAssignId], references: [id], onDelete: Restrict)
+  examAssign ExamAssign               @relation(fields: [examAssignId], references: [id], onDelete: Restrict)
+  entryParts MarksRegisterEntryPart[]
 
   @@unique([examAssignId, title], name: "assignTitle", map: "uq_exam_assign_part_title")
   @@map("exam_assign_part")
+}
+
+// A-23/A-24, T-08/T-09 Marks Register (PRD §6, BR-E3): the marks of one exam
+// assign, session-scoped [S] (session_id is copied from the assign). One
+// register per assign (uq_marks_register_assign). updated_at is the edit
+// check: a save made from an older copy is refused, never merged. Every
+// foreign key is Restrict: the entries and their parts are deleted with the
+// register, by the code, in one transaction.
+model MarksRegister {
+  id           Int      @id @default(autoincrement())
+  sessionId    Int      @map("session_id")
+  examAssignId Int      @map("exam_assign_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  session    AcademicSession      @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  examAssign ExamAssign           @relation(fields: [examAssignId], references: [id], onDelete: Restrict)
+  entries    MarksRegisterEntry[]
+
+  @@unique([examAssignId], map: "uq_marks_register_assign")
+  @@index([sessionId])
+  @@map("marks_register")
+}
+
+// One student's row of a register: Absent (no parts, obtained_total 0) or
+// complete (one part row per part of the assign). A student not entered yet
+// has no row. obtained_total is the sum of the parts, computed on the server
+// as a Decimal. A student with marks can't be deleted (Restrict).
+model MarksRegisterEntry {
+  id              Int     @id @default(autoincrement())
+  marksRegisterId Int     @map("marks_register_id")
+  studentId       Int     @map("student_id")
+  isAbsent        Boolean @default(false) @map("is_absent")
+  obtainedTotal   Decimal @map("obtained_total") @db.Decimal(6, 2)
+
+  marksRegister MarksRegister            @relation(fields: [marksRegisterId], references: [id], onDelete: Restrict)
+  student       Student                  @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  parts         MarksRegisterEntryPart[]
+
+  @@unique([marksRegisterId, studentId], name: "registerStudent", map: "uq_marks_entry_student")
+  @@index([studentId])
+  @@map("marks_register_entry")
+}
+
+// One part's mark of an entry (0 to the part's mark, at most 2 decimals).
+// It points at the assign's part (Restrict), so a distribution with marks
+// can't be replaced.
+model MarksRegisterEntryPart {
+  id               Int     @id @default(autoincrement())
+  entryId          Int     @map("entry_id")
+  examAssignPartId Int     @map("exam_assign_part_id")
+  mark             Decimal @db.Decimal(6, 2)
+
+  entry          MarksRegisterEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  examAssignPart ExamAssignPart     @relation(fields: [examAssignPartId], references: [id], onDelete: Restrict)
+
+  @@unique([entryId, examAssignPartId], name: "entryPart", map: "uq_marks_entry_part")
+  @@index([examAssignPartId])
+  @@map("marks_register_entry_part")
 }
 
 // School-wide settings (PRD §6), one row per key: exam_pass_mark (A-25,

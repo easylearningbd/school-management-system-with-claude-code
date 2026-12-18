@@ -64,6 +64,8 @@ export type ExamAssignForEdit = {
   sectionName: string;
   subjectName: string;
   parts: PartRow[];
+  /** It has a marks register (A-24): the distribution is read-only. */
+  locked: boolean;
 };
 
 /** Null for an assign that isn't there or is another session's. */
@@ -78,10 +80,16 @@ export async function getExamAssignForEdit(
       id: true,
       ...NAMES_SELECT,
       parts: PARTS_SELECT,
+      marksRegister: { select: { id: true } },
     },
   });
   if (!assign) return null;
-  return { id: assign.id, ...namesOf(assign), parts: partRows(assign.parts) };
+  return {
+    id: assign.id,
+    ...namesOf(assign),
+    parts: partRows(assign.parts),
+    locked: assign.marksRegister !== null,
+  };
 }
 
 /** The list's filters (A-21): what this session's assigns use. */

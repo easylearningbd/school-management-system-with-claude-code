@@ -76,6 +76,27 @@ describe("downloadSheetPdf", () => {
     expect(y).toBe(10);
   });
 
+  it("draws a portrait sheet (the marksheet) onto an A4 portrait page", async () => {
+    imageSize = { width: 1000, height: 1200 };
+    await downloadSheetPdf(
+      sheet,
+      "marksheet-final-exam-2023316.pdf",
+      "portrait",
+    );
+    expect(created).toHaveBeenCalledWith({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+      compress: true,
+    });
+    // 190 mm wide fits (228 mm tall, under 277): centred across 210 mm.
+    const [, , x, y, w, h] = addImage.mock.calls[0] ?? [];
+    expect(w).toBeCloseTo(190);
+    expect(h).toBeCloseTo(228);
+    expect(x).toBeCloseTo(10);
+    expect(y).toBe(10);
+  });
+
   it("lets the caller tell the user when the picture can't be made", async () => {
     toPng.mockRejectedValue(new Error("tainted canvas"));
     await expect(downloadSheetPdf(sheet, "a.pdf")).rejects.toThrow(

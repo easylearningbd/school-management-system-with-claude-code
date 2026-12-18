@@ -79,7 +79,7 @@ test.describe("Exam Type seed data", () => {
 });
 
 test.describe("Examination in the menus (PRD §4.1)", () => {
-  test("the admin's group: Type, Marks Grade, Exam Assign, Settings built; Marks Register disabled", async ({
+  test("the admin's group: Type, Marks Grade, Exam Assign, Marks Register, Settings, all built", async ({
     page,
   }) => {
     await signInViaApi(page, ACCOUNTS.admin);
@@ -92,9 +92,10 @@ test.describe("Examination in the menus (PRD §4.1)", () => {
       "Marks Register",
       "Settings",
     ]);
-    await expect(
-      items.filter({ hasText: "Marks Register" }).first(),
-    ).toHaveAttribute("aria-disabled", "true");
+    await expect(items.filter({ hasText: "Marks Register" })).toHaveAttribute(
+      "href",
+      "/admin/examination/marks-register",
+    );
     await expect(items.filter({ hasText: "Exam Assign" })).toHaveAttribute(
       "href",
       "/admin/examination/exam-assign",
@@ -114,7 +115,7 @@ test.describe("Examination in the menus (PRD §4.1)", () => {
     }
   });
 
-  test("the teacher's: Examination ▸ Marks Register and Report ▸ Marksheet, Merit List, all disabled", async ({
+  test("the teacher's: Examination ▸ Marks Register built; Report ▸ Marksheet, Merit List disabled", async ({
     page,
   }) => {
     await signInViaApi(page, ACCOUNTS.teacher);
@@ -123,7 +124,10 @@ test.describe("Examination in the menus (PRD §4.1)", () => {
 
     const examination = await groupItems(page, "Examination");
     await expect(examination).toHaveText(["Marks Register"]);
-    await expect(examination.first()).toHaveAttribute("aria-disabled", "true");
+    await expect(examination.first()).toHaveAttribute(
+      "href",
+      "/teacher/examination/marks-register",
+    );
 
     const report = await groupItems(page, "Report");
     await expect(report).toHaveText(["Marksheet", "Merit List"]);

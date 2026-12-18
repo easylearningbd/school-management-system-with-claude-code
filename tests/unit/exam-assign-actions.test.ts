@@ -5,7 +5,9 @@
 // save makes it between the check and the write (the unique index, P2002);
 // the subjects offered are those of every ticked section's Subject Assign;
 // an edit replaces the parts and the total; a delete takes the parts too;
-// everything is the working session's.
+// an assign with a marks register (A-24) can be neither edited nor deleted,
+// also when the register is made between the check and the write (the
+// foreign key, P2003); everything is the working session's.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -60,6 +62,10 @@ const store = vi.hoisted(() => ({
   nextId: 1,
   /** Another admin's save landing between the check and this write. */
   beforeWrite: null as null | (() => void),
+  /** The assigns that have a marks register (A-24). */
+  registers: [] as number[],
+  /** A marks register made between the check and the write. */
+  registerMeanwhile: null as number | null,
 }));
 
 const db = vi.hoisted(() => {
@@ -94,6 +100,15 @@ const db = vi.hoisted(() => {
           },
         },
       },
+    });
+  }
+  /** What MariaDB does: refuse a delete a foreign key still points at. */
+  async function foreignKey(constraint: string): Promise<never> {
+    const { Prisma: P } = await import("@/generated/prisma/client");
+    throw new P.PrismaClientKnownRequestError("Foreign key constraint failed", {
+      code: "P2003",
+      clientVersion: "7.10.1",
+      meta: { constraint },
     });
   }
   const byId = <T extends { id: number }>(rows: T[], where: Where) =>
@@ -162,7 +177,11 @@ const db = vi.hoisted(() => {
         const found = store.assigns.find((a) => matches(a, where));
         if (!found) return null;
         const subject = store.subjects.find((s) => s.id === found.subjectId);
-        return { id: found.id, subject: { name: subject?.name ?? "?" } };
+        return {
+          id: found.id,
+          subject: { name: subject?.name ?? "?" },
+          marksRegister: store.registers.includes(found.id) ? { id: 1 } : null,
+        };
       }),
       createMany: vi.fn(async ({ data }: { data: Omit<Assign, "id">[] }) => {
         const write = store.beforeWrite;
@@ -212,6 +231,10 @@ const db = vi.hoisted(() => {
       }),
       deleteMany: vi.fn(
         async ({ where }: { where: { examAssignId: number } }) => {
+          // ON DELETE RESTRICT: a marks register made meanwhile points here.
+          if (store.registerMeanwhile === where.examAssignId) {
+            await foreignKey("marks_register_exam_assign_id_fkey");
+          }
           const before = store.parts.length;
           store.parts = store.parts.filter(
             (p) => p.examAssignId !== where.examAssignId,
@@ -348,6 +371,8 @@ beforeEach(() => {
   store.parts = [];
   store.nextId = 100;
   store.beforeWrite = null;
+  store.registers = [];
+  store.registerMeanwhile = null;
   db.external.clear();
 });
 
@@ -643,6 +668,66 @@ describe("updateExamAssignParts", () => {
     expect(
       store.parts.filter((p) => p.examAssignId === other.id)[0]?.mark,
     ).toBe("100.00");
+  });
+});
+
+describe("an assign with marks (A-24)", () => {
+  const LOCKED =
+    "Marks are entered for this exam assign, so its mark distribution can't be changed.";
+  const HAS_MARKS =
+    "This exam assign has marks in Marks Register and can't be deleted. Delete its marks register first.";
+  const partsOf = (id: number) =>
+    store.parts
+      .filter((p) => p.examAssignId === id)
+      .map((p) => [p.title, p.mark]);
+
+  it("keeps its mark distribution", async () => {
+    const assign = saved({}, [
+      { title: "Written", mark: "70.00" },
+      { title: "MCQ", mark: "30.00" },
+    ]);
+    store.registers = [assign.id];
+    const result = await actions.updateExamAssignParts(assign.id, {
+      parts: [{ title: "Written", mark: "100" }],
+    });
+    expect(result).toEqual({ ok: false, error: LOCKED, code: "IN_USE" });
+    expect(partsOf(assign.id)).toEqual([
+      ["Written", "70.00"],
+      ["MCQ", "30.00"],
+    ]);
+  });
+
+  it("keeps it when the marks come between the check and the write", async () => {
+    const assign = saved({}, [{ title: "Written", mark: "100.00" }]);
+    store.registerMeanwhile = assign.id;
+    const result = await actions.updateExamAssignParts(assign.id, {
+      parts: [{ title: "Written", mark: "50" }],
+    });
+    expect(result).toEqual({ ok: false, error: LOCKED, code: "IN_USE" });
+    expect(partsOf(assign.id)).toEqual([["Written", "100.00"]]);
+  });
+
+  it("can't be deleted", async () => {
+    const assign = saved({}, [{ title: "Written", mark: "100.00" }]);
+    store.registers = [assign.id];
+    expect(await actions.deleteExamAssign(assign.id)).toEqual({
+      ok: false,
+      error: HAS_MARKS,
+      code: "IN_USE",
+    });
+    expect(store.assigns.map((a) => a.id)).toEqual([assign.id]);
+    expect(partsOf(assign.id)).toEqual([["Written", "100.00"]]);
+  });
+
+  it("can't be deleted when the marks come between the check and the delete", async () => {
+    const assign = saved({}, [{ title: "Written", mark: "100.00" }]);
+    store.registerMeanwhile = assign.id;
+    expect(await actions.deleteExamAssign(assign.id)).toEqual({
+      ok: false,
+      error: HAS_MARKS,
+      code: "IN_USE",
+    });
+    expect(store.assigns.map((a) => a.id)).toEqual([assign.id]);
   });
 });
 

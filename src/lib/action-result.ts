@@ -11,7 +11,11 @@ export type ActionErrorCode =
   /** Other records use it, so it can't be deleted (BR-G3). */
   | "IN_USE"
   /** Some of what would be saved exists already, so nothing was saved. */
-  | "DUPLICATE";
+  | "DUPLICATE"
+  /** The record exists already (existingId): open it instead. */
+  | "EXISTS"
+  /** It changed since the form loaded it: reload before saving. */
+  | "STALE";
 
 export type ActionResult<T = undefined> =
   | { ok: true; data?: T }
@@ -20,6 +24,8 @@ export type ActionResult<T = undefined> =
       error: string;
       fieldErrors?: FieldErrors;
       code?: ActionErrorCode;
+      /** With code EXISTS: the record that exists already. */
+      existingId?: number;
     };
 
 /** The first message of each field, as the form shows it. */

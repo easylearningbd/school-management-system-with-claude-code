@@ -61,6 +61,11 @@ export const EXAM_ASSIGN_MESSAGES = {
   /** The guard on Subject Assign (BR-G3). */
   subjectHasAssigns: (subject: string, classSection: string) =>
     `${subject} has exam assigns in ${classSection}. Delete them first.`,
+  /** An assign with a marks register (A-24) is locked: no delete, no new parts. */
+  hasMarks:
+    "This exam assign has marks in Marks Register and can't be deleted. Delete its marks register first.",
+  marksLocked:
+    "Marks are entered for this exam assign, so its mark distribution can't be changed.",
 } as const;
 
 const M = EXAM_ASSIGN_MESSAGES;

@@ -1,21 +1,30 @@
 // "Pdf Download" of the printable sheets (PRD §8.3): html-to-image takes a
 // picture of the sheet as it is on the page and jsPDF puts it on one A4
-// landscape page, so the file matches what is shown. Client only: it reads
-// the page. Used by S-03 Class Routine and the exam routine.
+// page, so the file matches what is shown. Client only: it reads the page.
+// Landscape for S-03 Class Routine and the exam routine; portrait for S-09
+// the marksheet.
 
-const A4 = { width: 297, height: 210 } as const;
+export type PdfOrientation = "landscape" | "portrait";
+
+const A4: Record<PdfOrientation, { width: number; height: number }> = {
+  landscape: { width: 297, height: 210 },
+  portrait: { width: 210, height: 297 },
+};
 const PDF_MARGIN = 10;
 
 /**
- * Draws `element` onto one A4 landscape page, as large as the page allows
- * while keeping its shape, and saves it as `fileName`. The element must be
+ * Draws `element` onto one A4 page (landscape unless told otherwise), as
+ * large as the page allows while keeping its shape, and saves it as
+ * `fileName`. The element must be
  * rendered (on screen or off it, not display: none). Throws if the picture
  * or the file can't be made; the caller tells the user.
  */
 export async function downloadSheetPdf(
   element: HTMLElement,
   fileName: string,
+  orientation: PdfOrientation = "landscape",
 ): Promise<void> {
+  const page = A4[orientation];
   // Loaded on demand: only the download buttons need them.
   const [{ toPng }, { jsPDF }] = await Promise.all([
     import("html-to-image"),
@@ -26,15 +35,15 @@ export async function downloadSheetPdf(
     backgroundColor: "#ffffff",
   });
   const pdf = new jsPDF({
-    orientation: "landscape",
+    orientation,
     unit: "mm",
     format: "a4",
     compress: true,
   });
   const { width, height } = pdf.getImageProperties(image);
   const scale = Math.min(
-    (A4.width - 2 * PDF_MARGIN) / width,
-    (A4.height - 2 * PDF_MARGIN) / height,
+    (page.width - 2 * PDF_MARGIN) / width,
+    (page.height - 2 * PDF_MARGIN) / height,
   );
   const w = width * scale;
   const h = height * scale;
@@ -43,7 +52,7 @@ export async function downloadSheetPdf(
   pdf.addImage(
     image,
     "PNG",
-    (A4.width - w) / 2,
+    (page.width - w) / 2,
     PDF_MARGIN,
     w,
     h,

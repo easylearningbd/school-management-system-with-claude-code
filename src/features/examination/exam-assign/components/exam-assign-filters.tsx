@@ -16,8 +16,11 @@ import { FILTER_PARAM, SEARCH_MAX_LENGTH } from "../rules";
 
 export function ExamAssignFilters({
   options,
+  searchLabel = "Search exam assigns",
 }: {
   options: ExamAssignFilterOptions;
+  /** The keyword box's name for screen readers (Marks Register reuses these filters). */
+  searchLabel?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -115,7 +118,7 @@ export function ExamAssignFilters({
         ))}
       </Select>
       <div className="w-full sm:ml-auto sm:w-auto">
-        <SearchBox label="Search exam assigns" maxLength={SEARCH_MAX_LENGTH} />
+        <SearchBox label={searchLabel} maxLength={SEARCH_MAX_LENGTH} />
       </div>
     </div>
   );

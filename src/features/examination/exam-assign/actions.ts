@@ -6,7 +6,8 @@
 // rules (rules.ts) and writes in one transaction. A save makes one assign
 // per exam type x section x subject (OQ-15): all of them, or none when any
 // exists already (BR-E2). The total is the sum of the parts, computed here
-// as a Decimal; the client never sends it.
+// as a Decimal; the client never sends it. Once an assign has a marks
+// register (A-24), its parts are locked and it can't be deleted.
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
 import type { Prisma } from "@/generated/prisma/client";
@@ -194,9 +195,14 @@ export async function updateExamAssignParts(
     const outcome = await prisma.$transaction(async (tx) => {
       const assign = await tx.examAssign.findFirst({
         where: { id: assignId.data, sessionId },
-        select: { id: true, subject: { select: { name: true } } },
+        select: {
+          id: true,
+          subject: { select: { name: true } },
+          marksRegister: { select: { id: true } },
+        },
       });
       if (!assign) return "gone" as const;
+      if (assign.marksRegister) return "locked" as const;
       const errors = cardFieldErrors("", parts, assign.subject.name);
       if (Object.keys(errors).length > 0) return { errors };
       await tx.examAssignPart.deleteMany({
@@ -217,11 +223,18 @@ export async function updateExamAssignParts(
       return "saved" as const;
     });
     if (outcome === "gone") return gone(m, PATH);
+    if (outcome === "locked") {
+      return { ok: false, error: M.marksLocked, code: "IN_USE" };
+    }
     if (outcome !== "saved") return refused(outcome.errors);
     revalidatePath(PATH);
     return { ok: true, data: { id: assignId.data } };
   } catch (error) {
     if (prismaCode(error) === "P2025") return gone(m, PATH);
+    // A marks entry made meanwhile still points at an old part.
+    if (prismaCode(error) === "P2003") {
+      return { ok: false, error: M.marksLocked, code: "IN_USE" };
+    }
     logActionError("update exam assign", error);
     return { ok: false, error: m.saveFailed };
   }
@@ -237,23 +250,31 @@ export async function deleteExamAssign(id: unknown): Promise<ActionResult> {
   const sessionId = session.id;
 
   try {
-    const deleted = await prisma.$transaction(async (tx) => {
+    const outcome = await prisma.$transaction(async (tx) => {
       const assign = await tx.examAssign.findFirst({
         where: { id: assignId.data, sessionId },
-        select: { id: true },
+        select: { id: true, marksRegister: { select: { id: true } } },
       });
-      if (!assign) return false;
+      if (!assign) return "gone" as const;
+      if (assign.marksRegister) return "hasMarks" as const;
       await tx.examAssignPart.deleteMany({
         where: { examAssignId: assign.id },
       });
       await tx.examAssign.delete({ where: { id: assign.id } });
-      return true;
+      return "deleted" as const;
     });
-    if (!deleted) return gone(m, PATH);
+    if (outcome === "gone") return gone(m, PATH);
+    if (outcome === "hasMarks") {
+      return { ok: false, error: M.hasMarks, code: "IN_USE" };
+    }
     revalidatePath(PATH);
     return { ok: true };
   } catch (error) {
     if (prismaCode(error) === "P2025") return gone(m, PATH);
+    // A marks register made meanwhile (the foreign key, BR-G3).
+    if (prismaCode(error) === "P2003") {
+      return { ok: false, error: M.hasMarks, code: "IN_USE" };
+    }
     logActionError("delete exam assign", error);
     return { ok: false, error: m.deleteFailed };
   }
