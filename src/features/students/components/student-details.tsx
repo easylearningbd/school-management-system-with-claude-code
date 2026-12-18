@@ -12,9 +12,11 @@ import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import { SkeletonBar } from "@/components/shared/two-panel-skeleton";
 import { PhotoAvatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
+import { studentAttendanceSummary } from "@/features/attendance/history";
 import { DASHBOARD_PATH } from "@/features/auth/rules";
 import type { ActionResult } from "@/lib/action-result";
 import { fileUrl } from "@/lib/file-type";
+import type { PageRequest } from "@/lib/pagination";
 import {
   STUDENTS_PATH,
   TEACHER_STUDENTS_PATH,
@@ -56,6 +58,8 @@ type StudentDetailsViewProps = {
   student: StudentDetails;
   tab: DetailsTab;
   sessionId: number | null;
+  /** ?page= and ?perPage= (the Attendance tab's table). */
+  page: PageRequest;
   /** deleteStudent on the admin's page: shows Edit and Delete. */
   remove?: (id: unknown) => Promise<ActionResult>;
 };
@@ -65,6 +69,7 @@ export function StudentDetailsView({
   student,
   tab,
   sessionId,
+  page,
   remove,
 }: StudentDetailsViewProps) {
   const title = `${student.name} Details View`;
@@ -92,13 +97,18 @@ export function StudentDetailsView({
           icon={School}
           footer=""
         />
-        {/* With the Attendance module: the percentage with 2 decimals. */}
-        <StatCard
-          label="Attendance"
-          value={NOT_YET}
-          icon={SquareCheckBig}
-          footer={`${NOT_YET} Leaves`}
-        />
+        <Suspense
+          fallback={
+            <StatCard
+              label="Attendance"
+              value={NOT_YET}
+              icon={SquareCheckBig}
+              footer={`${NOT_YET} Leaves`}
+            />
+          }
+        >
+          <AttendanceCard studentId={student.id} sessionId={sessionId} />
+        </Suspense>
         <StatCard
           label="Admission Date"
           value={student.admissionDate}
@@ -154,11 +164,37 @@ export function StudentDetailsView({
           {/* Keyed by tab: a new tab shows its own loading state while the
               header above stays. */}
           <Suspense key={tab} fallback={<TabSkeleton />}>
-            <Tab studentId={student.id} sessionId={sessionId} />
+            <Tab studentId={student.id} sessionId={sessionId} page={page} />
           </Suspense>
         </div>
       </Card>
     </>
+  );
+}
+
+/**
+ * The top Attendance card: the working session's daily attendance as a
+ * percentage with 2 decimals ("95.38%", or "—" with no day yet) and the
+ * leaves (0 until the Leave module).
+ */
+async function AttendanceCard({
+  studentId,
+  sessionId,
+}: {
+  studentId: number;
+  sessionId: number | null;
+}) {
+  const { counts, percent } = await studentAttendanceSummary(
+    studentId,
+    sessionId,
+  );
+  return (
+    <StatCard
+      label="Attendance"
+      value={percent}
+      icon={SquareCheckBig}
+      footer={`${counts.LEAVE} Leaves`}
+    />
   );
 }
 

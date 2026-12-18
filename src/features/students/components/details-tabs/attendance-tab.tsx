@@ -6,34 +6,51 @@ import {
   DoorOpen,
   SquareSplitHorizontal,
 } from "lucide-react";
+import {
+  studentAttendanceHistory,
+  studentAttendanceSummary,
+} from "@/features/attendance/history";
+import { attendedDays, countedDays } from "@/features/attendance/rules";
+import { AttendanceTable } from "./attendance-table";
 import { OverviewCard } from "./overview-card";
-import { RecordsTable } from "./records-table";
+import type { DetailsTabProps } from "./types";
 
-// Attendance tab (Student Details Attendance.png). Empty until the
-// Attendance module is built. Then the top Attendance card shows the
-// percentage with 2 decimals ("87.69%"), not the design's 12 digits.
-export function AttendanceTab() {
+// Attendance tab (A-55, T-18; Student Details Attendance 2.png): the
+// student's daily attendance in the working session (OQ-39). Total counts
+// the days with a record but Holiday; Attended is Present + Late + Half
+// Day; Leave stays 0 until the Leave module. Then the records, newest
+// first, a Holiday listed as "Holiday".
+export async function AttendanceTab({
+  studentId,
+  sessionId,
+  page,
+}: DetailsTabProps) {
+  const [{ counts }, history] = await Promise.all([
+    studentAttendanceSummary(studentId, sessionId),
+    studentAttendanceHistory(studentId, sessionId, page),
+  ]);
   return (
     <div className="flex flex-col gap-6">
       <OverviewCard
         title="Attendance Overview"
         tiles={[
-          { label: "Total", icon: CalendarDays },
-          { label: "Attended", icon: CircleCheckBig },
-          { label: "Absent", icon: CircleX },
-          { label: "Late", icon: Clock },
-          { label: "Half", icon: SquareSplitHorizontal },
-          { label: "Leave", icon: DoorOpen },
+          { label: "Total", icon: CalendarDays, value: countedDays(counts) },
+          {
+            label: "Attended",
+            icon: CircleCheckBig,
+            value: attendedDays(counts),
+          },
+          { label: "Absent", icon: CircleX, value: counts.ABSENT },
+          { label: "Late", icon: Clock, value: counts.LATE },
+          {
+            label: "Half",
+            icon: SquareSplitHorizontal,
+            value: counts.HALF_DAY,
+          },
+          { label: "Leave", icon: DoorOpen, value: counts.LEAVE },
         ]}
       />
-      <RecordsTable
-        title="Attendance"
-        columns={[
-          { header: "Date" },
-          { header: "Attendance" },
-          { header: "Note" },
-        ]}
-      />
+      <AttendanceTable page={history} />
     </div>
   );
 }

@@ -102,8 +102,8 @@ Legend:
 | Guardian | V C E D (A-53, A-54) | V (read-only list, T-17; every guardian until OQ-2) | V own guardian name + phone | A-32, A-53, A-54, T-17, S-01 |
 | Online Admission application | V E D (approve: OQ-8) | — | — | A-35 (public C via P-03) |
 | Admission Fees | V C E D | — | — | A-36 |
-| Daily Attendance | V C E | V C E | V own | A-37, T-03, S-10 |
-| Subject Attendance | V C E | — (menu exists, no teacher design) | — | A-38 |
+| Daily Attendance | V C E | V C E (any past date, OQ-21) | V own | A-37, T-03, S-10 |
+| Subject Attendance | V C E | V C E (OQ-21: the admin's page, `/teacher/attendance/subject`) | — | A-38 |
 | Attendance Report | V | V | V own | A-39, T-15, S-10 |
 | Leave Type | V C E D | — | — (used in own leave form) | A-40 |
 | Leave Request | V C E D, approve/reject | — (no Leave menu; OQ-6) | V C own; E D own while Pending | A-41, A-42, S-07, S-08 |
@@ -271,6 +271,7 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Built so far (Dec 2026, with T-17):** a Students section follows `Teacher Dashboard/Guardian List.png`: Student Info ▸ Students (T-02, built with the Students module), Guardian (T-17), then Attendance. It replaces the shell design's "My students" link; the other teacher groups keep the shell design's labels.
     - **Examination (built Dec 2026):** the Teaching section has Routines, Examination ▸ Marks Register, Homework; a **Reports** section has Report ▸ Marksheet, Merit List. Marks Register is built (Dec 2026, T-08/T-09); Marksheet and Merit List are unavailable (no link, "Not available yet") until they are built. The shell design's "Exams" section is gone. Due Fees stays in the Class teacher section and Attendance in Students until those modules are built; whether they move into Report (as listed above) is decided then.
     - **Homework (built Dec 2026):** the same Homeworks ▸ group as the admin's, with the same pages under `/teacher/homework` (OQ-10, OQ-11).
+    - **Attendance (built Dec 2026, OQ-21):** the same Attendance ▸ group as the admin's (`Daily Attendance 2.png`): Daily Attendance, Subject Attendance, Daily Attendance Report, with the same pages under `/teacher/attendance`. The teacher's attendance report is `/teacher/attendance/report` (T-15), not under Report ▸.
   - **Student** (flat list): Dashboard, Subject, Class Routine, Fees, Exam Routine, Homeworks, Leave, Marksheet, Attendance.
     - **Homework (built Dec 2026):** the menu's **Homework** link and the phone tab bar's **Homework** open S-06 `/dashboard/homework`.
     - **Marksheet (built Dec 2026):** the menu's Marksheet and the phone tab bar's **Results** open S-09 `/dashboard/marksheet`.
@@ -681,7 +682,7 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
 - **Keyword:** up to 5 words; each must match the first name, last name, Admission No, mobile or (1–4 digits) the roll number, ignoring case. "First Last" finds the student.
 - Students enrolled in the **working session** only, newest first; 10 per page (10/25/50/100); SL runs on across pages; the pagination shows "…" for long lists.
 - **Table:** select-all and row checkboxes (no bulk action yet), SL, Name (32 px photo or the grey default, the name linking to A-55, the Admission No below), Roll No, Department (the name, or "N/A" for a student saved before departments existed), Class (Section) on two lines, Guardian, Gender, Mobile, Status, Action (pencil → A-32 edit, trash). Empty values show "N/A".
-- **Delete** asks "Delete Erica Foster?" / "This also deletes the student's login account and documents." / "This cannot be undone." One transaction deletes the student's documents, enrollments, the student, their file rows and the user (sessions and accounts go with it); the files are removed after the commit. Toast "Student deleted successfully". Once attendance, marks or fees point at students (`onDelete: Restrict`), a student with records can't be deleted: "This student has records and can't be deleted. Set the student Inactive instead." Marks and homework submissions already do (Dec 2026).
+- **Delete** asks "Delete Erica Foster?" / "This also deletes the student's login account and documents." / "This cannot be undone." One transaction deletes the student's documents, enrollments, the student, their file rows and the user (sessions and accounts go with it); the files are removed after the commit. Toast "Student deleted successfully". Once attendance, marks or fees point at students (`onDelete: Restrict`), a student with records can't be deleted: "This student has records and can't be deleted. Set the student Inactive instead." Attendance, marks and homework submissions already do (Dec 2026).
 - Export will download the **current filtered list**. The file format is OQ-28.
 
 **A-32 Student Create: `/admin/students/new`** (`Admin Dashboard/Student Create 2.png`); Student Edit at `/admin/students/[id]/edit` (`Admin Dashboard/Student Edit.png`). The design notes below; what was built follows them.
@@ -717,7 +718,8 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
 
 **A-55 Student Details: `/admin/students/[id]`** (`Admin Dashboard/Student Details Profile.png`, … Guardian, Fees, Result, Exam, Attendance, Leave; built Dec 2026)
 - Title "{Full Name} Details View", breadcrumb Home > Student List > {Full Name}. An unknown or invalid id shows 404. The same page component serves T-18.
-- **Cards:** Class Section ("Three - (B)" in the working session, or "Not enrolled"), Attendance ("—", "— Leaves"), Admission Date ("03 Oct 2026"), Due Fees ("—", "Outstanding balance"). Attendance will show its percentage with 2 decimals.
+- **Cards:** Class Section ("Three - (B)" in the working session, or "Not enrolled"), Attendance, Admission Date ("03 Oct 2026"), Due Fees ("—", "Outstanding balance").
+  - **Attendance (built Dec 2026):** the working session's daily attendance percentage (BR-T6: "95.38%", or "—" with no counted day; 2 decimals, not the design's 12 digits) and "0 Leaves" below (until the Leave module).
 - **Header:** the photo (or the grey default), the name, "Admission No: …", "Roll: …"; **Edit** (→ A-32) and **Delete** (the A-31 confirmation, then back to the list).
 - **Tabs:** Profile, Guardian, Fees, Result, Exam, Attendance, Leave (the design's Siblings tab is left out: Student Edit shows the siblings). `?tab=` in the URL; only the open tab is loaded; an unknown tab opens Profile.
   - **Profile:** Personal Details (under it the name): Name, Admission Number, Date Of Birth, Gender, Department. Contact Details (under it the mobile): Mobile, Email, Nationality, Place Of Birth, Address. Empty values show "N/A".
@@ -728,8 +730,9 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
   - **Exam:** Exam Title, Class (Section), Subjects, Total Mark, Mark Distribution.
     - **Built (Dec 2026):** the Exam Assigns of the student's class-section in the working session, as the Exam Assign list shows them.
   - **Attendance:** Attendance Overview (Total, Attended, Absent, Late, Half, Leave) and Date, Attendance, Note.
+    - **Built (Dec 2026), as `Student Details Attendance 2.png`:** the student's daily attendance in the working session (OQ-39: subject attendance is left out). Total = the days with a record but Holiday; Attended = Present + Late + Half Day; Absent, Late, Half; Leave 0 (until the Leave module). The table lists every record, newest first ("Tuesday 1 December 2026", "Present"/"Holiday"…, the note), 10 per page (`?page=` beside `?tab=`); the design's oldest-first order is not used.
   - **Leave:** Leave Overview (Total Request, Approved, Pending, Rejected) and Date, Type, Days, Status, Request By, Approved By.
-  - Until their modules exist, Fees, Attendance and Leave show "—" and "No Data Available / Please Add New Entity Regarding This Table"; Result and Exam show that empty table when the student has no enrollment in the working session or nothing to show yet.
+  - Until their modules exist, Fees and Leave show "—" and "No Data Available / Please Add New Entity Regarding This Table"; Result and Exam show that empty table when the student has no enrollment in the working session or nothing to show yet.
 
 **A-33 Student Category ("Category List"): `/admin/students/categories`** (`Admin Dashboard/Student Category 2.png`; the older `Student Category.png` says "Sr No" and has the "Eregular" typo)
 - Two-panel page. **Add Student Category:** Name *, Status *.
@@ -799,17 +802,32 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
 - **Filtering:** Class *, Section *, Department (optional), Date * (default today) → **Search**.
 - After Search, an **entry grid** shows one row per enrolled student: Roll, Name, Admission No, and status choices **Present / Absent / Late / Half Day / Leave**. Rows default to the saved status, or to Present if none is saved yet. Submit.
 - The grid itself is not designed (OQ-21).
+- **Built (Dec 2026), as `Daily Attendance 2.png`:** admin and teacher (OQ-21: one page, the same rights, any past date; `/teacher/attendance/daily` is T-03). Title "Attendance", breadcrumb "Home > Attendance".
+  - **Attendance Statistics:** Total Students ("In Selected Class Section"), Present, Absent, Late, Half Day ("Present Today"…): the saved records of the listed students on that date (BR-T4); all 0 before a search, refreshed after a save.
+  - **Filtering:** Class * → Section * (Class Setup's sections), Select Department (optional; the active departments), Date * (default today; "Date can't be in the future") → Search, kept in the URL (`?class=&section=&department=&date=`).
+  - **Card "Attendance"** after a search: a **Holiday** checkbox, then the table Student Name, Roll No, Admission No, Class (Section), Attendance (radios Present · Late · Absent · Half Day), Note (optional, at most 255 characters). Rows start with the saved status and note, or Present. With saved records the banner "Attendance was already taken for this date. Submitting updates it."; with no students "No active students in this class and section.".
+  - **Holiday** saves every listed student as HOLIDAY (notes cleared) and disables the rows. It is disabled while a Department is chosen ("Clear Department to mark a holiday"), and loads ticked when every saved record of the class-section on that date is HOLIDAY.
+  - **Submit:** the server lists the students again (BR-T2) and refuses any other id; one transaction of upserts on (student, date) that also store the session, class and section; toast "Attendance saved successfully".
 
 **A-38 Subject Attendance: `/admin/attendance/subject`** (`Admin Dashboard/Subject Attendance.png`)
 - Same as A-37, with an extra **Leave Today** card.
 - Filtering: Date *, Class *, Section *, Subject * → Search → entry grid per student for that subject on that date.
 - How subject attendance relates to daily attendance is OQ-39.
+- **Built (Dec 2026), as `Subject Attendance 2.png`:** admin and teacher (`/teacher/attendance/subject`; OQ-21). Title "Subject Attendance", breadcrumb "Home > Subject Attendance". The five A-37 cards plus Leave ("Leave Today", 0 until the Leave module). Filtering: Date * (starts empty, "Select a date"), Class *, Section *, Subject * (the Active subjects of the class-section's Active Subject Assign in the working session) → Search. The A-37 table without Holiday; one record per student, subject and date; toast "Subject attendance saved successfully". OQ-39: it never changes daily attendance, the reports or the percentage.
 
 **A-39 Daily Attendance Report: `/admin/attendance/report`** (`Admin Dashboard/Daily Attendance Report.png`)
 - Filtering: View * (**Details View / Short View**), Class *, Section *, Month (YYYY-MM), Date, Roll Number → Search.
 - The result layout is not designed (OQ-20). Proposed meaning:
   - **Short View:** per-student totals (P / A / L / HD / Leave) for the month.
   - **Details View:** a day-by-day grid.
+- **Built (Dec 2026), as `Daily Attendance Report 2.png` (OQ-20 answered for attendance):** admin and teacher (`/teacher/attendance/report` is T-15). Title "Attendance", breadcrumb "Home > Attendance". Daily attendance only (OQ-39).
+  - **Filtering:** View * (Details View / Short View; default Details View), Class *, Section *, Month (default this month; Short View only), Date (default today; Details View only), Roll Number (optional, 1–9999); **Reset** (back to the defaults) and **Search**, all in the URL. A future date or month is refused ("Date can't be in the future", "Month can't be in the future").
+  - **Students:** those with a record stored for this class-section in the working session on that date or in that month, plus the students listed today without one; by roll. A student who has since left the class-section keeps their rows, with Roll "—", listed last.
+  - **Card "Attendance":** Print Now and PDF Download, then the sheet (paper-white): the school header, "ATTENDANCE REPORT", and Class, Section, Date/Period ("19 Dec 2026" or "December 2026"), Total Students, Printed At.
+  - **Details View:** boxes Total Students, Present (P), Late (L), Absent (A), Half Day (F); the table Student Name, Roll No, Admission No, Class (Section), Attendance (a coloured label, "Not taken" without a record), Date, Note; 10 per page on screen.
+  - **Short View:** the legend "Status: P Present · L Late · A Absent · F Half Day · H Holiday" and the month; a grid of students (name + roll, sticky) × days 1…N (a coloured letter, or "–") and a last column "%" (BR-T6). It scrolls sideways on screen. No boxes and no pagination.
+  - **Roll Number** shows that student only; unknown: "No student with roll 99 in One (A)."; nothing at all: "No Data Available".
+  - **Print and PDF** have every row, not just the page on screen: Print is A4 landscape with only the sheet; the PDF fits the page width and goes on to more A4 landscape pages, cut between rows (`downloadSheetPdf` with `fit: "width"`; the other PDFs are unchanged). File `attendance-report-<class>-<section>-<date or month>.pdf`.
 
 #### Leave ▸
 
@@ -944,6 +962,7 @@ Teacher screens are the same as the admin versions unless a difference is listed
 **T-03 Daily Attendance: `/teacher/attendance/daily`** (`Teacher Dashboard/Attendance.png`)
 - Same as A-37 (statistics cards, Class, Section, Department, Date → Search → entry grid → Submit).
 - This is the teacher's main daily task.
+- **Built (Dec 2026):** the A-37 page (OQ-21: any past date). The teacher also has Subject Attendance (`/teacher/attendance/subject`) and the Daily Attendance Report (T-15).
 
 **T-04 Class Routine (weekly timetable): `/teacher/routines/class-routine`** (`Teacher Dashboard/Class Routine.png`)
 - Buttons: **+ Add**, **Bulk Update** (OQ-28), **Export**.
@@ -1014,8 +1033,9 @@ None of the result layouts are designed (OQ-20). The expected content is listed 
 - **Expected result:** students with an unpaid balance for the selected fees type. Columns: name, admission no, fees type, due date, amount, fine, discount, paid, balance.
 - Depends on fee assignment and collection (OQ-12).
 
-**T-15 Attendance (report): `/teacher/reports/attendance`** (`Teacher Dashboard/Attendance Report.png`)
+**T-15 Attendance (report): `/teacher/attendance/report`** (`Teacher Dashboard/Attendance Report.png`)
 - Same filters as A-39. View defaults to **Short View**.
+- **Built (Dec 2026):** the A-39 page at `/teacher/attendance/report` (moved from `/teacher/reports/attendance`; sidebar Attendance ▸ Daily Attendance Report, as the admin's). View defaults to **Details View**, as `Daily Attendance Report 2.png`.
 
 **T-16 My Profile / Update Password: `/teacher/profile`, `/teacher/profile/password`** (no teacher design)
 - Same as A-51 / A-52.
@@ -1024,6 +1044,7 @@ None of the result layouts are designed (OQ-20). The expected content is listed 
 **Teacher menu items with a design elsewhere but not for teachers:**
 - Subject Attendance and Daily Attendance Report under Attendance ▸ (the admin designs exist).
 - Hidden for teachers until OQ-21 is answered.
+- **Built (Dec 2026, OQ-21 answered):** teachers have both, with the admin's pages.
 
 ---
 
@@ -1120,9 +1141,14 @@ Every student screen shows **only the logged-in student's data**, for the curren
   - **The marksheet** (a paper-white sheet, also in the dark theme): the school's header (`SheetHeader`), **MARKSHEET** and the exam type; Student Name, Admission No, Roll, Class (Section), Exam Type; the table Subject Code, Subject Name, Full Mark, Obtained Mark ("Absent" in red), Grade, Point; Total ("412.50 / 500"), Percentage ("82.50%"), GPA ("4.60"), Result (green Pass / red Fail); the footer (`SheetFooter`).
   - **Download PDF:** the sheet on one A4 **portrait** page, `marksheet-<exam-type>-<admission-no>.pdf`.
 
-**S-10 Attendance: `/student/attendance`** (`Student Dashboard/Attendance.png`)
+**S-10 Attendance: `/dashboard/attendance`** (`Student Dashboard/Attendance.png`)
 - **Filtering:** View (Short View / Details View), Month (YYYY-MM), Date → Search.
 - **Result:** the student's own attendance. Short View shows monthly totals; Details View shows a day-by-day list (no design, OQ-20).
+- **Built (Dec 2026), as `Student Dashboard/Attendance 2.png`:** route `/dashboard/attendance` (like S-03 and S-09); sidebar and the phone's More sheet "Attendance". Title "Attendance", breadcrumb "Home > Attendance".
+  - **Filtering:** View * (Short View / Details View; default Short View; "Select a view"), Month (default this month), Date (optional; Details View only: it narrows the view to that day) → Search (`?view=&month=&date=`). No future date or month.
+  - Only the signed-in student's daily attendance in the current session: the student comes from the session, never the URL (`?student=` is ignored). Not enrolled: "You are not enrolled in a class this session."
+  - **Card "Attendance":** Print Now and Pdf Download, then the sheet "ATTENDANCE REPORT" with Student Name, Class ("One (A)"), Date/Period, Printed At. Short View: the legend, the month, and one row of days 1…N (letter or "–"). Details View: Date ("Sat, 19 Dec 2026"), Attendance, Note, newest first, 10 per page on screen.
+  - Print and PDF as A-39 (A4 landscape, every row); file `attendance-<admission-no>-<month>.pdf`.
 
 **S-11 My Profile / Update Password: `/dashboard/profile`, `/dashboard/profile/password`** (no student design)
 - Same as A-51 / A-52: students also edit their own name, phone and date of birth.
@@ -1237,7 +1263,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | T-12 | Marksheet | Teacher | `/teacher/reports/marksheet` | Student marksheet report | `Teacher Dashboard/Marksheet.png` |
 | T-13 | Merit List | Teacher | `/teacher/reports/merit-list` | Ranked results | `Teacher Dashboard/Merit List.png` |
 | T-14 | Due Fees | Teacher | `/teacher/reports/due-fees` | Unpaid fees report | `Teacher Dashboard/Due Fees.png` |
-| T-15 | Attendance report | Teacher | `/teacher/reports/attendance` | Attendance report | `Teacher Dashboard/Attendance Report.png` |
+| T-15 | Attendance report | Teacher | `/teacher/attendance/report` | Attendance report | `Teacher Dashboard/Attendance Report.png` |
 | T-16 | Profile / Password | Teacher | `/teacher/profile` | Own profile and password | — (no design; uses A-51/A-52) |
 | T-17 | Parent List | Teacher | `/teacher/guardians` | Read-only guardian list | `Teacher Dashboard/Guardian List.png` |
 | T-18 | Student Details | Teacher | `/teacher/students/[id]` | One student's details, read-only | — (A-55 without Edit and Delete) |
@@ -1254,10 +1280,10 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | S-07 | Leave Request list | Student | `/student/leave` | Own leave requests + status | `Student Dashboard/Leave Request.png` |
 | S-08 | Add Leave Request | Student | `/student/leave/new` | Apply for leave | `Student Dashboard/Add Leave Request.png` |
 | S-09 | Marksheet | Student | `/dashboard/marksheet` | Own marksheet + PDF | `Student Dashboard/Marksheet.png` (`Student Marksheet 2.png` given with the task) |
-| S-10 | Attendance | Student | `/student/attendance` | Own attendance | `Student Dashboard/Attendance.png` |
+| S-10 | Attendance | Student | `/dashboard/attendance` | Own attendance | `Student Dashboard/Attendance.png` |
 | S-11 | Profile / Password | Student | `/dashboard/profile`, `/dashboard/profile/password` | Own profile and password | — (no design; uses A-51/A-52) |
 
-- Phase 1 moved S-01 to `/dashboard`, and the protected student area is `/dashboard/*`; S-11 is built there, and so are S-02, S-03, S-05, S-06 and S-09 (routes above). The routes of S-04, S-07, S-08 and S-10 are not built yet. They are fixed when built: either moved under `/dashboard/...`, or `/student` is added to the student area in `src/features/auth/rules.ts`.
+- Phase 1 moved S-01 to `/dashboard`, and the protected student area is `/dashboard/*`; S-11 is built there, and so are S-02, S-03, S-05, S-06, S-09 and S-10 (routes above). The routes of S-04, S-07 and S-08 are not built yet. They are fixed when built: either moved under `/dashboard/...`, or `/student` is added to the student area in `src/features/auth/rules.ts`.
 
 **Count check:** 3 Frontend + 51 Admin (A-01–A-52 without A-14 and A-16, plus P-04) + 14 Teacher + 10 Student = **78 screenshots**.
 
@@ -1381,8 +1407,8 @@ Built Dec 2026 (migration `add_homework_tables`, new tables only). Every foreign
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `attendance` [S] (daily) | id, session_id, student_id, class_id, section_id, date, status (`PRESENT`/`ABSENT`/`LATE`/`HALF_DAY`/`LEAVE`), taken_by. Unique (student_id, date) | |
-| `subject_attendance` [S] | id, session_id, student_id, class_id, section_id, subject_id, date, status (same set), taken_by. Unique (student_id, subject_id, date) | OQ-39 |
+| `attendance` [S] (daily) | id, session_id, student_id, class_id, section_id (the class-section at save time), date (DATE), status (`PRESENT`/`LATE`/`ABSENT`/`HALF_DAY`/`HOLIDAY`/`LEAVE`), note (VARCHAR 255, nullable), created_by, updated_by, created_at, updated_at. Unique `uq_attendance_student_date` (student_id, date); index (session_id, class_id, section_id, date). Built Dec 2026 | Every foreign key `onDelete: Restrict` |
+| `subject_attendance` [S] | The same columns plus subject_id. Unique `uq_subject_attendance` (student_id, subject_id, date); index (session_id, class_id, section_id, subject_id, date). Built Dec 2026 | Restrict, as `attendance`; OQ-39: separate from daily attendance |
 | `leave_type` | id, name, description, role (`STUDENT`/`TEACHER`), status | |
 | `leave_request` | id, requester_role, student_id (nullable), staff_id (nullable; exactly one is set), leave_type_id, start_date, end_date, days, description, attachment_file_id, status (`PENDING`/`APPROVED`/`REJECTED`), requested_by (user), decided_by (user, nullable), decided_at | |
 
@@ -1510,11 +1536,15 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
     - Each guard runs after the class routine's.
 
 ### 7.5 Attendance
-- **BR-T1** Daily attendance: one status per student per date. Subject attendance: one status per student per subject per date. Statuses: Present, Absent, Late, Half Day, Leave.
-- **BR-T2** The attendance date cannot be in the future. Only students actively enrolled in the class-section for the session are listed.
-- **BR-T3** Submitting again for the same class-section and date **updates** the existing records. It never creates duplicates. Whether teachers can change past dates is OQ-21; until answered, admins can edit any date and teachers can edit up to 7 days back.
-- **BR-T4** Statistics cards count the saved records for the selected class-section and date: Total = enrolled students; Present / Absent / Late / Half Day / Leave = count per status.
+- **BR-T1** Daily attendance: one status per student per date. Subject attendance: one status per student per subject per date. Statuses: Present (P), Late (L), Absent (A), Half Day (F), **Holiday (H)** and Leave.
+  - **Holiday** (added Dec 2026) marks a whole class-section on a date: every listed student is saved as HOLIDAY. Daily attendance only, and not while a Department filter is set.
+  - **Leave** is kept for the Leave module (BR-T5); no page offers it yet.
+- **BR-T2** The attendance date cannot be in the future (`todayAtSchool()`). Listed: the students with an Active enrollment in the class-section for the session whose student status is Active, by roll. Each record stores the session, class and section at save time, so old reports stay right after a promotion or a move.
+- **BR-T3** Submitting again for the same class-section and date **updates** the existing records. It never creates duplicates. Admins and teachers have the same rights and can change any past date (OQ-21, Dec 2026: the 7-day teacher limit is dropped).
+- **BR-T4** Statistics cards count the saved records of the listed students (the class-section, and the department when the optional Department filter is set) on the selected date: Total Students = the listed students; Present / Absent / Late / Half Day (and Leave on Subject Attendance) = count per status.
 - **BR-T5** When a student leave request is **approved**, days in its range that have no saved attendance are pre-filled as **Leave** in the entry grid (confirm OQ-22).
+- **BR-T6** **Attendance %** = (P + L + 0.5 × F) ÷ (the days with a record, not counting Holiday) × 100, rounded half up to 2 decimals ("95.38%"); "—" when there is no such day. Daily attendance only (OQ-39). One pure function (`attendancePercent` in `features/attendance/rules.ts`) serves the report's Short View, the student's page and Student Details. Leave records don't exist yet: until the Leave module decides, they would count as days not attended.
+- **BR-T7** Earlier pages keep what attendance uses (BR-G3, Dec 2026): a class or section with daily or subject attendance, or a subject with subject attendance, can't be deleted ("This class is used in attendance and can't be deleted."); Subject Assign can't drop a subject with subject attendance in the session ("English has subject attendance in One (A) and can't be removed."); a student with attendance can't be deleted ("This student has records and can't be deleted. Set the student Inactive instead."). Attendance has no delete in the UI.
 
 ### 7.6 Examinations and results
 - **BR-E1** Marks Grade bands:
@@ -1660,7 +1690,7 @@ Each phase builds on the previous one and ends with working, tested screens. "Bl
 | **2. Core data and school setup** | Academic session + settings (session selector; sessions seeded until OQ-26); simple two-panel setup screens | A-02–A-08, A-12, A-13, A-18, A-33, A-40, A-43, A-44, A-49, A-50 | Admin can fully set up classes, sections, shifts, class setup, subjects, slots, rooms, exam types, categories, leave types, fee groups/types, departments, designations | OQ-17, OQ-22 (Role field), OQ-26, OQ-27 |
 | **3. People and accounts** | Staff (teacher accounts, OQ-23); Guardian records; Students + student accounts + enrollment; teacher student list; Subject Assign; Optional Subject Assign; student Subject page; Export | A-47, A-48, A-53, A-54, T-17, A-31, A-32, A-55, T-02, T-18 (built), A-09, A-10, A-11, S-02 | Admin creates a teacher and a student; both can log in; the student sees their subjects and teachers | OQ-7, OQ-23, OQ-28 |
 | **4. Routines** | Class routine add + weekly timetable with drag-and-drop and clash checks; exam routine list/add; printable student routines with Print / PDF | A-14, A-15, T-04, T-05, A-16, A-17, T-06, T-07, S-03, S-05 | A full week's routine and an exam routine can be built; the student prints both | OQ-3, OQ-18, OQ-19 |
-| **5. Attendance** | Daily and subject attendance entry with statistics; reports (Short/Details view); student attendance page | A-37, A-38, A-39, T-03, T-15, S-10 | A teacher takes attendance for a class; admin and student see it in reports | OQ-2, OQ-20, OQ-21, OQ-39 |
+| **5. Attendance** | Daily and subject attendance entry with statistics; reports (Short/Details view); student attendance page | A-37, A-38, A-39, T-03, T-15, S-10, the A-55/T-18 Attendance tab (built Dec 2026) | A teacher takes attendance for a class; admin and student see it in reports | OQ-2, OQ-20, OQ-21, OQ-39 (answered for attendance) |
 | **6. Examinations and results** | Marks Grade; Exam Assign with mark distribution; Exam Settings; Marks Register (admin + teacher); Marksheet (teacher + student); Merit List | A-19–A-25, T-08, T-09, T-12, T-13, S-09 | Marks entered for a class produce correct marksheets and a merit list (unit-tested against Section 7.6) | OQ-15, OQ-16, OQ-20 |
 | **7. Homework and question bank** | Homework (admin, teacher, student submit, teacher marks); Question Group, Question List, Question Create | A-26, A-27, T-10, T-11, S-06, A-28, A-29, A-30, Submissions (built Dec 2026) | Teacher posts homework with a document; the student sees and downloads it, submits once, and sees the marks | OQ-10, OQ-11 (answered) |
 | **8. Leave** | Student leave requests; admin request log with approve/reject; admin add; link to attendance | S-07, S-08, A-41, A-42 | Student applies → admin approves → student sees APPROVED; attendance pre-fills Leave | OQ-6, OQ-22 |
@@ -1786,6 +1816,7 @@ Each question lists what it affects and, where there is one, the default used un
 - **OQ-20 Report outputs.** No result layout is designed for Marksheet, Merit List, Due Fees or the Attendance reports (Short View / Details View). The admin "Report" menu is also not designed.
   - Approve the expected content in 4.4.
   - Should admin use the same report screens?
+  - **Answered for attendance (Dec 2026, `Daily Attendance Report 2.png`, `Student Dashboard/Attendance 2.png`):** Details View = one row per student for a date (status, date, note) under summary boxes; Short View = a month grid of students × days with a letter per day and a % column. Admin and teacher use the same report page (A-39 = T-15); the student's page (S-10) shows their own row or days. All print and download as PDF. Marksheet, Merit List and Due Fees stay open.
 
 **Attendance**
 - **OQ-21 Attendance entry.** The student grid after Search is not designed.
@@ -1793,7 +1824,9 @@ Each question lists what it affects and, where there is one, the default used un
   - How many past days can a teacher edit?
   - Is Department a required or an optional filter?
   - Should teachers also have Subject Attendance and the Daily Attendance Report?
+  - **Answered (Dec 2026):** a radio choice per student (Present, Late, Absent, Half Day) and an optional note (at most 255 characters); rows start as Present, so there is no separate "mark all present" button (a Holiday checkbox marks the whole class-section, BR-T1). Department is an optional filter. Teachers have exactly the admin's rights, including any past date, and also Subject Attendance and the Daily Attendance Report. No future dates.
 - **OQ-39 Subject vs daily attendance.** Are both needed? Should subject attendance roll up into daily attendance?
+  - **Answered (Dec 2026):** both are kept, and they are separate. Subject attendance never changes daily attendance; the reports, the student's page, Student Details and the percentage (BR-T6) use daily attendance only.
 
 **Homework and question bank**
 - **OQ-10 Homework.**

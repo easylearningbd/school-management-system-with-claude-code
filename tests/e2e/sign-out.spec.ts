@@ -28,6 +28,9 @@ for (const role of ["student", "teacher", "admin"] as const) {
     request,
   }, testInfo) => {
     const ip = ipFor(testInfo);
+    // school_test keeps the sessions earlier runs left behind, and one of
+    // them may share this address: count this test's session on top of them.
+    const before = await sessionsFromIp(ip);
     await page.goto(LOGIN_PAGE[role]);
     await fillSignIn(page, account);
     expect(await submitSignIn(page)).toBe(200);
@@ -42,7 +45,7 @@ for (const role of ["student", "teacher", "admin"] as const) {
 
     const cookie = await sessionCookie(page);
     expect(cookie).not.toBeNull();
-    expect(await sessionsFromIp(ip)).toBe(1);
+    expect(await sessionsFromIp(ip)).toBe(before + 1);
 
     await page
       .getByRole("button", { name: `Account menu, ${account.name}` })
@@ -58,7 +61,7 @@ for (const role of ["student", "teacher", "admin"] as const) {
     expect(await old.text()).toBe("null");
 
     // ...because its session row is gone.
-    expect(await sessionsFromIp(ip)).toBe(0);
+    expect(await sessionsFromIp(ip)).toBe(before);
 
     // Back shows nothing of the dashboard.
     await page.goBack();

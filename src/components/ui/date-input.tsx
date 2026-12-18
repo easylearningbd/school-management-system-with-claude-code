@@ -12,9 +12,15 @@ import { TextInput, type TextInputProps } from "@/components/ui/text-input";
 // on a hidden date input and writes the chosen date into the text box. The
 // date can be typed too; the form's schema checks it. No library needed.
 
+// min and max (YYYY-MM-DD) go to the picker: its first and last days, e.g.
+// today for a date that can't be in the future. A typed date is checked by
+// the form's schema. MonthInput is the same field for a month (YYYY-MM,
+// the browser's month picker; min and max as YYYY-MM).
 type DateInputProps = Omit<TextInputProps, "type" | "trailing"> & {
   /** The calendar button's name, read out instead of its icon. */
   pickerLabel?: string;
+  /** A day (default) or a month (MonthInput). */
+  unit?: "date" | "month";
 };
 
 /** Hands `node` to a ref of any kind (a register() callback, a useRef). */
@@ -23,13 +29,19 @@ function setRef<T>(ref: Ref<T> | undefined, node: T | null): void {
   else if (ref) ref.current = node;
 }
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const PICKER = {
+  date: { pattern: /^\d{4}-\d{2}-\d{2}$/, length: 10, label: "Choose a date" },
+  month: { pattern: /^\d{4}-\d{2}$/, length: 7, label: "Choose a month" },
+} as const;
 
 export function DateInput({
   ref,
-  pickerLabel = "Choose a date",
+  unit = "date",
+  pickerLabel = PICKER[unit].label,
   placeholder = "Enter Date",
   disabled,
+  min,
+  max,
   ...props
 }: DateInputProps) {
   const textRef = useRef<HTMLInputElement | null>(null);
@@ -39,7 +51,7 @@ export function DateInput({
     const picker = pickerRef.current;
     if (!picker) return;
     const typed = textRef.current?.value.trim() ?? "";
-    picker.value = ISO_DATE.test(typed) ? typed : "";
+    picker.value = PICKER[unit].pattern.test(typed) ? typed : "";
     try {
       picker.showPicker();
     } catch {
@@ -72,7 +84,7 @@ export function DateInput({
         type="text"
         inputMode="numeric"
         autoComplete="off"
-        maxLength={10}
+        maxLength={PICKER[unit].length}
         placeholder={placeholder}
         disabled={disabled}
         trailing={
@@ -93,7 +105,9 @@ export function DateInput({
           (showPicker needs it rendered). */}
       <input
         ref={pickerRef}
-        type="date"
+        type={unit}
+        min={min}
+        max={max}
         tabIndex={-1}
         aria-hidden="true"
         className="pointer-events-none absolute right-0 bottom-0 size-px opacity-0"
@@ -101,4 +115,12 @@ export function DateInput({
       />
     </div>
   );
+}
+
+/** A month field ("2026-12"): DateInput with the browser's month picker. */
+export function MonthInput({
+  placeholder = "Select month",
+  ...props
+}: Omit<DateInputProps, "unit">) {
+  return <DateInput {...props} unit="month" placeholder={placeholder} />;
 }

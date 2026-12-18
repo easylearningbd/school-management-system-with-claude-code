@@ -128,6 +128,10 @@ test.describe("rejected sign-ins", () => {
       page,
     }, testInfo) => {
       const account = ACCOUNTS[role];
+      const ip = ipFor(testInfo);
+      // school_test keeps the sessions earlier runs left behind, and one of
+      // them may share this address: count on top of them.
+      const before = await sessionsFromIp(ip);
       await page.goto(loginPage);
       await fillSignIn(page, account);
       expect(await submitSignIn(page)).toBe(401);
@@ -138,12 +142,11 @@ test.describe("rejected sign-ins", () => {
       expect(await sessionCookie(page)).toBeNull();
 
       // The right password at the wrong portal left no session row...
-      const ip = ipFor(testInfo);
-      expect(await sessionsFromIp(ip)).toBe(0);
+      expect(await sessionsFromIp(ip)).toBe(before);
       // ...while the same sign-in at the right portal does store one, so the
       // count above really looks at this test's sessions.
       await signInViaApi(page, account);
-      expect(await sessionsFromIp(ip)).toBe(1);
+      expect(await sessionsFromIp(ip)).toBe(before + 1);
     });
   }
 

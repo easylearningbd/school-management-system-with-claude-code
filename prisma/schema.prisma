@@ -17,46 +17,51 @@ datasource db {
 // permanent difference and kept asking for a new migration.
 
 model User {
-  id                   String               @id
-  name                 String               @db.Text
-  email                String
-  emailVerified        Boolean              @default(false) @map("email_verified")
-  image                String?              @db.Text
-  createdAt            DateTime             @default(now()) @map("created_at")
-  updatedAt            DateTime             @updatedAt @map("updated_at")
+  id                        String               @id
+  name                      String               @db.Text
+  email                     String
+  emailVerified             Boolean              @default(false) @map("email_verified")
+  image                     String?              @db.Text
+  createdAt                 DateTime             @default(now()) @map("created_at")
+  updatedAt                 DateTime             @updatedAt @map("updated_at")
   // "admin" | "teacher" | "student". The database default is the least
   // privileged role, so a row inserted without one never gains access.
-  role                 String               @default("student") @db.VarChar(20)
+  role                      String               @default("student") @db.VarChar(20)
   // Profile (A-51, T-16, S-11). Only our server action writes them: they are
   // Better Auth fields with input: false. The Staff and Student modules will
   // read them from here.
-  phone                String?              @db.VarChar(20)
-  dateOfBirth          DateTime?            @map("date_of_birth") @db.Date
+  phone                     String?              @db.VarChar(20)
+  dateOfBirth               DateTime?            @map("date_of_birth") @db.Date
   // Better Auth username plugin (PRD §3.1): students sign in with it too.
   // Stored in lower case, unique (the collation ignores case as well);
   // displayUsername keeps it as typed. NULL for users without one.
-  username             String?              @unique @db.VarChar(30)
-  displayUsername      String?              @map("display_username") @db.VarChar(30)
-  sessions             Session[]
-  accounts             Account[]
+  username                  String?              @unique @db.VarChar(30)
+  displayUsername           String?              @map("display_username") @db.VarChar(30)
+  sessions                  Session[]
+  accounts                  Account[]
   // Relation fields only: the subjects this teacher teaches (Subject Assign),
   // the files this user uploaded, the student record of a student user
   // made by Student Create (self-registered students have none), the
   // departments this staff member manages, and the staff record of a
   // teacher user (seeded teachers have none until their first edit).
-  subjectAssignItems   SubjectAssignItem[]
-  uploadedFiles        UploadedFile[]
-  student              Student?
-  managedDepartments   Department[]
-  staff                Staff?
+  subjectAssignItems        SubjectAssignItem[]
+  uploadedFiles             UploadedFile[]
+  student                   Student?
+  managedDepartments        Department[]
+  staff                     Staff?
   // The class routine periods this teacher teaches.
-  classRoutines        ClassRoutine[]
+  classRoutines             ClassRoutine[]
   // Homework (A-26-A-30): the questions and homework this user created or
   // last changed, and the submissions they marked.
-  createdQuestions     Question[]           @relation("QuestionCreatedBy")
-  createdHomeworks     Homework[]           @relation("HomeworkCreatedBy")
-  updatedHomeworks     Homework[]           @relation("HomeworkUpdatedBy")
-  evaluatedSubmissions HomeworkSubmission[] @relation("SubmissionEvaluatedBy")
+  createdQuestions          Question[]           @relation("QuestionCreatedBy")
+  createdHomeworks          Homework[]           @relation("HomeworkCreatedBy")
+  updatedHomeworks          Homework[]           @relation("HomeworkUpdatedBy")
+  evaluatedSubmissions      HomeworkSubmission[] @relation("SubmissionEvaluatedBy")
+  // Attendance (A-37, A-38): the records this user took or last changed.
+  createdAttendances        Attendance[]         @relation("AttendanceCreatedBy")
+  updatedAttendances        Attendance[]         @relation("AttendanceUpdatedBy")
+  createdSubjectAttendances SubjectAttendance[]  @relation("SubjectAttendanceCreatedBy")
+  updatedSubjectAttendances SubjectAttendance[]  @relation("SubjectAttendanceUpdatedBy")
 
   @@unique([email])
   @@map("user")
@@ -130,13 +135,15 @@ model AcademicSession {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   // Relation fields only: no column in this table.
-  subjectAssigns SubjectAssign[]
-  enrollments    StudentEnrollment[]
-  classRoutines  ClassRoutine[]
-  examRoutines   ExamRoutine[]
-  examAssigns    ExamAssign[]
-  marksRegisters MarksRegister[]
-  homeworks      Homework[]
+  subjectAssigns     SubjectAssign[]
+  enrollments        StudentEnrollment[]
+  classRoutines      ClassRoutine[]
+  examRoutines       ExamRoutine[]
+  examAssigns        ExamAssign[]
+  marksRegisters     MarksRegister[]
+  homeworks          Homework[]
+  attendances        Attendance[]
+  subjectAttendances SubjectAttendance[]
 
   @@map("academic_session")
 }
@@ -158,13 +165,15 @@ model SchoolClass {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   // Relation fields only: no column in this table.
-  classSetup     ClassSetup?
-  subjectAssigns SubjectAssign[]
-  enrollments    StudentEnrollment[]
-  classRoutines  ClassRoutine[]
-  examRoutines   ExamRoutine[]
-  examAssigns    ExamAssign[]
-  homeworks      Homework[]
+  classSetup         ClassSetup?
+  subjectAssigns     SubjectAssign[]
+  enrollments        StudentEnrollment[]
+  classRoutines      ClassRoutine[]
+  examRoutines       ExamRoutine[]
+  examAssigns        ExamAssign[]
+  homeworks          Homework[]
+  attendances        Attendance[]
+  subjectAttendances SubjectAttendance[]
 
   @@map("class")
 }
@@ -177,13 +186,15 @@ model Section {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   // Relation fields only: no column in this table.
-  classSetups    ClassSetupSection[]
-  subjectAssigns SubjectAssign[]
-  enrollments    StudentEnrollment[]
-  classRoutines  ClassRoutine[]
-  examRoutines   ExamRoutine[]
-  examAssigns    ExamAssign[]
-  homeworks      Homework[]
+  classSetups        ClassSetupSection[]
+  subjectAssigns     SubjectAssign[]
+  enrollments        StudentEnrollment[]
+  classRoutines      ClassRoutine[]
+  examRoutines       ExamRoutine[]
+  examAssigns        ExamAssign[]
+  homeworks          Homework[]
+  attendances        Attendance[]
+  subjectAttendances SubjectAttendance[]
 
   @@map("section")
 }
@@ -262,6 +273,7 @@ model Subject {
   examPapers    ExamRoutinePaper[]
   examAssigns   ExamAssign[]
   homeworks     Homework[]
+  attendances   SubjectAttendance[]
 
   @@map("subject")
 }
@@ -579,6 +591,8 @@ model Student {
   documents           StudentDocument[]
   marksEntries        MarksRegisterEntry[]
   homeworkSubmissions HomeworkSubmission[]
+  attendances         Attendance[]
+  subjectAttendances  SubjectAttendance[]
 
   @@index([studentCategoryId])
   @@index([departmentId])
@@ -1195,4 +1209,88 @@ model HomeworkAnswerOption {
   @@unique([answerId, questionOptionId], name: "answerOption", map: "uq_homework_answer_option")
   @@index([questionOptionId])
   @@map("homework_answer_option")
+}
+
+// Attendance (PRD §6, A-37-A-39, T-03, T-15, S-10; OQ-21, OQ-39). Daily
+// and subject attendance are separate (OQ-39): subject attendance never
+// changes daily attendance or the percentage. Each record keeps the
+// session, class and section of the day it was taken, so an old report
+// stays right after a promotion. Every foreign key is Restrict: attendance
+// can't be deleted in the UI, and nothing it uses disappears (BR-G3).
+
+// BR-T1: one status per student per date (per subject on Subject
+// Attendance). HOLIDAY is for a whole class-section and date; LEAVE is
+// reserved for the Leave module (BR-T5), which no page offers yet.
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  HALF_DAY
+  HOLIDAY
+  LEAVE
+}
+
+// A-37/T-03 a student's daily attendance on a date [S].
+model Attendance {
+  id          Int              @id @default(autoincrement())
+  sessionId   Int              @map("session_id")
+  studentId   Int              @map("student_id")
+  classId     Int              @map("class_id")
+  sectionId   Int              @map("section_id")
+  date        DateTime         @db.Date
+  status      AttendanceStatus
+  note        String?          @db.VarChar(255)
+  createdById String           @map("created_by")
+  updatedById String           @map("updated_by")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  session   AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  student   Student         @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  class     SchoolClass     @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section   Section         @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  createdBy User            @relation("AttendanceCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy User            @relation("AttendanceUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, date], name: "studentDate", map: "uq_attendance_student_date")
+  @@index([sessionId, classId, sectionId, date])
+  @@index([classId])
+  @@index([sectionId])
+  @@index([createdById])
+  @@index([updatedById])
+  @@map("attendance")
+}
+
+// A-38 a student's attendance in one subject on a date [S].
+model SubjectAttendance {
+  id          Int              @id @default(autoincrement())
+  sessionId   Int              @map("session_id")
+  studentId   Int              @map("student_id")
+  classId     Int              @map("class_id")
+  sectionId   Int              @map("section_id")
+  subjectId   Int              @map("subject_id")
+  date        DateTime         @db.Date
+  status      AttendanceStatus
+  note        String?          @db.VarChar(255)
+  createdById String           @map("created_by")
+  updatedById String           @map("updated_by")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  session   AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  student   Student         @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  class     SchoolClass     @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section   Section         @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  subject   Subject         @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  createdBy User            @relation("SubjectAttendanceCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy User            @relation("SubjectAttendanceUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, subjectId, date], name: "studentSubjectDate", map: "uq_subject_attendance")
+  @@index([sessionId, classId, sectionId, subjectId, date])
+  @@index([classId])
+  @@index([sectionId])
+  @@index([subjectId])
+  @@index([createdById])
+  @@index([updatedById])
+  @@map("subject_attendance")
 }

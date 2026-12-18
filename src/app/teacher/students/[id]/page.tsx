@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { StudentDetailsView } from "@/features/students/components/student-details";
 import { getStudentDetails } from "@/features/students/students/queries";
 import { parseDetailsTab } from "@/features/students/students/rules";
+import { parsePageRequest } from "@/lib/pagination";
 import { requireRole, teacherStudentScope } from "@/lib/permissions";
 import { parseRecordId } from "@/lib/record";
 import { getWorkingSession } from "@/lib/session";
@@ -23,11 +24,13 @@ export default async function TeacherStudentDetailsPage({
   const sessionId = session?.id ?? null;
   const student = await getStudentDetails(id, sessionId, teacherStudentScope());
   if (!student) notFound();
+  const query = await searchParams;
   return (
     <StudentDetailsView
       role="teacher"
       student={student}
-      tab={parseDetailsTab(await searchParams)}
+      tab={parseDetailsTab(query)}
+      page={parsePageRequest(query)}
       sessionId={sessionId}
     />
   );

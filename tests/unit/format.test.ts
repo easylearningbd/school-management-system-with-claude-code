@@ -4,6 +4,7 @@ import {
   formatClockTime,
   formatDate,
   formatDateTime,
+  formatFullCalendarDate,
   formatListDateTime,
   formatLongDate,
   formatWeekdayDate,
@@ -75,6 +76,18 @@ describe("calendar dates", () => {
   it("are shown as their own day, whatever the time zone", () => {
     expect(formatCalendarDate(at("2022-09-07T00:00:00Z"))).toBe("07 Sep 2022");
     expect(formatCalendarDate(at("1999-12-31T00:00:00Z"))).toBe("31 Dec 1999");
+  });
+
+  it("are written in full as a student's attendance lists them", () => {
+    expect(formatFullCalendarDate(fromIsoDate("2026-12-01"))).toBe(
+      "Tuesday 1 December 2026",
+    );
+    expect(formatFullCalendarDate(fromIsoDate("2026-12-13"))).toBe(
+      "Sunday 13 December 2026",
+    );
+    expect(formatFullCalendarDate(fromIsoDate("2027-01-31"))).toBe(
+      "Sunday 31 January 2027",
+    );
   });
 
   it("go to and from the date input's value unchanged", () => {

@@ -36,6 +36,8 @@ const db = {
   examRoutine: { findFirst: vi.fn(), findMany: vi.fn() },
   examAssign: { findFirst: vi.fn(), groupBy: vi.fn() },
   homework: { findFirst: vi.fn(), groupBy: vi.fn() },
+  attendance: { groupBy: vi.fn() },
+  subjectAttendance: { groupBy: vi.fn() },
   $transaction: vi.fn(),
 };
 vi.mock("@/lib/db", () => ({ prisma: db }));
@@ -62,6 +64,8 @@ beforeEach(() => {
   }
   db.examAssign.groupBy.mockResolvedValue([]);
   db.homework.groupBy.mockResolvedValue([]);
+  db.attendance.groupBy.mockResolvedValue([]);
+  db.subjectAttendance.groupBy.mockResolvedValue([]);
   for (const table of [
     db.studentEnrollment,
     db.subjectAssign,

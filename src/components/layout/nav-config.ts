@@ -17,6 +17,10 @@
 // Homework follows Homework 2.png: admins and teachers have Homeworks ▸
 // Homeworks, Question Group, Question List (OQ-11: teachers as admins),
 // after Examination.
+// Attendance follows Daily Attendance 2.png: admins and teachers have
+// Attendance ▸ Daily Attendance, Subject Attendance, Daily Attendance
+// Report (OQ-21: teachers as admins); students have Attendance (S-10), in
+// the menu and the phone's More.
 import {
   BookOpen,
   BriefcaseBusiness,
@@ -38,6 +42,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ACADEMIC_PATH, MY_SUBJECTS_PATH } from "@/features/academic/entities";
+import {
+  ATTENDANCE_PATH,
+  STUDENT_ATTENDANCE_PATH,
+} from "@/features/attendance/entities";
 import { DASHBOARD_PATH, type Role } from "@/features/auth/rules";
 import {
   EXAMINATION_PATH,
@@ -176,6 +184,15 @@ function homeworkGroup(role: "admin" | "teacher"): NavGroup {
   ]);
 }
 
+/** Attendance ▸ (Daily Attendance 2.png): the same pages in each editor area. */
+function attendanceGroup(role: "admin" | "teacher"): NavGroup {
+  return group("Attendance", CalendarCheck, [
+    ["Daily Attendance", ATTENDANCE_PATH[role].daily],
+    ["Subject Attendance", ATTENDANCE_PATH[role].subject],
+    ["Daily Attendance Report", ATTENDANCE_PATH[role].report],
+  ]);
+}
+
 export const NAV: Record<Role, readonly NavSection[]> = {
   admin: [
     { items: [link("Dashboard", LayoutDashboard, DASHBOARD_PATH.admin)] },
@@ -217,11 +234,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           "Promote Students",
         ]),
         group("Online admission", Globe, ["Applications", "Admission fees"]),
-        group("Attendance", CalendarCheck, [
-          "Daily attendance",
-          "Subject attendance",
-          "Attendance report",
-        ]),
+        attendanceGroup("admin"),
         group("Leave", CalendarX, ["Leave types", "Leave requests"]),
       ],
     },
@@ -277,10 +290,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Students", TEACHER_STUDENTS_PATH.students],
           ["Guardian", TEACHER_STUDENTS_PATH.guardians],
         ]),
-        group("Attendance", CalendarCheck, [
-          "Take attendance",
-          "Attendance report",
-        ]),
+        attendanceGroup("teacher"),
       ],
     },
     {
@@ -296,7 +306,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         link("Dashboard", LayoutDashboard, DASHBOARD_PATH.student),
         link("My subjects", BookOpen, MY_SUBJECTS_PATH.student),
         link("Class routine", CalendarClock, CLASS_ROUTINE_PATH.student),
-        link("Attendance", CalendarCheck),
+        link("Attendance", CalendarCheck, STUDENT_ATTENDANCE_PATH),
         link("Homework", NotebookPen, HOMEWORK_PATH.student),
         link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
         link("Marksheet", FileText, MARKSHEET_PATH.student),
@@ -318,7 +328,7 @@ export const STUDENT_TABS: readonly NavLink[] = [
 
 export const STUDENT_MORE: readonly NavLink[] = [
   link("My subjects", BookOpen, MY_SUBJECTS_PATH.student),
-  link("Attendance", CalendarCheck),
+  link("Attendance", CalendarCheck, STUDENT_ATTENDANCE_PATH),
   link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
   link("Fees", Wallet),
   link("Leave", CalendarX),

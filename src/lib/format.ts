@@ -20,6 +20,21 @@ const MONTHS = [
   "Nov",
   "Dec",
 ] as const;
+/** "January" … "December": the long dates and the attendance months. */
+export const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
 const WEEKDAYS = [
   "Sunday",
   "Monday",
@@ -123,6 +138,14 @@ export function formatCalendarDate(date: Date): string {
     hour: 0,
     minute: 0,
   });
+}
+
+/**
+ * A calendar date in full, as a student's attendance lists the days
+ * (Student Details Attendance 2.png): "Tuesday 1 December 2026".
+ */
+export function formatFullCalendarDate(date: Date): string {
+  return `${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTH_NAMES[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
 /** A calendar date as a date input's value: "2022-09-07". */

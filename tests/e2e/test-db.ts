@@ -1167,3 +1167,53 @@ export function submissionsOf(prefix: string): Promise<SubmissionDbRecord[]> {
     }));
   });
 }
+
+export type AttendanceDbRecord = {
+  id: number;
+  /** "2026-12-19" */
+  date: string;
+  admissionNo: string;
+  className: string;
+  sectionName: string;
+  /** Subject attendance only; null on daily records. */
+  subjectName: string | null;
+  status: string;
+  note: string | null;
+  createdBy: string;
+  updatedBy: string;
+};
+
+/**
+ * The daily (`table` "attendance") or subject attendance records whose
+ * stored class is named `prefix`…, by date, roll and subject, with the
+ * creator's and last editor's emails.
+ */
+export function attendanceOf(
+  prefix: string,
+  table: "attendance" | "subject_attendance" = "attendance",
+): Promise<AttendanceDbRecord[]> {
+  const subject =
+    table === "subject_attendance"
+      ? "(SELECT sb.name FROM subject sb WHERE sb.id = a.subject_id)"
+      : "NULL";
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<AttendanceDbRecord[]>(
+      `SELECT a.id, DATE_FORMAT(a.date, '%Y-%m-%d') AS date,
+              st.admission_no AS admissionNo, c.name AS className,
+              sec.name AS sectionName, ${subject} AS subjectName,
+              a.status, a.note,
+              (SELECT u.email FROM user u WHERE u.id = a.created_by)
+                AS createdBy,
+              (SELECT u.email FROM user u WHERE u.id = a.updated_by)
+                AS updatedBy
+         FROM ${table} a
+         JOIN class c ON c.id = a.class_id
+         JOIN section sec ON sec.id = a.section_id
+         JOIN student st ON st.id = a.student_id
+        WHERE c.name LIKE ?
+        ORDER BY a.date, st.admission_no, a.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row, id: Number(row.id) }));
+  });
+}

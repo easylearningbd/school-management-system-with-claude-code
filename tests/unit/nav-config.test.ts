@@ -41,6 +41,7 @@ describe("sidebar groups", () => {
         "Examination",
         "Homeworks",
         "Student Info",
+        "Attendance",
         "Staff",
       ]),
     );
@@ -307,6 +308,19 @@ describe("the Class Routine entries (A-14, T-04, S-03)", () => {
     );
   });
 
+  it("links the student's Attendance, in the menu and the phone's More (S-10)", () => {
+    const links = NAV.student.flatMap((section) => section.items);
+    expect(links.find((item) => item.label === "Attendance")).toMatchObject({
+      href: "/dashboard/attendance",
+    });
+    expect(STUDENT_MORE.find((item) => item.label === "Attendance")?.href).toBe(
+      "/dashboard/attendance",
+    );
+    expect(currentLinkHref("student", "/dashboard/attendance")).toBe(
+      "/dashboard/attendance",
+    );
+  });
+
   it("marks only the longest matching link current: Class routine, not Dashboard", () => {
     expect(currentLinkHref("student", "/dashboard/class-routine")).toBe(
       "/dashboard/class-routine",
@@ -520,4 +534,23 @@ describe("the Homeworks menus (Homework 2.png; A-26-A-30, T-10, T-11, S-06)", ()
       "/dashboard/homework",
     );
   });
+});
+
+describe("the Attendance menus (Daily Attendance 2.png; A-37-A-39, T-03, T-15)", () => {
+  it.each(["admin", "teacher"] as const)(
+    "gives the %s Daily Attendance, Subject Attendance, Daily Attendance Report",
+    (role) => {
+      const attendance = groupsOf(role).find(
+        (group) => group.label === "Attendance",
+      );
+      expect(attendance?.items).toEqual([
+        { label: "Daily Attendance", href: `/${role}/attendance/daily` },
+        { label: "Subject Attendance", href: `/${role}/attendance/subject` },
+        {
+          label: "Daily Attendance Report",
+          href: `/${role}/attendance/report`,
+        },
+      ]);
+    },
+  );
 });

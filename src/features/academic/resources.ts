@@ -1,6 +1,7 @@
 // Each academic setup table, tied to its page and its nouns. The Prisma
 // delegates fit NameStatusTable as they are, so no wrapper code is needed.
 import "server-only";
+import { attendanceInUse } from "@/features/attendance/in-use";
 import { routineInUse } from "@/features/routines/class-routine/in-use";
 import { examAssignInUse } from "@/features/examination/exam-assign/in-use";
 import { homeworkInUse } from "@/features/homework/homework/in-use";
@@ -16,9 +17,10 @@ import {
 
 // BR-G3: a class, section or shift that students are enrolled in (in any
 // session), a class or section in a Class Setup, or one the class routine,
-// the exam routine or an exam assign uses can't be deleted. The foreign
-// keys (onDelete: Restrict) refuse it too; these checks say why first,
-// students first. Later users (marks register…) add their own checks here.
+// the exam routine, an exam assign, homework or attendance uses can't be
+// deleted. The foreign keys (onDelete: Restrict) refuse it too; these
+// checks say why first, students first. Later users add their own checks
+// here.
 
 type EnrollmentColumn = "classId" | "sectionId" | "shiftId";
 
@@ -71,6 +73,7 @@ export const CLASSES: NameStatusResource = {
     examRoutineInUse("classId", "class", "classes"),
     examAssignInUse("classId", "class", "classes"),
     homeworkInUse("classId", "class", "classes"),
+    attendanceInUse("classId", "class", "classes"),
   ],
 };
 
@@ -96,6 +99,7 @@ export const SECTIONS: NameStatusResource = {
     examRoutineInUse("sectionId", "section", "sections"),
     examAssignInUse("sectionId", "section", "sections"),
     homeworkInUse("sectionId", "section", "sections"),
+    attendanceInUse("sectionId", "section", "sections"),
   ],
 };
 

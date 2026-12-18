@@ -7,6 +7,7 @@ import { StudentDetailsView } from "@/features/students/components/student-detai
 import { deleteStudent } from "@/features/students/students/actions";
 import { getStudentDetails } from "@/features/students/students/queries";
 import { parseDetailsTab } from "@/features/students/students/rules";
+import { parsePageRequest } from "@/lib/pagination";
 import { requireRole } from "@/lib/permissions";
 import { parseRecordId } from "@/lib/record";
 import { getWorkingSession } from "@/lib/session";
@@ -24,11 +25,13 @@ export default async function StudentDetailsPage({
   const sessionId = session?.id ?? null;
   const student = await getStudentDetails(id, sessionId);
   if (!student) notFound();
+  const query = await searchParams;
   return (
     <StudentDetailsView
       role="admin"
       student={student}
-      tab={parseDetailsTab(await searchParams)}
+      tab={parseDetailsTab(query)}
+      page={parsePageRequest(query)}
       sessionId={sessionId}
       remove={deleteStudent}
     />
