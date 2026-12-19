@@ -1,7 +1,7 @@
-// The attendance rules (PRD §7.5, OQ-21): counting statuses, the
-// percentage (P + L + 0.5 × F over the days that count, Holiday left out,
-// rounded half up to 2 decimals), the days of a month and the future-date
-// check.
+// The attendance rules (PRD §7.5, OQ-21, OQ-22): counting statuses, the
+// percentage (P + L + 0.5 × F over the days that count, Holiday and Leave
+// left out, rounded half up to 2 decimals), a row's starting radio and its
+// Leave radio (BR-T5), the days of a month and the future-date check.
 import { describe, expect, it } from "vitest";
 import {
   ATTENDANCE_STATUSES,
@@ -15,9 +15,13 @@ import {
   isEntryStatus,
   isFutureDate,
   isMonth,
+  LEGEND_STATUSES,
   monthBounds,
   monthOf,
+  offersLeave,
+  ROW_STATUSES,
   STATUS_INFO,
+  startingStatus,
   statusByDay,
   type AttendanceStatus,
 } from "@/features/attendance/rules";
@@ -59,6 +63,19 @@ describe("attendancePercent", () => {
     expect(attendancePercent(counts)).toBe("70.00%");
     expect(countedDays(counts)).toBe(5);
     expect(attendedDays(counts)).toBe(4);
+  });
+
+  it("P2 A1 LV2 → 66.67% (Leave not counted, OQ-22)", () => {
+    const counts = countByStatus(records({ PRESENT: 2, ABSENT: 1, LEAVE: 2 }));
+    expect(attendancePercent(counts)).toBe("66.67%");
+    expect(countedDays(counts)).toBe(3);
+    expect(attendedDays(counts)).toBe(2);
+  });
+
+  it("only leave and holidays → —", () => {
+    expect(
+      attendancePercent(countByStatus(records({ LEAVE: 2, HOLIDAY: 1 }))),
+    ).toBe("—");
   });
 
   it("nothing → —", () => {
@@ -147,6 +164,54 @@ describe("statuses", () => {
     expect(isEntryStatus("HOLIDAY")).toBe(false);
     expect(isEntryStatus("LEAVE")).toBe(false);
     expect(isEntryStatus("LATE")).toBe(true);
+  });
+
+  it("lets a row save Leave as a fifth status, never Holiday", () => {
+    expect(ROW_STATUSES).toEqual([
+      "PRESENT",
+      "LATE",
+      "ABSENT",
+      "HALF_DAY",
+      "LEAVE",
+    ]);
+  });
+
+  it("adds LV Leave to the reports' legend", () => {
+    expect(LEGEND_STATUSES.map((s) => STATUS_INFO[s].letter)).toEqual([
+      "P",
+      "L",
+      "A",
+      "F",
+      "H",
+      "LV",
+    ]);
+    expect(STATUS_INFO.LEAVE.label).toBe("Leave");
+  });
+});
+
+describe("a row's starting radio and its Leave radio (BR-T5)", () => {
+  it("starts as Leave for a student on approved leave with nothing saved", () => {
+    expect(startingStatus(null, true)).toBe("LEAVE");
+    expect(startingStatus(null, false)).toBe("PRESENT");
+  });
+
+  it("never replaces a saved status, on leave or not", () => {
+    expect(startingStatus("ABSENT", true)).toBe("ABSENT");
+    expect(startingStatus("HALF_DAY", true)).toBe("HALF_DAY");
+    expect(startingStatus("LEAVE", true)).toBe("LEAVE");
+    expect(startingStatus("LEAVE", false)).toBe("LEAVE");
+    expect(startingStatus("LATE", false)).toBe("LATE");
+  });
+
+  it("starts a saved Holiday (the checkbox shows it) as Leave or Present", () => {
+    expect(startingStatus("HOLIDAY", true)).toBe("LEAVE");
+    expect(startingStatus("HOLIDAY", false)).toBe("PRESENT");
+  });
+
+  it("offers Leave on approved leave, or where Leave is saved already", () => {
+    expect(offersLeave({ onLeave: true, status: "PRESENT" })).toBe(true);
+    expect(offersLeave({ onLeave: false, status: "LEAVE" })).toBe(true);
+    expect(offersLeave({ onLeave: false, status: "ABSENT" })).toBe(false);
   });
 });
 

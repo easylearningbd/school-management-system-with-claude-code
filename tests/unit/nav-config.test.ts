@@ -42,6 +42,7 @@ describe("sidebar groups", () => {
         "Homeworks",
         "Student Info",
         "Attendance",
+        "Leave",
         "Staff",
       ]),
     );
@@ -553,4 +554,66 @@ describe("the Attendance menus (Daily Attendance 2.png; A-37-A-39, T-03, T-15)",
       ]);
     },
   );
+});
+
+describe("the Leave menus (Leave Type 2.png; A-40-A-42, S-07, S-08)", () => {
+  it("gives the admin Leave ▸ Type, Request Log, after Attendance in Students", () => {
+    const students = NAV.admin.find((section) => section.label === "Students");
+    expect(students?.items.map((item) => item.label)).toEqual([
+      "Student Info",
+      "Online admission",
+      "Attendance",
+      "Leave",
+    ]);
+    const leave = groupsOf("admin").find((group) => group.label === "Leave");
+    expect(leave?.items).toEqual([
+      { label: "Type", href: "/admin/leave/types" },
+      { label: "Request Log", href: "/admin/leave/requests" },
+    ]);
+  });
+
+  it("keeps Request Log current on its Add and Edit pages", () => {
+    const leave = groupsOf("admin").find((group) => group.label === "Leave");
+    if (!leave) throw new Error("no Leave group");
+    for (const pathname of [
+      "/admin/leave/requests",
+      "/admin/leave/requests/new",
+      "/admin/leave/requests/7/edit",
+    ]) {
+      expect(isGroupActive(leave, pathname)).toBe(true);
+      expect(currentChildHref(leave, pathname)).toBe("/admin/leave/requests");
+    }
+    expect(currentChildHref(leave, "/admin/leave/types")).toBe(
+      "/admin/leave/types",
+    );
+  });
+
+  it("gives the teacher no Leave menu (student leave only, OQ-22)", () => {
+    const labels = NAV.teacher.flatMap((section) =>
+      section.items.flatMap((item) =>
+        item.kind === "group"
+          ? [item.label, ...item.items.map((child) => child.label)]
+          : [item.label],
+      ),
+    );
+    expect(labels.filter((label) => /leave/i.test(label))).toEqual([]);
+  });
+
+  it("links the student's Leave, in the menu and the phone's More, current on its pages", () => {
+    const links = NAV.student.flatMap((section) => section.items);
+    expect(links.find((item) => item.label === "Leave")).toMatchObject({
+      kind: "link",
+      href: "/dashboard/leave",
+    });
+    expect(STUDENT_MORE.find((item) => item.label === "Leave")?.href).toBe(
+      "/dashboard/leave",
+    );
+    for (const pathname of [
+      "/dashboard/leave",
+      "/dashboard/leave/new",
+      "/dashboard/leave/12",
+    ]) {
+      expect(currentLinkHref("student", pathname)).toBe("/dashboard/leave");
+    }
+  });
 });

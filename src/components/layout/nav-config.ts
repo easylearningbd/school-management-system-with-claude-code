@@ -21,6 +21,9 @@
 // Attendance ▸ Daily Attendance, Subject Attendance, Daily Attendance
 // Report (OQ-21: teachers as admins); students have Attendance (S-10), in
 // the menu and the phone's More.
+// Leave follows Leave Type 2.png: admins have Leave ▸ Type, Request Log;
+// students have Leave (S-07), in the menu and the phone's More. Teachers
+// have no Leave menu (student leave only, OQ-22).
 import {
   BookOpen,
   BriefcaseBusiness,
@@ -61,6 +64,7 @@ import {
   QUESTION_GROUP_PATH,
   QUESTION_PATH,
 } from "@/features/homework/entities";
+import { LEAVE_PATH } from "@/features/leave/entities";
 import { STAFF_PATH } from "@/features/staff/entities";
 import {
   STUDENTS_PATH,
@@ -235,7 +239,10 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         ]),
         group("Online admission", Globe, ["Applications", "Admission fees"]),
         attendanceGroup("admin"),
-        group("Leave", CalendarX, ["Leave types", "Leave requests"]),
+        group("Leave", CalendarX, [
+          ["Type", LEAVE_PATH.admin.types],
+          ["Request Log", LEAVE_PATH.admin.requests],
+        ]),
       ],
     },
     {
@@ -311,7 +318,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
         link("Marksheet", FileText, MARKSHEET_PATH.student),
         link("Fees", Wallet),
-        link("Leave", CalendarX),
+        link("Leave", CalendarX, LEAVE_PATH.student.list),
         link("Profile", User),
       ],
     },
@@ -331,6 +338,6 @@ export const STUDENT_MORE: readonly NavLink[] = [
   link("Attendance", CalendarCheck, STUDENT_ATTENDANCE_PATH),
   link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
   link("Fees", Wallet),
-  link("Leave", CalendarX),
+  link("Leave", CalendarX, LEAVE_PATH.student.list),
   link("Profile", User),
 ];

@@ -5,7 +5,7 @@ import { NOT_YET } from "./types";
 
 // "Fees Overview", "Attendance Overview", "Leave Overview": a card of
 // figure tiles above a tab's table. A tile whose module is not built yet
-// (Fees, Leave) shows "—".
+// (Fees) shows "—".
 
 type OverviewCardProps = {
   title: string;

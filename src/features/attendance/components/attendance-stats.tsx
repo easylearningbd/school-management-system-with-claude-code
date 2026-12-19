@@ -15,7 +15,7 @@ import type { AttendanceStatus } from "../rules";
 // "Attendance Statistics" (Daily Attendance 2.png, Subject Attendance
 // 2.png; BR-T4): the listed students and their saved records of each
 // status on the searched date, 0 before a search. Subject Attendance adds
-// Leave, 0 until the Leave module.
+// Leave (students on approved leave saved as Leave, BR-T5).
 
 const STATUS_CARDS: readonly {
   status: AttendanceStatus;

@@ -1,7 +1,8 @@
-// Attendance rules (PRD §7.5 BR-T1-BR-T5; OQ-21, OQ-39): the statuses with
-// their letters, labels and colours, counting them, the attendance
-// percentage, the days of a month, the future-date check, and the pages'
-// messages. Pure, so pages, forms and tests share them.
+// Attendance rules (PRD §7.5 BR-T1-BR-T6; OQ-21, OQ-22, OQ-39): the
+// statuses with their letters, labels and colours, a row's starting radio
+// and its Leave radio (approved leave, BR-T5), counting them, the
+// attendance percentage, the days of a month, the future-date check, and
+// the pages' messages. Pure, so pages, forms and tests share them.
 import { MONTH_NAMES } from "@/lib/format";
 
 /** BR-T1: every status a record can hold, as the database stores it. */
@@ -17,9 +18,9 @@ export const ATTENDANCE_STATUSES = [
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
 
 /**
- * The radios of a row on the entry pages, in the design's order (Daily
- * Attendance 2.png). HOLIDAY comes from the Holiday checkbox; LEAVE is kept
- * for the Leave module (BR-T5), so no page offers it yet.
+ * The radios every row of the entry pages has, in the design's order (Daily
+ * Attendance 2.png). HOLIDAY comes from the Holiday checkbox; LEAVE is a
+ * fifth radio, only for a student on approved leave (BR-T5).
  */
 export const ENTRY_STATUSES = [
   "PRESENT",
@@ -29,6 +30,11 @@ export const ENTRY_STATUSES = [
 ] as const;
 
 export type EntryStatus = (typeof ENTRY_STATUSES)[number];
+
+/** What a row can save: the four radios, and Leave (BR-T5). */
+export const ROW_STATUSES = [...ENTRY_STATUSES, "LEAVE"] as const;
+
+export type RowStatus = (typeof ROW_STATUSES)[number];
 
 /** A status's colour, as the Badge tones name them. */
 export type AttendanceTone =
@@ -51,17 +57,49 @@ export const STATUS_INFO: Record<
   LEAVE: { letter: "LV", label: "Leave", tone: "primary" },
 };
 
-/** The reports' legend: "P Present · L Late · A Absent · F Half Day · H Holiday". */
+/**
+ * The reports' legend: "P Present · L Late · A Absent · F Half Day ·
+ * H Holiday · LV Leave".
+ */
 export const LEGEND_STATUSES = [
   "PRESENT",
   "LATE",
   "ABSENT",
   "HALF_DAY",
   "HOLIDAY",
+  "LEAVE",
 ] as const satisfies readonly AttendanceStatus[];
 
 export function isEntryStatus(status: string): status is EntryStatus {
   return (ENTRY_STATUSES as readonly string[]).includes(status);
+}
+
+/**
+ * A row's radio when the grid opens (BR-T5): the saved status when a row
+ * can hold it, never replaced; otherwise (no record yet, or a Holiday,
+ * which the Holiday checkbox shows) Leave for a student on approved leave
+ * that day, Present for the others.
+ */
+export function startingStatus(
+  saved: AttendanceStatus | null,
+  onLeave: boolean,
+): RowStatus {
+  if (saved !== null && (isEntryStatus(saved) || saved === "LEAVE")) {
+    return saved;
+  }
+  return onLeave ? "LEAVE" : "PRESENT";
+}
+
+/**
+ * Whether a row has the Leave radio: the student is on approved leave that
+ * day, or Leave is already saved (shown as it is, not swapped for another
+ * radio; saving it again needs the approved leave).
+ */
+export function offersLeave(row: {
+  onLeave: boolean;
+  status: RowStatus;
+}): boolean {
+  return row.onLeave || row.status === "LEAVE";
 }
 
 export type StatusCounts = Record<AttendanceStatus, number>;
@@ -83,13 +121,14 @@ export function countByStatus(
 }
 
 /**
- * The days that count: every day with a record except holidays. The
- * percentage divides by it; Student Details shows it as Total.
+ * The days that count: every day with a record except Holiday and Leave
+ * (approved leave, OQ-22). The percentage divides by it; Student Details
+ * shows it as Total.
  */
 export function countedDays(counts: StatusCounts): number {
   let days = 0;
   for (const status of ATTENDANCE_STATUSES) {
-    if (status !== "HOLIDAY") days += counts[status];
+    if (status !== "HOLIDAY" && status !== "LEAVE") days += counts[status];
   }
   return days;
 }
@@ -104,11 +143,11 @@ export const NO_PERCENT = "—";
 
 /**
  * The attendance percentage, everywhere it is shown (daily attendance
- * only, OQ-39): (P + L + 0.5 × F) ÷ (days with a record, Holiday not
- * counted) × 100, rounded half up to 2 decimals: "70.00%"; "—" when no day
- * counts. Leave records don't exist yet: the Leave module decides how they
- * count (today they are days with a record). Worked in whole half-days and
- * hundredths of a percent, so no float rounding creeps in.
+ * only, OQ-39): (P + L + 0.5 × F) ÷ (days with a record, Holiday and Leave
+ * not counted: a day of approved leave is neither attended nor missed,
+ * OQ-22) × 100, rounded half up to 2 decimals: "70.00%"; "—" when no day
+ * counts. Worked in whole half-days and hundredths of a percent, so no
+ * float rounding creeps in.
  */
 export function attendancePercent(counts: StatusCounts): string {
   const days = countedDays(counts);
@@ -196,6 +235,7 @@ export const ATTENDANCE_MESSAGES = {
   dateInvalid: "Enter the date as YYYY-MM-DD",
   futureDate: "Date can't be in the future",
   statusInvalid: "Choose Present, Late, Absent or Half Day",
+  leaveNotApproved: "Leave can be chosen only for students on approved leave.",
   noteTooLong: "Note can't be more than 255 characters",
   noRows: "There are no students to save.",
   alreadyTaken:

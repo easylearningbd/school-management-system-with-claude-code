@@ -1078,7 +1078,8 @@ test.describe("Attendance: daily and subject", () => {
       count("ABSENT"),
       count("HALF_DAY"),
     ];
-    const counted = records.length - count("HOLIDAY");
+    // Holiday and Leave don't count (OQ-22).
+    const counted = records.length - count("HOLIDAY") - count("LEAVE");
     // A Half Day is half a day attended.
     const percent =
       counted === 0
@@ -1090,7 +1091,7 @@ test.describe("Attendance: daily and subject", () => {
       ["Absent", String(absent)],
       ["Late", String(late)],
       ["Half", String(half)],
-      ["Leave", "0"],
+      ["Leave", String(count("LEAVE"))],
     ];
     const label: Record<string, string> = {
       PRESENT: "Present",

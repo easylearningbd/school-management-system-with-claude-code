@@ -77,7 +77,7 @@ const { updateSubjectAssign, deleteSubjectAssign } =
   await import("@/features/academic/subject-assign/actions");
 const { deleteStudent } = await import("@/features/students/students/actions");
 const { STUDENT_MESSAGES } = await import("@/features/students/students/rules");
-const { todayAtSchool } = await import("@/lib/format");
+const { fromIsoDate, todayAtSchool } = await import("@/lib/format");
 
 class Rollback extends Error {}
 
@@ -900,6 +900,216 @@ describe("the student details attendance (A-55, T-18)", () => {
       expect((await studentAttendanceSummary(f.inB, f.sessionId)).percent).toBe(
         "—",
       );
+    });
+  });
+});
+
+describe("approved leave in attendance (BR-T5, OQ-22)", () => {
+  /** A leave request of `studentId` for `start`…`end`, made directly. */
+  async function leave(
+    tx: Prisma.TransactionClient,
+    f: Fixture,
+    studentId: number,
+    start: string,
+    end: string,
+    status: "PENDING" | "APPROVED" | "REJECTED" = "APPROVED",
+  ) {
+    const type = await tx.leaveType.create({
+      data: {
+        name: `ZZ Int AT Leave ${studentId} ${start} ${status} ${Math.random().toString(36).slice(2, 7)}`,
+      },
+    });
+    const decided = status !== "PENDING";
+    return tx.leaveRequest.create({
+      data: {
+        sessionId: f.sessionId,
+        studentId,
+        leaveTypeId: type.id,
+        startDate: fromIsoDate(start),
+        endDate: fromIsoDate(end),
+        days: 1,
+        status,
+        requestedById: f.admin.id,
+        approvedById: decided ? f.admin.id : null,
+        approvedAt: decided ? new Date() : null,
+        updatedById: f.admin.id,
+      },
+    });
+  }
+
+  function search(f: Fixture, date: string, subjectId: number | null = null) {
+    return {
+      classId: f.classId,
+      sectionId: f.secA,
+      departmentId: null,
+      subjectId,
+      date,
+    };
+  }
+
+  const leaveNotApproved =
+    "Leave can be chosen only for students on approved leave.";
+
+  it("marks only approved leave covering the date, starting as Leave, a saved status kept", async () => {
+    await rolledBack(async (tx) => {
+      const f = await fixture(tx);
+      signInAs("teacher", f.teacher.id);
+      const [s1, s2, s3, s4] = f.inA.map((id) => id);
+      if (!s1 || !s2 || !s3 || !s4) throw new Error("four students");
+      await leave(tx, f, s1, schoolDay(-1), schoolDay(1));
+      await leave(tx, f, s2, schoolDay(-1), schoolDay(1), "PENDING");
+      await leave(tx, f, s3, schoolDay(-1), schoolDay(1), "REJECTED");
+      await leave(tx, f, s4, schoolDay(-5), schoolDay(-2));
+
+      for (const [kind, subjectId] of [
+        ["daily", null],
+        ["subject", f.sub1],
+      ] as const) {
+        const sheet = await getAttendanceSheet(
+          "teacher",
+          kind,
+          f.sessionId,
+          search(f, schoolDay(0), subjectId),
+        );
+        expect(sheet.rows.map((r) => [r.onLeave, r.status])).toEqual([
+          [true, "LEAVE"],
+          [false, "PRESENT"],
+          [false, "PRESENT"],
+          [false, "PRESENT"],
+        ]);
+      }
+      // Student 4's leave covers two days ago.
+      const before = await getAttendanceSheet(
+        "teacher",
+        "daily",
+        f.sessionId,
+        search(f, schoolDay(-2)),
+      );
+      expect(before.rows.map((r) => r.onLeave)).toEqual([
+        false,
+        false,
+        false,
+        true,
+      ]);
+
+      // A saved status stays as it was; the row is still On Leave.
+      await saveDailyAttendance(
+        daily(
+          f,
+          schoolDay(0),
+          f.inA.map((studentId) => ({
+            studentId,
+            status: "ABSENT",
+            note: "",
+          })),
+        ),
+      );
+      const after = await getAttendanceSheet(
+        "teacher",
+        "daily",
+        f.sessionId,
+        search(f, schoolDay(0)),
+      );
+      expect(after.rows[0]).toMatchObject({ onLeave: true, status: "ABSENT" });
+    });
+  });
+
+  it("saves Leave only for a student on approved leave that day, daily and subject", async () => {
+    await rolledBack(async (tx) => {
+      const f = await fixture(tx);
+      signInAs("admin", f.admin.id);
+      const [s1, s2] = f.inA;
+      if (!s1 || !s2) throw new Error("two students");
+      await leave(tx, f, s1, schoolDay(0), schoolDay(0));
+      await leave(tx, f, s2, schoolDay(0), schoolDay(0), "PENDING");
+      const rows = (leaveFor: number[]) =>
+        f.inA.map((studentId) => ({
+          studentId,
+          status: leaveFor.includes(studentId) ? "LEAVE" : "PRESENT",
+          note: "",
+        }));
+
+      // Student 2's leave is only pending: nothing is saved.
+      const refused = {
+        ok: false,
+        error: leaveNotApproved,
+        fieldErrors: { "rows.1.status": leaveNotApproved },
+      };
+      expect(
+        await saveDailyAttendance(daily(f, schoolDay(0), rows([s1, s2]))),
+      ).toEqual(refused);
+      // Approved leave covers today, not yesterday.
+      expect(
+        await saveDailyAttendance(daily(f, schoolDay(-1), rows([s1]))),
+      ).toMatchObject({
+        ok: false,
+        fieldErrors: { "rows.0.status": leaveNotApproved },
+      });
+      expect(await dailyOf(tx, f)).toEqual([]);
+
+      expect(
+        await saveDailyAttendance(daily(f, schoolDay(0), rows([s1]))),
+      ).toEqual({ ok: true });
+      expect((await dailyOf(tx, f)).map((r) => r.status)).toEqual([
+        "LEAVE",
+        "PRESENT",
+        "PRESENT",
+        "PRESENT",
+      ]);
+
+      const subject = (leaveFor: number[]) => ({
+        classId: f.classId,
+        sectionId: f.secA,
+        subjectId: f.sub1,
+        date: schoolDay(0),
+        rows: rows(leaveFor),
+      });
+      expect(await saveSubjectAttendance(subject([s2]))).toMatchObject({
+        ok: false,
+        fieldErrors: { "rows.1.status": leaveNotApproved },
+      });
+      expect(await saveSubjectAttendance(subject([s1]))).toEqual({ ok: true });
+      const sheet = await getAttendanceSheet(
+        "admin",
+        "subject",
+        f.sessionId,
+        search(f, schoolDay(0), f.sub1),
+      );
+      expect(sheet.stats.counts.LEAVE).toBe(1);
+      expect(sheet.rows[0]).toMatchObject({ onLeave: true, status: "LEAVE" });
+
+      // Holiday still covers every row, the student on leave too.
+      expect(
+        await saveDailyAttendance(
+          daily(f, schoolDay(0), rows([s1]), { holiday: true }),
+        ),
+      ).toEqual({ ok: true });
+      expect(new Set((await dailyOf(tx, f)).map((r) => r.status))).toEqual(
+        new Set(["HOLIDAY"]),
+      );
+    });
+  });
+
+  it("leaves Leave out of Total and the percentage; the Leave tile counts it", async () => {
+    await rolledBack(async (tx) => {
+      const f = await fixture(tx);
+      signInAs("admin", f.admin.id);
+      const [s1] = f.inA;
+      if (!s1) throw new Error("one student");
+      await leave(tx, f, s1, schoolDay(-2), schoolDay(-1));
+      const only = (date: string, status: string) =>
+        saveDailyAttendance(
+          daily(f, date, [{ studentId: s1, status, note: "" }]),
+        );
+      expect(await only(schoolDay(-3), "ABSENT")).toEqual({ ok: true });
+      expect(await only(schoolDay(-2), "LEAVE")).toEqual({ ok: true });
+      expect(await only(schoolDay(-1), "LEAVE")).toEqual({ ok: true });
+      expect(await only(schoolDay(0), "PRESENT")).toEqual({ ok: true });
+
+      const summary = await studentAttendanceSummary(s1, f.sessionId);
+      expect(summary.counts).toMatchObject({ PRESENT: 1, ABSENT: 1, LEAVE: 2 });
+      // P1 A1 LV2: 1 attended of 2 counted days.
+      expect(summary.percent).toBe("50.00%");
     });
   });
 });

@@ -14,6 +14,7 @@ import { PhotoAvatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { studentAttendanceSummary } from "@/features/attendance/history";
 import { DASHBOARD_PATH } from "@/features/auth/rules";
+import { studentLeaveSummary } from "@/features/leave/history";
 import type { ActionResult } from "@/lib/action-result";
 import { fileUrl } from "@/lib/file-type";
 import type { PageRequest } from "@/lib/pagination";
@@ -58,7 +59,7 @@ type StudentDetailsViewProps = {
   student: StudentDetails;
   tab: DetailsTab;
   sessionId: number | null;
-  /** ?page= and ?perPage= (the Attendance tab's table). */
+  /** ?page= and ?perPage= (the Attendance and Leave tabs' tables). */
   page: PageRequest;
   /** deleteStudent on the admin's page: shows Edit and Delete. */
   remove?: (id: unknown) => Promise<ActionResult>;
@@ -175,7 +176,7 @@ export function StudentDetailsView({
 /**
  * The top Attendance card: the working session's daily attendance as a
  * percentage with 2 decimals ("95.38%", or "—" with no day yet) and the
- * leaves (0 until the Leave module).
+ * days of its APPROVED leave requests ("3 Leaves").
  */
 async function AttendanceCard({
   studentId,
@@ -184,16 +185,16 @@ async function AttendanceCard({
   studentId: number;
   sessionId: number | null;
 }) {
-  const { counts, percent } = await studentAttendanceSummary(
-    studentId,
-    sessionId,
-  );
+  const [{ percent }, leave] = await Promise.all([
+    studentAttendanceSummary(studentId, sessionId),
+    studentLeaveSummary(studentId, sessionId),
+  ]);
   return (
     <StatCard
       label="Attendance"
       value={percent}
       icon={SquareCheckBig}
-      footer={`${counts.LEAVE} Leaves`}
+      footer={`${leave.approvedDays} Leaves`}
     />
   );
 }

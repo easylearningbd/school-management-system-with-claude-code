@@ -55,7 +55,7 @@ export default defineConfig({
       name: "chrome",
       dependencies: ["setup"],
       testIgnore:
-        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance)\.spec\.ts$/,
+        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -146,6 +146,16 @@ export default defineConfig({
       name: "chrome-attendance",
       dependencies: ["chrome-homework-submissions"],
       testMatch: /attendance\.spec\.ts$/,
+    },
+    // Leave adds a class, a section, a department, a subject, a teacher,
+    // students with a login, leave requests and ZZ A's attendance; ZZ
+    // Student 1's approved request stays in school_test behind its Leave
+    // attendance (which can't be deleted in the UI), so it runs after
+    // attendance.
+    {
+      name: "chrome-leave",
+      dependencies: ["chrome-attendance"],
+      testMatch: /leave\.spec\.ts$/,
     },
   ],
   webServer: {

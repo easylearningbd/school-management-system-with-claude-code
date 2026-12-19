@@ -6,7 +6,7 @@ import type { PageRequest } from "@/lib/pagination";
 export type DetailsTabProps = {
   studentId: number;
   sessionId: number | null;
-  /** ?page= and ?perPage=: the Attendance tab's table pages. */
+  /** ?page= and ?perPage=: the Attendance and Leave tabs' table pages. */
   page: PageRequest;
 };
 

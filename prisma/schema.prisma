@@ -62,6 +62,10 @@ model User {
   updatedAttendances        Attendance[]         @relation("AttendanceUpdatedBy")
   createdSubjectAttendances SubjectAttendance[]  @relation("SubjectAttendanceCreatedBy")
   updatedSubjectAttendances SubjectAttendance[]  @relation("SubjectAttendanceUpdatedBy")
+  // Leave (A-41, S-07): the requests this user made, decided or last changed.
+  requestedLeaves           LeaveRequest[]       @relation("LeaveRequestRequestedBy")
+  approvedLeaves            LeaveRequest[]       @relation("LeaveRequestApprovedBy")
+  updatedLeaves             LeaveRequest[]       @relation("LeaveRequestUpdatedBy")
 
   @@unique([email])
   @@map("user")
@@ -144,6 +148,7 @@ model AcademicSession {
   homeworks          Homework[]
   attendances        Attendance[]
   subjectAttendances SubjectAttendance[]
+  leaveRequests      LeaveRequest[]
 
   @@map("academic_session")
 }
@@ -471,6 +476,8 @@ model UploadedFile {
   documentOfHomework          Homework?
   fileOfSubmission            HomeworkSubmission?
   fileOfAnswer                HomeworkAnswer?
+  // A leave request's attachment (A-42, S-08).
+  attachmentOfLeaveRequest    LeaveRequest?       @relation("LeaveRequestAttachment")
 
   @@map("file")
 }
@@ -593,6 +600,7 @@ model Student {
   homeworkSubmissions HomeworkSubmission[]
   attendances         Attendance[]
   subjectAttendances  SubjectAttendance[]
+  leaveRequests       LeaveRequest[]
 
   @@index([studentCategoryId])
   @@index([departmentId])
@@ -1293,4 +1301,75 @@ model SubjectAttendance {
   @@index([createdById])
   @@index([updatedById])
   @@map("subject_attendance")
+}
+
+// Leave (PRD §6 Attendance and leave, A-40-A-42, S-07, S-08; OQ-22). Only
+// student leave is built: every leave type is a STUDENT type (the role
+// column waits for teacher leave) and every request is a student's.
+enum LeaveRole {
+  STUDENT
+  TEACHER
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// A-40 a kind of leave. The name is unique ignoring case (BR-G1,
+// utf8mb4_unicode_ci); leave_request points here with onDelete: Restrict,
+// so a type in use can't be deleted (BR-G3).
+model LeaveType {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique @db.VarChar(100)
+  description String?      @db.VarChar(500)
+  role        LeaveRole    @default(STUDENT)
+  status      RecordStatus @default(ACTIVE)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  // Relation field only: the requests of this type.
+  requests LeaveRequest[]
+
+  @@map("leave_type")
+}
+
+// A-41/A-42, S-07/S-08 a student's leave request [S], from Start to End
+// inclusive (days, computed by the server, BR-L1). Approved By and its time
+// are set when an admin approves or rejects it, cleared when it goes back
+// to Pending.
+model LeaveRequest {
+  id               Int         @id @default(autoincrement())
+  sessionId        Int         @map("session_id")
+  studentId        Int         @map("student_id")
+  leaveTypeId      Int         @map("leave_type_id")
+  startDate        DateTime    @map("start_date") @db.Date
+  endDate          DateTime    @map("end_date") @db.Date
+  days             Int         @db.SmallInt
+  description      String?     @db.Text
+  attachmentFileId Int?        @unique @map("attachment_file_id")
+  status           LeaveStatus @default(PENDING)
+  requestedById    String      @map("requested_by")
+  approvedById     String?     @map("approved_by")
+  approvedAt       DateTime?   @map("approved_at")
+  updatedById      String      @map("updated_by")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  session        AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  student        Student         @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  leaveType      LeaveType       @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  attachmentFile UploadedFile?   @relation("LeaveRequestAttachment", fields: [attachmentFileId], references: [id], onDelete: Restrict)
+  requestedBy    User            @relation("LeaveRequestRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  approvedBy     User?           @relation("LeaveRequestApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  updatedBy      User            @relation("LeaveRequestUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@index([studentId, startDate, endDate])
+  @@index([sessionId, status])
+  @@index([leaveTypeId])
+  @@index([requestedById])
+  @@index([approvedById])
+  @@index([updatedById])
+  @@map("leave_request")
 }

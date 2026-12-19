@@ -46,6 +46,8 @@ type FileFieldProps = FieldControlProps & {
    * Add Document.png; documents only).
    */
   look?: "field" | "dropzone";
+  /** What the drop zone's file picker offers (a leave attachment's types). */
+  accept?: string;
 };
 
 type Preview = { file: File; url: string };
@@ -74,6 +76,7 @@ function FileBox({
   currentHref = null,
   onRemove,
   readOnly = false,
+  accept,
 }: Omit<FileFieldProps, "look">) {
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -121,7 +124,7 @@ function FileBox({
         disabled={readOnly}
         type="file"
         name={name}
-        accept={kind === "image" ? IMAGE_ACCEPT : DOCUMENT_ACCEPT}
+        accept={accept ?? (kind === "image" ? IMAGE_ACCEPT : DOCUMENT_ACCEPT)}
         hidden
         tabIndex={-1}
         onChange={(event) => {

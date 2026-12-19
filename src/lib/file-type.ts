@@ -83,10 +83,14 @@ export const DOCUMENT_MESSAGES = {
   size: "Document must be 10 MB or smaller",
 } as const;
 
-/** The size limit of a kind of document, with its messages. */
+/**
+ * The size limit of a kind of document, with its messages, and the types
+ * it takes when not every document type (a leave attachment: no Word).
+ */
 export type DocumentLimit = {
   maxBytes: number;
   messages: { type: string; size: string };
+  types?: readonly DocumentType[];
 };
 
 /** Student and staff documents (BR-G5). */
@@ -107,6 +111,38 @@ export const HOMEWORK_FILE_LIMIT: DocumentLimit = {
   maxBytes: HOMEWORK_FILE_MAX_BYTES,
   messages: HOMEWORK_FILE_MESSAGES,
 };
+
+/** Leave request attachments (A-42, S-08): PDF, JPG or PNG, at most 5 MB. */
+export const LEAVE_FILE_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+] as const satisfies readonly DocumentType[];
+
+export const LEAVE_FILE_LIMIT: DocumentLimit = {
+  maxBytes: 5 * 1024 * 1024,
+  messages: {
+    type: "Attachment must be a PDF, JPG or PNG file",
+    size: "Attachment must be 5 MB or smaller",
+  },
+  types: LEAVE_FILE_TYPES,
+};
+
+export const LEAVE_FILE_ACCEPT = [
+  ".pdf",
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ...LEAVE_FILE_TYPES,
+].join(",");
+
+/** Whether a detected type is one the limit takes (every one by default). */
+export function allowedDocumentType(
+  type: DocumentType | null,
+  limit: DocumentLimit,
+): type is DocumentType {
+  return type !== null && (limit.types?.includes(type) ?? true);
+}
 
 /** How many leading bytes the type checks read. */
 const SIGNATURE_LENGTH = 12;
@@ -170,13 +206,16 @@ export async function imageProblem(file: Blob): Promise<string | null> {
 
 /**
  * The same for a document: the type by content, then the size, against the
- * limit of its kind (10 MB, or 5 MB for homework).
+ * limit of its kind (10 MB, or 5 MB for homework and leave; a leave
+ * attachment is no Word file).
  */
 export async function documentProblem(
   file: File,
   limit: DocumentLimit = DOCUMENT_LIMIT,
 ): Promise<string | null> {
-  if (detectDocumentType(await head(file), file.name) === null) {
+  if (
+    !allowedDocumentType(detectDocumentType(await head(file), file.name), limit)
+  ) {
     return limit.messages.type;
   }
   if (file.size > limit.maxBytes) return limit.messages.size;
@@ -217,3 +256,7 @@ export const optionalDocumentSchema = optionalDocumentSchemaFor(DOCUMENT_LIMIT);
 /** The same for a homework file: at most 5 MB. */
 export const optionalHomeworkFileSchema =
   optionalDocumentSchemaFor(HOMEWORK_FILE_LIMIT);
+
+/** The same for a leave attachment: PDF, JPG or PNG, at most 5 MB. */
+export const optionalLeaveFileSchema =
+  optionalDocumentSchemaFor(LEAVE_FILE_LIMIT);

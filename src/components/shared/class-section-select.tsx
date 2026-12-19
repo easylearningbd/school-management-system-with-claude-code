@@ -42,6 +42,9 @@ type ClassSectionSelectProps<
   onPairChange?: (classId: string, sectionId: string) => void;
   /** Both read-only, e.g. a homework that students have submitted. */
   disabled?: boolean;
+  /** "Select Class" and "Select Section" where the design says so. */
+  classLabel?: string;
+  sectionLabel?: string;
 };
 
 export function ClassSectionSelect<
@@ -57,6 +60,8 @@ export function ClassSectionSelect<
   classHint,
   onPairChange,
   disabled = false,
+  classLabel = "Class",
+  sectionLabel = "Section",
 }: ClassSectionSelectProps<T, Transformed>) {
   const { field: classCtl } = useController({ control, name: classField });
   const { field: sectionCtl } = useController({ control, name: sectionField });
@@ -68,7 +73,7 @@ export function ClassSectionSelect<
     <>
       <FormField
         id={classField}
-        label="Class"
+        label={classLabel}
         required
         error={classError}
         hint={classHint}
@@ -99,7 +104,7 @@ export function ClassSectionSelect<
       </FormField>
       <FormField
         id={sectionField}
-        label="Section"
+        label={sectionLabel}
         required
         error={sectionError}
       >

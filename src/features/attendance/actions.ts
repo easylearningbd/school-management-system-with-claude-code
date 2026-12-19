@@ -6,8 +6,11 @@
 // anyone else; the class, section and session of the save are stored with
 // each record. Submitting again updates the records (one per student and
 // date, or student, subject and date): never a second one. Subject
-// attendance never touches daily attendance (OQ-39).
+// attendance never touches daily attendance (OQ-39). Leave is saved only
+// for a student on approved leave that day (BR-T5, OQ-22).
 import { SESSION_MESSAGES } from "@/features/academic-session/rules";
+import { notOnLeave } from "@/features/leave/on-leave";
+import type { Prisma } from "@/generated/prisma/client";
 import {
   type ActionResult,
   type FieldErrors,
@@ -64,19 +67,59 @@ function allListed(
 }
 
 /**
- * Runs the save's upserts in one transaction. Two saves of the same
- * class-section at once can both find a record missing and both create it:
- * the unique index refuses the second, which then runs again and updates.
+ * BR-T5, inside the save's transaction and before anything else is read:
+ * the rows marked Leave whose student is not on approved leave that day
+ * (the students' rows are locked first, see notOnLeave), each refused
+ * under its radio; null when every Leave row may be saved.
+ */
+async function leaveRefused(
+  tx: Prisma.TransactionClient,
+  entries: readonly Entry[],
+  date: Date,
+): Promise<Saved | null> {
+  const marked = entries.filter((entry) => entry.status === "LEAVE");
+  const refused = new Set(
+    await notOnLeave(
+      tx,
+      marked.map((entry) => entry.studentId),
+      date,
+    ),
+  );
+  if (refused.size === 0) return null;
+  const fieldErrors: FieldErrors = {};
+  entries.forEach((entry, i) => {
+    if (refused.has(entry.studentId)) {
+      fieldErrors[`rows.${i}.status`] = M.leaveNotApproved;
+    }
+  });
+  return { ok: false, error: M.leaveNotApproved, fieldErrors };
+}
+
+/**
+ * Runs the save in one transaction: the Leave check, then the upserts. Two
+ * saves of the same class-section at once can both find a record missing
+ * and both create it: the unique index refuses the second, which then runs
+ * again and updates.
  */
 async function writeAll(
   action: string,
-  write: () => Promise<unknown>,
+  entries: readonly Entry[],
+  date: Date,
+  upsert: (tx: Prisma.TransactionClient, entry: Entry) => Promise<unknown>,
 ): Promise<Saved> {
   for (let attempt = 1; ; attempt += 1) {
     try {
-      await write();
-      refreshAttendancePages();
-      return { ok: true };
+      const result = await prisma.$transaction(
+        async (tx): Promise<Saved> => {
+          const refused = await leaveRefused(tx, entries, date);
+          if (refused) return refused;
+          for (const entry of entries) await upsert(tx, entry);
+          return { ok: true };
+        },
+        { timeout: 30_000 },
+      );
+      if (result.ok) refreshAttendancePages();
+      return result;
     } catch (error) {
       if (attempt === 1 && prismaCode(error) === "P2002") continue;
       logActionError(action, error);
@@ -120,32 +163,28 @@ export async function saveDailyAttendance(input: unknown): Promise<Saved> {
   }
 
   const date = fromIsoDate(values.date);
-  return writeAll("saveDailyAttendance", () =>
-    prisma.$transaction(
-      entries.map((entry) =>
-        prisma.attendance.upsert({
-          where: { studentDate: { studentId: entry.studentId, date } },
-          create: {
-            sessionId: session.id,
-            studentId: entry.studentId,
-            classId: values.classId,
-            sectionId: values.sectionId,
-            date,
-            status: entry.status,
-            note: entry.note,
-            createdById: user.id,
-            updatedById: user.id,
-          },
-          update: {
-            status: entry.status,
-            note: entry.note,
-            classId: values.classId,
-            sectionId: values.sectionId,
-            updatedById: user.id,
-          },
-        }),
-      ),
-    ),
+  return writeAll("saveDailyAttendance", entries, date, (tx, entry) =>
+    tx.attendance.upsert({
+      where: { studentDate: { studentId: entry.studentId, date } },
+      create: {
+        sessionId: session.id,
+        studentId: entry.studentId,
+        classId: values.classId,
+        sectionId: values.sectionId,
+        date,
+        status: entry.status,
+        note: entry.note,
+        createdById: user.id,
+        updatedById: user.id,
+      },
+      update: {
+        status: entry.status,
+        note: entry.note,
+        classId: values.classId,
+        sectionId: values.sectionId,
+        updatedById: user.id,
+      },
+    }),
   );
 }
 
@@ -192,38 +231,34 @@ export async function saveSubjectAttendance(input: unknown): Promise<Saved> {
   }
 
   const date = fromIsoDate(values.date);
-  return writeAll("saveSubjectAttendance", () =>
-    prisma.$transaction(
-      values.rows.map((row) =>
-        prisma.subjectAttendance.upsert({
-          where: {
-            studentSubjectDate: {
-              studentId: row.studentId,
-              subjectId: values.subjectId,
-              date,
-            },
-          },
-          create: {
-            sessionId: session.id,
-            studentId: row.studentId,
-            classId: values.classId,
-            sectionId: values.sectionId,
-            subjectId: values.subjectId,
-            date,
-            status: row.status,
-            note: row.note,
-            createdById: user.id,
-            updatedById: user.id,
-          },
-          update: {
-            status: row.status,
-            note: row.note,
-            classId: values.classId,
-            sectionId: values.sectionId,
-            updatedById: user.id,
-          },
-        }),
-      ),
-    ),
+  return writeAll("saveSubjectAttendance", values.rows, date, (tx, row) =>
+    tx.subjectAttendance.upsert({
+      where: {
+        studentSubjectDate: {
+          studentId: row.studentId,
+          subjectId: values.subjectId,
+          date,
+        },
+      },
+      create: {
+        sessionId: session.id,
+        studentId: row.studentId,
+        classId: values.classId,
+        sectionId: values.sectionId,
+        subjectId: values.subjectId,
+        date,
+        status: row.status,
+        note: row.note,
+        createdById: user.id,
+        updatedById: user.id,
+      },
+      update: {
+        status: row.status,
+        note: row.note,
+        classId: values.classId,
+        sectionId: values.sectionId,
+        updatedById: user.id,
+      },
+    }),
   );
 }

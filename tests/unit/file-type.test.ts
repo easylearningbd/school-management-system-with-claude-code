@@ -12,8 +12,11 @@ import {
   IMAGE_MAX_BYTES,
   IMAGE_MESSAGES,
   imageProblem,
+  LEAVE_FILE_ACCEPT,
+  LEAVE_FILE_LIMIT,
   optionalDocumentSchema,
   optionalImageSchema,
+  optionalLeaveFileSchema,
   SAVE_MAX_BYTES,
   totalBytes,
 } from "@/lib/file-type";
@@ -216,6 +219,53 @@ describe("optionalDocumentSchema", () => {
     expect(result.error?.issues.map((issue) => issue.message)).toEqual([
       message,
     ]);
+  });
+});
+
+describe("a leave attachment (A-42, S-08)", () => {
+  it("takes a PDF, JPG or PNG of up to 5 MB", async () => {
+    for (const file of [
+      fileOf(PDF, 300, "note.pdf"),
+      fileOf(JPEG, 300, "note.jpg"),
+      fileOf(PNG, 300, "note.png"),
+      fileOf(PDF, 5 * 1024 * 1024, "note.pdf"),
+    ]) {
+      expect(await documentProblem(file, LEAVE_FILE_LIMIT)).toBeNull();
+    }
+  });
+
+  it("refuses Word files, other types and anything over 5 MB", async () => {
+    expect(
+      await documentProblem(fileOf(DOC, 300, "a.doc"), LEAVE_FILE_LIMIT),
+    ).toBe("Attachment must be a PDF, JPG or PNG file");
+    expect(
+      await documentProblem(fileOf(ZIP, 300, "a.docx"), LEAVE_FILE_LIMIT),
+    ).toBe(LEAVE_FILE_LIMIT.messages.type);
+    expect(
+      await documentProblem(fileOf(GIF, 300, "a.gif"), LEAVE_FILE_LIMIT),
+    ).toBe(LEAVE_FILE_LIMIT.messages.type);
+    expect(
+      await documentProblem(
+        fileOf(PDF, 5 * 1024 * 1024 + 1, "a.pdf"),
+        LEAVE_FILE_LIMIT,
+      ),
+    ).toBe("Attachment must be 5 MB or smaller");
+  });
+
+  it("checks the field the same way, and offers only those types", async () => {
+    expect(await optionalLeaveFileSchema.parseAsync(undefined)).toBeUndefined();
+    const result = await optionalLeaveFileSchema.safeParseAsync(
+      fileOf(DOC, 300, "a.doc"),
+    );
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      LEAVE_FILE_LIMIT.messages.type,
+    ]);
+    expect(LEAVE_FILE_ACCEPT).not.toMatch(/doc/);
+    expect(LEAVE_FILE_ACCEPT).toContain(".pdf");
+  });
+
+  it("leaves the other documents' types as they were", async () => {
+    expect(await documentProblem(fileOf(DOC, 300, "a.doc"))).toBeNull();
   });
 });
 

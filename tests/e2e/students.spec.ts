@@ -1432,7 +1432,7 @@ test.describe("Student pages", () => {
     ).toHaveAttribute("aria-current", "page");
     const main = page.getByRole("main");
     await expect(main).toContainText(`Class Section${CLASS_1} - (${SEC_2})`);
-    // No attendance yet: no percentage, and no leaves (the Leave module).
+    // No attendance yet: no percentage, and no approved leave.
     await expect(main).toContainText("Attendance—0 Leaves");
     await expect(main).toContainText("Admission Date10 Jan 2026");
     await expect(main).toContainText("Due Fees—Outstanding balance");
@@ -1584,7 +1584,7 @@ test.describe("Student pages", () => {
         "leave",
         async (panel) => {
           await expect(panel).toContainText(
-            "Total Request—Approved—Pending—Rejected—",
+            "Total Request0Approved0Pending0Rejected0",
           );
           await expect(
             panel

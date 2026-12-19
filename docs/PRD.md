@@ -106,7 +106,7 @@ Legend:
 | Subject Attendance | V C E | V C E (OQ-21: the admin's page, `/teacher/attendance/subject`) | — | A-38 |
 | Attendance Report | V | V | V own | A-39, T-15, S-10 |
 | Leave Type | V C E D | — | — (used in own leave form) | A-40 |
-| Leave Request | V C E D, approve/reject | — (no Leave menu; OQ-6) | V C own; E D own while Pending | A-41, A-42, S-07, S-08 |
+| Leave Request | V C E D, approve/reject | — (no Leave menu or pages; student leave only, OQ-6, OQ-22); V a student's Leave tab on T-18 | V C own; E D own while Pending | A-41, A-42, S-07, S-08 |
 | Fees Group, Fees Type, Fees Master | V C E D | — | — | A-43–A-46 |
 | Fees Assign / Collect / Discount | (no design; OQ-12) | — | — | — |
 | Student fees (my fees) | V (via Due Fees / collection; OQ-12) | V Due Fees report | V own | T-14, S-04 |
@@ -262,6 +262,7 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Students (A-31), Guardian (A-53) and Student Category are links so far; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
     - **Examination (built Dec 2026):** Examination ▸ Type, Marks Grade, Exam Assign, Marks Register, Settings, in that order. Exam Assign and Marks Register are built (Dec 2026); the group stays open with the item highlighted on their list, add and edit pages. The shell design's Results, Marksheet and Merit list items are not in the admin menu.
     - **Homework (built Dec 2026):** Homeworks ▸ Homeworks, Question Group, Question List, in that order (`Homework 2.png`); the group stays open with the item highlighted on their sub-pages (add, edit, Submissions).
+    - **Leave (built Dec 2026):** Leave ▸ Type, Request Log (`Leave Type 2.png`), after Attendance; Request Log stays highlighted on its Add and Edit pages. Teachers have no Leave menu (student leave only, OQ-22).
   - **Teacher:**
     - Dashboard
     - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks, Question Group, Question List; OQ-11)
@@ -276,6 +277,7 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
     - **Homework (built Dec 2026):** the menu's **Homework** link and the phone tab bar's **Homework** open S-06 `/dashboard/homework`.
     - **Marksheet (built Dec 2026):** the menu's Marksheet and the phone tab bar's **Results** open S-09 `/dashboard/marksheet`.
     - **Subject (built Dec 2026):** the menu item keeps the shell design's label **My subjects**; it and the phone's More ▸ My subjects open S-02 `/dashboard/subjects`, highlighted there.
+    - **Leave (built Dec 2026):** the menu's **Leave** and the phone's More ▸ Leave open S-07 `/dashboard/leave`, highlighted on its sub-pages (`/new`, `/[id]`).
 - The active item is highlighted and its group stays open.
 
 **Page header and footer**
@@ -719,7 +721,7 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
 **A-55 Student Details: `/admin/students/[id]`** (`Admin Dashboard/Student Details Profile.png`, … Guardian, Fees, Result, Exam, Attendance, Leave; built Dec 2026)
 - Title "{Full Name} Details View", breadcrumb Home > Student List > {Full Name}. An unknown or invalid id shows 404. The same page component serves T-18.
 - **Cards:** Class Section ("Three - (B)" in the working session, or "Not enrolled"), Attendance, Admission Date ("03 Oct 2026"), Due Fees ("—", "Outstanding balance").
-  - **Attendance (built Dec 2026):** the working session's daily attendance percentage (BR-T6: "95.38%", or "—" with no counted day; 2 decimals, not the design's 12 digits) and "0 Leaves" below (until the Leave module).
+  - **Attendance (built Dec 2026):** the working session's daily attendance percentage (BR-T6: "95.38%", or "—" with no counted day; 2 decimals, not the design's 12 digits) and "<n> Leaves" below: the days of the student's APPROVED leave requests in the working session ("3 Leaves"; built with the Leave module, Dec 2026).
 - **Header:** the photo (or the grey default), the name, "Admission No: …", "Roll: …"; **Edit** (→ A-32) and **Delete** (the A-31 confirmation, then back to the list).
 - **Tabs:** Profile, Guardian, Fees, Result, Exam, Attendance, Leave (the design's Siblings tab is left out: Student Edit shows the siblings). `?tab=` in the URL; only the open tab is loaded; an unknown tab opens Profile.
   - **Profile:** Personal Details (under it the name): Name, Admission Number, Date Of Birth, Gender, Department. Contact Details (under it the mobile): Mobile, Email, Nationality, Place Of Birth, Address. Empty values show "N/A".
@@ -730,9 +732,10 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
   - **Exam:** Exam Title, Class (Section), Subjects, Total Mark, Mark Distribution.
     - **Built (Dec 2026):** the Exam Assigns of the student's class-section in the working session, as the Exam Assign list shows them.
   - **Attendance:** Attendance Overview (Total, Attended, Absent, Late, Half, Leave) and Date, Attendance, Note.
-    - **Built (Dec 2026), as `Student Details Attendance 2.png`:** the student's daily attendance in the working session (OQ-39: subject attendance is left out). Total = the days with a record but Holiday; Attended = Present + Late + Half Day; Absent, Late, Half; Leave 0 (until the Leave module). The table lists every record, newest first ("Tuesday 1 December 2026", "Present"/"Holiday"…, the note), 10 per page (`?page=` beside `?tab=`); the design's oldest-first order is not used.
+    - **Built (Dec 2026), as `Student Details Attendance 2.png`:** the student's daily attendance in the working session (OQ-39: subject attendance is left out). Total = the days with a record but Holiday and Leave (as BR-T6; OQ-22); Attended = Present + Late + Half Day; Absent, Late, Half; Leave = the Leave records (approved leave, BR-T5). The table lists every record, newest first ("Tuesday 1 December 2026", "Present"/"Holiday"…, the note), 10 per page (`?page=` beside `?tab=`); the design's oldest-first order is not used.
   - **Leave:** Leave Overview (Total Request, Approved, Pending, Rejected) and Date, Type, Days, Status, Request By, Approved By.
-  - Until their modules exist, Fees and Leave show "—" and "No Data Available / Please Add New Entity Regarding This Table"; Result and Exam show that empty table when the student has no enrollment in the working session or nothing to show yet.
+    - **Built (Dec 2026), as `Student Details Leave 2.png`:** the student's leave requests in the working session (the session each request stores): the tiles count them by status; the table lists them newest first: Date "20 Dec 2026 – 22 Dec 2026", Type, Days, Status (badge: PENDING yellow, APPROVED green, REJECTED red), Request By, Approved By ("—" while Pending); 10 per page (`?page=` beside `?tab=`); "No Data Available" with none. Read-only for admins and teachers (T-18); no attachment is shown (admins and the student only, BR-G5).
+  - Until its module exists, Fees shows "—" and "No Data Available / Please Add New Entity Regarding This Table"; Result and Exam show that empty table when the student has no enrollment in the working session or nothing to show yet.
 
 **A-33 Student Category ("Category List"): `/admin/students/categories`** (`Admin Dashboard/Student Category 2.png`; the older `Student Category.png` says "Sr No" and has the "Eregular" typo)
 - Two-panel page. **Add Student Category:** Name *, Status *.
@@ -808,12 +811,13 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
   - **Card "Attendance"** after a search: a **Holiday** checkbox, then the table Student Name, Roll No, Admission No, Class (Section), Attendance (radios Present · Late · Absent · Half Day), Note (optional, at most 255 characters). Rows start with the saved status and note, or Present. With saved records the banner "Attendance was already taken for this date. Submitting updates it."; with no students "No active students in this class and section.".
   - **Holiday** saves every listed student as HOLIDAY (notes cleared) and disables the rows. It is disabled while a Department is chosen ("Clear Department to mark a holiday"), and loads ticked when every saved record of the class-section on that date is HOLIDAY.
   - **Submit:** the server lists the students again (BR-T2) and refuses any other id; one transaction of upserts on (student, date) that also store the session, class and section; toast "Attendance saved successfully".
+  - **Approved leave (built Dec 2026, BR-T5, OQ-22):** a student whom an APPROVED leave request covers on the date shows an **"On Leave"** badge by the name and a fifth radio, **Leave**; the row starts as Leave when no record is saved for that date (a saved status is never replaced, and the badge still shows). Other rows have no Leave radio. Holiday still covers every row. Submit accepts Leave only for a student on approved leave that day; otherwise, under that row: "Leave can be chosen only for students on approved leave." Approved leave never writes attendance itself.
 
 **A-38 Subject Attendance: `/admin/attendance/subject`** (`Admin Dashboard/Subject Attendance.png`)
 - Same as A-37, with an extra **Leave Today** card.
 - Filtering: Date *, Class *, Section *, Subject * → Search → entry grid per student for that subject on that date.
 - How subject attendance relates to daily attendance is OQ-39.
-- **Built (Dec 2026), as `Subject Attendance 2.png`:** admin and teacher (`/teacher/attendance/subject`; OQ-21). Title "Subject Attendance", breadcrumb "Home > Subject Attendance". The five A-37 cards plus Leave ("Leave Today", 0 until the Leave module). Filtering: Date * (starts empty, "Select a date"), Class *, Section *, Subject * (the Active subjects of the class-section's Active Subject Assign in the working session) → Search. The A-37 table without Holiday; one record per student, subject and date; toast "Subject attendance saved successfully". OQ-39: it never changes daily attendance, the reports or the percentage.
+- **Built (Dec 2026), as `Subject Attendance 2.png`:** admin and teacher (`/teacher/attendance/subject`; OQ-21). Title "Subject Attendance", breadcrumb "Home > Subject Attendance". The five A-37 cards plus Leave ("Leave Today": the saved Leave records, BR-T5). Filtering: Date * (starts empty, "Select a date"), Class *, Section *, Subject * (the Active subjects of the class-section's Active Subject Assign in the working session) → Search. The A-37 table without Holiday, with A-37's "On Leave" rows and Leave radio (BR-T5); one record per student, subject and date; toast "Subject attendance saved successfully". OQ-39: it never changes daily attendance, the reports or the percentage.
 
 **A-39 Daily Attendance Report: `/admin/attendance/report`** (`Admin Dashboard/Daily Attendance Report.png`)
 - Filtering: View * (**Details View / Short View**), Class *, Section *, Month (YYYY-MM), Date, Roll Number → Search.
@@ -825,7 +829,7 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
   - **Students:** those with a record stored for this class-section in the working session on that date or in that month, plus the students listed today without one; by roll. A student who has since left the class-section keeps their rows, with Roll "—", listed last.
   - **Card "Attendance":** Print Now and PDF Download, then the sheet (paper-white): the school header, "ATTENDANCE REPORT", and Class, Section, Date/Period ("19 Dec 2026" or "December 2026"), Total Students, Printed At.
   - **Details View:** boxes Total Students, Present (P), Late (L), Absent (A), Half Day (F); the table Student Name, Roll No, Admission No, Class (Section), Attendance (a coloured label, "Not taken" without a record), Date, Note; 10 per page on screen.
-  - **Short View:** the legend "Status: P Present · L Late · A Absent · F Half Day · H Holiday" and the month; a grid of students (name + roll, sticky) × days 1…N (a coloured letter, or "–") and a last column "%" (BR-T6). It scrolls sideways on screen. No boxes and no pagination.
+  - **Short View:** the legend "Status: P Present · L Late · A Absent · F Half Day · H Holiday · LV Leave" (LV added with the Leave module, Dec 2026; S-10 shows the same legend) and the month; a grid of students (name + roll, sticky) × days 1…N (a coloured letter, or "–") and a last column "%" (BR-T6). It scrolls sideways on screen. No boxes and no pagination.
   - **Roll Number** shows that student only; unknown: "No student with roll 99 in One (A)."; nothing at all: "No Data Available".
   - **Print and PDF** have every row, not just the page on screen: Print is A4 landscape with only the sheet; the PDF fits the page width and goes on to more A4 landscape pages, cut between rows (`downloadSheetPdf` with `fit: "width"`; the other PDFs are unchanged). File `attendance-report-<class>-<section>-<date or month>.pdf`.
 
@@ -833,8 +837,9 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
 
 **A-40 Leave Type: `/admin/leave/types`** (`Admin Dashboard/Leave Type.png`)
 - Two-panel page.
-- **Add Leave Type:** Name *, Status *, Description, **Role *** (Student / Teacher). Role is added because the table shows it but the designed form lacks it (OQ-22).
+- **Add Leave Type:** Name *, Status *, Description. **No Role field** (OQ-22, answered Dec 2026): every type is saved with role Student; the `role` column stays for teacher leave (OQ-6).
 - **Table:** Sr No, Name, Short Desc, Role, Status, Action.
+- **Built (Dec 2026), as `Leave Type 2.png`:** admin only. Title "Leave Type", breadcrumb "Home > Leave Type"; two-panel page like Designation. "Add Leave Type": Name * (BR-G1), Status * (default Active), Description ("Enter Description", at most 500 characters), Submit; Edit loads the row into the form, with Cancel. Table "Leave Type": SL, Name, Short Desc (cut to about 60 characters with "…", the full text on hover; "N/A" without one), Role ("Student"), Status (pill), Action (edit, delete); 10 per page. Delete asks first; a type used by a request can't be deleted: "This leave type is used by leave requests and can't be deleted.". Toasts "Leave type created/updated/deleted successfully". The base seed adds "Student Sick Leave" ("Student Sick Leave Type") and "Emergency Leave" (insert-only).
 
 **A-41 Leave Request list ("Request Log"): `/admin/leave/requests`** (`Admin Dashboard/Leave Request.png`)
 - **+ Add Leave Request** button.
@@ -845,6 +850,7 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
   - Requested By, Approved By
   - Attachment (link or "No Attachment")
   - Action: Edit, Delete, and **Approve / Reject** (pending requests only)
+- **Built (Dec 2026), as `Leave Request 2.png`:** admin only; teachers are redirected (student leave only, OQ-22). Title "Leave Request", breadcrumb "Home > Leave Request", "+ Add Leave Request". The working session's requests, newest first, 10 per page: Sl No, Student, Date ("20 Dec 2026 – 22 Dec 2026 / (3 Days)"), Leave Type, Status (badge PENDING yellow, APPROVED green, REJECTED red), Requested By, Approved By ("—" while Pending), Attachment ("View" or "No Attachment"), Action (edit, delete). There are no separate Approve / Reject buttons: the admin sets the status in Edit (OQ-22). Delete asks "Delete Emily Parker's leave request for 20 Dec 2026 – 22 Dec 2026?" ("The request (and its attachment) will be deleted."); the file leaves the disk after the commit. Toast "Leave request deleted successfully". The attendance guard (BR-T5) can refuse the delete.
 
 **A-42 Leave Request add: `/admin/leave/requests/new`** (`Admin Dashboard/Leave Request add.png`)
 - Fields:
@@ -856,6 +862,7 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
   - Description, Attachment
 - Cancel / Submit.
 - When Role = Teacher, a staff selector replaces class/section/student (OQ-6, OQ-22).
+- **Built (Dec 2026), as `Leave Request Add 2.png`:** admin only, at `/admin/leave/requests/new` and `/admin/leave/requests/[id]/edit` (an unknown id, or a request of another session, shows 404). Card "Add Leave Request" / "Edit Leave Request", breadcrumb "Home > Leave Request > Add New". Fields in the design's 4 columns: Select Role * (Student, disabled: student leave only), Select Class * → Select Section * (Class Setup's sections) → Select Student * (type to filter; the actively enrolled students of that class-section in the working session, "Emily Parker (2023316)"), Leave Type * (Active types; a saved inactive one shows "(Inactive)"), Start Date *, End Date *, Select Status * (Pending / Approved / Rejected; default Pending), Description (at most 1000 characters), Attachment (PDF, JPG or PNG, at most 5 MB; on edit keep, replace or remove). Edit prefills the class, section and student from the request; the student stays chosen even when no longer enrolled. Cancel / Submit ("Update" on edit). Messages: "Select a class", "Select a section", "Select a student", "Select a leave type", "Start Date is required", "End Date is required", "End Date can't be before Start Date", "A leave request can be at most 60 days", "Select a status"; overlap: "Emily Parker already has a pending or approved leave for 21 Dec 2026 – 23 Dec 2026." (the existing request's dates). Toasts "Leave request created/updated successfully". The request stores the working session; Days are counted on the server; Requested By = the admin on create; Approved By as BR-L4.
 
 #### Finance ▸ Fees
 
@@ -1123,14 +1130,16 @@ Every student screen shows **only the logged-in student's data**, for the curren
   - **Not submitted and closed:** "The submission date has passed." (no form).
 - The server refuses a second submission ("You have already submitted this homework."), a closed homework ("The submission date has passed."), and answers or options that are not the homework's.
 
-**S-07 Leave Request list: `/student/leave`** (`Student Dashboard/Leave Request.png`)
+**S-07 Leave Request list: `/dashboard/leave`** (`Student Dashboard/Leave Request.png`)
 - **+ Add Leave Request** button.
 - **Table:** Sl No, Student, Leave Date, Leave Type, Status, Requested By, Attachment, Action.
 - Action: **Edit** and **Delete** while the request is PENDING; **View** after it is decided.
+- **Built (Dec 2026), as `Student Leave Request 2.png`:** the signed-in student's own requests in the current session (the student comes from the session, never the URL), newest first: title "Leave Request", breadcrumb "Home > Leave Request", "+ Add Leave Request"; Leave Date "20 Dec 2026 – 22 Dec 2026 / (3 Days)", Status badge, Attachment "View" / "No Attachment"; Action pencil + trash while Pending (trash asks "Delete your leave request for …?"), the eye once decided; "No Data Available" with none. A student not enrolled in the current session sees "You are not enrolled in a class this session." and no Add button.
 
-**S-08 Add Leave Request: `/student/leave/new`** (`Student Dashboard/Add Leave Request.png`)
+**S-08 Add Leave Request: `/dashboard/leave/new`** (`Student Dashboard/Add Leave Request.png`)
 - Fields: **Leave Type *** (active types with Role = Student), **Start Date ***, **End Date ***, Description, Attachment (drag & drop). Cancel / Submit.
 - There is no role, class, student or status field. The request is for the logged-in student and always starts as **PENDING**.
+- **Built (Dec 2026), as `Add Leave Request 2.png`:** title "Add Leave Request", breadcrumb "Home > Leave Request > Add New"; Leave Type *, Start Date *, End Date *, Description, Attachment (PDF, JPG or PNG, at most 5 MB); toast "Leave request submitted successfully". Any status, student, class or section sent is ignored; Requested By is the student. **`/dashboard/leave/[id]`:** an own Pending request opens the same form, prefilled ("Edit Leave Request"; toast "Leave request updated successfully"); a decided one opens read-only "Leave Request Details" (Leave Type, Leave Date, Days, Status, Approved By, Attachment, Description); another student's request or an unknown id shows 404. Update and delete need the request to be Pending still, inside the save: "This request was already reviewed, so it can't be changed."; overlap: "You already have a pending or approved leave for 21 Dec 2026 – 23 Dec 2026.".
 
 **S-09 Marksheet: `/dashboard/marksheet`** (`Student Dashboard/Marksheet.png`; `Student Marksheet 2.png` given with the task; built Dec 2026)
 - **Filtering:** Exam Type * → Search.
@@ -1230,7 +1239,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-39 | Daily Attendance Report | Admin | `/admin/attendance/report` | Attendance report | `Admin Dashboard/Daily Attendance Report.png` |
 | A-40 | Leave Type | Admin | `/admin/leave/types` | Leave types per role | `Admin Dashboard/Leave Type.png` |
 | A-41 | Leave Request list | Admin | `/admin/leave/requests` | Review and approve leave | `Admin Dashboard/Leave Request.png` |
-| A-42 | Leave Request add | Admin | `/admin/leave/requests/new` | Add leave for someone | `Admin Dashboard/Leave Request add.png` |
+| A-42 | Leave Request add | Admin | `/admin/leave/requests/new`, `/admin/leave/requests/[id]/edit` | Add leave for a student, or edit and decide a request | `Admin Dashboard/Leave Request add.png` |
 | A-43 | Fees Group | Admin | `/admin/fees/groups` | Fee groups | `Admin Dashboard/Fees Group.png` |
 | A-44 | Fees Type | Admin | `/admin/fees/types` | Fee types | `Admin Dashboard/Fees Type.png` |
 | A-45 | Fees Master list | Admin | `/admin/fees/masters` | Fee amounts and due dates | `Admin Dashboard/Fees Master.png` |
@@ -1277,8 +1286,8 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | S-04 | Fees | Student | `/student/fees` | Own fees, dues, payable | `Student Dashboard/Fees.png` |
 | S-05 | Exam Routine | Student | `/dashboard/exam-routine` | Own exam routine + PDF | `Student Dashboard/Exam Routine.png` |
 | S-06 | Homework | Student | `/dashboard/homework`, `/dashboard/homework/[id]` | Own homework, submit | `Student Dashboard/homework.png` (`Homework 2.png` given with the task) |
-| S-07 | Leave Request list | Student | `/student/leave` | Own leave requests + status | `Student Dashboard/Leave Request.png` |
-| S-08 | Add Leave Request | Student | `/student/leave/new` | Apply for leave | `Student Dashboard/Add Leave Request.png` |
+| S-07 | Leave Request list | Student | `/dashboard/leave` | Own leave requests + status | `Student Dashboard/Leave Request.png` |
+| S-08 | Add Leave Request | Student | `/dashboard/leave/new`, `/dashboard/leave/[id]` (edit while Pending, else read-only) | Apply for leave | `Student Dashboard/Add Leave Request.png` |
 | S-09 | Marksheet | Student | `/dashboard/marksheet` | Own marksheet + PDF | `Student Dashboard/Marksheet.png` (`Student Marksheet 2.png` given with the task) |
 | S-10 | Attendance | Student | `/dashboard/attendance` | Own attendance | `Student Dashboard/Attendance.png` |
 | S-11 | Profile / Password | Student | `/dashboard/profile`, `/dashboard/profile/password` | Own profile and password | — (no design; uses A-51/A-52) |
@@ -1409,8 +1418,8 @@ Built Dec 2026 (migration `add_homework_tables`, new tables only). Every foreign
 |---|---|---|
 | `attendance` [S] (daily) | id, session_id, student_id, class_id, section_id (the class-section at save time), date (DATE), status (`PRESENT`/`LATE`/`ABSENT`/`HALF_DAY`/`HOLIDAY`/`LEAVE`), note (VARCHAR 255, nullable), created_by, updated_by, created_at, updated_at. Unique `uq_attendance_student_date` (student_id, date); index (session_id, class_id, section_id, date). Built Dec 2026 | Every foreign key `onDelete: Restrict` |
 | `subject_attendance` [S] | The same columns plus subject_id. Unique `uq_subject_attendance` (student_id, subject_id, date); index (session_id, class_id, section_id, subject_id, date). Built Dec 2026 | Restrict, as `attendance`; OQ-39: separate from daily attendance |
-| `leave_type` | id, name, description, role (`STUDENT`/`TEACHER`), status | |
-| `leave_request` | id, requester_role, student_id (nullable), staff_id (nullable; exactly one is set), leave_type_id, start_date, end_date, days, description, attachment_file_id, status (`PENDING`/`APPROVED`/`REJECTED`), requested_by (user), decided_by (user, nullable), decided_at | |
+| `leave_type` | id, name (VARCHAR 100, unique), description (VARCHAR 500, nullable), role (`STUDENT`/`TEACHER`, default `STUDENT`; always `STUDENT` so far, OQ-22), status, created_at, updated_at. Built Dec 2026 (migration `add_leave_tables`) | |
+| `leave_request` [S] | id, session_id (the admin's working session or the student's current session at create), student_id, leave_type_id, start_date (DATE), end_date (DATE), days (SMALLINT, counted on the server), description (TEXT, nullable), attachment_file_id (nullable, unique), status (`PENDING`/`APPROVED`/`REJECTED`, default `PENDING`), requested_by (user), approved_by (user, nullable; the admin who approved or rejected), approved_at (nullable), updated_by (user), created_at, updated_at. Index (student_id, start_date, end_date) and (session_id, status). Built Dec 2026; student leave only: the planned requester_role and staff_id wait for teacher leave (OQ-6) | Every foreign key `onDelete: Restrict` |
 
 **Fees**
 
@@ -1443,7 +1452,7 @@ Built Dec 2026 (migration `add_homework_tables`, new tables only). Every foreign
 - **Subjects and teachers:** `subject_assign` (class-section, session) 1–n items (subject + teacher). This defines a student's subjects, the subjects available in routines, exams and homework, and teachers' assignments (OQ-2).
 - **Results:** `exam_assign` (exam type + class-section + subject + mark parts) → `marks_register` → entries per student → marksheet, merit list, student marksheet.
 - **Fees:** `fees_group` + `fees_type` → `fees_master` → `student_fee` → `fee_payment`.
-- **Leave:** `leave_type` (per role) → `leave_request` (student or staff). An approved student request is expected to mark attendance as Leave (OQ-22).
+- **Leave:** `leave_type` (per role) → `leave_request` (students only so far). An approved request pre-selects Leave in the attendance grids; it never writes attendance itself (OQ-22, BR-T5).
 
 ---
 
@@ -1538,12 +1547,15 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 ### 7.5 Attendance
 - **BR-T1** Daily attendance: one status per student per date. Subject attendance: one status per student per subject per date. Statuses: Present (P), Late (L), Absent (A), Half Day (F), **Holiday (H)** and Leave.
   - **Holiday** (added Dec 2026) marks a whole class-section on a date: every listed student is saved as HOLIDAY. Daily attendance only, and not while a Department filter is set.
-  - **Leave** is kept for the Leave module (BR-T5); no page offers it yet.
+  - **Leave** (built Dec 2026 with the Leave module) is offered only to a student on approved leave that day (BR-T5), daily and subject attendance.
 - **BR-T2** The attendance date cannot be in the future (`todayAtSchool()`). Listed: the students with an Active enrollment in the class-section for the session whose student status is Active, by roll. Each record stores the session, class and section at save time, so old reports stay right after a promotion or a move.
 - **BR-T3** Submitting again for the same class-section and date **updates** the existing records. It never creates duplicates. Admins and teachers have the same rights and can change any past date (OQ-21, Dec 2026: the 7-day teacher limit is dropped).
 - **BR-T4** Statistics cards count the saved records of the listed students (the class-section, and the department when the optional Department filter is set) on the selected date: Total Students = the listed students; Present / Absent / Late / Half Day (and Leave on Subject Attendance) = count per status.
-- **BR-T5** When a student leave request is **approved**, days in its range that have no saved attendance are pre-filled as **Leave** in the entry grid (confirm OQ-22).
-- **BR-T6** **Attendance %** = (P + L + 0.5 × F) ÷ (the days with a record, not counting Holiday) × 100, rounded half up to 2 decimals ("95.38%"); "—" when there is no such day. Daily attendance only (OQ-39). One pure function (`attendancePercent` in `features/attendance/rules.ts`) serves the report's Short View, the student's page and Student Details. Leave records don't exist yet: until the Leave module decides, they would count as days not attended.
+- **BR-T5** When a student leave request is **approved**, days in its range that have no saved attendance are pre-filled as **Leave** in the entry grid (OQ-22, answered Dec 2026).
+  - **Built (Dec 2026):** a listed student is "on leave" for a date when an APPROVED request covers it (any session). Daily and Subject Attendance mark the row "On Leave" and add a fifth radio, Leave; the row starts as Leave when nothing is saved (a saved Holiday counts as nothing here; the Holiday checkbox shows it). A saved status is never replaced, and Holiday still covers every row. Approved leave never writes attendance itself.
+  - **Saving:** the save actions accept Leave only for a student on approved leave that day: "Leave can be chosen only for students on approved leave." They lock the rows of the students marked Leave (`SELECT … FOR UPDATE`, in id order) before reading their leave.
+  - **The attendance guard:** an admin's edit or delete of a request may not take approved leave away from a date whose daily or subject attendance records Leave (delete, a status away from Approved, another student, or dates that no longer cover it): "Attendance already records Leave for Emily Parker on 21 Dec 2026. Change that attendance first." (the first such date). It runs after the request's and the students' row locks, the same student locks as the attendance save, so neither can slip past the other.
+- **BR-T6** **Attendance %** = (P + L + 0.5 × F) ÷ (the days with a record, not counting Holiday or Leave) × 100, rounded half up to 2 decimals ("95.38%"); "—" when there is no such day. Daily attendance only (OQ-39). One pure function (`attendancePercent` in `features/attendance/rules.ts`) serves the report's Short View, the student's page and Student Details. **Leave** (decided Dec 2026, OQ-22): a day of approved leave is neither attended nor missed, so it is left out like Holiday (P2 A1 LV2 → 66.67%); Student Details' Total leaves it out too.
 - **BR-T7** Earlier pages keep what attendance uses (BR-G3, Dec 2026): a class or section with daily or subject attendance, or a subject with subject attendance, can't be deleted ("This class is used in attendance and can't be deleted."); Subject Assign can't drop a subject with subject attendance in the session ("English has subject attendance in One (A) and can't be removed."); a student with attendance can't be deleted ("This student has records and can't be deleted. Set the student Inactive instead."). Attendance has no delete in the UI.
 
 ### 7.6 Examinations and results
@@ -1592,11 +1604,11 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 - **BR-H7** Files: homework documents and submission and answer files are pdf, doc, docx, jpg or png, checked by their content, at most **5 MB** each and 20 MB per save (BR-G5). A homework document is served to admins, teachers and the students the Active homework is for; submission and answer files to admins, teachers and the student who submitted them.
 
 ### 7.8 Leave
-- **BR-L1** End Date ≥ Start Date. Days = calendar days including both ends (the design shows "06 Dec – 08 Dec (3 Days)").
-- **BR-L2** The leave type's role must match the requester (Student types for students).
-- **BR-L3** A requester cannot have two Pending or Approved requests with overlapping dates.
-- **BR-L4** Students create requests as **PENDING** only. They can edit or delete a request only while it is PENDING. Admin can approve, reject or set any status (as designed; confirm OQ-22). The approver and the time are recorded.
-- **BR-L5** The attachment is optional (BR-G5 limits).
+- **BR-L1** End Date ≥ Start Date. Days = calendar days including both ends (the design shows "06 Dec – 08 Dec (3 Days)"). **Built (Dec 2026):** at most **60 days** ("A leave request can be at most 60 days"); Days are counted on the server, never taken from the form.
+- **BR-L2** The leave type's role must match the requester (Student types for students). **Built:** a request uses an Active Student type, or keeps the inactive one it already has ("This leave type is not available. Choose another.").
+- **BR-L3** A requester cannot have two Pending or Approved requests with overlapping dates (touching days overlap; a Rejected request doesn't count). **Built:** checked inside the save's transaction after `SELECT … FOR UPDATE` on the student's row (and the request's row first on edit), so two saves at once can't both pass.
+- **BR-L4** Students create requests as **PENDING** only. They can edit or delete a request only while it is PENDING (checked inside the save: "This request was already reviewed, so it can't be changed."). Admin can approve, reject or set any status (as designed; OQ-22). **Built:** Approved By and its time are set to the admin whenever the status becomes Approved or Rejected (a save that keeps the decision keeps who made it) and cleared when it goes back to Pending.
+- **BR-L5** The attachment is optional (BR-G5 limits). **Built:** PDF, JPG or PNG, checked by content, at most 5 MB; served only to admins and the requesting student (teachers and other students get 403); stored under a random name and removed from the disk after the request's delete or replacement commits. Each request stores its session (the admin's working session, the student's current session); the Request Log, the Leave tab and the "Leaves" count use it. A student with leave requests can't be deleted ("This student has records and can't be deleted. Set the student Inactive instead.").
 
 ### 7.9 Fees
 - **BR-F1** Fees Master: unique per session + group + type. Amount > 0. Due Date is required.
@@ -1693,7 +1705,7 @@ Each phase builds on the previous one and ends with working, tested screens. "Bl
 | **5. Attendance** | Daily and subject attendance entry with statistics; reports (Short/Details view); student attendance page | A-37, A-38, A-39, T-03, T-15, S-10, the A-55/T-18 Attendance tab (built Dec 2026) | A teacher takes attendance for a class; admin and student see it in reports | OQ-2, OQ-20, OQ-21, OQ-39 (answered for attendance) |
 | **6. Examinations and results** | Marks Grade; Exam Assign with mark distribution; Exam Settings; Marks Register (admin + teacher); Marksheet (teacher + student); Merit List | A-19–A-25, T-08, T-09, T-12, T-13, S-09 | Marks entered for a class produce correct marksheets and a merit list (unit-tested against Section 7.6) | OQ-15, OQ-16, OQ-20 |
 | **7. Homework and question bank** | Homework (admin, teacher, student submit, teacher marks); Question Group, Question List, Question Create | A-26, A-27, T-10, T-11, S-06, A-28, A-29, A-30, Submissions (built Dec 2026) | Teacher posts homework with a document; the student sees and downloads it, submits once, and sees the marks | OQ-10, OQ-11 (answered) |
-| **8. Leave** | Student leave requests; admin request log with approve/reject; admin add; link to attendance | S-07, S-08, A-41, A-42 | Student applies → admin approves → student sees APPROVED; attendance pre-fills Leave | OQ-6, OQ-22 |
+| **8. Leave** | Student leave requests; admin request log with approve/reject; admin add; link to attendance | S-07, S-08, A-40, A-41, A-42, the A-55/T-18 Leave tab (built Dec 2026; student leave only) | Student applies → admin approves → student sees APPROVED; attendance pre-fills Leave | OQ-6 (teacher leave), OQ-22 (answered Dec 2026) |
 | **9. Fees** | Fees Master; fee assignment and collection (minimal, once OQ-12 is answered); student Fees page; Due Fees report; Admission Fees | A-45, A-46, S-04, T-14, A-36 | Fees assigned to a class show correctly as payable / due; Due Fees lists unpaid students | OQ-9, OQ-12, OQ-13, OQ-14 |
 | **10. Public website and online admission** | Public layout; Home; About; Online Admission form; admin application list; seeded site content, news, gallery, events | P-01, P-02, P-03, A-35 | A visitor submits an application and it appears in the admin list | OQ-8, OQ-30, OQ-33 |
 | **11. Dashboards and calendar** | All dashboard widgets and charts; Academic Calendar (events + exam dates); Upcoming Events | A-01, T-01, S-01 | Every widget shows correct numbers for the working session | OQ-4, OQ-29, OQ-35, OQ-40 |
@@ -1747,6 +1759,7 @@ Each question lists what it affects and, where there is one, the default used un
   - *Default:* hidden (out of scope).
 - **OQ-6 Teacher leave.** Teachers have leave types but no Leave menu. Should teachers apply for leave from their dashboard (like S-07/S-08)?
   - *Default:* admin enters teacher leave in A-42.
+  - **Dec 2026:** the Leave module was built for student leave only (OQ-22): A-42's Role is fixed to Student and teachers are blocked from every leave page and action. Teacher leave (and `leave_request`'s requester role and staff columns) waits for this answer.
 - **OQ-7 Guardian.** Confirm there is no guardian login in this release. Student Create requires selecting an existing guardian, but the Guardian screen is not designed.
   - Which fields does a guardian have (the admission form suggests guardian + father + mother details)?
   - Can one guardian have several students?
@@ -1844,6 +1857,7 @@ Each question lists what it affects and, where there is one, the default used un
   - Add the Role field to the Leave Type form (the table shows it)?
   - Should admin set the status directly when adding a request (as designed)?
   - Should an approved student leave automatically mark attendance as "Leave"?
+  - **Answered (Dec 2026):** no Role field: every leave type is saved with role Student (the column stays for teacher leave). The admin sets the status directly in Add and Edit, as designed. Approved leave **pre-selects** Leave in the attendance grids and never writes attendance itself (BR-T5); Leave can be saved only for a student on approved leave, and the attendance guard keeps approved leave under saved Leave attendance. Leave days are left out of the attendance percentage, like Holiday (BR-T6). Student leave only; teachers have no leave pages.
 
 **Fees**
 - **OQ-12 Fee assignment and collection.** Fees Assign and Fees Collect are in the admin menu but not designed, and the student Fees page, the Due Fees report and the dashboard fee charts all depend on them.

@@ -5,6 +5,7 @@
 import "server-only";
 import type { ClassSectionChoice } from "@/components/shared/class-section-select";
 import { classSectionChoices } from "@/features/academic/class-setup/queries";
+import { studentsOnLeave } from "@/features/leave/on-leave";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { fromIsoDate } from "@/lib/format";
@@ -14,8 +15,8 @@ import {
   type AttendanceStatus,
   classSectionText,
   countByStatus,
-  type EntryStatus,
-  isEntryStatus,
+  type RowStatus,
+  startingStatus,
   type StatusCounts,
 } from "./rules";
 import { type AttendanceSearch, pairKey } from "./schemas";
@@ -148,9 +149,11 @@ export async function listAttendanceStudents(
 }
 
 export type AttendanceSheetRow = ListedStudent & {
-  /** The saved status when it is one of the radios, else Present. */
-  status: EntryStatus;
+  /** startingStatus: the saved one, else Leave when on leave, else Present. */
+  status: RowStatus;
   note: string;
+  /** An APPROVED leave request covers the date: "On Leave" (BR-T5). */
+  onLeave: boolean;
 };
 
 /** The figures of the Attendance Statistics cards (BR-T4). */
@@ -179,8 +182,9 @@ type SavedRecord = {
 
 /**
  * The grid of a search: the listed students with their saved status and
- * note for the date (and subject), the statistics of those records, and
- * whether the date is already a holiday.
+ * note for the date (and subject), who of them is on approved leave that
+ * day, the statistics of those records, and whether the date is already a
+ * holiday.
  */
 export async function getAttendanceSheet(
   role: AttendanceEditorRole,
@@ -197,7 +201,7 @@ export async function getAttendanceSheet(
     note: true,
     updatedAt: true,
   } as const;
-  const [records, classSectionStatuses] = await Promise.all([
+  const [records, classSectionStatuses, onLeave] = await Promise.all([
     ids.length === 0
       ? ([] as SavedRecord[])
       : kind === "daily"
@@ -225,16 +229,18 @@ export async function getAttendanceSheet(
           _count: { _all: true },
         })
       : [],
+    studentsOnLeave(prisma, ids, date),
   ]);
 
   const saved = new Map(records.map((record) => [record.studentId, record]));
   const rows = students.map((student): AttendanceSheetRow => {
     const record = saved.get(student.studentId);
+    const isOnLeave = onLeave.has(student.studentId);
     return {
       ...student,
-      status:
-        record && isEntryStatus(record.status) ? record.status : "PRESENT",
+      status: startingStatus(record?.status ?? null, isOnLeave),
       note: record?.note ?? "",
+      onLeave: isOnLeave,
     };
   });
   const latest = records.reduce(

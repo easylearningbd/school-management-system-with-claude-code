@@ -32,6 +32,8 @@ export type FileDropZoneProps = FieldControlProps & {
   onRemove?: () => void;
   /** Shows the saved file only, with no Add file (a locked form). */
   readOnly?: boolean;
+  /** What the file picker offers: every document type by default. */
+  accept?: string;
 };
 
 const ACTION_BUTTON =
@@ -50,6 +52,7 @@ export function FileDropZone({
   currentHref = null,
   onRemove,
   readOnly = false,
+  accept = DOCUMENT_ACCEPT,
 }: FileDropZoneProps) {
   const input = useRef<HTMLInputElement>(null);
   // A file is being dragged over the box.
@@ -90,7 +93,7 @@ export function FileDropZone({
         disabled={readOnly}
         type="file"
         name={name}
-        accept={DOCUMENT_ACCEPT}
+        accept={accept}
         hidden
         tabIndex={-1}
         onChange={(event) => {

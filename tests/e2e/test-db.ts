@@ -1217,3 +1217,58 @@ export function attendanceOf(
     return rows.map((row) => ({ ...row, id: Number(row.id) }));
   });
 }
+
+export type LeaveRequestDbRecord = {
+  id: number;
+  admissionNo: string;
+  leaveType: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  status: string;
+  description: string | null;
+  hasAttachment: boolean;
+  requestedBy: string;
+  approvedBy: string | null;
+  approvedAt: boolean;
+  updatedBy: string;
+};
+
+/**
+ * The leave requests of the students whose admission number starts with
+ * `prefix`, oldest first, with the requester's, decider's and last
+ * editor's emails.
+ */
+export function leaveRequestsOf(
+  prefix: string,
+): Promise<LeaveRequestDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<LeaveRequestDbRecord[]>(
+      `SELECT lr.id, st.admission_no AS admissionNo, lt.name AS leaveType,
+              DATE_FORMAT(lr.start_date, '%Y-%m-%d') AS startDate,
+              DATE_FORMAT(lr.end_date, '%Y-%m-%d') AS endDate,
+              lr.days, lr.status, lr.description,
+              lr.attachment_file_id IS NOT NULL AS hasAttachment,
+              (SELECT u.email FROM user u WHERE u.id = lr.requested_by)
+                AS requestedBy,
+              (SELECT u.email FROM user u WHERE u.id = lr.approved_by)
+                AS approvedBy,
+              lr.approved_at IS NOT NULL AS approvedAt,
+              (SELECT u.email FROM user u WHERE u.id = lr.updated_by)
+                AS updatedBy
+         FROM leave_request lr
+         JOIN student st ON st.id = lr.student_id
+         JOIN leave_type lt ON lt.id = lr.leave_type_id
+        WHERE st.admission_no LIKE ?
+        ORDER BY lr.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({
+      ...row,
+      id: Number(row.id),
+      days: Number(row.days),
+      hasAttachment: Boolean(Number(row.hasAttachment)),
+      approvedAt: Boolean(Number(row.approvedAt)),
+    }));
+  });
+}

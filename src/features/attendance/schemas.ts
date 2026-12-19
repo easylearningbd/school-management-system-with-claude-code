@@ -9,9 +9,9 @@ import { parseRecordId, recordIdSchema } from "@/lib/record";
 import type { AttendanceKind } from "./entities";
 import {
   ATTENDANCE_MESSAGES as M,
-  ENTRY_STATUSES,
   isFutureDate,
-  type EntryStatus,
+  ROW_STATUSES,
+  type RowStatus,
 } from "./rules";
 
 /** BR-T2's date limit and the note's column (VARCHAR 255). */
@@ -232,11 +232,13 @@ export function searchQuery(kind: AttendanceKind, search: AttendanceSearch) {
 }
 
 // ---------------------------------------------------------------------------
-// The entry grid: Holiday (daily) and one row per listed student.
+// The entry grid: Holiday (daily) and one row per listed student. Leave
+// passes here; the save actions accept it only for a student on approved
+// leave that day (BR-T5).
 
 const rowSchema = z.object({
   studentId: recordIdSchema,
-  status: z.enum(ENTRY_STATUSES, { error: M.statusInvalid }),
+  status: z.enum(ROW_STATUSES, { error: M.statusInvalid }),
   note: z
     .string()
     .trim()
@@ -266,7 +268,7 @@ export type AttendanceEntryValues = z.output<typeof attendanceEntrySchema>;
 /** One row of the grid, as the form starts it. */
 export type EntryRowInput = {
   studentId: number;
-  status: EntryStatus;
+  status: RowStatus;
   note: string;
 };
 

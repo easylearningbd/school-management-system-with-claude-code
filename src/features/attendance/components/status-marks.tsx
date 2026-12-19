@@ -67,7 +67,10 @@ export function StatusLabel({ status }: { status: AttendanceStatus | null }) {
   );
 }
 
-/** "Status: P Present · L Late · A Absent · F Half Day · H Holiday", and the month. */
+/**
+ * "Status: P Present · L Late · A Absent · F Half Day · H Holiday ·
+ * LV Leave", and the month.
+ */
 export function StatusLegend({ month }: { month: string }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">

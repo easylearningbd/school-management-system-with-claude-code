@@ -58,6 +58,7 @@ const NO_USE: Use = {
   document: false,
   homeworkDocument: null,
   submissionFileOf: null,
+  leaveAttachmentOf: null,
 };
 const GUARDIAN_PHOTO: Use = { ...NO_USE, guardianImage: true };
 // Photos of the signed-in test student ("u-student") and of another student.
@@ -79,6 +80,9 @@ const INACTIVE_HOMEWORK_DOC: Use = {
 // The signed-in test student's submission (or answer) file, and another's.
 const OWN_SUBMISSION: Use = { ...NO_USE, submissionFileOf: "u-student" };
 const OTHER_SUBMISSION: Use = { ...NO_USE, submissionFileOf: "u-other" };
+// The attachment of the signed-in test student's leave request, and another's.
+const OWN_LEAVE: Use = { ...NO_USE, leaveAttachmentOf: "u-student" };
+const OTHER_LEAVE: Use = { ...NO_USE, leaveAttachmentOf: "u-other" };
 
 function storedFile(use: Use, originalName = "photo.png") {
   return {
@@ -123,6 +127,8 @@ describe("canViewFile", () => {
       INACTIVE_HOMEWORK_DOC,
       OWN_SUBMISSION,
       OTHER_SUBMISSION,
+      OWN_LEAVE,
+      OTHER_LEAVE,
     ]) {
       expect(can(admin, use)).toBe(true);
     }
@@ -183,6 +189,22 @@ describe("canViewFile", () => {
     }
     expect(can(student, OWN_PHOTO, ZZ_A)).toBe(true);
     expect(can(teacher, DOCUMENT, ZZ_A)).toBe(false);
+  });
+
+  it("shows a leave attachment to admins and the requesting student only (A-42, S-08)", () => {
+    expect(can(student, OWN_LEAVE)).toBe(true);
+    expect(can(student, OTHER_LEAVE)).toBe(false);
+    expect(can(student, OTHER_LEAVE, ZZ_A)).toBe(false);
+    // Another student's attachment stays closed whatever else the file is.
+    expect(can(student, { ...OWN_PHOTO, leaveAttachmentOf: "u-other" })).toBe(
+      false,
+    );
+    // No teacher, not even for the student's photo on the same file.
+    expect(can(teacher, OWN_LEAVE)).toBe(false);
+    expect(can(teacher, OTHER_LEAVE)).toBe(false);
+    expect(can(teacher, { ...OTHER_PHOTO, leaveAttachmentOf: "u-other" })).toBe(
+      false,
+    );
   });
 
   it("never shows a document to anyone but an admin, whatever else uses it", () => {
@@ -337,6 +359,27 @@ describe("GET /api/files/[id]", () => {
     signIn("student");
     expect((await get("7")).status).toBe(403);
     // Only a homework document needs the enrollment.
+    expect(enrollment.getHomeworkClassSection).not.toHaveBeenCalled();
+  });
+
+  it("serves a leave attachment to its student and admins, as a download; 403 to a teacher and another student", async () => {
+    vi.mocked(uploads.findServedFile).mockResolvedValue(
+      storedFile(OWN_LEAVE, "note.png"),
+    );
+    signIn("student");
+    const own = await get("7");
+    expect(own.status).toBe(200);
+    expect(own.headers.get("Content-Disposition")).toMatch(/^attachment;/);
+    signIn("admin");
+    expect((await get("7")).status).toBe(200);
+    signIn("teacher");
+    expect((await get("7")).status).toBe(403);
+
+    vi.mocked(uploads.findServedFile).mockResolvedValue(
+      storedFile(OTHER_LEAVE, "note.png"),
+    );
+    signIn("student");
+    expect((await get("7")).status).toBe(403);
     expect(enrollment.getHomeworkClassSection).not.toHaveBeenCalled();
   });
 

@@ -21,6 +21,7 @@ const {
   DOCUMENT_MESSAGES,
   IMAGE_MAX_BYTES,
   IMAGE_MESSAGES,
+  LEAVE_FILE_LIMIT,
 } = await import("@/lib/file-type");
 
 const dir = await mkdtemp(path.join(tmpdir(), "sunrise-uploads-"));
@@ -116,6 +117,16 @@ describe("checkDocument", () => {
     expect(
       await uploads.checkDocument(fileOf(PDF, DOCUMENT_MAX_BYTES + 1, "a.pdf")),
     ).toEqual({ ok: false, error: DOCUMENT_MESSAGES.size });
+  });
+
+  it("keeps to a limit's own types: a leave attachment is no Word file", async () => {
+    const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+    expect(
+      await uploads.checkDocument(fileOf(OLE, 64, "a.doc"), LEAVE_FILE_LIMIT),
+    ).toEqual({ ok: false, error: LEAVE_FILE_LIMIT.messages.type });
+    expect(
+      await uploads.checkDocument(fileOf(PDF, 64, "a.pdf"), LEAVE_FILE_LIMIT),
+    ).toMatchObject({ ok: true, file: { mimeType: "application/pdf" } });
   });
 });
 

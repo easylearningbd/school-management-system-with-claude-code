@@ -199,8 +199,10 @@ export function teacherAttendanceScope(): Prisma.StudentEnrollmentWhereInput {
  * their own submission and answer files, and the document of an Active
  * homework for `classSection`: the class-section the student gets homework
  * in, in that homework's session (the caller looks it up; null for none).
- * A file used as a document or a staff photo is never shown to anyone but
- * an admin, even if it were also used as another photo.
+ * A leave request's attachment is the requesting student's and the
+ * admins' only: no teacher sees it. A file used as a document or a staff
+ * photo is never shown to anyone but an admin, even if it were also used
+ * as another photo.
  */
 export function canViewFile(
   user: { id: string; role: Role },
@@ -214,6 +216,7 @@ export function canViewFile(
     document,
     homeworkDocument,
     submissionFileOf,
+    leaveAttachmentOf,
   } = file.use;
   const adminOnly = document || staffImage;
   switch (user.role) {
@@ -222,6 +225,7 @@ export function canViewFile(
     case "teacher":
       return (
         !adminOnly &&
+        leaveAttachmentOf === null &&
         (guardianImage ||
           studentImageOf !== null ||
           homeworkDocument !== null ||
@@ -230,8 +234,10 @@ export function canViewFile(
     case "student":
       return (
         !adminOnly &&
+        (leaveAttachmentOf === null || leaveAttachmentOf === user.id) &&
         (studentImageOf === user.id ||
           submissionFileOf === user.id ||
+          leaveAttachmentOf === user.id ||
           (homeworkDocument !== null &&
             homeworkDocument.active &&
             classSection !== null &&

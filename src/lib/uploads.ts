@@ -17,6 +17,7 @@ import path from "node:path";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import {
+  allowedDocumentType,
   detectDocumentType,
   detectImageType,
   DOCUMENT_LIMIT,
@@ -100,7 +101,9 @@ export async function checkDocument(
   if (problem) return { ok: false, error: problem };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const mimeType = detectDocumentType(bytes, file.name);
-  if (mimeType === null) return { ok: false, error: limit.messages.type };
+  if (!allowedDocumentType(mimeType, limit)) {
+    return { ok: false, error: limit.messages.type };
+  }
   if (bytes.byteLength > limit.maxBytes) {
     return { ok: false, error: limit.messages.size };
   }
@@ -219,17 +222,23 @@ export type FileUse = {
   homeworkDocument: (ClassSectionInSession & { active: boolean }) | null;
   /** The user id of the student whose submission or answer file this is. */
   submissionFileOf: string | null;
+  /**
+   * The user id of the student whose leave request this file is attached
+   * to (A-42, S-08): only admins and that student see it.
+   */
+  leaveAttachmentOf: string | null;
 };
 
 /**
  * Whether a file is sent as a download, never shown in the page: every
- * document, a homework's too. Photos open inline.
+ * document, a homework's and a leave request's too. Photos open inline.
  */
 export function servedAsDownload(use: FileUse): boolean {
   return (
     use.document ||
     use.homeworkDocument !== null ||
-    use.submissionFileOf !== null
+    use.submissionFileOf !== null ||
+    use.leaveAttachmentOf !== null
   );
 }
 
@@ -272,6 +281,9 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
           submission: { select: { student: { select: { userId: true } } } },
         },
       },
+      attachmentOfLeaveRequest: {
+        select: { student: { select: { userId: true } } },
+      },
     },
   });
   if (!file) return null;
@@ -287,6 +299,7 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
     documentOfHomework,
     fileOfSubmission,
     fileOfAnswer,
+    attachmentOfLeaveRequest,
     ...served
   } = file;
   return {
@@ -315,6 +328,7 @@ export async function findServedFile(id: number): Promise<ServedFile | null> {
         fileOfSubmission?.student.userId ??
         fileOfAnswer?.submission.student.userId ??
         null,
+      leaveAttachmentOf: attachmentOfLeaveRequest?.student.userId ?? null,
     },
   };
 }

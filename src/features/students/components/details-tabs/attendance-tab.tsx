@@ -17,9 +17,10 @@ import type { DetailsTabProps } from "./types";
 
 // Attendance tab (A-55, T-18; Student Details Attendance 2.png): the
 // student's daily attendance in the working session (OQ-39). Total counts
-// the days with a record but Holiday; Attended is Present + Late + Half
-// Day; Leave stays 0 until the Leave module. Then the records, newest
-// first, a Holiday listed as "Holiday".
+// the days with a record but Holiday and Leave (as the percentage does,
+// OQ-22); Attended is Present + Late + Half Day; Leave counts the Leave
+// records (approved leave, BR-T5). Then the records, newest first, a
+// Holiday listed as "Holiday".
 export async function AttendanceTab({
   studentId,
   sessionId,

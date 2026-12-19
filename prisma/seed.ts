@@ -11,6 +11,7 @@ import {
 } from "@/features/academic/time-schedules/rules";
 import { phoneDigits } from "@/features/students/guardians/rules";
 import { seedExamSetup } from "./seed-exam";
+import { seedLeaveTypes } from "./seed-leave";
 
 type StaffRole = "admin" | "teacher";
 
@@ -415,6 +416,10 @@ async function main(): Promise<void> {
     console.log(
       `exam types: inserted ${exam.examTypes} / marks grades: inserted ${exam.marksGrades} / settings: inserted ${exam.settings}`,
     );
+
+    // Base data (seed-leave.ts): the student leave types.
+    const leaveTypes = await seedLeaveTypes(prisma);
+    console.log(`leave types: inserted ${leaveTypes}`);
 
     if (process.env.SEED_DEMO === "true") await seedDemo(prisma);
     else console.log("Demo data skipped (set SEED_DEMO=true to add it)");

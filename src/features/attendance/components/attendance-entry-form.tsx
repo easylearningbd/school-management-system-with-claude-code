@@ -8,6 +8,7 @@ import { Card, CardHeader } from "@/components/shared/card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useSingleSubmit } from "@/components/shared/record-form";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Icon } from "@/components/ui/icon";
@@ -21,6 +22,8 @@ import type { AttendanceSheet } from "../queries";
 import {
   ATTENDANCE_MESSAGES as M,
   ENTRY_STATUSES,
+  offersLeave,
+  ROW_STATUSES,
   STATUS_INFO,
 } from "../rules";
 import {
@@ -33,10 +36,12 @@ import {
 
 // The "Attendance" card of the entry pages (Daily Attendance 2.png; OQ-21):
 // Holiday (daily only), then one row per listed student with Present ·
-// Late · Absent · Half Day and an optional note, then Submit. Rows start
-// with the saved status and note, or Present. Holiday saves the whole
-// class-section as HOLIDAY, so it disables the rows; it can't be used
-// while a department narrows the list.
+// Late · Absent · Half Day and an optional note, then Submit. A student on
+// approved leave that day is marked "On Leave" and has a fifth radio,
+// Leave (BR-T5). Rows start with the saved status and note, else Leave for
+// a student on leave, else Present. Holiday saves the whole class-section
+// as HOLIDAY, so it disables the rows; it can't be used while a department
+// narrows the list.
 
 type AttendanceEntryFormProps = {
   kind: AttendanceKind;
@@ -187,7 +192,7 @@ export function AttendanceEntryForm({
                   <th scope="col" className={HEAD}>
                     Class (Section)
                   </th>
-                  {/* As wide as its four radios: the rest goes to the names. */}
+                  {/* As wide as its radios: the rest goes to the names. */}
                   <th scope="col" className={`${HEAD} w-px`}>
                     Attendance
                   </th>
@@ -210,7 +215,12 @@ export function AttendanceEntryForm({
                         scope="row"
                         className={`${CELL} py-2.5 text-left font-normal text-heading`}
                       >
-                        {row.name}
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          {row.name}
+                          {row.onLeave ? (
+                            <Badge tone="primary">On Leave</Badge>
+                          ) : null}
+                        </span>
                       </th>
                       <td
                         className={`${CELL} py-2.5 whitespace-nowrap tabular-nums`}
@@ -227,7 +237,10 @@ export function AttendanceEntryForm({
                           aria-label={`Attendance of ${row.name}`}
                           className="flex items-center gap-x-4 whitespace-nowrap"
                         >
-                          {ENTRY_STATUSES.map((status) => (
+                          {(offersLeave(row)
+                            ? ROW_STATUSES
+                            : ENTRY_STATUSES
+                          ).map((status) => (
                             <Radio
                               key={status}
                               value={status}
