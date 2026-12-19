@@ -66,6 +66,8 @@ model User {
   requestedLeaves           LeaveRequest[]       @relation("LeaveRequestRequestedBy")
   approvedLeaves            LeaveRequest[]       @relation("LeaveRequestApprovedBy")
   updatedLeaves             LeaveRequest[]       @relation("LeaveRequestUpdatedBy")
+  // Online admission (A-35): the applications this admin last decided.
+  reviewedOnlineAdmissions  OnlineAdmission[]    @relation("OnlineAdmissionReviewedBy")
 
   @@unique([email])
   @@map("user")
@@ -149,6 +151,7 @@ model AcademicSession {
   attendances        Attendance[]
   subjectAttendances SubjectAttendance[]
   leaveRequests      LeaveRequest[]
+  onlineAdmissions   OnlineAdmission[]
 
   @@map("academic_session")
 }
@@ -179,6 +182,7 @@ model SchoolClass {
   homeworks          Homework[]
   attendances        Attendance[]
   subjectAttendances SubjectAttendance[]
+  onlineAdmissions   OnlineAdmission[]
 
   @@map("class")
 }
@@ -200,6 +204,7 @@ model Section {
   homeworks          Homework[]
   attendances        Attendance[]
   subjectAttendances SubjectAttendance[]
+  onlineAdmissions   OnlineAdmission[]
 
   @@map("section")
 }
@@ -212,8 +217,9 @@ model Shift {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   // Relation fields only: no column in this table.
-  enrollments   StudentEnrollment[]
-  classRoutines ClassRoutine[]
+  enrollments      StudentEnrollment[]
+  classRoutines    ClassRoutine[]
+  onlineAdmissions OnlineAdmission[]
 
   @@map("shift")
 }
@@ -1372,4 +1378,114 @@ model LeaveRequest {
   @@index([approvedById])
   @@index([updatedById])
   @@map("leave_request")
+}
+
+// Online admission (PRD §4.2 P-03, A-35, BR-O1-BR-O3, OQ-8). A visitor's
+// application from the public form: no login, and no student until an admin
+// converts it (a later task). The admin sets the status; Reviewed By and its
+// time are set on Approved or Rejected and cleared on Pending. Every foreign
+// key is Restrict: the delete action removes the file rows first.
+enum OnlineAdmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AdmissionFileKind {
+  STUDENT_IMAGE
+  GUARDIAN_IMAGE
+  FATHER_IMAGE
+  MOTHER_IMAGE
+  DOCUMENT
+}
+
+// P-03 one application. application_no is ADM-<year>-<4 digits> (BR-O2),
+// taken from online_admission_counter, so a number is never reused. The
+// visitor's IP is kept only as HMAC-SHA256(ip, BETTER_AUTH_SECRET), for the
+// 5-per-hour limit (BR-O3).
+model OnlineAdmission {
+  id                 Int                   @id @default(autoincrement())
+  applicationNo      String                @unique @map("application_no") @db.VarChar(20)
+  sessionId          Int                   @map("session_id")
+  classId            Int                   @map("class_id")
+  sectionId          Int                   @map("section_id")
+  shiftId            Int?                  @map("shift_id")
+  firstName          String                @map("first_name") @db.VarChar(50)
+  lastName           String                @map("last_name") @db.VarChar(50)
+  email              String                @db.VarChar(255)
+  dateOfBirth        DateTime              @map("date_of_birth") @db.Date
+  gender             Gender
+  religion           String                @db.VarChar(20)
+  placeOfBirth       String?               @map("place_of_birth") @db.VarChar(100)
+  nationality        String?               @db.VarChar(100)
+  spokenLanguage     String?               @map("spoken_language") @db.VarChar(100)
+  residenceAddress   String?               @map("residence_address") @db.VarChar(255)
+  attendedPreviously Boolean               @default(false) @map("attended_previously")
+  previousSchoolName String?               @map("previous_school_name") @db.VarChar(150)
+  documentName       String?               @map("document_name") @db.VarChar(100)
+  guardianName       String                @map("guardian_name") @db.VarChar(100)
+  guardianPhone      String                @map("guardian_phone") @db.VarChar(20)
+  guardianProfession String?               @map("guardian_profession") @db.VarChar(100)
+  fatherName         String?               @map("father_name") @db.VarChar(100)
+  fatherPhone        String?               @map("father_phone") @db.VarChar(20)
+  fatherNationality  String?               @map("father_nationality") @db.VarChar(100)
+  fatherProfession   String?               @map("father_profession") @db.VarChar(100)
+  motherName         String?               @map("mother_name") @db.VarChar(100)
+  motherPhone        String?               @map("mother_phone") @db.VarChar(20)
+  motherProfession   String?               @map("mother_profession") @db.VarChar(100)
+  status             OnlineAdmissionStatus @default(PENDING)
+  reviewedById       String?               @map("reviewed_by")
+  reviewedAt         DateTime?             @map("reviewed_at")
+  submittedIpHash    String                @map("submitted_ip_hash") @db.Char(64)
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @updatedAt @map("updated_at")
+
+  session     AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  schoolClass SchoolClass     @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section     Section         @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  shift       Shift?          @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  reviewedBy  User?           @relation("OnlineAdmissionReviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  // Relation field only: the photos and the document sent with it.
+  files OnlineAdmissionFile[]
+
+  @@index([status, createdAt])
+  @@index([sessionId, classId, sectionId])
+  @@index([submittedIpHash, createdAt])
+  @@index([classId])
+  @@index([sectionId])
+  @@index([shiftId])
+  @@index([reviewedById])
+  @@map("online_admission")
+}
+
+// A file sent with an application: at most one of each kind. Visitors have
+// no user, so these can't go in the shared `file` table (uploaded_by is
+// required there). The bytes live under UPLOAD_DIR like every upload, and
+// only admins can open them (/api/admission-files/[id]).
+model OnlineAdmissionFile {
+  id                Int               @id @default(autoincrement())
+  onlineAdmissionId Int               @map("online_admission_id")
+  kind              AdmissionFileKind
+  // "<uuid>.<ext>": never taken from the uploaded file's name.
+  storageKey        String            @unique @map("storage_key") @db.VarChar(64)
+  originalName      String            @map("original_name") @db.VarChar(255)
+  // The type found in the file's first bytes, not the one the browser sent.
+  mimeType          String            @map("mime_type") @db.VarChar(100)
+  sizeBytes         Int               @map("size_bytes")
+  createdAt         DateTime          @default(now()) @map("created_at")
+
+  onlineAdmission OnlineAdmission @relation(fields: [onlineAdmissionId], references: [id], onDelete: Restrict)
+
+  @@unique([onlineAdmissionId, kind])
+  @@map("online_admission_file")
+}
+
+// The last application number given out in each year (school time), so a
+// number is never reused after a delete (BR-O2). No personal data.
+model OnlineAdmissionCounter {
+  year   Int @id @db.SmallInt
+  lastNo Int @map("last_no")
+
+  @@map("online_admission_counter")
 }

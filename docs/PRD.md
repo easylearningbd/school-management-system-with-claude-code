@@ -100,7 +100,7 @@ Legend:
 | Student (profile, enrollment, login) | V C E D, Export, Promote | V (read-only list and details; every student until OQ-2), Export | V own info (dashboard) | A-31, A-32, A-34, A-55, T-02, T-18, S-01 |
 | Student Category | V C E D | — | — | A-33 |
 | Guardian | V C E D (A-53, A-54) | V (read-only list, T-17; every guardian until OQ-2) | V own guardian name + phone | A-32, A-53, A-54, T-17, S-01 |
-| Online Admission application | V E D (approve: OQ-8) | — | — | A-35 (public C via P-03) |
+| Online Admission application | V D, Change status (OQ-8) | — | — | A-35 (public C via P-03) |
 | Admission Fees | V C E D | — | — | A-36 |
 | Daily Attendance | V C E | V C E (any past date, OQ-21) | V own | A-37, T-03, S-10 |
 | Subject Attendance | V C E | V C E (OQ-21: the admin's page, `/teacher/attendance/subject`) | — | A-38 |
@@ -179,7 +179,7 @@ The HTML designs in `docs/design/screens/` are the source of truth for these pag
 | Not logged in, opens `/admin/*` or `/teacher/*` (except `/admin/login`) | Redirect to `/admin/login?callbackUrl=<path>` |
 | Not logged in, opens the student area `/dashboard/*` | Redirect to `/login?callbackUrl=<path>` |
 | Logged in, opens another role's area (for example a student opens `/admin/...`) | Redirect to **their own dashboard** |
-| `/`, `/admin`, `/teacher` | `/` → `/login` until the public website (P-01) is built; `/admin` → `/admin/dashboard`; `/teacher` → `/teacher/dashboard` |
+| `/`, `/admin`, `/teacher` | `/` is P-01 Home (public, also for signed-in users); `/admin` → `/admin/dashboard`; `/teacher` → `/teacher/dashboard` |
 | Session expired during use | Next request redirects to the right login page with `callbackUrl`. Unsaved form input is lost. (The message "Your session expired, please log in again." is not built yet.) |
 | Unknown route | 404 page (X-04; the Next.js default until X-04 is built) |
 
@@ -305,20 +305,16 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
 ### 4.2 Public website
 _Source: `Frontend/homepage.png`, `Frontend/aboutus page.png`, `Frontend/onlineadmission.png` (Overview 1.0–1.5)_
 
-**Public layout** (all public pages)
-- **Top bar (dark purple):** phone, email, theme toggle, language dropdown, social icons, **Login** link (→ `/login`).
-- **Main nav:**
-  - Logo, links **Home, About**, and the pink **Online Admission** button.
-  - The **News, Events, Notices and Contact Us** links have no designed pages. They stay hidden until OQ-30 is answered.
-- **Inner-page banner:** purple photo banner with the page title and a breadcrumb.
-- **Footer:**
-  - logo and description
-  - Menus (Home, About, News, Events)
-  - Pages (Privacy Policy, Support Policy, Terms & Conditions, Our Missions)
-  - newsletter subscribe box
-  - social icons, copyright, back-to-top button
-  - Links to undesigned pages, and the newsletter box, depend on OQ-30.
-- **Brand colours:** dark purple and pink/coral; serif headings.
+**Public layout** (all public pages; `src/app/(public)/layout.tsx`, `PublicHeader` and `PublicFooter` in `components/layout/`). Every page works signed out and signed in, and sets its title and description.
+- **Top bar (dark):** phone, email (mailto), the theme toggle and the language dropdown ("English"), social icons, **Login** (→ `/login`). On phones only the social icons and Login show.
+- **Main nav (white, sticky):**
+  - Logo (→ `/`), links **Home, About, News, Events, Notices, Contact Us**, and the primary **Online Admission** button (→ `/online-admission`). The active page is marked (`aria-current="page"`).
+  - Below `lg` a menu button opens a sheet with the same links; it closes on a link and on Escape.
+- **Links and controls without a page** (as built, OQ-30): News, Events, Notices, Contact Us, the footer policy pages, the blog's and the hero's "Contact Us", and social icons without a URL are **shown as unavailable** (`UnavailableLink`: the designed look, disabled, "Not available yet"), never `#`. The theme toggle, the language dropdown (English only) and the newsletter box look as designed and are unavailable too. "Learn More", the hero's "Read More" and "Our Missions" go to `/about`.
+- **Inner-page banner (`PageBanner`):** the title and the breadcrumb "Home / {title}" over a dark overlay on a picture placeholder.
+- **Footer (dark):** the white logo and a short description; Menus (Home, About, News, Events); Pages (Privacy Policy, Support Policy, Terms & Conditions, Our Missions); "Subscribe To Newsletter" (unavailable) and social icons; "© {year} Sunrise School. All Rights Reserved."; a back-to-top button.
+- **Pictures:** none exist yet. Every picture spot is a placeholder (muted box, border, image icon, caption), unless `content.ts` gives a path under `public/website/`. Decorative spots without a picture are left out.
+- **Brand:** our design system (orange primary), not the template's purple and pink (§6 Coding rules). The admin top bar's **View website** opens `/` in a new tab.
 
 **P-01 Home: `/`** (`Frontend/homepage.png`)
 1. Hero slider (3 slides): heading, text, **Contact Us** and **Read More** buttons.
@@ -330,14 +326,16 @@ _Source: `Frontend/homepage.png`, `Frontend/aboutus page.png`, `Frontend/onlinea
 7. "What's Coming Up?": **upcoming events** (date badge, time range, title) read from the **Events** table. This is the same data as the dashboards.
 8. "Latest From Our Blog": 2×2 news cards (image, title, excerpt, Read More, date).
 9. "Our Gallery": filter buttons All / Admission / Annual Program / Awards / Curriculum + image grid.
-- **Content source in this release:** text, slides, news and gallery items come from **seed data in the database**, because the admin content screens (Website Setup, Gallery) have no design (OQ-30). Events come from the Events table (OQ-29).
+- **Content source in this release (as built, OQ-30):** every text, slide, stat, event, blog post, gallery item, teacher card, contact detail and social link is **static, in one file: `src/features/website/content.ts`**. Stats are fixed numbers. The events (4) and blog posts (4) are static too, not the Events table. "Radar School" reads "Sunrise School" (the name from `SCHOOL_INFO`, OQ-33).
+- As built: the hero slider autoplays every 6 s, pauses on hover and focus, doesn't autoplay with reduced motion, and has dot buttons and arrow keys (no library); Explore's tabs are a `tablist` with arrow keys; the gallery's buttons (`aria-pressed`) filter 12 pictures. One column on phones, two on tablets, the design on desktop; no sideways scrolling at 375 px.
 
 **P-02 About: `/about`** (`Frontend/aboutus page.png`)
 - Banner "About US".
 - Statement card (Mission; the design shows vision text by mistake, to be fixed).
 - "Study at Radar School" + 3 cards.
 - About items: Special Campus Tour, Graduation, Powerful Alumni (icon, title, text, image, alternating sides).
-- "Our Featured Teachers" appears only as loading skeletons in the design, so the card is unknown. **This section is hidden until OQ-30 is answered.**
+- "Our Featured Teachers" appears only as loading skeletons in the design. **As built:** 8 cards with neutral placeholders (a photo placeholder, "Teacher Name" and a subject), 4 per row on desktop, 2 on tablets, 1 on phones; no invented people. Replace them in `content.ts`.
+- As built: the banner reads "About Us" (the design says "About US"); the statement card shows the mission text.
 
 **P-03 Online Admission: `/online-admission`** (`Frontend/onlineadmission.png`)
 - Heading "Please Fill Out The Form For Admission Guidance And Information." Two-column form and a full-width **SUBMIT** button.
@@ -367,6 +365,16 @@ _Source: `Frontend/homepage.png`, `Frontend/aboutus page.png`, `Frontend/onlinea
 - On submit, the system creates an **Online Admission application** with an application number in the format `ADM-{YYYY}-{NNNN}` and shows a success message with that number. The form then clears.
 - **Spam protection:** a hidden honeypot field, and a limit of 5 submissions per IP per hour.
 - What happens next (approve, reject, convert to student, track status, pay fee) is **not designed** (OQ-8).
+
+**P-03 as built** (`features/admission`: `schemas.ts` for the form and the action, `actions.ts` `submitOnlineAdmission`, `save.ts`)
+- The page is a card in the inner-page layout (PageBanner "Online Admission"), the intro in the primary colour, the form in the screenshot's order in two columns (one on phones), and a full-width **SUBMIT**.
+- **Academic Year Session** offers the active sessions that are the current one or whose name sorts after it. With no current session the page shows "Admissions are closed right now." instead of the form.
+- **Class** lists the classes of an active Class Setup with an active section; **Section** is disabled until a class is chosen and lists that class's active Class Setup sections (`ClassSectionSelect`). **Shift**: active shifts.
+- **Attend School Previously** "Yes" shows **Previous School Name** (required while ticked, ≤ 150 chars; dropped when unticked).
+- **Date Of Birth:** before today in school time, and not before 1900.
+- **Files:** the four images use the Student form's rule (JPG, PNG or WebP, ≤ 2 MB); the **Document** is PDF, JPG or PNG, ≤ 5 MB ("Document must be a PDF, JPG or PNG file" / "Document must be 5 MB or smaller"). Document Name and the document come together or not at all. Types are read from the bytes, in the browser and again on the server. Visitors' files go to `online_admission_file` (not the shared `file` table, which needs an uploader), under random names in `UPLOAD_DIR`, and only admins can open them.
+- **Success:** "Thank you! Your admission request has been submitted. We will contact you soon." with "Your application number is ADM-2026-0001." The form clears and the message gets focus. A failure shows "We couldn't send your application. Please try again." with nothing saved and no file kept.
+- The honeypot answers a filled hidden field with the same success box, without saving or numbering anything.
 
 **P-04 Staff Login: `/admin/login`**, **P-05 Student Login: `/login`** and **P-06 Student Register: `/register`**: see Section 3.2.
 
@@ -791,6 +799,17 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
 - **Table:** Sr No, Student Name (photo + name + application no), Class (Section), Date Of Birth, Mobile, Guardian Name, Guardian Mobile, Action (Edit, Delete).
 - Edit opens the application fields from P-03 (no design).
 - Approve, reject and convert to student: OQ-8.
+
+**A-35 as built** (styled like `online-admission-applications.html`; `features/admission/applications`). Admin only (layout, pages, actions and the file route).
+- Sidebar: Students ▸ **Online admission ▸ Applications** (current on the View page too). "Admission fees" stays unavailable.
+- Title "Online Admission", breadcrumb "Home > Online Admission". **Every session's** applications (they are usually for next year), newest first, 10 per page, "No Data Available" when empty.
+- **Filters (in the URL):** Class (classes with a Class Setup), Status (All, Pending, Approved, Rejected), and the keyword (student name, application no, guardian name or phone, email; every word must match).
+- **Columns:** SL, Student Name (photo or initials, the name, the application no below), Class (Section) ("One (A)", the session below), Guardian Name, Guardian Phone, Submitted Date ("09 Dec 2026"), Status (Pending yellow, Approved green, Rejected red), Action: eye (View), Change status, trash (Delete).
+- **View `/admin/online-admission/[id]`** (unknown id → 404): cards Application (number, submitted date and time, status, Reviewed By with the date), Student (photo and every field), Academic (session, class, section, shift), Previous School, Document (name + Download), Guardian, Father, Mother (with photos); buttons **Change status**, **Delete** (then back to the list) and **Back**. No Edit (no design).
+- **Change status:** a dialog with Pending / Approved / Rejected and Save, and the note "Approving doesn't create a student yet." Approved or Rejected records who and when (Reviewed By); Pending clears them. Toast "Status updated successfully".
+- **Delete:** asks "Delete the application of Ayaan Hossain (ADM-2026-0001)?" with "The application and any photos or document sent with it will be deleted." and "This cannot be undone." (the shared delete dialog's wording); deletes the file rows and the application in one transaction, then the stored files. Toast "Application deleted successfully".
+- **Files:** `GET /api/admission-files/[id]`: 401 signed out, 403 for teachers and students, 404 unknown; photos inline, the document downloaded with its original name; the same safety headers as `/api/files/[id]` (`lib/file-response.ts`: the stored type, nosniff, private cache).
+- **Guards (BR-G3):** a class, section or shift that any application uses can't be deleted ("This class has online applications and can't be deleted."), asked after the earlier checks. Deleting the applications frees it.
 
 **A-36 Admission Fees: `/admin/online-admission/fees`** (`Admin Dashboard/Admission Fees.png`)
 - Two-panel page. Card titles are fixed to "Add Admission Fee" and "Admission Fees".
@@ -1409,7 +1428,9 @@ Built Dec 2026 (migration `add_homework_tables`, new tables only). Every foreign
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `online_admission` | id, application_no (unique, `ADM-YYYY-NNNN`), session_id, class_id, section_id, shift_id, all P-03 fields (student, guardian, father, mother), document_name, document_file_id, student_image_file_id, submitted_ip. Status: OQ-8 | May later link to a created `student` (OQ-8) |
+| `online_admission` | id, application_no (unique, `ADM-YYYY-NNNN`), session_id, class_id, section_id, shift_id (nullable), all P-03 fields (first/last name, email, date_of_birth, gender, religion, place_of_birth, nationality, spoken_language, residence_address, attended_previously, previous_school_name, document_name, guardian/father/mother name, phone, profession, father_nationality), status (`PENDING` / `APPROVED` / `REJECTED`, default PENDING), reviewed_by (user), reviewed_at, submitted_ip_hash (HMAC-SHA256 of the IP, never the IP), created_at, updated_at. Indexes (status, created_at), (session, class, section), (submitted_ip_hash, created_at) | Session, class, section, shift and reviewer: all Restrict. Not session-scoped in the admin list (every session). May later link to a created `student` (OQ-8) |
+| `online_admission_file` | id, online_admission_id, kind (`STUDENT_IMAGE` / `GUARDIAN_IMAGE` / `FATHER_IMAGE` / `MOTHER_IMAGE` / `DOCUMENT`, unique per application), storage_key (unique), original_name, mime_type, size_bytes, created_at | The visitor's files (the shared `file` table needs an uploader). Restrict; Delete removes the rows with the application, then the stored files |
+| `online_admission_counter` | year (PK), last_no | The year's last application number (BR-O2, BR-O3): never goes back, so a deleted number isn't reused |
 | `admission_fee` | id, fees_group_id (group with is_online_admission_fee = true), class_id, section_id, description. Amount source: OQ-9 | |
 
 **Attendance and leave**
@@ -1436,9 +1457,9 @@ Built Dec 2026 (migration `add_homework_tables`, new tables only). Every foreign
 | Entity | Key fields | Relationships |
 |---|---|---|
 | `event` | id, title, description, date, start_time, end_time, image_file_id | Management screen: OQ-29 |
-| `news_post` | id, title, excerpt, body, image_file_id, published_on | Seeded (OQ-30) |
-| `gallery_item` | id, category (Admission / Annual Program / Awards / Curriculum), image_file_id, title | Seeded (OQ-30) |
-| `site_content` | key (unique), value (JSON) | Hero slides, stats, statements, feature cards, tabs, about items. Seeded (OQ-30). |
+| `news_post` | id, title, excerpt, body, image_file_id, published_on | Not built: the blog is static in `content.ts` (OQ-30) |
+| `gallery_item` | id, category (Admission / Annual Program / Awards / Curriculum), image_file_id, title | Not built: the gallery is static in `content.ts` (OQ-30) |
+| `site_content` | key (unique), value (JSON) | Not built: hero slides, stats, statements, feature cards, tabs and about items are static in `content.ts` (OQ-30) |
 
 ### 6.3 Key relationships at a glance
 - **Accounts:**
@@ -1624,9 +1645,9 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
 - **BR-F6** A fees group flagged **Online Admission Fees** is used only for Admission Fees (A-36). It is not assigned to enrolled students.
 
 ### 7.10 Online admission
-- **BR-O1** All required P-03 fields must be present and valid (4.2). Class-section must be valid for the selected session.
-- **BR-O2** The application number is generated by the server, unique, in the format `ADM-{year}-{4-digit sequence}`, and the sequence restarts each year.
-- **BR-O3** Rate limit and honeypot as in 4.2. Every submission is stored. No email is sent (confirm OQ-8).
+- **BR-O1** All required P-03 fields must be present and valid (4.2), with the same Zod schema in the form and the action. The server checks again what the form offered: the session is one that is offered (the current one or later, active), the class and section are linked in an active Class Setup and both are active, the shift is active, the date of birth is before today (school time), and the files' bytes (BR-G5).
+- **BR-O2** The application number is generated by the server, unique, in the format `ADM-{year}-{4-digit sequence}` with the year in school time (Asia/Dhaka), and the sequence restarts each year. It comes from `online_admission_counter` in the save's transaction (retried once on a unique clash), so **a number is never reused**, even after a delete.
+- **BR-O3** A filled honeypot gets the success answer and nothing is saved. **At most 5 saved applications per IP per hour**; the 6th gets "Too many applications from this connection. Please try again later." The IP is the first `x-forwarded-for` value, else `x-real-ip`, else "unknown", and only its **HMAC-SHA256 (keyed with `BETTER_AUTH_SECRET`)** is stored. Every accepted submission is stored. No email is sent (OQ-8). Form data and the IP are never logged.
 
 ---
 
@@ -1707,7 +1728,7 @@ Each phase builds on the previous one and ends with working, tested screens. "Bl
 | **7. Homework and question bank** | Homework (admin, teacher, student submit, teacher marks); Question Group, Question List, Question Create | A-26, A-27, T-10, T-11, S-06, A-28, A-29, A-30, Submissions (built Dec 2026) | Teacher posts homework with a document; the student sees and downloads it, submits once, and sees the marks | OQ-10, OQ-11 (answered) |
 | **8. Leave** | Student leave requests; admin request log with approve/reject; admin add; link to attendance | S-07, S-08, A-40, A-41, A-42, the A-55/T-18 Leave tab (built Dec 2026; student leave only) | Student applies → admin approves → student sees APPROVED; attendance pre-fills Leave | OQ-6 (teacher leave), OQ-22 (answered Dec 2026) |
 | **9. Fees** | Fees Master; fee assignment and collection (minimal, once OQ-12 is answered); student Fees page; Due Fees report; Admission Fees | A-45, A-46, S-04, T-14, A-36 | Fees assigned to a class show correctly as payable / due; Due Fees lists unpaid students | OQ-9, OQ-12, OQ-13, OQ-14 |
-| **10. Public website and online admission** | Public layout; Home; About; Online Admission form; admin application list; seeded site content, news, gallery, events | P-01, P-02, P-03, A-35 | A visitor submits an application and it appears in the admin list | OQ-8, OQ-30, OQ-33 |
+| **10. Public website and online admission** | Public layout; Home; About; Online Admission form; admin application list, View and Change status; static site content in `content.ts` (texts, stats, events, blog, gallery, teachers) | P-01, P-02, P-03, A-35 | A visitor submits an application and it appears in the admin list | OQ-8 (partly answered), OQ-30 (answered), OQ-33 (partly answered) |
 | **11. Dashboards and calendar** | All dashboard widgets and charts; Academic Calendar (events + exam dates); Upcoming Events | A-01, T-01, S-01 | Every widget shows correct numbers for the working session | OQ-4, OQ-29, OQ-35, OQ-40 |
 | **12. Promotion, polish and launch** | Promote Students; dark mode; full responsive and accessibility pass; performance indexes and load test; security review; backups; handover docs | A-34 (+ all) | Launch checklist in Section 8 passes on staging | OQ-32, OQ-37 |
 
@@ -1731,8 +1752,8 @@ These items appear in the template menus or icons but have **no design**. They a
 | Staff Roles and permission editor | Admin Staff Manage ▸ Roles | Roles are fixed: Admin, Teacher, Student |
 | Inactive Students page, Online Admission ▸ Setting | Admin Student Info, Online Admission | OQ-28, OQ-8 |
 | Reports without a design: Progress Card, Fees Collection, Accounts, Class Routine, Exam Routine, Homework, Exam | Teacher Report ▸ (and Admin Report ▸) | OQ-20 |
-| Website Setup, Gallery management, Subscribers, Contact Message | Admin and teacher Website menus | Public content is seeded (OQ-30) |
-| Public News, Events, Notices, Contact Us pages; footer policy pages; newsletter subscribe | Public nav and footer | Links hidden (OQ-30) |
+| Website Setup, Gallery management, Subscribers, Contact Message | Admin and teacher Website menus | Public content is static in `content.ts` (OQ-30) |
+| Public News, Events, Notices, Contact Us pages; footer policy pages; newsletter subscribe; theme toggle; language choice | Public nav, top bar and footer | Shown as unavailable (OQ-30) |
 | Language, App Settings, Settings screens; multi-language content | Admin System menu; language selector | English only (OQ-32) |
 | Bulk Update, bulk Import, bulk checkbox actions | Student List, Class Routine, Student Create, Create Staff | OQ-28 |
 | Demo login buttons, "Components" menu | Login page, admin sidebar | Template leftovers |
@@ -1791,6 +1812,7 @@ Each question lists what it affects and, where there is one, the default used un
   - admission fee payment.
 
   Which of these are needed?
+  - *Partly answered:* an application is **Pending, Approved or Rejected**, and the admin changes it with **Change status** (A-35), which records who and when. **Approving doesn't create a student.** Still open: convert to student, email to the applicant, a tracking page, and the admission fee (A-36).
 - **OQ-9 Admission Fees.** The form has no Amount field, but the table shows Amount. Is the amount taken from Fees Master for that group, or entered here? The page and card titles in the design are also mismatched.
 
 **Academics and routines**
@@ -1874,6 +1896,7 @@ Each question lists what it affects and, where there is one, the default used un
 - **OQ-30 Public website content.** Website Setup, Gallery, News, Notices, Contact Us, the policy pages, the newsletter and "Our Featured Teachers" are not designed.
   - Is seeded content acceptable for this release?
   - Are the home page stats static numbers or live counts?
+  - *Answered:* the content is **static, in one file, `src/features/website/content.ts`** (texts, slides, stats, events, blog posts, gallery items, teachers, contact details, social links). Stats are fixed numbers. Pages without a design are shown as unavailable links; Featured Teachers shows 8 neutral placeholders.
 - **OQ-31 Notifications and messages.** The bell, the messages icon and the unlabeled student icon have no screens. Are notifications needed, and for which events (leave decided, new homework, new notice)?
 - **OQ-40 Dashboard widgets without data.** Income and Expense needs an Accounts module (out of scope). Confirm the "Fees By Type / Category Wise Collection" definition.
 - **OQ-35 Student dashboard counts.** Confirm: Week Class = periods per week, Subject = number of subjects, Teacher = number of distinct teachers, Event = number of upcoming events.
@@ -1885,6 +1908,7 @@ Each question lists what it affects and, where there is one, the default used un
   - Are multi-language and dark mode required?
 - **OQ-33 Brand.** The designs use "NESTSCHOOL", "Radar School", "School Management System" and an onesttech email. What is the school name, logo, address and contact details for the site and printouts?
   - *So far:* printouts (S-03) take the name, logo and address from `SCHOOL_INFO` in `src/lib/school.ts`: "Sunrise School", the Sunrise wordmark (which already spells the name, so the name shows twice) and no address. One place to change once this is answered.
+  - *Partly answered:* the public website takes the name and logo from `SCHOOL_INFO` too. Its contact details (address, phone, email, office hours) are **placeholders** copied from the footer of `docs/design/screens/home.html`, in `CONTACT` in `content.ts`, to be replaced.
 - **OQ-34 Scope of undesigned menus.** Which items in 10.1, if any, should be added to this release? Each one needs a design or written requirements first.
 - **OQ-36 Technical choices.**
   - **ORM:** Prisma or Drizzle (both work with Better Auth and MySQL).

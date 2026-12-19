@@ -1272,3 +1272,59 @@ export function leaveRequestsOf(
     }));
   });
 }
+
+export type AdmissionDbRecord = {
+  id: number;
+  applicationNo: string;
+  lastName: string;
+  status: string;
+  /** The reviewer's email, or null. */
+  reviewedBy: string | null;
+  reviewed: boolean;
+  /** "KIND:storage_key", by kind. */
+  files: string[];
+};
+
+/** This run's online applications ("ZZ Test" + a last name with `prefix`). */
+export function admissionsOf(prefix: string): Promise<AdmissionDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<
+      (Omit<AdmissionDbRecord, "files" | "reviewed"> & {
+        reviewed: number | bigint;
+        files: string | null;
+      })[]
+    >(
+      `SELECT oa.id, oa.application_no AS applicationNo,
+              oa.last_name AS lastName, oa.status,
+              (SELECT u.email FROM user u WHERE u.id = oa.reviewed_by)
+                AS reviewedBy,
+              oa.reviewed_at IS NOT NULL AS reviewed,
+              (SELECT GROUP_CONCAT(CONCAT(f.kind, ':', f.storage_key)
+                        ORDER BY f.kind SEPARATOR ',')
+                 FROM online_admission_file f
+                WHERE f.online_admission_id = oa.id) AS files
+         FROM online_admission oa
+        WHERE oa.first_name = 'ZZ Test' AND oa.last_name LIKE ?
+        ORDER BY oa.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({
+      ...row,
+      id: Number(row.id),
+      reviewed: Boolean(Number(row.reviewed)),
+      files: row.files ? row.files.split(",") : [],
+    }));
+  });
+}
+
+/** Whether an application's file id exists (its row, not the stored file). */
+export function admissionFileIds(applicationId: number): Promise<number[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ id: number }[]>(
+      `SELECT id FROM online_admission_file
+        WHERE online_admission_id = ? ORDER BY kind`,
+      [applicationId],
+    );
+    return rows.map((row) => Number(row.id));
+  });
+}

@@ -64,6 +64,7 @@ import {
   QUESTION_GROUP_PATH,
   QUESTION_PATH,
 } from "@/features/homework/entities";
+import { ADMISSION_PATH } from "@/features/admission/entities";
 import { LEAVE_PATH } from "@/features/leave/entities";
 import { STAFF_PATH } from "@/features/staff/entities";
 import {
@@ -237,7 +238,10 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Student Category", STUDENTS_PATH.categories],
           "Promote Students",
         ]),
-        group("Online admission", Globe, ["Applications", "Admission fees"]),
+        group("Online admission", Globe, [
+          ["Applications", ADMISSION_PATH.list],
+          "Admission fees",
+        ]),
         attendanceGroup("admin"),
         group("Leave", CalendarX, [
           ["Type", LEAVE_PATH.admin.types],

@@ -41,6 +41,7 @@ describe("sidebar groups", () => {
         "Examination",
         "Homeworks",
         "Student Info",
+        "Online admission",
         "Attendance",
         "Leave",
         "Staff",
@@ -615,5 +616,39 @@ describe("the Leave menus (Leave Type 2.png; A-40-A-42, S-07, S-08)", () => {
     ]) {
       expect(currentLinkHref("student", pathname)).toBe("/dashboard/leave");
     }
+  });
+});
+
+describe("the Online admission menu (A-35)", () => {
+  it("links Applications; Admission fees stays unavailable", () => {
+    const admission = groupsOf("admin").find(
+      (group) => group.label === "Online admission",
+    );
+    expect(admission?.items).toEqual([
+      { label: "Applications", href: "/admin/online-admission" },
+      { label: "Admission fees" },
+    ]);
+  });
+
+  it("keeps Applications current on an application's View page", () => {
+    const admission = groupsOf("admin").find(
+      (group) => group.label === "Online admission",
+    );
+    if (!admission) throw new Error("no Online admission group");
+    for (const pathname of [
+      "/admin/online-admission",
+      "/admin/online-admission/12",
+    ]) {
+      expect(isGroupActive(admission, pathname)).toBe(true);
+      expect(currentChildHref(admission, pathname)).toBe(
+        "/admin/online-admission",
+      );
+    }
+  });
+
+  it("gives the teacher no Online admission menu", () => {
+    expect(
+      groupsOf("teacher").some((group) => group.label === "Online admission"),
+    ).toBe(false);
   });
 });

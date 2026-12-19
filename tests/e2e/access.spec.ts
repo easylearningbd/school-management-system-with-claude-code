@@ -50,9 +50,11 @@ test.describe("signed out", () => {
     });
   }
 
-  test("/ → /login", async ({ page }) => {
+  test("/ is the public home page, not a redirect", async ({ page }) => {
+    const response = await page.request.get("/", { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
     await page.goto("/");
-    await expectPath(page, "/login");
+    await expectPath(page, "/");
   });
 
   test("/admin and /teacher → the staff login", async ({ page }) => {
@@ -96,11 +98,19 @@ for (const visitor of ROLES) {
       });
     }
 
-    test("/, /admin and /teacher → own dashboard", async ({ page }) => {
-      for (const path of ["/", "/admin", "/teacher"]) {
+    test("/admin and /teacher → own dashboard", async ({ page }) => {
+      for (const path of ["/admin", "/teacher"]) {
         await page.goto(path);
         await expectDashboard(page, visitor, account);
       }
+    });
+
+    test("/ shows the public home page while signed in", async ({ page }) => {
+      await page.goto("/");
+      await expectPath(page, "/");
+      await expect(
+        page.getByRole("link", { name: "Login", exact: true }),
+      ).toBeVisible();
     });
   });
 }

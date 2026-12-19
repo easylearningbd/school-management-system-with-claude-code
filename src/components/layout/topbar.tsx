@@ -19,13 +19,11 @@ import {
   SessionSwitcher,
 } from "@/components/layout/session-switcher";
 import { UserMenu } from "@/components/layout/user-menu";
-import {
-  UNAVAILABLE_TITLE,
-  UnavailableLink,
-} from "@/components/shared/unavailable";
+import { UNAVAILABLE_TITLE } from "@/components/shared/unavailable";
 import { Icon } from "@/components/ui/icon";
 import type { SessionBar } from "@/features/academic-session/rules";
 import type { Role } from "@/features/auth/rules";
+import { WEBSITE_PATH } from "@/features/website/entities";
 import { cn } from "@/lib/utils";
 
 // Top bar: desktop (xl and up) from the dashboard designs, tablet (md) from
@@ -183,10 +181,16 @@ export function Topbar({
           <SessionChip bar={session} className="hidden md:inline-flex" />
         ) : null}
         {role === "admin" ? (
-          <UnavailableLink className="hidden min-h-10 items-center gap-1 px-1 text-sm font-medium whitespace-nowrap text-link xl:inline-flex">
+          <a
+            href={WEBSITE_PATH.home}
+            target="_blank"
+            rel="noopener"
+            className="hidden min-h-10 items-center gap-1 px-1 text-sm font-medium whitespace-nowrap text-link hover:text-link-hover xl:inline-flex"
+          >
             View website
+            <span className="sr-only">(opens in a new tab)</span>
             <Icon icon={ExternalLink} size={16} />
-          </UnavailableLink>
+          </a>
         ) : null}
         {student ? null : (
           <>

@@ -55,7 +55,7 @@ export default defineConfig({
       name: "chrome",
       dependencies: ["setup"],
       testIgnore:
-        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave)\.spec\.ts$/,
+        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave|online-admission)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -156,6 +156,14 @@ export default defineConfig({
       name: "chrome-leave",
       dependencies: ["chrome-attendance"],
       testMatch: /leave\.spec\.ts$/,
+    },
+    // Online admission adds a class and a section in a Class Setup (which
+    // the Class, Section and Class Setup checks above count) and two
+    // applications, and deletes them all again; it runs last.
+    {
+      name: "chrome-online-admission",
+      dependencies: ["chrome-leave"],
+      testMatch: /online-admission\.spec\.ts$/,
     },
   ],
   webServer: {

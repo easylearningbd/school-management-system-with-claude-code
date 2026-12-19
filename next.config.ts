@@ -24,11 +24,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Temporary (307), not permanent: "/" becomes the public home page in a
-  // later phase, and browsers cache permanent redirects.
+  // Temporary (307), not permanent: browsers cache permanent redirects.
+  // "/" is the public home page (P-01), so it has no redirect.
   async redirects() {
     return [
-      { source: "/", destination: "/login", permanent: false },
       { source: "/admin", destination: "/admin/dashboard", permanent: false },
       {
         source: "/teacher",

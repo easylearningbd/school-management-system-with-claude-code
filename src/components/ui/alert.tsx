@@ -1,4 +1,4 @@
-import { CircleAlert, Info, TriangleAlert } from "lucide-react";
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,11 @@ const TONES = {
     box: "border-warning-border bg-warning-bg text-warning-text",
     Icon: TriangleAlert,
   },
+  // Something was done, e.g. an online admission was sent (P-03).
+  success: {
+    box: "border-success-border bg-success-bg text-success-text",
+    Icon: CircleCheck,
+  },
 } as const;
 
 type AlertProps = {
@@ -27,9 +32,11 @@ export function Alert({ tone, title, children }: AlertProps) {
   return (
     <div
       data-slot="alert"
-      // Errors are announced as they appear; info and warning notes are
-      // not urgent.
-      role={tone === "danger" ? "alert" : undefined}
+      // Errors are announced at once, a success politely; info and warning
+      // notes are not urgent.
+      role={
+        tone === "danger" ? "alert" : tone === "success" ? "status" : undefined
+      }
       className={cn("flex items-start gap-3 rounded-lg border px-4 py-3", box)}
     >
       <Icon

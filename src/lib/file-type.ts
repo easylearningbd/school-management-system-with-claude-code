@@ -136,6 +136,21 @@ export const LEAVE_FILE_ACCEPT = [
   ...LEAVE_FILE_TYPES,
 ].join(",");
 
+/**
+ * An online admission's document (P-03): the same types as a leave
+ * attachment, PDF, JPG or PNG, at most 5 MB.
+ */
+export const ADMISSION_DOCUMENT_LIMIT: DocumentLimit = {
+  maxBytes: 5 * 1024 * 1024,
+  messages: {
+    type: "Document must be a PDF, JPG or PNG file",
+    size: "Document must be 5 MB or smaller",
+  },
+  types: LEAVE_FILE_TYPES,
+};
+
+export const ADMISSION_DOCUMENT_ACCEPT = LEAVE_FILE_ACCEPT;
+
 /** Whether a detected type is one the limit takes (every one by default). */
 export function allowedDocumentType(
   type: DocumentType | null,
@@ -260,3 +275,8 @@ export const optionalHomeworkFileSchema =
 /** The same for a leave attachment: PDF, JPG or PNG, at most 5 MB. */
 export const optionalLeaveFileSchema =
   optionalDocumentSchemaFor(LEAVE_FILE_LIMIT);
+
+/** The same for an online admission's document: PDF, JPG or PNG, 5 MB. */
+export const optionalAdmissionDocumentSchema = optionalDocumentSchemaFor(
+  ADMISSION_DOCUMENT_LIMIT,
+);
