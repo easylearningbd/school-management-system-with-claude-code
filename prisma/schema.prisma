@@ -1489,3 +1489,37 @@ model OnlineAdmissionCounter {
 
   @@map("online_admission_counter")
 }
+
+// Fees (PRD §4.3 Finance ▸ Fees, §6 Fees, BR-G1, BR-F6). A group is the
+// category (Monthly fees), a type the fee itself (January tuition); Fees
+// Master (a later part) pairs them with an amount and a due date.
+
+// A-43 a fees group. The name is unique ignoring case (BR-G1,
+// utf8mb4_unicode_ci). is_online_admission_fee marks a group for Admission
+// Fees only (BR-F6): it is never assigned to enrolled students.
+model FeesGroup {
+  id                   Int          @id @default(autoincrement())
+  name                 String       @unique @db.VarChar(100)
+  description          String?      @db.VarChar(500)
+  isOnlineAdmissionFee Boolean      @default(false) @map("is_online_admission_fee")
+  status               RecordStatus @default(ACTIVE)
+  createdAt            DateTime     @default(now()) @map("created_at")
+  updatedAt            DateTime     @updatedAt @map("updated_at")
+
+  @@map("fees_group")
+}
+
+// A-44 a fees type. The name is unique ignoring case (BR-G1). The code is
+// optional, saved in upper case, and unique when given: NULL for no code,
+// so any number of types can have none (a unique index allows many NULLs).
+model FeesType {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique @db.VarChar(100)
+  code        String?      @unique @db.VarChar(20)
+  description String?      @db.VarChar(500)
+  status      RecordStatus @default(ACTIVE)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@map("fees_type")
+}

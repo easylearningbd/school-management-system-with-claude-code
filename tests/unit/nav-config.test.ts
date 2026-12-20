@@ -44,6 +44,7 @@ describe("sidebar groups", () => {
         "Online admission",
         "Attendance",
         "Leave",
+        "Fees",
         "Staff",
       ]),
     );
@@ -650,5 +651,44 @@ describe("the Online admission menu (A-35)", () => {
     expect(
       groupsOf("teacher").some((group) => group.label === "Online admission"),
     ).toBe(false);
+  });
+});
+
+describe("the Fees menu (Fees Group 2.png; A-43, A-44)", () => {
+  const fees = groupsOf("admin").find((group) => group.label === "Fees");
+
+  it("lists Group and Type, built, then Master, Assign and Collect, unavailable", () => {
+    expect(fees?.items).toEqual([
+      { label: "Group", href: "/admin/fees/groups" },
+      { label: "Type", href: "/admin/fees/types" },
+      { label: "Master" },
+      { label: "Assign" },
+      { label: "Collect" },
+    ]);
+  });
+
+  it("has no Due fees and no Discount items", () => {
+    const labels = fees?.items.map((item) => item.label) ?? [];
+    expect(labels.some((label) => /due|discount/i.test(label))).toBe(false);
+  });
+
+  it.each(["/admin/fees/groups", "/admin/fees/types"])(
+    "opens on %s, with that page current",
+    (pathname) => {
+      expect(fees && isGroupActive(fees, pathname)).toBe(true);
+      expect(fees && currentChildHref(fees, pathname)).toBe(pathname);
+    },
+  );
+
+  it("sits in the Finance section, and only the admin has it", () => {
+    const section = NAV.admin.find((s) =>
+      s.items.some((item) => item.kind === "group" && item.label === "Fees"),
+    );
+    expect(section?.label).toBe("Finance");
+    for (const role of ["teacher", "student"] as const) {
+      expect(groupsOf(role).some((group) => group.label === "Fees")).toBe(
+        false,
+      );
+    }
   });
 });

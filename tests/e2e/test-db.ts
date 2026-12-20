@@ -1328,3 +1328,49 @@ export function admissionFileIds(applicationId: number): Promise<number[]> {
     return rows.map((row) => Number(row.id));
   });
 }
+
+export type FeesGroupDbRecord = {
+  id: number;
+  name: string;
+  description: string | null;
+  isOnlineAdmissionFee: boolean;
+  status: string;
+};
+
+/** Every fees group, oldest first (A-43 lists them in this order). */
+export function feesGroups(): Promise<FeesGroupDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<
+      (Omit<FeesGroupDbRecord, "isOnlineAdmissionFee"> & {
+        isOnlineAdmissionFee: number | bigint;
+      })[]
+    >(
+      `SELECT id, name, description,
+              is_online_admission_fee AS isOnlineAdmissionFee, status
+         FROM fees_group ORDER BY id`,
+    );
+    return rows.map((row) => ({
+      ...row,
+      id: Number(row.id),
+      isOnlineAdmissionFee: Boolean(Number(row.isOnlineAdmissionFee)),
+    }));
+  });
+}
+
+export type FeesTypeDbRecord = {
+  id: number;
+  name: string;
+  code: string | null;
+  description: string | null;
+  status: string;
+};
+
+/** Every fees type, oldest first (A-44 lists them in this order). */
+export function feesTypes(): Promise<FeesTypeDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<FeesTypeDbRecord[]>(
+      "SELECT id, name, code, description, status FROM fees_type ORDER BY id",
+    );
+    return rows.map((row) => ({ ...row, id: Number(row.id) }));
+  });
+}

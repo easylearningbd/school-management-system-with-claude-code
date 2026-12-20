@@ -1,5 +1,5 @@
 // Seed: the first admin and teacher accounts (PRD §2.1), the first
-// academic session and the examination defaults. Run: npm run db:seed
+// academic session, the examination, leave and fees defaults. Run: npm run db:seed
 // Safe to rerun (CLAUDE.md §2): an email that already exists is skipped. Its
 // row is never updated and its password is never reset.
 // With SEED_DEMO=true it also inserts the designs' example data, insert-only.
@@ -11,6 +11,7 @@ import {
 } from "@/features/academic/time-schedules/rules";
 import { phoneDigits } from "@/features/students/guardians/rules";
 import { seedExamSetup } from "./seed-exam";
+import { seedFeesSetup } from "./seed-fees";
 import { seedLeaveTypes } from "./seed-leave";
 
 type StaffRole = "admin" | "teacher";
@@ -420,6 +421,17 @@ async function main(): Promise<void> {
     // Base data (seed-leave.ts): the student leave types.
     const leaveTypes = await seedLeaveTypes(prisma);
     console.log(`leave types: inserted ${leaveTypes}`);
+
+    // Base data (seed-fees.ts): the fees groups and fees types.
+    const fees = await seedFeesSetup(prisma);
+    console.log(
+      `fees groups: inserted ${fees.groups} / fees types: inserted ${fees.types}`,
+    );
+    for (const name of fees.skippedTypes) {
+      console.log(
+        `skipped fees type "${name}" (its code is used by another fees type)`,
+      );
+    }
 
     if (process.env.SEED_DEMO === "true") await seedDemo(prisma);
     else console.log("Demo data skipped (set SEED_DEMO=true to add it)");

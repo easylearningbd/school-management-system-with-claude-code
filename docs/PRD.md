@@ -257,12 +257,13 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
       - Online Admission ▸ (Online Admission, Admission Fees)
       - Attendance ▸ (Daily Attendance, Subject Attendance, Daily Attendance Report)
       - Leave ▸ (Type, Request Log)
-    - **Finance:** Fees ▸ (Group, Type, Master)
+    - **Finance:** Fees ▸ (Group, Type, Master, Assign, Collect)
     - **Staff:** Staff Manage ▸ (Staff, Department, Designation)
     - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Students (A-31), Guardian (A-53) and Student Category are links so far; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
     - **Examination (built Dec 2026):** Examination ▸ Type, Marks Grade, Exam Assign, Marks Register, Settings, in that order. Exam Assign and Marks Register are built (Dec 2026); the group stays open with the item highlighted on their list, add and edit pages. The shell design's Results, Marksheet and Merit list items are not in the admin menu.
     - **Homework (built Dec 2026):** Homeworks ▸ Homeworks, Question Group, Question List, in that order (`Homework 2.png`); the group stays open with the item highlighted on their sub-pages (add, edit, Submissions).
     - **Leave (built Dec 2026):** Leave ▸ Type, Request Log (`Leave Type 2.png`), after Attendance; Request Log stays highlighted on its Add and Edit pages. Teachers have no Leave menu (student leave only, OQ-22).
+    - **Fees (built Dec 2026, part 1):** Finance ▸ Fees ▸ Group, Type, Master, Assign, Collect, with the labels of `Fees Group 2.png`. Group (A-43) and Type (A-44) are built, and the group stays open with the item highlighted on their pages; Master, Assign and Collect are unavailable ("Not available yet") until their parts are built. Due Fees is not in the Fees group: it belongs under Reports (T-14). The design's Discount Setup, Special Discount and Discount Report are left out (10.1). The student's Fees link and the teacher's Due fees link stay unavailable until S-04 and T-14 are built.
   - **Teacher:**
     - Dashboard
     - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks, Question Group, Question List; OQ-11)
@@ -889,10 +890,12 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
 - Two-panel page.
 - **Add Fees Group:** Name *, Status *, Description, **Online Admission Fees** checkbox (marks the group as an admission fee).
 - **Table:** Sr No, Name, Description, Status, Action.
+- **Built (Dec 2026), as `Fees Group 2.png`:** admin only. Title "Fees Group", breadcrumb "Home > Fees Group"; two-panel page like Leave Type. "Add Fees Group": Name * ("Enter Name", BR-G1), Status * (default Active), Description ("Enter Description", optional, at most 500 characters, blank saved as NULL), Online Admission Fees ☐ Yes, Submit; Edit loads the row into the form ("Edit Fees Group", Cancel and Update). Table "Fees Group": SL, Name (with a small **"Admission"** tag when Online Admission Fees is ticked, BR-F6), Description (the whole text, wrapping; "—" when empty), Status (pill), Action (edit, delete); sorted by id, Show [10] Per Page and the page buttons, "No Data Available" when empty. Messages: "A fees group with this name already exists", "Description must be 500 characters or less"; toasts "Fees group created/updated/deleted successfully". Delete asks first ("Delete this fees group?"). Nothing uses a group yet; Fees Master adds the in-use check: "This fees group is used by fees masters and can't be deleted." The base seed adds the design's seven groups (the first five flagged Online Admission Fees; "Monthly fees", "Exam fees"), insert-only.
 
 **A-44 Fees Type: `/admin/fees/types`** (`Admin Dashboard/Fees Type.png`)
 - Two-panel page. **Add Fees Type:** Name *, Code, Description, Status *.
 - **Table:** Sr No, Name, Code, Description, Status, Action.
+- **Built (Dec 2026), as `Fees Type 2.png`:** admin only. Title "Fees Type", breadcrumb "Home > Fees Type"; the same two-panel page as Fees Group. "Add Fees Type": Name * (BR-G1), Code ("Enter Code"), Description, Status *, in that order. **Code rule:** optional; trimmed and saved in UPPER CASE (" zz-1 " is saved as "ZZ-1"); 1–20 characters, only letters, numbers and "-"; unique ignoring case; blank is saved as NULL, so any number of types can have no code. Table "Fees Type": SL, Name, Code ("—" when empty), Description ("—" when empty), Status, Action; paging as Fees Group. Messages: "A fees type with this name already exists", "A fees type with this code already exists" (both shown together when both clash), "Code can only use letters, numbers and hyphens", "Code must be 20 characters or less"; toasts "Fees type created/updated/deleted successfully". Fees Master adds the in-use check: "This fees type is used by fees masters and can't be deleted." The base seed adds 16 types: Admission fee (ADM), January–December tuition (TUI-JAN … TUI-DEC), First term, Mid term and Final exam fee (EXM-1, EXM-2, EXM-3), insert-only; a seed type whose code another type already has is skipped.
 
 **A-45 Fees Master list: `/admin/fees/masters`** (`Admin Dashboard/Fees Master.png`)
 - **+ Add** button, search.
@@ -1259,8 +1262,8 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-40 | Leave Type | Admin | `/admin/leave/types` | Leave types per role | `Admin Dashboard/Leave Type.png` |
 | A-41 | Leave Request list | Admin | `/admin/leave/requests` | Review and approve leave | `Admin Dashboard/Leave Request.png` |
 | A-42 | Leave Request add | Admin | `/admin/leave/requests/new`, `/admin/leave/requests/[id]/edit` | Add leave for a student, or edit and decide a request | `Admin Dashboard/Leave Request add.png` |
-| A-43 | Fees Group | Admin | `/admin/fees/groups` | Fee groups | `Admin Dashboard/Fees Group.png` |
-| A-44 | Fees Type | Admin | `/admin/fees/types` | Fee types | `Admin Dashboard/Fees Type.png` |
+| A-43 | Fees Group | Admin | `/admin/fees/groups` | Fee groups | `Admin Dashboard/Fees Group 2.png` (built from this one: "SL"); older `Admin Dashboard/Fees Group.png` |
+| A-44 | Fees Type | Admin | `/admin/fees/types` | Fee types | `Admin Dashboard/Fees Type 2.png` (built from this one: "SL", codes); older `Admin Dashboard/Fees Type.png` |
 | A-45 | Fees Master list | Admin | `/admin/fees/masters` | Fee amounts and due dates | `Admin Dashboard/Fees Master.png` |
 | A-46 | Fees Master add | Admin | `/admin/fees/masters/new` | Add a fee master | `Admin Dashboard/Fees Master add.png` |
 | A-47 | Staff list | Admin | `/admin/staff` | Manage staff (teachers) | `Admin Dashboard/Staff 2.png` |
@@ -1446,8 +1449,8 @@ Built Dec 2026 (migration `add_homework_tables`, new tables only). Every foreign
 
 | Entity | Key fields | Relationships |
 |---|---|---|
-| `fees_group` | id, name (unique), description, is_online_admission_fee, status | |
-| `fees_type` | id, name (unique), code, description, status | |
+| `fees_group` | id, name (VARCHAR 100, unique), description (VARCHAR 500, nullable), is_online_admission_fee (BOOLEAN, default false; BR-F6), status (default ACTIVE), created_at, updated_at. Built Dec 2026 (migration `add_fees_group_and_type_tables`) | Fees Master will point here with `onDelete: Restrict` |
+| `fees_type` | id, name (VARCHAR 100, unique), code (VARCHAR 20, nullable, unique; saved in upper case, NULL for no code), description (VARCHAR 500, nullable), status (default ACTIVE), created_at, updated_at. Built Dec 2026 | Fees Master will point here with `onDelete: Restrict` |
 | `fees_master` [S] | id, session_id, fees_group_id, fees_type_id, due_date, amount, fine_type (`NONE` + OQ-14), fine_percentage, fine_amount, status. Unique (session, group, type) | |
 | `student_fee` (fees assign; no design, OQ-12) | id, student_id, fees_master_id, discount_amount, tax_amount (OQ-13), status (`UNPAID`/`PARTIAL`/`PAID`, OQ-12). Unique (student, fees_master) | 1–n `fee_payment` |
 | `fee_payment` (fees collect; no design, OQ-12) | id, student_fee_id, amount, paid_on, method, reference, collected_by | |
