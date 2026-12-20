@@ -88,6 +88,11 @@ export function formatMoney(cents: number): string {
   return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${rest}`;
 }
 
+/** Whole cents as the overview cards show them: 157500 → "$1,575.00". */
+export function formatDollars(cents: number): string {
+  return `$${formatMoney(cents)}`;
+}
+
 /**
  * A saved DECIMAL(…, 2) value (a Prisma Decimal, or its text) as whole
  * cents: read from its two-decimal text, never through a float.

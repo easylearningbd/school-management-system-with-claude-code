@@ -68,6 +68,9 @@ model User {
   updatedLeaves             LeaveRequest[]       @relation("LeaveRequestUpdatedBy")
   // Online admission (A-35): the applications this admin last decided.
   reviewedOnlineAdmissions  OnlineAdmission[]    @relation("OnlineAdmissionReviewedBy")
+  // Fees Assign: the assignments this admin made or last changed.
+  createdFeesAssigns        FeesAssign[]         @relation("FeesAssignCreatedBy")
+  updatedFeesAssigns        FeesAssign[]         @relation("FeesAssignUpdatedBy")
 
   @@unique([email])
   @@map("user")
@@ -153,6 +156,7 @@ model AcademicSession {
   leaveRequests      LeaveRequest[]
   onlineAdmissions   OnlineAdmission[]
   feesMasters        FeesMaster[]
+  feesAssigns        FeesAssign[]
 
   @@map("academic_session")
 }
@@ -184,6 +188,7 @@ model SchoolClass {
   attendances        Attendance[]
   subjectAttendances SubjectAttendance[]
   onlineAdmissions   OnlineAdmission[]
+  feesAssigns        FeesAssign[]
 
   @@map("class")
 }
@@ -206,6 +211,7 @@ model Section {
   attendances        Attendance[]
   subjectAttendances SubjectAttendance[]
   onlineAdmissions   OnlineAdmission[]
+  feesAssigns        FeesAssign[]
 
   @@map("section")
 }
@@ -396,8 +402,9 @@ model StudentCategory {
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
 
-  // Relation field only: no column in this table.
-  students Student[]
+  // Relation fields only: no column in this table.
+  students    Student[]
+  feesAssigns FeesAssign[]
 
   @@map("student_category")
 }
@@ -608,6 +615,7 @@ model Student {
   attendances         Attendance[]
   subjectAttendances  SubjectAttendance[]
   leaveRequests       LeaveRequest[]
+  fees                StudentFee[]
 
   @@index([studentCategoryId])
   @@index([departmentId])
@@ -1507,6 +1515,7 @@ model FeesGroup {
   createdAt            DateTime     @default(now()) @map("created_at")
   updatedAt            DateTime     @updatedAt @map("updated_at")
   masters              FeesMaster[]
+  assigns              FeesAssign[]
 
   @@map("fees_group")
 }
@@ -1558,9 +1567,89 @@ model FeesMaster {
   session        AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   feesGroup      FeesGroup       @relation(fields: [feesGroupId], references: [id], onDelete: Restrict)
   feesType       FeesType        @relation(fields: [feesTypeId], references: [id], onDelete: Restrict)
+  // The students' fees made from it (Fees Assign): once there is one, its
+  // group, type and amount can't change and it can't be deleted.
+  studentFees    StudentFee[]
 
   @@unique([sessionId, feesGroupId, feesTypeId], name: "sessionGroupType", map: "uq_fees_master_session_group_type")
   @@index([feesGroupId])
   @@index([feesTypeId])
   @@map("fees_master")
+}
+
+// BR-F4: how much of a student's fee is paid. Stored; Fees Collect sets it
+// with the same rule (rules.ts feeStatus): PAID when paid ≥ payable,
+// PARTIAL when some is paid, else UNPAID. Every new fee is UNPAID.
+enum StudentFeeStatus {
+  UNPAID
+  PARTIAL
+  PAID
+}
+
+// Fees Assign [S]: one fees group given to a class-section in a session,
+// unique per session, group, class and section. Gender and Student Category
+// are the optional filters the admin narrowed the students with, kept so
+// the list shows them and the edit page restores them. Its students' fees
+// are student_fee rows. All Restrict: a used session, group, class,
+// section, category or user can't be deleted.
+model FeesAssign {
+  id                Int      @id @default(autoincrement())
+  sessionId         Int      @map("session_id")
+  feesGroupId       Int      @map("fees_group_id")
+  classId           Int      @map("class_id")
+  sectionId         Int      @map("section_id")
+  gender            Gender?
+  studentCategoryId Int?     @map("student_category_id")
+  createdById       String   @map("created_by")
+  updatedById       String   @map("updated_by")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  session         AcademicSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  feesGroup       FeesGroup        @relation(fields: [feesGroupId], references: [id], onDelete: Restrict)
+  class           SchoolClass      @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section         Section          @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  studentCategory StudentCategory? @relation(fields: [studentCategoryId], references: [id], onDelete: Restrict)
+  createdBy       User             @relation("FeesAssignCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy       User             @relation("FeesAssignUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  studentFees     StudentFee[]
+
+  @@unique([sessionId, feesGroupId, classId, sectionId], name: "sessionGroupClassSection", map: "uq_fees_assign_session_group_class_section")
+  @@index([feesGroupId])
+  @@index([classId])
+  @@index([sectionId])
+  @@index([studentCategoryId])
+  @@index([createdById])
+  @@index([updatedById])
+  @@map("fees_assign")
+}
+
+// One student's fee: one student × one fees master, made by a fees assign.
+// A student has a fees master once (uq_student_fee_student_master), whichever
+// assign made it. The amount is copied from the fees master when assigned;
+// discount and tax are 0 until Fees Collect (OQ-13). The fine is never
+// stored: it is worked out when shown (BR-F2). A fee with a payment
+// (paid_amount > 0) is never removed. All Restrict: a student or fees
+// master with fees can't be deleted.
+model StudentFee {
+  id           Int              @id @default(autoincrement())
+  feesAssignId Int              @map("fees_assign_id")
+  studentId    Int              @map("student_id")
+  feesMasterId Int              @map("fees_master_id")
+  amount       Decimal          @db.Decimal(10, 2)
+  discount     Decimal          @default(0) @db.Decimal(10, 2)
+  taxAmount    Decimal          @default(0) @map("tax_amount") @db.Decimal(10, 2)
+  paidAmount   Decimal          @default(0) @map("paid_amount") @db.Decimal(10, 2)
+  status       StudentFeeStatus @default(UNPAID)
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  feesAssign FeesAssign @relation(fields: [feesAssignId], references: [id], onDelete: Restrict)
+  student    Student    @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  feesMaster FeesMaster @relation(fields: [feesMasterId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, feesMasterId], name: "studentMaster", map: "uq_student_fee_student_master")
+  @@index([feesAssignId])
+  @@index([feesMasterId])
+  @@map("student_fee")
 }

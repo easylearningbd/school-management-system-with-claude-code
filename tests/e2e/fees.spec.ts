@@ -155,7 +155,7 @@ test.describe("Fees: Group and Type", () => {
     await cleanUp(browser);
   });
 
-  test("the menu: Finance ▸ Fees ▸ Group, Type, Master, then Assign, Collect unavailable", async ({
+  test("the menu: Finance ▸ Fees ▸ Group, Type, Master, Assign, then Collect unavailable", async ({
     page,
   }) => {
     await signInViaApi(page, ACCOUNTS.admin);
@@ -173,11 +173,10 @@ test.describe("Fees: Group and Type", () => {
     await expect(links.nth(1)).toHaveAttribute("href", TYPES);
     await expect(links.nth(1)).not.toHaveAttribute("aria-current", /.*/);
     await expect(links.nth(2)).toHaveAttribute("href", "/admin/fees/masters");
-    for (const i of [3, 4]) {
-      await expect(links.nth(i)).toHaveAttribute("aria-disabled", "true");
-      await expect(links.nth(i)).toHaveAttribute("title", "Not available yet");
-      await expect(links.nth(i)).not.toHaveAttribute("href", /.*/);
-    }
+    await expect(links.nth(3)).toHaveAttribute("href", "/admin/fees/assign");
+    await expect(links.nth(4)).toHaveAttribute("aria-disabled", "true");
+    await expect(links.nth(4)).toHaveAttribute("title", "Not available yet");
+    await expect(links.nth(4)).not.toHaveAttribute("href", /.*/);
     // No Due fees and no Discount items anywhere in the admin's menu.
     await expect(nav(page).getByText(/due fees|discount/i)).toHaveCount(0);
 

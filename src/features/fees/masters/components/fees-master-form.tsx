@@ -19,7 +19,12 @@ import { DASHBOARD_PATH } from "@/features/auth/rules";
 import type { ActionResult } from "@/lib/action-result";
 import { recordMessages } from "@/lib/record";
 import { FEES_MASTER_NOUNS, FEES_PATH } from "../../entities";
-import { FINE_TYPE_LABEL, FINE_TYPES, liveFineAmount } from "../rules";
+import {
+  FEES_MASTER_MESSAGES as M,
+  FINE_TYPE_LABEL,
+  FINE_TYPES,
+  liveFineAmount,
+} from "../rules";
 import {
   FEES_MASTER_FIELDS,
   feesMasterSchema,
@@ -94,6 +99,16 @@ export function FeesMasterForm({ master, options, save }: FeesMasterFormProps) {
   const fineType = useWatch({ control, name: "fineType" });
   const amount = String(useWatch({ control, name: "amount" }) ?? "");
   const percent = String(useWatch({ control, name: "finePercentage" }) ?? "");
+  // Students have fees of it: Group, Type and Amount keep their saved
+  // values. They are left unregistered, as react-hook-form sends nothing
+  // for a disabled field it knows; the saved values go with the rest.
+  const locked = master?.assigned ?? false;
+  const lockedHint = locked ? M.locked : undefined;
+  function fieldProps(name: "feesGroupId" | "feesTypeId" | "amount") {
+    return locked && master
+      ? { value: String(master[name]), disabled: true }
+      : register(name);
+  }
 
   /** A new fine type starts without the values the old one used. */
   function clearFine(): void {
@@ -148,9 +163,10 @@ export function FeesMasterForm({ master, options, save }: FeesMasterFormProps) {
           label="Fees Group"
           required
           error={errors.feesGroupId?.message}
+          hint={lockedHint}
         >
           {(field) => (
-            <Select {...field} {...register("feesGroupId")}>
+            <Select {...field} {...fieldProps("feesGroupId")}>
               <option value="">Select Fees Group</option>
               {options.groups.map((group) => (
                 <option key={group.id} value={String(group.id)}>
@@ -165,9 +181,10 @@ export function FeesMasterForm({ master, options, save }: FeesMasterFormProps) {
           label="Fees Type"
           required
           error={errors.feesTypeId?.message}
+          hint={lockedHint}
         >
           {(field) => (
-            <Select {...field} {...register("feesTypeId")}>
+            <Select {...field} {...fieldProps("feesTypeId")}>
               <option value="">Select Fees Type</option>
               {options.types.map((type) => (
                 <option key={type.id} value={String(type.id)}>
@@ -196,11 +213,12 @@ export function FeesMasterForm({ master, options, save }: FeesMasterFormProps) {
           label="Amount ($)"
           required
           error={errors.amount?.message}
+          hint={lockedHint}
         >
           {(field) => (
             <TextInput
               {...field}
-              {...register("amount")}
+              {...fieldProps("amount")}
               autoComplete="off"
               inputMode="decimal"
               placeholder="Enter Amount"

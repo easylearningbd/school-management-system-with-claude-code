@@ -165,6 +165,8 @@ export type FeesMasterForEdit = {
   /** A fixed fine's "5.00"; "" for any other fine type. */
   fineAmount: string;
   status: RecordStatusValue;
+  /** Students have fees of it: its group, type and amount are fixed. */
+  assigned: boolean;
 };
 
 /** A choice of the Fees Group or Fees Type select. */

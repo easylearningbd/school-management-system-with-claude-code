@@ -33,16 +33,24 @@ vi.mock("@/lib/session", () => ({
 
 type Row = { id: number; name: string; status: "ACTIVE" | "INACTIVE" };
 
-const db = vi.hoisted(() => ({
-  feesGroup: { findUnique: vi.fn() },
-  feesType: { findUnique: vi.fn() },
-  feesMaster: {
-    findFirst: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-}));
+const db = vi.hoisted(() => {
+  const client = {
+    feesGroup: { findUnique: vi.fn() },
+    feesType: { findUnique: vi.fn() },
+    feesMaster: {
+      findFirst: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      deleteMany: vi.fn(),
+    },
+    // BR-G3 and the lock: the students' fees made from a master.
+    studentFee: { findMany: vi.fn() },
+    // The update locks the row (SELECT … FOR UPDATE) in a transaction.
+    $queryRaw: vi.fn(),
+    $transaction: vi.fn(),
+  };
+  return client;
+});
 vi.mock("@/lib/db", () => ({ prisma: db }));
 
 const { revalidatePath } = await import("next/cache");
@@ -58,12 +66,14 @@ const TYPES: Record<number, Row> = {
   2: { id: 2, name: "ZZ Test Type 2", status: "INACTIVE" },
 };
 
-/** Saved fees masters: id, session, group, type. */
+/** Saved fees masters: id, session, group, type (amount, students' fees). */
 let saved: {
   id: number;
   sessionId: number;
   feesGroupId: number;
   feesTypeId: number;
+  amount?: string;
+  studentFees?: number;
 }[];
 
 function form(overrides: Partial<FeesMasterInput> = {}): FeesMasterInput {
@@ -126,8 +136,8 @@ beforeEach(() => {
         feesTypeId?: number;
         NOT?: { id: number };
       };
-    }) =>
-      saved.find(
+    }) => {
+      const row = saved.find(
         (row) =>
           row.sessionId === where.sessionId &&
           (where.id === undefined || row.id === where.id) &&
@@ -136,11 +146,24 @@ beforeEach(() => {
           (where.feesTypeId === undefined ||
             row.feesTypeId === where.feesTypeId) &&
           row.id !== where.NOT?.id,
-      ) ?? null,
+      );
+      return row
+        ? {
+            ...row,
+            amount: row.amount ?? "120.00",
+            _count: { studentFees: row.studentFees ?? 0 },
+          }
+        : null;
+    },
   );
   db.feesMaster.create.mockResolvedValue({ id: 10 });
   db.feesMaster.update.mockResolvedValue({ id: 10 });
   db.feesMaster.deleteMany.mockResolvedValue({ count: 1 });
+  db.studentFee.findMany.mockResolvedValue([]);
+  db.$queryRaw.mockResolvedValue([]);
+  db.$transaction.mockImplementation(
+    async (work: (tx: typeof db) => Promise<unknown>) => work(db),
+  );
 });
 
 describe("percentFine", () => {
@@ -545,6 +568,89 @@ describe("updateFeesMaster", () => {
     });
     expect(db.feesMaster.findFirst).not.toHaveBeenCalled();
   });
+
+  it("locks the row before it looks at the students' fees", async () => {
+    await actions.updateFeesMaster(
+      7,
+      form({ feesGroupId: "2", feesTypeId: "2" }),
+    );
+    const sql = (db.$queryRaw.mock.calls[0]?.[0] as string[]).join("?");
+    expect(sql).toMatch(/FROM fees_master WHERE id = \? FOR UPDATE/);
+    expect(db.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      db.feesMaster.update.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+});
+
+describe("updateFeesMaster once students have its fees (the lock)", () => {
+  beforeEach(() => {
+    saved = [
+      {
+        id: 7,
+        sessionId: 2,
+        feesGroupId: 1,
+        feesTypeId: 1,
+        amount: "100.00",
+        studentFees: 4,
+      },
+      { id: 8, sessionId: 2, feesGroupId: 1, feesTypeId: 2 },
+    ];
+  });
+
+  it("refuses a new amount", async () => {
+    expect(await actions.updateFeesMaster(7, form({ amount: "120" }))).toEqual({
+      ok: false,
+      error: M.locked,
+      fieldErrors: { amount: M.locked },
+    });
+    expect(db.feesMaster.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses a new group or type, naming each field", async () => {
+    GROUPS[3] = { id: 3, name: "ZZ Test Group 3", status: "ACTIVE" };
+    TYPES[3] = { id: 3, name: "ZZ Test Type 3", status: "ACTIVE" };
+    expect(
+      await actions.updateFeesMaster(
+        7,
+        form({ feesGroupId: "3", feesTypeId: "3", amount: "100" }),
+      ),
+    ).toMatchObject({
+      ok: false,
+      error: M.locked,
+      fieldErrors: { feesGroupId: M.locked, feesTypeId: M.locked },
+    });
+    delete GROUPS[3];
+    delete TYPES[3];
+    expect(db.feesMaster.update).not.toHaveBeenCalled();
+  });
+
+  it("still saves a new due date, fine and status", async () => {
+    expect(
+      await actions.updateFeesMaster(
+        7,
+        form({
+          amount: "100.00",
+          dueDate: "2027-02-01",
+          fineType: "FIXED",
+          fineAmount: "5",
+          status: "INACTIVE",
+        }),
+      ),
+    ).toEqual({ ok: true, data: { id: 7 } });
+    expect(written(db.feesMaster.update)).toMatchObject({
+      amount: "100.00",
+      fineType: "FIXED",
+      fineAmount: "5.00",
+      status: "INACTIVE",
+    });
+  });
+
+  it("lets a fees master no student has change its amount", async () => {
+    expect(
+      await actions.updateFeesMaster(8, form({ feesTypeId: "2", amount: "9" })),
+    ).toEqual({ ok: true, data: { id: 8 } });
+    expect(written(db.feesMaster.update)).toMatchObject({ amount: "9.00" });
+  });
 });
 
 describe("deleteFeesMaster", () => {
@@ -570,5 +676,32 @@ describe("deleteFeesMaster", () => {
       error: SESSION_MESSAGES.none,
     });
     expect(db.feesMaster.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses a fees master that students have fees of (BR-G3)", async () => {
+    db.studentFee.findMany.mockResolvedValueOnce([{ feesMasterId: 7 }]);
+    expect(await actions.deleteFeesMaster(7)).toEqual({
+      ok: false,
+      error: "This fees master is assigned to students and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(db.studentFee.findMany).toHaveBeenCalledWith({
+      where: { feesMasterId: { in: [7] } },
+      select: { feesMasterId: true },
+      distinct: ["feesMasterId"],
+    });
+    expect(db.feesMaster.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("gives the same message when the foreign key refuses", async () => {
+    db.feesMaster.deleteMany.mockRejectedValueOnce(prismaError("P2003"));
+    db.studentFee.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ feesMasterId: 7 }]);
+    expect(await actions.deleteFeesMaster(7)).toMatchObject({
+      ok: false,
+      error: M.inUse,
+      code: "IN_USE",
+    });
   });
 });

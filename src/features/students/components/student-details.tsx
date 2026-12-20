@@ -14,9 +14,11 @@ import { PhotoAvatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { studentAttendanceSummary } from "@/features/attendance/history";
 import { DASHBOARD_PATH } from "@/features/auth/rules";
+import { studentDueFees } from "@/features/fees/student-fees/queries";
 import { studentLeaveSummary } from "@/features/leave/history";
 import type { ActionResult } from "@/lib/action-result";
 import { fileUrl } from "@/lib/file-type";
+import { formatDollars } from "@/lib/money";
 import type { PageRequest } from "@/lib/pagination";
 import {
   STUDENTS_PATH,
@@ -116,12 +118,18 @@ export function StudentDetailsView({
           icon={CalendarCheck}
           footer=""
         />
-        <StatCard
-          label="Due Fees"
-          value={NOT_YET}
-          icon={BadgeDollarSign}
-          footer="Outstanding balance"
-        />
+        <Suspense
+          fallback={
+            <StatCard
+              label="Due Fees"
+              value={NOT_YET}
+              icon={BadgeDollarSign}
+              footer={DUE_FOOTER}
+            />
+          }
+        >
+          <DueFeesCard studentId={student.id} sessionId={sessionId} />
+        </Suspense>
       </StatGrid>
       <Card>
         <CardHeader title={title} />
@@ -195,6 +203,30 @@ async function AttendanceCard({
       value={percent}
       icon={SquareCheckBig}
       footer={`${leave.approvedDays} Leaves`}
+    />
+  );
+}
+
+const DUE_FOOTER = "Outstanding balance";
+
+/**
+ * The top Due Fees card: what the student owes in the working session
+ * today, fines included ("$1,440.00", or "$0.00").
+ */
+async function DueFeesCard({
+  studentId,
+  sessionId,
+}: {
+  studentId: number;
+  sessionId: number | null;
+}) {
+  const due = await studentDueFees(studentId, sessionId);
+  return (
+    <StatCard
+      label="Due Fees"
+      value={formatDollars(due)}
+      icon={BadgeDollarSign}
+      footer={DUE_FOOTER}
     />
   );
 }

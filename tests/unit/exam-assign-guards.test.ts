@@ -40,6 +40,7 @@ const db = {
   subjectAttendance: { groupBy: vi.fn() },
   // Asked last, after attendance (admission-guards.test.ts).
   onlineAdmission: { findMany: vi.fn() },
+  feesAssign: { findMany: vi.fn() },
   $transaction: vi.fn(),
 };
 vi.mock("@/lib/db", () => ({ prisma: db }));
@@ -62,6 +63,7 @@ beforeEach(() => {
     db.classRoutine,
     db.examRoutine,
     db.onlineAdmission,
+    db.feesAssign,
   ]) {
     table.findMany.mockResolvedValue([]);
   }

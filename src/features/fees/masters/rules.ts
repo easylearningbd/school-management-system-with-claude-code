@@ -93,7 +93,32 @@ export const FEES_MASTER_MESSAGES = {
     `${group} + ${type} already has a fees master in session ${session}.`,
   confirmDelete: (group: string, type: string) =>
     `Delete the fees master “${group} – ${type}”?`,
+  /** Fees Assign copied it to students: it stays as they have it. */
+  inUse: "This fees master is assigned to students and can't be deleted.",
+  locked:
+    "This fees master is assigned to students, so its group, type and amount can't change.",
 } as const;
+
+/** The parts of a fees master that students' fees were made from. */
+export type LockedParts = {
+  feesGroupId: number;
+  feesTypeId: number;
+  /** Whole cents. */
+  amount: number;
+};
+
+/**
+ * Which locked parts an edit would change, once students have fees of the
+ * master: none may (its due date, fine and status still can).
+ */
+export function changedLockedParts(
+  saved: LockedParts,
+  edited: LockedParts,
+): (keyof LockedParts)[] {
+  return (["feesGroupId", "feesTypeId", "amount"] as const).filter(
+    (part) => saved[part] !== edited[part],
+  );
+}
 
 const AMOUNT_MESSAGES: Record<MoneyProblem, string> = {
   required: "Amount is required",

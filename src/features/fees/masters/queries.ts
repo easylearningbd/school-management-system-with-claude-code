@@ -100,6 +100,7 @@ export async function getFeesMasterForEdit(
       finePercentage: true,
       fineAmount: true,
       status: true,
+      _count: { select: { studentFees: true } },
     },
   });
   if (!master) return null;
@@ -119,6 +120,7 @@ export async function getFeesMasterForEdit(
         ? centsToText(centsOf(master.fineAmount))
         : "",
     status: master.status,
+    assigned: master._count.studentFees > 0,
   };
 }
 

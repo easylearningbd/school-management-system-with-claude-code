@@ -620,6 +620,29 @@ describe("the Leave menus (Leave Type 2.png; A-40-A-42, S-07, S-08)", () => {
   });
 });
 
+describe("the student's Fees (S-04)", () => {
+  it("links Fees in the menu and the phone's More, current on its page", () => {
+    const links = NAV.student.flatMap((section) => section.items);
+    expect(links.find((item) => item.label === "Fees")).toMatchObject({
+      kind: "link",
+      href: "/dashboard/fees",
+    });
+    expect(STUDENT_MORE.find((item) => item.label === "Fees")?.href).toBe(
+      "/dashboard/fees",
+    );
+    expect(currentLinkHref("student", "/dashboard/fees")).toBe(
+      "/dashboard/fees",
+    );
+  });
+
+  it("leaves the teacher's Due fees unavailable (T-14 is not built)", () => {
+    const links = NAV.teacher.flatMap((section) => section.items);
+    const dueFees = links.find((item) => item.label === "Due fees");
+    expect(dueFees).toBeDefined();
+    expect(dueFees?.kind === "link" ? dueFees.href : "a group").toBeUndefined();
+  });
+});
+
 describe("the Online admission menu (A-35)", () => {
   it("links Applications; Admission fees stays unavailable", () => {
     const admission = groupsOf("admin").find(
@@ -654,17 +677,26 @@ describe("the Online admission menu (A-35)", () => {
   });
 });
 
-describe("the Fees menu (Fees Group 2.png; A-43 to A-46)", () => {
+describe("the Fees menu (Fees Group 2.png; A-43 to A-46, A-56, A-57)", () => {
   const fees = groupsOf("admin").find((group) => group.label === "Fees");
 
-  it("lists Group, Type and Master, built, then Assign and Collect, unavailable", () => {
+  it("lists Group, Type, Master and Assign, built, then Collect, unavailable", () => {
     expect(fees?.items).toEqual([
       { label: "Group", href: "/admin/fees/groups" },
       { label: "Type", href: "/admin/fees/types" },
       { label: "Master", href: "/admin/fees/masters" },
-      { label: "Assign" },
+      { label: "Assign", href: "/admin/fees/assign" },
       { label: "Collect" },
     ]);
+  });
+
+  it.each([
+    "/admin/fees/assign",
+    "/admin/fees/assign/new",
+    "/admin/fees/assign/7/edit",
+  ])("opens on %s, with Assign current", (pathname) => {
+    expect(fees && isGroupActive(fees, pathname)).toBe(true);
+    expect(fees && currentChildHref(fees, pathname)).toBe("/admin/fees/assign");
   });
 
   it("has no Due fees and no Discount items", () => {

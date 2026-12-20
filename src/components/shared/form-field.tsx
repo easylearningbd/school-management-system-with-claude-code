@@ -67,7 +67,7 @@ function RequiredMark() {
 }
 
 /** The error (icon + words in danger text) or else the muted hint. */
-function FieldMessage({
+export function FieldMessage({
   id,
   error,
   hint,

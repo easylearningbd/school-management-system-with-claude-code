@@ -25,9 +25,10 @@
 // students have Leave (S-07), in the menu and the phone's More. Teachers
 // have no Leave menu (student leave only, OQ-22).
 // Fees follows Fees Group 2.png: admins have Finance ▸ Fees ▸ Group, Type,
-// Master, Assign, Collect (Assign and Collect not built yet). Due Fees
+// Master, Assign, Collect (Collect not built yet). Due Fees
 // belongs under Reports (PRD §4.1), and the design's Discount Setup,
-// Special Discount and Discount Report are out of scope (PRD §10.1).
+// Special Discount and Discount Report are out of scope (PRD §10.1). Students
+// have Fees (S-04), in the menu and the phone's More.
 import {
   BookOpen,
   BriefcaseBusiness,
@@ -261,7 +262,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Group", FEES_PATH.groups],
           ["Type", FEES_PATH.types],
           ["Master", FEES_PATH.masters],
-          "Assign",
+          ["Assign", FEES_PATH.assign],
           "Collect",
         ]),
       ],
@@ -325,7 +326,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         link("Homework", NotebookPen, HOMEWORK_PATH.student),
         link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
         link("Marksheet", FileText, MARKSHEET_PATH.student),
-        link("Fees", Wallet),
+        link("Fees", Wallet, FEES_PATH.studentFees),
         link("Leave", CalendarX, LEAVE_PATH.student.list),
         link("Profile", User),
       ],
@@ -345,7 +346,7 @@ export const STUDENT_MORE: readonly NavLink[] = [
   link("My subjects", BookOpen, MY_SUBJECTS_PATH.student),
   link("Attendance", CalendarCheck, STUDENT_ATTENDANCE_PATH),
   link("Exam routine", CalendarDays, EXAM_ROUTINE_PATH.student),
-  link("Fees", Wallet),
+  link("Fees", Wallet, FEES_PATH.studentFees),
   link("Leave", CalendarX, LEAVE_PATH.student.list),
   link("Profile", User),
 ];

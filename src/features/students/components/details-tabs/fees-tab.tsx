@@ -1,49 +1,18 @@
-import {
-  BadgeDollarSign,
-  CircleCheckBig,
-  Clock,
-  Percent,
-  TriangleAlert,
-} from "lucide-react";
-import { OverviewCard } from "./overview-card";
-import { RecordsTable } from "./records-table";
+import { FeesOverview } from "@/features/fees/student-fees/components/fees-overview";
+import { StudentFeesTable } from "@/features/fees/student-fees/components/student-fees-table";
+import { studentFees } from "@/features/fees/student-fees/queries";
+import type { DetailsTabProps } from "./types";
 
-// Fees tab (Student Details Fees.png). The Fees module is not built yet:
-// the totals show "—" and the table is empty. With it, this tab lists the
-// student's fees of the working session (DetailsTabProps.sessionId).
-const RIGHT = "text-right";
-
-export function FeesTab() {
+// Fees tab (A-55, T-18; Student Details Fees 2.png): the student's fees in
+// the working session, totalled in the Fees Overview, then listed by due
+// date with today's fine (BR-F2). Read-only for admins and teachers alike:
+// fees are assigned in Fees Assign.
+export async function FeesTab({ studentId, sessionId, page }: DetailsTabProps) {
+  const fees = await studentFees(studentId, sessionId, page);
   return (
     <div className="flex flex-col gap-6">
-      <OverviewCard
-        title="Fees Overview"
-        tiles={[
-          { label: "Total Fees", icon: BadgeDollarSign },
-          { label: "Total Paid", icon: CircleCheckBig },
-          { label: "Total Due", icon: Clock },
-          { label: "Total Discount", icon: Percent },
-          { label: "Total Fine", icon: TriangleAlert },
-        ]}
-      />
-      <RecordsTable
-        title="Fees"
-        serialLabel="SL"
-        tableClassName="min-w-275"
-        columns={[
-          { header: "Group" },
-          { header: "Type" },
-          { header: "Due Date" },
-          { header: "Amount ($)", className: RIGHT },
-          { header: "Discount ($)", className: RIGHT },
-          { header: "Tax ($)", className: RIGHT },
-          { header: "Payable ($)", className: RIGHT },
-          { header: "Status" },
-          { header: "Fine Type" },
-          { header: "Percentage" },
-          { header: "Fine ($)", className: RIGHT },
-        ]}
-      />
+      <FeesOverview totals={fees.totals} />
+      <StudentFeesTable page={fees.page} />
     </div>
   );
 }

@@ -1409,3 +1409,73 @@ export function feesMasters(): Promise<FeesMasterDbRecord[]> {
     return rows.map((row) => ({ ...row, id: Number(row.id) }));
   });
 }
+
+export type FeesAssignDbRecord = {
+  id: number;
+  session: string;
+  group: string;
+  class: string;
+  section: string;
+  /** "MALE" | "FEMALE" | null */
+  gender: string | null;
+  category: string | null;
+};
+
+/** The fees assigns of the groups named `groupPrefix…`, oldest first. */
+export function feesAssignsOf(
+  groupPrefix: string,
+): Promise<FeesAssignDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<FeesAssignDbRecord[]>(
+      `SELECT a.id, s.name AS session, g.name AS \`group\`, c.name AS class,
+              sec.name AS section, a.gender, cat.name AS category
+         FROM fees_assign a
+         JOIN academic_session s ON s.id = a.session_id
+         JOIN fees_group g ON g.id = a.fees_group_id
+         JOIN class c ON c.id = a.class_id
+         JOIN section sec ON sec.id = a.section_id
+         LEFT JOIN student_category cat ON cat.id = a.student_category_id
+        WHERE g.name LIKE CONCAT(?, '%')
+        ORDER BY a.id`,
+      [groupPrefix],
+    );
+    return rows.map((row) => ({ ...row, id: Number(row.id) }));
+  });
+}
+
+export type StudentFeeDbRecord = {
+  assignId: number;
+  admissionNo: string;
+  type: string;
+  /** The saved decimals as text: "100.00". */
+  amount: string;
+  discount: string;
+  tax: string;
+  paid: string;
+  status: "UNPAID" | "PARTIAL" | "PAID";
+};
+
+/** The student fees of the groups named `groupPrefix…`, by student and type. */
+export function studentFeesOf(
+  groupPrefix: string,
+): Promise<StudentFeeDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<StudentFeeDbRecord[]>(
+      `SELECT f.fees_assign_id AS assignId, st.admission_no AS admissionNo,
+              t.name AS type, CAST(f.amount AS CHAR) AS amount,
+              CAST(f.discount AS CHAR) AS discount,
+              CAST(f.tax_amount AS CHAR) AS tax,
+              CAST(f.paid_amount AS CHAR) AS paid, f.status
+         FROM student_fee f
+         JOIN fees_assign a ON a.id = f.fees_assign_id
+         JOIN fees_group g ON g.id = a.fees_group_id
+         JOIN fees_master m ON m.id = f.fees_master_id
+         JOIN fees_type t ON t.id = m.fees_type_id
+         JOIN student st ON st.id = f.student_id
+        WHERE g.name LIKE CONCAT(?, '%')
+        ORDER BY st.admission_no, t.name`,
+      [groupPrefix],
+    );
+    return rows.map((row) => ({ ...row, assignId: Number(row.assignId) }));
+  });
+}

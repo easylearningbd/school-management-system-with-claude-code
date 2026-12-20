@@ -307,9 +307,9 @@ export async function updateStudent(
 // documents, the enrollments, the student, the file rows and the user (its
 // sessions and accounts go with it, onDelete: Cascade); the files leave the
 // disk after the commit.
-// Attendance, marks, homework submissions and leave requests point at the
-// student with onDelete: Restrict (fees will too). A student with such records can't be
-// deleted (P2003, below): set them Inactive instead (BR-P6).
+// Attendance, marks, homework submissions, leave requests and student fees
+// point at the student with onDelete: Restrict. A student with such records
+// can't be deleted (P2003, below): set them Inactive instead (BR-P6).
 export async function deleteStudent(id: unknown): Promise<ActionResult> {
   await requireRole("admin");
   const studentId = recordIdSchema.safeParse(id);

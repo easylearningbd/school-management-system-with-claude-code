@@ -33,6 +33,8 @@ export type RowSelection<Row extends { id: RowId }> = {
   rowLabel: (row: Row) => string;
   /** The header checkbox's label, e.g. "Select all classes on this page". */
   allLabel: string;
+  /** Text shown before the header checkbox ("All", Fees Assign Add 2.png). */
+  allText?: string;
 };
 
 type DataTableProps<Row extends { id: RowId }> = {
@@ -53,6 +55,10 @@ type DataTableProps<Row extends { id: RowId }> = {
   highlightedId?: Row["id"] | null;
   /** Under the table, e.g. the pagination. */
   footer?: ReactNode;
+  /** Rows of the table's own foot (<tfoot>), e.g. a Total row. */
+  foot?: ReactNode;
+  /** The empty state's words, when "No Data Available" isn't the right ones. */
+  empty?: { title: string; message?: string };
   /**
    * Extra table classes, e.g. a wider min-w-* for a list with many columns:
    * below it the table scrolls sideways instead of squeezing its columns.
@@ -73,6 +79,8 @@ export function DataTable<Row extends { id: RowId }>({
   selection,
   highlightedId = null,
   footer,
+  foot,
+  empty,
   tableClassName,
 }: DataTableProps<Row>) {
   const ticked = selection
@@ -99,6 +107,16 @@ export function DataTable<Row extends { id: RowId }>({
     selection.onChange(next);
   }
 
+  const allBox = selection ? (
+    <TableCheckbox
+      label={selection.allLabel}
+      checked={allTicked}
+      indeterminate={ticked > 0 && !allTicked}
+      disabled={rows.length === 0}
+      onChange={toggleAll}
+    />
+  ) : null;
+
   return (
     <>
       <div className="overflow-x-auto">
@@ -112,14 +130,22 @@ export function DataTable<Row extends { id: RowId }>({
           <thead>
             <tr className="border-b border-border bg-muted">
               {selection ? (
-                <th scope="col" className={cn(CELL, HEAD, "w-14 px-2")}>
-                  <TableCheckbox
-                    label={selection.allLabel}
-                    checked={allTicked}
-                    indeterminate={ticked > 0 && !allTicked}
-                    disabled={rows.length === 0}
-                    onChange={toggleAll}
-                  />
+                <th
+                  scope="col"
+                  className={cn(
+                    CELL,
+                    HEAD,
+                    selection.allText ? "w-20 px-3" : "w-14 px-2",
+                  )}
+                >
+                  {selection.allText ? (
+                    <span className="flex items-center gap-0.5">
+                      <span aria-hidden="true">{selection.allText}</span>
+                      {allBox}
+                    </span>
+                  ) : (
+                    allBox
+                  )}
                 </th>
               ) : null}
               {serialLabel === null ? null : (
@@ -203,9 +229,14 @@ export function DataTable<Row extends { id: RowId }>({
               );
             })}
           </tbody>
+          {foot && rows.length > 0 ? (
+            <tfoot className="border-t border-border">{foot}</tfoot>
+          ) : null}
         </table>
       </div>
-      {rows.length === 0 ? <EmptyState /> : null}
+      {rows.length === 0 ? (
+        <EmptyState title={empty?.title} message={empty?.message} />
+      ) : null}
       {footer}
     </>
   );

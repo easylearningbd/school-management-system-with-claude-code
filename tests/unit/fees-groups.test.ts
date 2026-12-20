@@ -27,8 +27,9 @@ const db = vi.hoisted(() => ({
     update: vi.fn(),
     deleteMany: vi.fn(),
   },
-  // BR-G3: the fees masters that use a group.
+  // BR-G3: the fees masters and fees assigns that use a group.
   feesMaster: { findMany: vi.fn() },
+  feesAssign: { findMany: vi.fn() },
 }));
 vi.mock("@/lib/db", () => ({ prisma: db }));
 
@@ -72,6 +73,7 @@ beforeEach(() => {
   db.feesGroup.update.mockResolvedValue({ id: 1 });
   db.feesGroup.deleteMany.mockResolvedValue({ count: 1 });
   db.feesMaster.findMany.mockResolvedValue([]);
+  db.feesAssign.findMany.mockResolvedValue([]);
 });
 
 describe("feesGroupSchema", () => {
@@ -293,6 +295,21 @@ describe("deleteFeesGroup", () => {
     expect(db.feesMaster.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { feesGroupId: { in: [3] } } }),
     );
+    expect(db.feesGroup.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses a group a fees assign uses, after the fees masters' check (BR-G3)", async () => {
+    db.feesAssign.findMany.mockResolvedValueOnce([{ feesGroupId: 3 }]);
+    expect(await actions.deleteFeesGroup(3)).toEqual({
+      ok: false,
+      error: "This fees group has fees assigned and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(db.feesAssign.findMany).toHaveBeenCalledWith({
+      where: { feesGroupId: { in: [3] } },
+      select: { feesGroupId: true },
+      distinct: ["feesGroupId"],
+    });
     expect(db.feesGroup.deleteMany).not.toHaveBeenCalled();
   });
 

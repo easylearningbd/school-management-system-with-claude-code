@@ -149,13 +149,7 @@ export function ExamResultTable({ result }: { result: StudentExamResult }) {
   );
 }
 
-function Figure({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+function Figure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="rounded-xl border border-border px-4 py-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>

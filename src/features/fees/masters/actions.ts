@@ -7,7 +7,10 @@
 // the fine fields, BR-F1), then checks what the schema can't: the group and
 // the type exist, a new or changed choice is active (a saved inactive one
 // stays), and the session has no other fees master with the same group and
-// type. The unique index (P2002) has the last word.
+// type. The unique index (P2002) has the last word. Once students have
+// fees of a master (Fees Assign), it can't be deleted and its group, type
+// and amount can't change: the update locks the row (FOR UPDATE) before it
+// looks, and Fees Assign reads the masters it copies in share mode.
 import { revalidatePath } from "next/cache";
 import { SESSION_MESSAGES } from "@/features/academic-session/rules";
 import type { ActionResult, FieldErrors } from "@/lib/action-result";
@@ -22,11 +25,13 @@ import {
 import { prisma } from "@/lib/db";
 import { logActionError } from "@/lib/errors";
 import { fromIsoDate } from "@/lib/format";
+import { centsOf } from "@/lib/money";
 import { requireRole } from "@/lib/permissions";
 import { recordIdSchema, recordMessages } from "@/lib/record";
 import { getWorkingSession } from "@/lib/session";
+import { feesMastersWithStudentFees } from "../assign/in-use";
 import { FEES_MASTER_NOUNS, FEES_PATH } from "../entities";
-import { FEES_MASTER_MESSAGES as M } from "./rules";
+import { changedLockedParts, FEES_MASTER_MESSAGES as M } from "./rules";
 import { feesMasterSchema, type FeesMasterValues } from "./schemas";
 
 const m = recordMessages(FEES_MASTER_NOUNS);
@@ -37,6 +42,16 @@ type Saved = ActionResult<{ id: number }>;
 type Session = { id: number; name: string };
 /** The group and type a fees master has now, on edit. */
 type Kept = { feesGroupId: number; feesTypeId: number };
+
+/** The fees master went away before the update's lock. */
+class MasterGone extends Error {}
+
+/** Students have fees of the master: these locked parts may not change. */
+class LockedEdit extends Error {
+  constructor(readonly parts: readonly string[]) {
+    super("locked");
+  }
+}
 
 function refused(fieldErrors: FieldErrors): ActionResult<never> {
   return { ok: false, error: m.checkFields, fieldErrors };
@@ -191,12 +206,43 @@ export async function updateFeesMaster(
     if (!current) return gone(m, PATH);
     const problem = await refusedValues(session, values, current);
     if (problem) return problem;
-    await prisma.feesMaster.update({
-      where: { id: masterId.data },
-      data: masterData(values),
-      select: { id: true },
+    await prisma.$transaction(async (tx) => {
+      // Locked first: no fees can be assigned from it until this is saved.
+      await tx.$queryRaw`SELECT id FROM fees_master WHERE id = ${masterId.data} FOR UPDATE`;
+      const saved = await tx.feesMaster.findFirst({
+        where: { id: masterId.data, sessionId: session.id },
+        select: {
+          feesGroupId: true,
+          feesTypeId: true,
+          amount: true,
+          _count: { select: { studentFees: true } },
+        },
+      });
+      if (!saved) throw new MasterGone();
+      if (saved._count.studentFees > 0) {
+        const changed = changedLockedParts(
+          { ...saved, amount: centsOf(saved.amount) },
+          { ...values, amount: centsOf(values.amount) },
+        );
+        if (changed.length > 0) throw new LockedEdit(changed);
+      }
+      await tx.feesMaster.update({
+        where: { id: masterId.data },
+        data: masterData(values),
+        select: { id: true },
+      });
     });
   } catch (error) {
+    if (error instanceof MasterGone) return gone(m, PATH);
+    if (error instanceof LockedEdit) {
+      return {
+        ok: false,
+        error: M.locked,
+        fieldErrors: Object.fromEntries(
+          error.parts.map((part) => [part, M.locked]),
+        ),
+      };
+    }
     if (prismaCode(error) === "P2025") return gone(m, PATH);
     const problem = await refusedWrite(error, session, values, current);
     if (problem) return problem;
@@ -207,9 +253,13 @@ export async function updateFeesMaster(
   return { ok: true, data: { id: masterId.data } };
 }
 
-// BR-G3: nothing uses a fees master yet. Fees Assign (a later part) adds
-// its check here, with its foreign key as the backup.
-const FEES_MASTER_IN_USE: readonly InUse[] = [];
+// BR-G3: a fees master that students have fees of (Fees Assign) can't be
+// deleted. This check says why first; the foreign key
+// (student_fee.fees_master_id, onDelete: Restrict) refuses it too, and
+// deleteRecord then gives the same message.
+const FEES_MASTER_IN_USE: readonly InUse[] = [
+  { find: feesMastersWithStudentFees, one: M.inUse, many: M.inUse },
+];
 
 /** A real delete of a fees master of the working session. */
 export async function deleteFeesMaster(id: unknown): Promise<ActionResult> {

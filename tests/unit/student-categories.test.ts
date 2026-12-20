@@ -83,7 +83,19 @@ const student = {
         .map((studentCategoryId) => ({ studentCategoryId })),
   ),
 };
-vi.mock("@/lib/db", () => ({ prisma: { studentCategory, student } }));
+// The categories that fees assigns filter by (fees_assign.student_category_id).
+let assignCategoryIds: number[] = [];
+const feesAssign = {
+  findMany: vi.fn(
+    async (args: { where: { studentCategoryId: { in: number[] } } }) =>
+      assignCategoryIds
+        .filter((id) => args.where.studentCategoryId.in.includes(id))
+        .map((studentCategoryId) => ({ studentCategoryId })),
+  ),
+};
+vi.mock("@/lib/db", () => ({
+  prisma: { studentCategory, student, feesAssign },
+}));
 
 const { revalidatePath } = await import("next/cache");
 const { requireRole } = await import("@/lib/permissions");
@@ -271,6 +283,22 @@ describe("deleteStudentCategory", () => {
     });
     expect(rows).toHaveLength(2);
     usedCategoryIds = [];
+  });
+
+  it("refuses a category a fees assign filters by (BR-G3), after the students' check", async () => {
+    assignCategoryIds = [2];
+    expect(await actions.deleteStudentCategory(2)).toEqual({
+      ok: false,
+      error: "This student category has fees assigned and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(rows).toHaveLength(2);
+    usedCategoryIds = [2];
+    expect(await actions.deleteStudentCategory(2)).toMatchObject({
+      error: "This student category is used by students and can't be deleted.",
+    });
+    usedCategoryIds = [];
+    assignCategoryIds = [];
   });
 
   it("says the record is gone when it was deleted already", async () => {

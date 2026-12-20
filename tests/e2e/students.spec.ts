@@ -1435,7 +1435,8 @@ test.describe("Student pages", () => {
     // No attendance yet: no percentage, and no approved leave.
     await expect(main).toContainText("Attendance—0 Leaves");
     await expect(main).toContainText("Admission Date10 Jan 2026");
-    await expect(main).toContainText("Due Fees—Outstanding balance");
+    // No fees assigned: nothing due (Fees part 3).
+    await expect(main).toContainText("Due Fees$0.00Outstanding balance");
     await expect(main).toContainText(`Admission No: ${FULL.admissionNo}`);
     await expect(main).toContainText(`Roll: ${EDITED_ROLL}`);
     await loaded(main.locator("img").first());
@@ -1507,8 +1508,9 @@ test.describe("Student pages", () => {
         "fees",
         async (panel) => {
           await expect(panel).toContainText(
-            "Total Fees—Total Paid—Total Due—Total Discount—Total Fine—",
+            "Total Fees$0.00Total Paid$0.00Total Due$0.00Total Discount$0.00Total Fine$0.00",
           );
+          await expect(panel.getByText("No Data Available")).toBeVisible();
           await expect(
             panel
               .getByRole("table", { name: "Fees" })

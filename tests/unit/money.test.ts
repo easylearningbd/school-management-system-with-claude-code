@@ -3,6 +3,7 @@ import { formatMoney as formatMoneyFromFormat } from "@/lib/format";
 import {
   centsOf,
   centsToText,
+  formatDollars,
   formatMoney,
   MONEY_MAX_CENTS,
   parseHundredths,
@@ -94,6 +95,15 @@ describe("centsToText and formatMoney", () => {
   it("refuses what isn't a whole number of cents", () => {
     expect(() => formatMoney(1.5)).toThrow();
     expect(() => centsToText(-1)).toThrow();
+    expect(() => formatDollars(-5)).toThrow();
+  });
+
+  it.each([
+    [157500, "$1,575.00"],
+    [0, "$0.00"],
+    [14613, "$146.13"],
+  ])("formats %i cents for a card as %s", (cents, text) => {
+    expect(formatDollars(cents)).toBe(text);
   });
 });
 

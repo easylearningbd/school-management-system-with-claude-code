@@ -19,6 +19,7 @@ import { logActionError } from "@/lib/errors";
 import { findDuplicateName, nameStatusMessages } from "@/lib/name-status";
 import { requireRole } from "@/lib/permissions";
 import { recordIdSchema } from "@/lib/record";
+import { feesAssignInUse } from "../assign/in-use";
 import { FEES_GROUP_NOUNS, FEES_PATH } from "../entities";
 import { feesGroupsWithMasters } from "../masters/in-use";
 import { FEES_GROUP_MESSAGES } from "./rules";
@@ -81,16 +82,17 @@ export async function updateFeesGroup(
   return { ok: true, data: { id: groupId.data } };
 }
 
-// BR-G3: a fees group that a fees master (any session) uses can't be
-// deleted. This check says why first; the foreign key
-// (fees_master.fees_group_id, onDelete: Restrict) refuses it too, and
-// deleteRecord then gives the same message.
+// BR-G3: a fees group that a fees master or a fees assign (any session)
+// uses can't be deleted. These checks say why first; the foreign keys
+// (fees_master.fees_group_id, fees_assign.fees_group_id, onDelete:
+// Restrict) refuse it too, and deleteRecord then gives the same message.
 const FEES_GROUP_IN_USE: readonly InUse[] = [
   {
     find: feesGroupsWithMasters,
     one: FEES_GROUP_MESSAGES.inUse,
     many: FEES_GROUP_MESSAGES.inUse,
   },
+  feesAssignInUse("feesGroupId", "fees group", "fees groups"),
 ];
 
 /** A real delete, once nothing uses the group. */

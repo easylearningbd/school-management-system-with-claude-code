@@ -5,6 +5,7 @@ import { admissionInUse } from "@/features/admission/in-use";
 import { attendanceInUse } from "@/features/attendance/in-use";
 import { routineInUse } from "@/features/routines/class-routine/in-use";
 import { examAssignInUse } from "@/features/examination/exam-assign/in-use";
+import { feesAssignInUse } from "@/features/fees/assign/in-use";
 import { homeworkInUse } from "@/features/homework/homework/in-use";
 import { examRoutineInUse } from "@/features/routines/exam-routine/in-use";
 import { prisma } from "@/lib/db";
@@ -18,8 +19,9 @@ import {
 
 // BR-G3: a class, section or shift that students are enrolled in (in any
 // session), a class or section in a Class Setup, or one the class routine,
-// the exam routine, an exam assign, homework, attendance or an online
-// application uses can't be deleted. The foreign keys (onDelete: Restrict) refuse it too; these
+// the exam routine, an exam assign, homework, attendance, an online
+// application or a fees assign (class and section) uses can't be deleted.
+// The foreign keys (onDelete: Restrict) refuse it too; these
 // checks say why first, students first. Later users add their own checks
 // here.
 
@@ -76,6 +78,7 @@ export const CLASSES: NameStatusResource = {
     homeworkInUse("classId", "class", "classes"),
     attendanceInUse("classId", "class", "classes"),
     admissionInUse("classId", "class", "classes"),
+    feesAssignInUse("classId", "class", "classes"),
   ],
 };
 
@@ -103,6 +106,7 @@ export const SECTIONS: NameStatusResource = {
     homeworkInUse("sectionId", "section", "sections"),
     attendanceInUse("sectionId", "section", "sections"),
     admissionInUse("sectionId", "section", "sections"),
+    feesAssignInUse("sectionId", "section", "sections"),
   ],
 };
 

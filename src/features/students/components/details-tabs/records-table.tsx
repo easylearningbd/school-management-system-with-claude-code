@@ -6,7 +6,7 @@ import {
   type DataTableColumn,
 } from "@/components/shared/data-table";
 
-// A tab's table (Fees, Result, Exam) while its module is
+// A tab's table (Result, Exam) while its module is
 // not built: the design's columns over "No Data Available". The title is
 // for screen readers; the design shows none above the table.
 
