@@ -35,6 +35,11 @@ export type RowSelection<Row extends { id: RowId }> = {
   allLabel: string;
   /** Text shown before the header checkbox ("All", Fees Assign Add 2.png). */
   allText?: string;
+  /**
+   * Which rows can be ticked (Fees Collect: the unpaid fees); the others
+   * have no checkbox, and select-all leaves them out. All rows by default.
+   */
+  isSelectable?: (row: Row) => boolean;
 };
 
 type DataTableProps<Row extends { id: RowId }> = {
@@ -64,6 +69,8 @@ type DataTableProps<Row extends { id: RowId }> = {
    * below it the table scrolls sideways instead of squeezing its columns.
    */
   tableClassName?: string;
+  /** Narrower cell padding, for a table with very many columns (Fees Collect). */
+  dense?: boolean;
 };
 
 const CELL = "border-r border-border px-4 last:border-r-0";
@@ -82,17 +89,22 @@ export function DataTable<Row extends { id: RowId }>({
   foot,
   empty,
   tableClassName,
+  dense = false,
 }: DataTableProps<Row>) {
+  const cell = dense ? cn(CELL, "px-3") : CELL;
+  const selectable = selection
+    ? rows.filter((row) => selection.isSelectable?.(row) ?? true)
+    : [];
   const ticked = selection
-    ? rows.filter((row) => selection.selected.has(row.id)).length
+    ? selectable.filter((row) => selection.selected.has(row.id)).length
     : 0;
-  const allTicked = rows.length > 0 && ticked === rows.length;
+  const allTicked = selectable.length > 0 && ticked === selectable.length;
 
   // Select-all works on this page only: rows on other pages are not loaded.
   function toggleAll(): void {
     if (!selection) return;
     const next = new Set(selection.selected);
-    for (const row of rows) {
+    for (const row of selectable) {
       if (allTicked) next.delete(row.id);
       else next.add(row.id);
     }
@@ -112,7 +124,7 @@ export function DataTable<Row extends { id: RowId }>({
       label={selection.allLabel}
       checked={allTicked}
       indeterminate={ticked > 0 && !allTicked}
-      disabled={rows.length === 0}
+      disabled={selectable.length === 0}
       onChange={toggleAll}
     />
   ) : null;
@@ -133,7 +145,7 @@ export function DataTable<Row extends { id: RowId }>({
                 <th
                   scope="col"
                   className={cn(
-                    CELL,
+                    cell,
                     HEAD,
                     selection.allText ? "w-20 px-3" : "w-14 px-2",
                   )}
@@ -149,7 +161,7 @@ export function DataTable<Row extends { id: RowId }>({
                 </th>
               ) : null}
               {serialLabel === null ? null : (
-                <th scope="col" className={cn(CELL, HEAD, "w-24")}>
+                <th scope="col" className={cn(cell, HEAD, "w-24")}>
                   {serialLabel}
                 </th>
               )}
@@ -157,7 +169,7 @@ export function DataTable<Row extends { id: RowId }>({
                 <th
                   key={column.key}
                   scope="col"
-                  className={cn(CELL, HEAD, column.className)}
+                  className={cn(cell, HEAD, column.className)}
                 >
                   {column.header}
                 </th>
@@ -180,18 +192,20 @@ export function DataTable<Row extends { id: RowId }>({
                   )}
                 >
                   {selection ? (
-                    <td className={cn(CELL, "w-14 px-2 py-0.5")}>
-                      <TableCheckbox
-                        label={selection.rowLabel(row)}
-                        checked={isTicked}
-                        onChange={() => toggleRow(row.id)}
-                      />
+                    <td className={cn(cell, "w-14 px-2 py-0.5")}>
+                      {(selection.isSelectable?.(row) ?? true) ? (
+                        <TableCheckbox
+                          label={selection.rowLabel(row)}
+                          checked={isTicked}
+                          onChange={() => toggleRow(row.id)}
+                        />
+                      ) : null}
                     </td>
                   ) : null}
                   {serialLabel === null ? null : (
                     <td
                       className={cn(
-                        CELL,
+                        cell,
                         BODY,
                         "tabular-nums",
                         highlighted
@@ -208,7 +222,7 @@ export function DataTable<Row extends { id: RowId }>({
                         key={column.key}
                         scope="row"
                         className={cn(
-                          CELL,
+                          cell,
                           BODY,
                           "font-medium text-heading",
                           column.className,
@@ -219,7 +233,7 @@ export function DataTable<Row extends { id: RowId }>({
                     ) : (
                       <td
                         key={column.key}
-                        className={cn(CELL, BODY, column.className)}
+                        className={cn(cell, BODY, column.className)}
                       >
                         {column.cell(row)}
                       </td>

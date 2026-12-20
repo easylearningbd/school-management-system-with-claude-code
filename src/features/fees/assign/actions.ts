@@ -21,7 +21,6 @@ import type { ActionResult, FieldErrors } from "@/lib/action-result";
 import { gone, invalid, prismaCode, uniqueIndexOf } from "@/lib/crud";
 import { prisma } from "@/lib/db";
 import { logActionError } from "@/lib/errors";
-import { centsOf } from "@/lib/money";
 import { requireRole } from "@/lib/permissions";
 import { recordIdSchema, recordMessages } from "@/lib/record";
 import { getWorkingSession } from "@/lib/session";
@@ -31,7 +30,7 @@ import {
   assignPlan,
   FEES_ASSIGN_MESSAGES as M,
   isStudentShown,
-  paidFeeIn,
+  feeWithPaymentsIn,
   type SavedFee,
 } from "./rules";
 import {
@@ -319,8 +318,8 @@ async function checkStudents(
   }
 }
 
-/** "Dave Carter's January tuition has a payment, so it can't be removed." */
-async function paidRefusal(tx: Db, fee: SavedFee): Promise<Refused> {
+/** "Dave Carter's January tuition has payment history, so it can't be removed." */
+async function historyRefusal(tx: Db, fee: SavedFee): Promise<Refused> {
   const row = await tx.studentFee.findUniqueOrThrow({
     where: { id: fee.id },
     select: {
@@ -330,7 +329,10 @@ async function paidRefusal(tx: Db, fee: SavedFee): Promise<Refused> {
   });
   return new Refused({
     ok: false,
-    error: M.paidFee(fullName(row.student), row.feesMaster.feesType.name),
+    error: M.paymentHistory(
+      fullName(row.student),
+      row.feesMaster.feesType.name,
+    ),
   });
 }
 
@@ -363,14 +365,14 @@ async function saveIn(
             id: true,
             studentId: true,
             feesMasterId: true,
-            paidAmount: true,
+            _count: { select: { payments: true } },
           },
         })
       ).map((fee) => ({
         id: fee.id,
         studentId: fee.studentId,
         feesMasterId: fee.feesMasterId,
-        paid: centsOf(fee.paidAmount),
+        hasPayments: fee._count.payments > 0,
       }))
     : [];
   const masters = await checkedMasters(
@@ -386,8 +388,8 @@ async function saveIn(
     values,
   );
   const plan = assignPlan(fees, values.studentIds, values.feesMasterIds);
-  const paid = paidFeeIn(plan.remove);
-  if (paid) throw await paidRefusal(tx, paid);
+  const withPayments = feeWithPaymentsIn(plan.remove);
+  if (withPayments) throw await historyRefusal(tx, withPayments);
 
   const filters = {
     gender: values.gender,
@@ -420,7 +422,7 @@ async function saveIn(
       where: {
         id: { in: plan.remove.map((fee) => fee.id) },
         feesAssignId: id,
-        paidAmount: 0,
+        payments: { none: {} },
       },
     }));
     // A payment came in since the read: undo the whole save.
@@ -526,14 +528,19 @@ export async function deleteFeesAssign(id: unknown): Promise<ActionResult> {
   try {
     await prisma.$transaction(async (tx) => {
       await lockedAssign(tx, assignId.data, session.id);
-      const paid = await tx.studentFee.count({
-        where: { feesAssignId: assignId.data, paidAmount: { gt: 0 } },
+      // Payments are never deleted, so a fee with any (reverted too) stays.
+      const withPayments = await tx.studentFee.count({
+        where: { feesAssignId: assignId.data, payments: { some: {} } },
       });
-      if (paid > 0) {
-        throw new Refused({ ok: false, error: M.deletePaid, code: "IN_USE" });
+      if (withPayments > 0) {
+        throw new Refused({
+          ok: false,
+          error: M.deleteHistory,
+          code: "IN_USE",
+        });
       }
       await tx.studentFee.deleteMany({
-        where: { feesAssignId: assignId.data, paidAmount: 0 },
+        where: { feesAssignId: assignId.data, payments: { none: {} } },
       });
       // A fee paid meanwhile is still there: the foreign key refuses this.
       await tx.feesAssign.delete({ where: { id: assignId.data } });
@@ -541,7 +548,7 @@ export async function deleteFeesAssign(id: unknown): Promise<ActionResult> {
   } catch (error) {
     if (error instanceof Refused) return error.result;
     if (prismaCode(error) === "P2003") {
-      return { ok: false, error: M.deletePaid, code: "IN_USE" };
+      return { ok: false, error: M.deleteHistory, code: "IN_USE" };
     }
     if (prismaCode(error) === "P2025") return gone(m, PATH);
     logActionError("delete fees assign", error);

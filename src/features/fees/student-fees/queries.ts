@@ -1,11 +1,13 @@
 // A student's fees in a session (PRD §6 student_fee; BR-F2–BR-F4): Student
 // Details ▸ Fees and its top "Due Fees" card (A-55, T-18, the working
 // session) and the student's own Fees page (S-04, the current session). A
-// fee belongs to the session of its fees assign. The fine is worked out for
-// today in school time, never stored. The details page has already checked
+// fee belongs to the session of its fees assign. An unpaid fee's fine is
+// worked out for today in school time; a paid fee shows its active
+// payment's saved figures (BR-F2). The details page has already checked
 // the role, the student and the teacher scope; S-04 finds the student from
 // the signed-in login only.
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import {
   formatCalendarDate,
@@ -17,12 +19,51 @@ import { centsOf, formatMoney } from "@/lib/money";
 import { type ListPage, pageCount, type PageRequest } from "@/lib/pagination";
 import { FINE_TYPE_LABEL, formatPercent } from "../masters/rules";
 import {
+  type FeePaymentRecord,
   type FeeTotals,
   type StudentFeeLine,
   type StudentFeeRecord,
   type StudentFeeStatusValue,
+  paymentDetails,
+  paymentReference,
   studentFeeLines,
 } from "./rules";
+
+/** A fee's active payment: at most one, as a fee is paid in full once. */
+const ACTIVE_PAYMENT = {
+  where: { revertedAt: null },
+  orderBy: { id: "desc" },
+  take: 1,
+  select: {
+    id: true,
+    amount: true,
+    discount: true,
+    tax: true,
+    fine: true,
+    totalPaid: true,
+    paymentMethod: true,
+    referenceNo: true,
+    paymentDate: true,
+  },
+} as const satisfies Prisma.StudentFee$paymentsArgs;
+
+type PaymentRow = Prisma.FeePaymentGetPayload<{
+  select: (typeof ACTIVE_PAYMENT)["select"];
+}>;
+
+export function paymentOf(row: PaymentRow): FeePaymentRecord {
+  return {
+    id: row.id,
+    amount: centsOf(row.amount),
+    discount: centsOf(row.discount),
+    tax: centsOf(row.tax),
+    fine: centsOf(row.fine),
+    totalPaid: centsOf(row.totalPaid),
+    method: row.paymentMethod,
+    referenceNo: row.referenceNo,
+    paymentDate: toIsoDate(row.paymentDate),
+  };
+}
 
 /** One line of the Fees table, ready to show. */
 export type StudentFeeRow = {
@@ -41,8 +82,18 @@ export type StudentFeeRow = {
   fineType: string;
   /** "2.5", as the Fees Master list shows it. */
   percentage: string;
-  /** Today's fine: "1.13", or "0.00" before the due date. */
+  /**
+   * Unpaid: today's fine ("1.13", or "0.00" up to the due date). Paid: the
+   * fine its payment saved.
+   */
   fine: string;
+  /** A fine above 0: S-04 shows it in red. */
+  hasFine: boolean;
+  /**
+   * The active payment, as S-04's Details shows it: "Online Payment
+   * #XT4OXRD7…", and the whole reference for its hover; null while unpaid.
+   */
+  payment: { details: string; reference: string } | null;
 };
 
 /** The Fees Overview totals (whole cents) and one page of the table. */
@@ -51,14 +102,18 @@ export type StudentFeesView = {
   page: ListPage<StudentFeeRow>;
 };
 
-/** The student's fees of the session, with their fees masters' terms. */
-async function feeRecords(
+/**
+ * The student's fees of the session, with their fees masters' terms and
+ * their active payments.
+ */
+export async function feeRecords(
   studentId: number,
   sessionId: number,
 ): Promise<StudentFeeRecord[]> {
   const fees = await prisma.studentFee.findMany({
     where: { studentId, feesAssign: { sessionId } },
     select: {
+      payments: ACTIVE_PAYMENT,
       id: true,
       amount: true,
       discount: true,
@@ -91,10 +146,12 @@ async function feeRecords(
     // Hundredths of a percent, as percentFine takes them.
     finePercent: centsOf(fee.feesMaster.finePercentage),
     fineAmount: centsOf(fee.feesMaster.fineAmount),
+    payment: fee.payments[0] ? paymentOf(fee.payments[0]) : null,
   }));
 }
 
-function rowOf(line: StudentFeeLine): StudentFeeRow {
+/** A line of the Fees table as shown (Student Details, S-04, Fees Collect). */
+export function studentFeeRow(line: StudentFeeLine): StudentFeeRow {
   return {
     id: line.id,
     group: line.group,
@@ -108,6 +165,13 @@ function rowOf(line: StudentFeeLine): StudentFeeRow {
     fineType: FINE_TYPE_LABEL[line.fineType],
     percentage: formatPercent(line.finePercent),
     fine: formatMoney(line.fine),
+    hasFine: line.fine > 0,
+    payment: line.payment
+      ? {
+          details: paymentDetails(line.payment),
+          reference: paymentReference(line.payment),
+        }
+      : null,
   };
 }
 
@@ -130,7 +194,7 @@ export async function studentFees(
   return {
     totals,
     page: {
-      rows: lines.slice(start, start + request.perPage).map(rowOf),
+      rows: lines.slice(start, start + request.perPage).map(studentFeeRow),
       total: lines.length,
       page,
       perPage: request.perPage,

@@ -340,6 +340,68 @@ async function expectStudentFees(
   }
 }
 
+/**
+ * S-04's Fees Overview and table (Student Dashboard/Fees.png): the same
+ * fees as Student Details' `rows`, in the design's columns; unpaid fees
+ * have no Details.
+ */
+async function expectMyFees(
+  page: Page,
+  rows: string[][],
+  totals: typeof S1_TOTALS,
+): Promise<void> {
+  await expect(page.getByRole("main")).toContainText(
+    `Fees OverviewTotal Fees${totals.fees}Total Paid${totals.paid}` +
+      `Total Due${totals.due}Total Discount${totals.discount}` +
+      `Total Fine${totals.fine}`,
+  );
+  const table = studentFeesTable(page);
+  await expect(table.getByRole("columnheader")).toHaveText([
+    "Type",
+    "Due Date",
+    "Amount ($) + Tax + Fine Amount",
+    "Amount",
+    "Status",
+    "Percentage",
+    "Fine Amount ($)",
+    "Discount",
+    "Payable ($)",
+    "Details",
+  ]);
+  const body = table.locator("tbody tr");
+  await expect(body).toHaveCount(rows.length);
+  for (const [index, row] of rows.entries()) {
+    const [
+      ,
+      ,
+      type,
+      due,
+      amount,
+      discount,
+      tax,
+      payable,
+      status,
+      ,
+      percent,
+      fine,
+    ] = row;
+    await expect
+      .poll(() => cellsOf(body.nth(index)))
+      .toEqual([
+        type,
+        due,
+        `${amount} + ${tax} + ${fine}`,
+        amount,
+        status,
+        percent,
+        fine,
+        discount,
+        payable,
+        "—",
+      ]);
+  }
+}
+
 // ------------------------------------------------------------------ Set-up
 
 async function addNameStatus(page: Page, path: string, name: string) {
@@ -505,7 +567,8 @@ test.describe("Fees: Assign", () => {
       await expect(links.nth(3)).toHaveAttribute("href", ASSIGN);
       await expect(links.nth(3)).toHaveAttribute("aria-current", "page");
       await expect(links.nth(2)).not.toHaveAttribute("aria-current", /.*/);
-      await expect(links.nth(4)).toHaveAttribute("aria-disabled", "true");
+      await expect(links.nth(4)).toHaveAttribute("href", "/admin/fees/collect");
+      await expect(links.nth(4)).not.toHaveAttribute("aria-current", /.*/);
     }
   });
 
@@ -937,7 +1000,7 @@ test.describe("Fees: Assign", () => {
       });
       await expect(fees).toHaveAttribute("href", "/dashboard/fees");
       await expect(fees).toHaveAttribute("aria-current", "page");
-      await expectStudentFees(s1.page, rows, S1_TOTALS);
+      await expectMyFees(s1.page, rows, S1_TOTALS);
     } finally {
       await s1.context.close();
     }
@@ -947,7 +1010,7 @@ test.describe("Fees: Assign", () => {
       // The student comes from the login: another student's id is ignored.
       const other = await studentId(S1);
       await showPage(s2.page, `/dashboard/fees?student=${other}&id=${other}`);
-      await expectStudentFees(s2.page, [], NO_FEES);
+      await expectMyFees(s2.page, [], NO_FEES);
       await expect(s2.page.getByText("No Data Available")).toBeVisible();
     } finally {
       await s2.context.close();

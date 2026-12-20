@@ -5,8 +5,10 @@ import type { DetailsTabProps } from "./types";
 
 // Fees tab (A-55, T-18; Student Details Fees 2.png): the student's fees in
 // the working session, totalled in the Fees Overview, then listed by due
-// date with today's fine (BR-F2). Read-only for admins and teachers alike:
-// fees are assigned in Fees Assign.
+// date (BR-F2): an unpaid fee with today's fine, a paid one with what its
+// payment saved (the fine of its payment date). Read-only for admins and
+// teachers alike: fees are assigned in Fees Assign and paid in Fees
+// Collect.
 export async function FeesTab({ studentId, sessionId, page }: DetailsTabProps) {
   const fees = await studentFees(studentId, sessionId, page);
   return (

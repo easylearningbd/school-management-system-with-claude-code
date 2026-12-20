@@ -71,6 +71,8 @@ model User {
   // Fees Assign: the assignments this admin made or last changed.
   createdFeesAssigns        FeesAssign[]         @relation("FeesAssignCreatedBy")
   updatedFeesAssigns        FeesAssign[]         @relation("FeesAssignUpdatedBy")
+  collectedFeePayments      FeePayment[]         @relation("FeePaymentCollectedBy")
+  revertedFeePayments       FeePayment[]         @relation("FeePaymentRevertedBy")
 
   @@unique([email])
   @@map("user")
@@ -616,6 +618,7 @@ model Student {
   subjectAttendances  SubjectAttendance[]
   leaveRequests       LeaveRequest[]
   fees                StudentFee[]
+  feePayments         FeePayment[]
 
   @@index([studentCategoryId])
   @@index([departmentId])
@@ -1628,8 +1631,9 @@ model FeesAssign {
 // A student has a fees master once (uq_student_fee_student_master), whichever
 // assign made it. The amount is copied from the fees master when assigned;
 // discount and tax are 0 until Fees Collect (OQ-13). The fine is never
-// stored: it is worked out when shown (BR-F2). A fee with a payment
-// (paid_amount > 0) is never removed. All Restrict: a student or fees
+// stored while the fee is unpaid: it is worked out when shown (BR-F2), and
+// a payment saves the fine of its payment date. A fee with payment history
+// (any fee_payment row) is never removed. All Restrict: a student or fees
 // master with fees can't be deleted.
 model StudentFee {
   id           Int              @id @default(autoincrement())
@@ -1644,12 +1648,58 @@ model StudentFee {
   createdAt    DateTime         @default(now()) @map("created_at")
   updatedAt    DateTime         @updatedAt @map("updated_at")
 
-  feesAssign FeesAssign @relation(fields: [feesAssignId], references: [id], onDelete: Restrict)
-  student    Student    @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  feesMaster FeesMaster @relation(fields: [feesMasterId], references: [id], onDelete: Restrict)
+  feesAssign FeesAssign   @relation(fields: [feesAssignId], references: [id], onDelete: Restrict)
+  student    Student      @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  feesMaster FeesMaster   @relation(fields: [feesMasterId], references: [id], onDelete: Restrict)
+  payments   FeePayment[]
 
   @@unique([studentId, feesMasterId], name: "studentMaster", map: "uq_student_fee_student_master")
   @@index([feesAssignId])
   @@index([feesMasterId])
   @@map("student_fee")
+}
+
+// How a fee was paid (Fees Collect, OQ-12).
+enum PaymentMethod {
+  CASH
+  ONLINE
+  CHEQUE
+}
+
+// One payment of one student fee (Fees Collect, OQ-12): full payments only,
+// so a payment pays its fee in full (BR-F4). It keeps a copy of what was
+// paid, the fine of its payment date included (BR-F2), so a later change of
+// the fees master never alters it: total_paid = amount − discount + tax +
+// fine. A payment is never deleted: Revert sets reverted_at and reverted_by
+// and the fee is unpaid again; the fee may then be paid again (a new row).
+// reference_no: the transaction ID or cheque number (NULL for cash). All
+// Restrict.
+model FeePayment {
+  id            Int           @id @default(autoincrement())
+  studentFeeId  Int           @map("student_fee_id")
+  studentId     Int           @map("student_id")
+  amount        Decimal       @db.Decimal(10, 2)
+  discount      Decimal       @db.Decimal(10, 2)
+  tax           Decimal       @db.Decimal(10, 2)
+  fine          Decimal       @db.Decimal(10, 2)
+  totalPaid     Decimal       @map("total_paid") @db.Decimal(10, 2)
+  paymentMethod PaymentMethod @map("payment_method")
+  referenceNo   String?       @map("reference_no") @db.VarChar(50)
+  paymentDate   DateTime      @map("payment_date") @db.Date
+  collectedById String        @map("collected_by")
+  revertedAt    DateTime?     @map("reverted_at")
+  revertedById  String?       @map("reverted_by")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  studentFee  StudentFee @relation(fields: [studentFeeId], references: [id], onDelete: Restrict)
+  student     Student    @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  collectedBy User       @relation("FeePaymentCollectedBy", fields: [collectedById], references: [id], onDelete: Restrict)
+  revertedBy  User?      @relation("FeePaymentRevertedBy", fields: [revertedById], references: [id], onDelete: Restrict)
+
+  @@index([studentFeeId])
+  @@index([studentId, paymentDate])
+  @@index([collectedById])
+  @@index([revertedById])
+  @@map("fee_payment")
 }

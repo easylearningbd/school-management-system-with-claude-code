@@ -45,6 +45,8 @@ type ClassSectionSelectProps<
   /** "Select Class" and "Select Section" where the design says so. */
   classLabel?: string;
   sectionLabel?: string;
+  /** Without the required mark, for optional filters (Fees Collect). */
+  required?: boolean;
 };
 
 export function ClassSectionSelect<
@@ -62,6 +64,7 @@ export function ClassSectionSelect<
   disabled = false,
   classLabel = "Class",
   sectionLabel = "Section",
+  required = true,
 }: ClassSectionSelectProps<T, Transformed>) {
   const { field: classCtl } = useController({ control, name: classField });
   const { field: sectionCtl } = useController({ control, name: sectionField });
@@ -74,7 +77,7 @@ export function ClassSectionSelect<
       <FormField
         id={classField}
         label={classLabel}
-        required
+        required={required}
         error={classError}
         hint={classHint}
       >
@@ -105,7 +108,7 @@ export function ClassSectionSelect<
       <FormField
         id={sectionField}
         label={sectionLabel}
-        required
+        required={required}
         error={sectionError}
       >
         {(field) => (

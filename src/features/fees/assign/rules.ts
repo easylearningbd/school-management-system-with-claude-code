@@ -37,11 +37,14 @@ export const FEES_ASSIGN_MESSAGES = {
   /** The Add page found the assign already: its Edit page opens. */
   exists: (group: string, classSection: string) =>
     `${group} is already assigned to ${classSection}. You're editing it.`,
-  /** A save would remove a fee that has a payment: nothing is saved. */
-  paidFee: (student: string, feesType: string) =>
-    `${student}'s ${feesType} has a payment, so it can't be removed.`,
-  deletePaid:
-    "Payments have been collected for this assignment, so it can't be deleted.",
+  /**
+   * A save would remove a fee with payment history (a payment, reverted or
+   * not: payments are never deleted): nothing is saved.
+   */
+  paymentHistory: (student: string, feesType: string) =>
+    `${student}'s ${feesType} has payment history, so it can't be removed.`,
+  deleteHistory:
+    "This assignment has fees with payment history, so it can't be deleted.",
   confirmDelete: (group: string, classSection: string) =>
     `Delete the ${group} assignment for ${classSection}?`,
   deleteDetail: (students: number) =>
@@ -118,8 +121,8 @@ export type SavedFee = {
   id: number;
   studentId: number;
   feesMasterId: number;
-  /** paid_amount in whole cents. */
-  paid: number;
+  /** It has a fee_payment row, active or reverted. */
+  hasPayments: boolean;
 };
 
 export type FeePair = { studentId: number; feesMasterId: number };
@@ -160,9 +163,11 @@ export function assignPlan(
   return { create, remove };
 }
 
-/** The first fee to remove that has a payment: the save is refused. */
-export function paidFeeIn(remove: readonly SavedFee[]): SavedFee | undefined {
-  return remove.find((fee) => fee.paid > 0);
+/** The first fee to remove with payment history: the save is refused. */
+export function feeWithPaymentsIn(
+  remove: readonly SavedFee[],
+): SavedFee | undefined {
+  return remove.find((fee) => fee.hasPayments);
 }
 
 /** The Fees Types table's Total: the ticked fees' amounts, in whole cents. */

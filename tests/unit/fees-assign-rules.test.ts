@@ -5,7 +5,7 @@ import {
   feesAssignSearchText,
   genderLabel,
   isStudentShown,
-  paidFeeIn,
+  feeWithPaymentsIn,
   tickedTotal,
   type SavedFee,
   type StudentFacts,
@@ -55,8 +55,8 @@ const saved = (
   id: number,
   studentId: number,
   feesMasterId: number,
-  paid = 0,
-): SavedFee => ({ id, studentId, feesMasterId, paid });
+  hasPayments = false,
+): SavedFee => ({ id, studentId, feesMasterId, hasPayments });
 
 describe("assignPlan", () => {
   it("creates every student × fee on a new assign", () => {
@@ -98,11 +98,13 @@ describe("assignPlan", () => {
     });
   });
 
-  it("finds a fee with a payment among those to remove", () => {
-    const fees = [saved(1, 1, 10), saved(2, 2, 10, 1000)];
+  it("finds a fee with payment history among those to remove", () => {
+    const fees = [saved(1, 1, 10), saved(2, 2, 10, true)];
     const plan = assignPlan(fees, [1], [10]);
-    expect(paidFeeIn(plan.remove)).toEqual(fees[1]);
-    expect(paidFeeIn(assignPlan(fees, [2], [10]).remove)).toBeUndefined();
+    expect(feeWithPaymentsIn(plan.remove)).toEqual(fees[1]);
+    expect(
+      feeWithPaymentsIn(assignPlan(fees, [2], [10]).remove),
+    ).toBeUndefined();
   });
 });
 
@@ -146,8 +148,11 @@ describe("the list's words", () => {
     expect(M.exists("Monthly fees", "One (A)")).toBe(
       "Monthly fees is already assigned to One (A). You're editing it.",
     );
-    expect(M.paidFee("Dave Carter", "January tuition")).toBe(
-      "Dave Carter's January tuition has a payment, so it can't be removed.",
+    expect(M.paymentHistory("Dave Carter", "January tuition")).toBe(
+      "Dave Carter's January tuition has payment history, so it can't be removed.",
+    );
+    expect(M.deleteHistory).toBe(
+      "This assignment has fees with payment history, so it can't be deleted.",
     );
     expect(
       `${M.confirmDelete("Monthly fees", "One (A)")} ${M.deleteDetail(14)}`,

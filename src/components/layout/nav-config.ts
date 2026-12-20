@@ -25,7 +25,7 @@
 // students have Leave (S-07), in the menu and the phone's More. Teachers
 // have no Leave menu (student leave only, OQ-22).
 // Fees follows Fees Group 2.png: admins have Finance ▸ Fees ▸ Group, Type,
-// Master, Assign, Collect (Collect not built yet). Due Fees
+// Master, Assign, Collect (the search and a student's details). Due Fees
 // belongs under Reports (PRD §4.1), and the design's Discount Setup,
 // Special Discount and Discount Report are out of scope (PRD §10.1). Students
 // have Fees (S-04), in the menu and the phone's More.
@@ -263,7 +263,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Type", FEES_PATH.types],
           ["Master", FEES_PATH.masters],
           ["Assign", FEES_PATH.assign],
-          "Collect",
+          ["Collect", FEES_PATH.collect],
         ]),
       ],
     },

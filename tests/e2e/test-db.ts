@@ -1479,3 +1479,50 @@ export function studentFeesOf(
     return rows.map((row) => ({ ...row, assignId: Number(row.assignId) }));
   });
 }
+
+export type FeePaymentDbRecord = {
+  admissionNo: string;
+  type: string;
+  /** The saved decimals as text: "45.00". */
+  amount: string;
+  fine: string;
+  totalPaid: string;
+  method: "CASH" | "ONLINE" | "CHEQUE";
+  referenceNo: string | null;
+  /** "2026-12-21" */
+  paymentDate: string;
+  /** Reverted payments are kept, marked (Fees Collect never deletes one). */
+  reverted: boolean;
+};
+
+/** The fee payments of the groups named `groupPrefix…`, oldest first. */
+export function feePaymentsOf(
+  groupPrefix: string,
+): Promise<FeePaymentDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<
+      (Omit<FeePaymentDbRecord, "reverted"> & { reverted: number | bigint })[]
+    >(
+      `SELECT st.admission_no AS admissionNo, t.name AS type,
+              CAST(p.amount AS CHAR) AS amount, CAST(p.fine AS CHAR) AS fine,
+              CAST(p.total_paid AS CHAR) AS totalPaid,
+              p.payment_method AS method, p.reference_no AS referenceNo,
+              DATE_FORMAT(p.payment_date, '%Y-%m-%d') AS paymentDate,
+              p.reverted_at IS NOT NULL AS reverted
+         FROM fee_payment p
+         JOIN student_fee f ON f.id = p.student_fee_id
+         JOIN fees_assign a ON a.id = f.fees_assign_id
+         JOIN fees_group g ON g.id = a.fees_group_id
+         JOIN fees_master m ON m.id = f.fees_master_id
+         JOIN fees_type t ON t.id = m.fees_type_id
+         JOIN student st ON st.id = p.student_id
+        WHERE g.name LIKE CONCAT(?, '%')
+        ORDER BY p.id`,
+      [groupPrefix],
+    );
+    return rows.map((row) => ({
+      ...row,
+      reverted: Number(row.reverted) === 1,
+    }));
+  });
+}

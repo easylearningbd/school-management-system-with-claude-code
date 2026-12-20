@@ -680,15 +680,25 @@ describe("the Online admission menu (A-35)", () => {
 describe("the Fees menu (Fees Group 2.png; A-43 to A-46, A-56, A-57)", () => {
   const fees = groupsOf("admin").find((group) => group.label === "Fees");
 
-  it("lists Group, Type, Master and Assign, built, then Collect, unavailable", () => {
+  it("lists Group, Type, Master, Assign and Collect, all built", () => {
     expect(fees?.items).toEqual([
       { label: "Group", href: "/admin/fees/groups" },
       { label: "Type", href: "/admin/fees/types" },
       { label: "Master", href: "/admin/fees/masters" },
       { label: "Assign", href: "/admin/fees/assign" },
-      { label: "Collect" },
+      { label: "Collect", href: "/admin/fees/collect" },
     ]);
   });
+
+  it.each(["/admin/fees/collect", "/admin/fees/collect/12"])(
+    "opens on %s, with Collect current",
+    (pathname) => {
+      expect(fees && isGroupActive(fees, pathname)).toBe(true);
+      expect(fees && currentChildHref(fees, pathname)).toBe(
+        "/admin/fees/collect",
+      );
+    },
+  );
 
   it.each([
     "/admin/fees/assign",

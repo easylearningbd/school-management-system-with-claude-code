@@ -2,8 +2,8 @@
 // OQ-12, OQ-13): a save makes the ticked students × the ticked fees,
 // copying each fees master's amount, skips a fee a student has from
 // another assign (uq_student_fee_student_master), removes the assign's
-// unticked fees, and refuses the whole save when one of those has a
-// payment; the Fees Master lock (a master with student fees keeps its
+// unticked fees, and refuses the whole save when one of those has payment
+// history (a payment, reverted or not); the Fees Master lock (a master with student fees keeps its
 // group, type and amount, and can't be deleted). Every test runs inside a
 // transaction that is always rolled back; the actions write through it.
 import { describe, expect, it, vi } from "vitest";
@@ -311,6 +311,48 @@ async function save(id: number | null, input: Record<string, unknown>) {
   if (!result.ok) throw new Error(`not saved: ${result.error}`);
   if (!result.data) throw new Error("saved without its counts");
   return result.data;
+}
+
+/**
+ * A payment of one of the assign's fees, as Fees Collect saves it: active
+ * (the fee PAID) or reverted (the fee UNPAID again, the row kept).
+ */
+async function payFee(
+  db: Db,
+  f: Fixture,
+  where: { assignId: number; studentId: number; feesMasterId: number },
+  reverted = false,
+): Promise<void> {
+  const fee = await db.studentFee.findFirstOrThrow({
+    where: {
+      feesAssignId: where.assignId,
+      studentId: where.studentId,
+      feesMasterId: where.feesMasterId,
+    },
+    select: { id: true, amount: true },
+  });
+  await db.feePayment.create({
+    data: {
+      studentFeeId: fee.id,
+      studentId: where.studentId,
+      amount: fee.amount,
+      discount: 0,
+      tax: 0,
+      fine: 0,
+      totalPaid: fee.amount,
+      paymentMethod: "CASH",
+      paymentDate: new Date("2026-01-05T00:00:00Z"),
+      collectedById: f.admin,
+      revertedAt: reverted ? new Date() : null,
+      revertedById: reverted ? f.admin : null,
+    },
+  });
+  if (!reverted) {
+    await db.studentFee.update({
+      where: { id: fee.id },
+      data: { status: "PAID", paidAmount: fee.amount },
+    });
+  }
 }
 
 /** An assign's fees: "student:master amount paid status" lines. */
@@ -627,42 +669,50 @@ describe("saveFeesAssign: an edit", () => {
     });
   });
 
-  it("refuses the whole save when a fee it would remove has a payment", async () => {
-    await rolledBack(async (db) => {
-      const f = await fixture(db);
-      const { id } = await save(null, form(f));
-      await db.studentFee.updateMany({
-        where: { feesAssignId: id, studentId: f.s2.id, feesMasterId: f.m1 },
-        data: { paidAmount: "10.00" },
+  it.each([
+    ["an active", false],
+    ["only a reverted", true],
+  ])(
+    "refuses the whole save when a fee it would remove has %s payment",
+    async (_, reverted) => {
+      await rolledBack(async (db) => {
+        const f = await fixture(db);
+        const { id } = await save(null, form(f));
+        await payFee(
+          db,
+          f,
+          { assignId: id, studentId: f.s2.id, feesMasterId: f.m1 },
+          reverted,
+        );
+        const before = await feesOf(db, id);
+        expect(
+          await saveFeesAssign(
+            id,
+            form(f, { gender: "MALE", studentIds: [f.s1.id] }),
+          ),
+        ).toEqual({
+          ok: false,
+          error: M.paymentHistory("ZZ Int Student 2", f.t1Name),
+        });
+        expect(await feesOf(db, id)).toEqual(before);
+        expect(
+          (
+            await db.feesAssign.findUniqueOrThrow({
+              where: { id },
+              select: { gender: true },
+            })
+          ).gender,
+        ).toBeNull();
+        // Removing only fees without payment history still works.
+        expect(
+          await save(
+            id,
+            form(f, { studentIds: [f.s2.id], feesMasterIds: [f.m1] }),
+          ),
+        ).toEqual({ id, added: 0, removed: 3, skipped: 0 });
       });
-      const before = await feesOf(db, id);
-      expect(
-        await saveFeesAssign(
-          id,
-          form(f, { gender: "MALE", studentIds: [f.s1.id] }),
-        ),
-      ).toEqual({
-        ok: false,
-        error: M.paidFee("ZZ Int Student 2", f.t1Name),
-      });
-      expect(await feesOf(db, id)).toEqual(before);
-      expect(
-        (
-          await db.feesAssign.findUniqueOrThrow({
-            where: { id },
-            select: { gender: true },
-          })
-        ).gender,
-      ).toBeNull();
-      // Removing only unpaid fees still works.
-      expect(
-        await save(
-          id,
-          form(f, { studentIds: [f.s2.id], feesMasterIds: [f.m1] }),
-        ),
-      ).toEqual({ id, added: 0, removed: 3, skipped: 0 });
-    });
-  });
+    },
+  );
 
   it("says another session's assign no longer exists", async () => {
     await rolledBack(async (db) => {
@@ -707,22 +757,30 @@ describe("deleteFeesAssign", () => {
     });
   });
 
-  it("refuses once a fee of it has a payment, and deletes nothing", async () => {
-    await rolledBack(async (db) => {
-      const f = await fixture(db);
-      const { id } = await save(null, form(f));
-      await db.studentFee.updateMany({
-        where: { feesAssignId: id, studentId: f.s1.id, feesMasterId: f.m2 },
-        data: { paidAmount: "10.00" },
+  it.each([
+    ["an active", false],
+    ["only a reverted", true],
+  ])(
+    "refuses once a fee of it has %s payment, and deletes nothing",
+    async (_, reverted) => {
+      await rolledBack(async (db) => {
+        const f = await fixture(db);
+        const { id } = await save(null, form(f));
+        await payFee(
+          db,
+          f,
+          { assignId: id, studentId: f.s1.id, feesMasterId: f.m2 },
+          reverted,
+        );
+        expect(await deleteFeesAssign(id)).toEqual({
+          ok: false,
+          error: M.deleteHistory,
+          code: "IN_USE",
+        });
+        expect(await feesOf(db, id)).toHaveLength(4);
       });
-      expect(await deleteFeesAssign(id)).toEqual({
-        ok: false,
-        error: M.deletePaid,
-        code: "IN_USE",
-      });
-      expect(await feesOf(db, id)).toHaveLength(4);
-    });
-  });
+    },
+  );
 });
 
 describe("the Fees Master lock", () => {

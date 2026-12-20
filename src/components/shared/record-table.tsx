@@ -21,13 +21,17 @@ export type RecordTableProps<Row extends { id: RowId }> = {
   title: string;
   list: ListPage<Row>;
   columns: readonly DataTableColumn<Row>[];
-  /** "Sr No" by default; "SL" where the design says so. */
-  serialLabel?: string;
+  /** "Sr No" by default; "SL" where the design says so; null for none. */
+  serialLabel?: string | null;
   selection?: RowSelection<Row>;
   /** On the right of the card title, e.g. a SearchBox. */
   headerAction?: ReactNode;
   /** Passed to DataTable, e.g. a wider min-w-* for many columns. */
   tableClassName?: string;
+  /** The empty state's words, when "No Data Available" isn't the right ones. */
+  empty?: { title: string; message?: string };
+  /** Narrower cell padding, for a table with very many columns. */
+  dense?: boolean;
 };
 
 export function RecordTable<Row extends { id: RowId }>({
@@ -38,6 +42,8 @@ export function RecordTable<Row extends { id: RowId }>({
   selection,
   headerAction,
   tableClassName,
+  empty,
+  dense,
 }: RecordTableProps<Row>) {
   const titleId = useId();
   return (
@@ -51,6 +57,8 @@ export function RecordTable<Row extends { id: RowId }>({
         serialLabel={serialLabel}
         selection={selection}
         tableClassName={tableClassName}
+        empty={empty}
+        dense={dense}
         footer={
           <TablePagination
             page={list.page}

@@ -55,7 +55,7 @@ export default defineConfig({
       name: "chrome",
       dependencies: ["setup"],
       testIgnore:
-        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave|online-admission|fees-masters|fees-assign)\.spec\.ts$/,
+        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave|online-admission|fees-masters|fees-assign|fees-collect)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -181,6 +181,15 @@ export default defineConfig({
       name: "chrome-fees-assign",
       dependencies: ["chrome-fees-masters"],
       testMatch: /fees-assign\.spec\.ts$/,
+    },
+    // Fees Collect adds its own class, section, students, teacher, fees
+    // group, types, fees masters and assign (named with the run id), and
+    // payments, which are never deleted: they all stay in school_test. It
+    // runs after fees-assign, whose checks count classes and fees.
+    {
+      name: "chrome-fees-collect",
+      dependencies: ["chrome-fees-assign"],
+      testMatch: /fees-collect\.spec\.ts$/,
     },
   ],
   webServer: {

@@ -1,7 +1,7 @@
 // Fees pages (PRD §4.3 Finance ▸ Fees, §5): A-43 Fees Group, A-44 Fees
-// Type, A-45/A-46 Fees Master and Fees Assign, and the student's Fees page
-// (S-04); Collect comes in a later part. Plain data, so the sidebar, the
-// pages and client components can all use it.
+// Type, A-45/A-46 Fees Master, A-56/A-57 Fees Assign, Fees Collect, and the
+// student's Fees page (S-04). Plain data, so the sidebar, the pages and
+// client components can all use it.
 import type { RecordNouns } from "@/lib/record";
 
 export const FEES_PATH = {
@@ -13,6 +13,9 @@ export const FEES_PATH = {
   assign: "/admin/fees/assign",
   newAssign: "/admin/fees/assign/new",
   editAssign: (id: number) => `/admin/fees/assign/${id}/edit`,
+  /** Fees Collect: the search page, then one student's fees. */
+  collect: "/admin/fees/collect",
+  collectStudent: (studentId: number) => `/admin/fees/collect/${studentId}`,
   /** S-04: the student's own fees. */
   studentFees: "/dashboard/fees",
 } as const;

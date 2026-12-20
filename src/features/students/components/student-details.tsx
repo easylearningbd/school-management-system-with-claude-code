@@ -211,7 +211,8 @@ const DUE_FOOTER = "Outstanding balance";
 
 /**
  * The top Due Fees card: what the student owes in the working session
- * today, fines included ("$1,440.00", or "$0.00").
+ * today, the Fees tab's Total Due: each unpaid fee's payable and today's
+ * fine ("$1,440.00", or "$0.00"); paid fees count nothing.
  */
 async function DueFeesCard({
   studentId,

@@ -203,7 +203,7 @@ test.describe("Fees: Master", () => {
     await expect(links.nth(2)).toHaveAttribute("href", MASTERS);
     await expect(links.nth(2)).toHaveAttribute("aria-current", "page");
     await expect(links.nth(3)).toHaveAttribute("href", "/admin/fees/assign");
-    await expect(links.nth(4)).toHaveAttribute("aria-disabled", "true");
+    await expect(links.nth(4)).toHaveAttribute("href", "/admin/fees/collect");
 
     await open(page, GROUPS);
     await (await feesLinks(page)).nth(2).click();
