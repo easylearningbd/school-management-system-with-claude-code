@@ -25,9 +25,9 @@
 // students have Leave (S-07), in the menu and the phone's More. Teachers
 // have no Leave menu (student leave only, OQ-22).
 // Fees follows Fees Group 2.png: admins have Finance ▸ Fees ▸ Group, Type,
-// Master, Assign, Collect. Due Fees belongs under Reports (PRD §4.1), and
-// the design's Discount Setup, Special Discount and Discount Report are out
-// of scope (PRD §10.1).
+// Master, Assign, Collect (Assign and Collect not built yet). Due Fees
+// belongs under Reports (PRD §4.1), and the design's Discount Setup,
+// Special Discount and Discount Report are out of scope (PRD §10.1).
 import {
   BookOpen,
   BriefcaseBusiness,
@@ -260,7 +260,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
         group("Fees", Wallet, [
           ["Group", FEES_PATH.groups],
           ["Type", FEES_PATH.types],
-          "Master",
+          ["Master", FEES_PATH.masters],
           "Assign",
           "Collect",
         ]),

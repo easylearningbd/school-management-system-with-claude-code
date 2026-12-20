@@ -27,6 +27,8 @@ const db = vi.hoisted(() => ({
     update: vi.fn(),
     deleteMany: vi.fn(),
   },
+  // BR-G3: the fees masters that use a group.
+  feesMaster: { findMany: vi.fn() },
 }));
 vi.mock("@/lib/db", () => ({ prisma: db }));
 
@@ -69,6 +71,7 @@ beforeEach(() => {
   db.feesGroup.create.mockResolvedValue({ id: 1 });
   db.feesGroup.update.mockResolvedValue({ id: 1 });
   db.feesGroup.deleteMany.mockResolvedValue({ count: 1 });
+  db.feesMaster.findMany.mockResolvedValue([]);
 });
 
 describe("feesGroupSchema", () => {
@@ -278,5 +281,30 @@ describe("deleteFeesGroup", () => {
   it("refuses an id no row can have", async () => {
     expect(await actions.deleteFeesGroup("3")).toMatchObject({ ok: false });
     expect(db.feesGroup.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses a group a fees master uses, in any session (BR-G3)", async () => {
+    db.feesMaster.findMany.mockResolvedValueOnce([{ feesGroupId: 3 }]);
+    expect(await actions.deleteFeesGroup(3)).toEqual({
+      ok: false,
+      error: "This fees group is used by fees masters and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(db.feesMaster.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { feesGroupId: { in: [3] } } }),
+    );
+    expect(db.feesGroup.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("gives the same message when the foreign key refuses", async () => {
+    db.feesGroup.deleteMany.mockRejectedValueOnce(prismaError("P2003"));
+    db.feesMaster.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ feesGroupId: 3 }]);
+    expect(await actions.deleteFeesGroup(3)).toMatchObject({
+      ok: false,
+      error: FEES_GROUP_MESSAGES.inUse,
+      code: "IN_USE",
+    });
   });
 });

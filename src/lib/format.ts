@@ -1,6 +1,10 @@
 // Display formats shared by every screen. Dates follow BR-G6 ("05 Dec 2026")
 // and are read in the school's time zone, not the server's or the browser's.
 
+// Amounts of money are shown with money.ts's formatMoney ("1,200.00"); it is
+// re-exported here so a list finds every display format in one place.
+export { formatMoney } from "./money";
+
 // TODO(OQ-32): read the time zone from school settings once they exist.
 export const SCHOOL_TIME_ZONE = "Asia/Dhaka";
 

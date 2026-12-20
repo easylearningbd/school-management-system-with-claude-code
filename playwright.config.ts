@@ -55,7 +55,7 @@ export default defineConfig({
       name: "chrome",
       dependencies: ["setup"],
       testIgnore:
-        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave|online-admission)\.spec\.ts$/,
+        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave|online-admission|fees-masters)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -164,6 +164,14 @@ export default defineConfig({
       name: "chrome-online-admission",
       dependencies: ["chrome-leave"],
       testMatch: /online-admission\.spec\.ts$/,
+    },
+    // Fees Master adds two fees groups and two fees types, which the Fees
+    // Group and Fees Type checks above count and page through, and fees
+    // masters in two sessions, and deletes them all again; it runs last.
+    {
+      name: "chrome-fees-masters",
+      dependencies: ["chrome-online-admission"],
+      testMatch: /fees-masters\.spec\.ts$/,
     },
   ],
   webServer: {

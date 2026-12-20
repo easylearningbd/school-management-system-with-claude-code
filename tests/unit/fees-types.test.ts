@@ -35,6 +35,8 @@ const db = vi.hoisted(() => ({
     update: vi.fn(),
     deleteMany: vi.fn(),
   },
+  // BR-G3: the fees masters that use a type.
+  feesMaster: { findMany: vi.fn() },
 }));
 vi.mock("@/lib/db", () => ({ prisma: db }));
 
@@ -82,6 +84,7 @@ const same = (a: string | null, b: string | null) =>
 beforeEach(() => {
   vi.clearAllMocks();
   saved = [];
+  db.feesMaster.findMany.mockResolvedValue([]);
   db.feesType.findMany.mockImplementation(
     async ({ where }: { where: { name?: string; code?: string } }) =>
       saved.filter((type) =>
@@ -325,6 +328,31 @@ describe("deleteFeesType", () => {
     expect(await actions.deleteFeesType(3)).toMatchObject({
       ok: false,
       code: "NOT_FOUND",
+    });
+  });
+
+  it("refuses a type a fees master uses, in any session (BR-G3)", async () => {
+    db.feesMaster.findMany.mockResolvedValueOnce([{ feesTypeId: 3 }]);
+    expect(await actions.deleteFeesType(3)).toEqual({
+      ok: false,
+      error: "This fees type is used by fees masters and can't be deleted.",
+      code: "IN_USE",
+    });
+    expect(db.feesMaster.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { feesTypeId: { in: [3] } } }),
+    );
+    expect(db.feesType.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("gives the same message when the foreign key refuses", async () => {
+    db.feesType.deleteMany.mockRejectedValueOnce(prismaError("P2003"));
+    db.feesMaster.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ feesTypeId: 3 }]);
+    expect(await actions.deleteFeesType(3)).toMatchObject({
+      ok: false,
+      error: M.inUse,
+      code: "IN_USE",
     });
   });
 });

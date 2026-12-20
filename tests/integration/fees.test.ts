@@ -1,9 +1,11 @@
-// fees_group and fees_type on the real database (school_test): the fees
-// seed run twice inserts nothing the second time and changes no row; names
-// are unique ignoring case (BR-G1); a fees type's code is unique ignoring
-// case, and any number of types can have no code (NULL). These are the
-// last word behind the actions' checks. Everything happens inside a
-// transaction that is always rolled back.
+// fees_group, fees_type and fees_master on the real database (school_test):
+// the fees seed run twice inserts nothing the second time and changes no
+// row; names are unique ignoring case (BR-G1); a fees type's code is unique
+// ignoring case, and any number of types can have no code (NULL); a fees
+// master is unique per session, group and type (BR-F1), keeps its amounts
+// as exact decimals, and holds on to its group and type (Restrict). These
+// are the last word behind the actions' checks. Everything happens inside
+// a transaction that is always rolled back.
 import { describe, expect, it, vi } from "vitest";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
@@ -138,6 +140,106 @@ describe("fees_group and fees_type indexes", () => {
         false,
         "ACTIVE",
       ]);
+    });
+  });
+});
+
+describe("fees_master", () => {
+  /** A ZZ group and type of this test, and two sessions of school_test. */
+  async function setup(tx: Prisma.TransactionClient) {
+    const sessions = await tx.academicSession.findMany({
+      orderBy: { id: "asc" },
+      take: 2,
+      select: { id: true },
+    });
+    // school_test has the sessions 2026 and 2025 (academic-session spec).
+    expect(sessions).toHaveLength(2);
+    const [first, second] = sessions.map((session) => session.id) as [
+      number,
+      number,
+    ];
+    const group = await tx.feesGroup.create({
+      data: { name: `ZZ Int Group ${tag()}` },
+    });
+    const type = await tx.feesType.create({
+      data: { name: `ZZ Int Type ${tag()}` },
+    });
+    const master = (sessionId: number) => ({
+      sessionId,
+      feesGroupId: group.id,
+      feesTypeId: type.id,
+      dueDate: new Date("2027-01-14T00:00:00.000Z"),
+      amount: "120.00",
+    });
+    return { first, second, group, type, master };
+  }
+
+  it("is unique per session, group and type; another session may repeat the pair", async () => {
+    await rolledBack(async (tx) => {
+      const { first, second, master } = await setup(tx);
+      await tx.feesMaster.create({ data: master(first) });
+      const error = await refusal(
+        tx.feesMaster.create({ data: master(first) }),
+      );
+      expect(prismaCode(error)).toBe("P2002");
+      expect(uniqueIndexOf(error)).toBe("uq_fees_master_session_group_type");
+      await expect(
+        tx.feesMaster.create({ data: master(second) }),
+      ).resolves.toMatchObject({ sessionId: second });
+    });
+  });
+
+  it("keeps exact decimals and a calendar date, with the defaults", async () => {
+    await rolledBack(async (tx) => {
+      const { first, master } = await setup(tx);
+      const saved = await tx.feesMaster.create({
+        data: {
+          ...master(first),
+          amount: "99999999.99",
+          fineType: "PERCENTAGE",
+          finePercentage: "2.50",
+          fineAmount: "2499999.99",
+        },
+      });
+      const read = await tx.feesMaster.findUniqueOrThrow({
+        where: { id: saved.id },
+      });
+      expect(read.amount.toFixed(2)).toBe("99999999.99");
+      expect(read.finePercentage.toFixed(2)).toBe("2.50");
+      expect(read.fineAmount.toFixed(2)).toBe("2499999.99");
+      expect(read.dueDate.toISOString()).toBe("2027-01-14T00:00:00.000Z");
+
+      const plain = await tx.feesMaster.create({
+        data: {
+          ...master(first),
+          feesTypeId: (
+            await tx.feesType.create({
+              data: { name: `ZZ Int Type ${tag()}` },
+            })
+          ).id,
+        },
+      });
+      expect([
+        plain.fineType,
+        plain.finePercentage.toFixed(2),
+        plain.fineAmount.toFixed(2),
+        plain.status,
+      ]).toEqual(["NONE", "0.00", "0.00", "ACTIVE"]);
+    });
+  });
+
+  it("keeps its group and its type from being deleted (Restrict)", async () => {
+    await rolledBack(async (tx) => {
+      const { first, group, type, master } = await setup(tx);
+      await tx.feesMaster.create({ data: master(first) });
+      const groupError = await refusal(
+        tx.feesGroup.delete({ where: { id: group.id } }),
+      );
+      expect(prismaCode(groupError)).toBe("P2003");
+      const typeError = await refusal(
+        tx.feesType.delete({ where: { id: type.id } }),
+      );
+      expect(prismaCode(typeError)).toBe("P2003");
     });
   });
 });

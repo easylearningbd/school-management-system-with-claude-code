@@ -155,7 +155,7 @@ test.describe("Fees: Group and Type", () => {
     await cleanUp(browser);
   });
 
-  test("the menu: Finance ▸ Fees ▸ Group, Type, then Master, Assign, Collect unavailable", async ({
+  test("the menu: Finance ▸ Fees ▸ Group, Type, Master, then Assign, Collect unavailable", async ({
     page,
   }) => {
     await signInViaApi(page, ACCOUNTS.admin);
@@ -172,7 +172,8 @@ test.describe("Fees: Group and Type", () => {
     await expect(links.nth(0)).toHaveAttribute("aria-current", "page");
     await expect(links.nth(1)).toHaveAttribute("href", TYPES);
     await expect(links.nth(1)).not.toHaveAttribute("aria-current", /.*/);
-    for (const i of [2, 3, 4]) {
+    await expect(links.nth(2)).toHaveAttribute("href", "/admin/fees/masters");
+    for (const i of [3, 4]) {
       await expect(links.nth(i)).toHaveAttribute("aria-disabled", "true");
       await expect(links.nth(i)).toHaveAttribute("title", "Not available yet");
       await expect(links.nth(i)).not.toHaveAttribute("href", /.*/);

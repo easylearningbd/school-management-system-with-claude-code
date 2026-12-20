@@ -654,14 +654,14 @@ describe("the Online admission menu (A-35)", () => {
   });
 });
 
-describe("the Fees menu (Fees Group 2.png; A-43, A-44)", () => {
+describe("the Fees menu (Fees Group 2.png; A-43 to A-46)", () => {
   const fees = groupsOf("admin").find((group) => group.label === "Fees");
 
-  it("lists Group and Type, built, then Master, Assign and Collect, unavailable", () => {
+  it("lists Group, Type and Master, built, then Assign and Collect, unavailable", () => {
     expect(fees?.items).toEqual([
       { label: "Group", href: "/admin/fees/groups" },
       { label: "Type", href: "/admin/fees/types" },
-      { label: "Master" },
+      { label: "Master", href: "/admin/fees/masters" },
       { label: "Assign" },
       { label: "Collect" },
     ]);
@@ -672,11 +672,21 @@ describe("the Fees menu (Fees Group 2.png; A-43, A-44)", () => {
     expect(labels.some((label) => /due|discount/i.test(label))).toBe(false);
   });
 
-  it.each(["/admin/fees/groups", "/admin/fees/types"])(
+  it.each(["/admin/fees/groups", "/admin/fees/types", "/admin/fees/masters"])(
     "opens on %s, with that page current",
     (pathname) => {
       expect(fees && isGroupActive(fees, pathname)).toBe(true);
       expect(fees && currentChildHref(fees, pathname)).toBe(pathname);
+    },
+  );
+
+  it.each(["/admin/fees/masters/new", "/admin/fees/masters/7/edit"])(
+    "opens on %s, with Master current",
+    (pathname) => {
+      expect(fees && isGroupActive(fees, pathname)).toBe(true);
+      expect(fees && currentChildHref(fees, pathname)).toBe(
+        "/admin/fees/masters",
+      );
     },
   );
 

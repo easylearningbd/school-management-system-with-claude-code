@@ -22,6 +22,7 @@ import { findDuplicateName, nameStatusMessages } from "@/lib/name-status";
 import { requireRole } from "@/lib/permissions";
 import { recordIdSchema } from "@/lib/record";
 import { FEES_PATH, FEES_TYPE_NOUNS } from "../entities";
+import { feesTypesWithMasters } from "../masters/in-use";
 import { FEES_TYPE_MESSAGES } from "./rules";
 import { feesTypeSchema, type FeesTypeValues } from "./schemas";
 
@@ -84,10 +85,17 @@ export async function updateFeesType(
   return { ok: true, data: { id: typeId.data } };
 }
 
-// BR-G3: nothing uses a fees type yet. Fees Master adds its check here
-// (FEES_TYPE_MESSAGES.inUse), with its foreign key (onDelete: Restrict) as
-// the backup that deleteRecord turns into the same message.
-const FEES_TYPE_IN_USE: readonly InUse[] = [];
+// BR-G3: a fees type that a fees master (any session) uses can't be
+// deleted. This check says why first; the foreign key
+// (fees_master.fees_type_id, onDelete: Restrict) refuses it too, and
+// deleteRecord then gives the same message.
+const FEES_TYPE_IN_USE: readonly InUse[] = [
+  {
+    find: feesTypesWithMasters,
+    one: FEES_TYPE_MESSAGES.inUse,
+    many: FEES_TYPE_MESSAGES.inUse,
+  },
+];
 
 /** A real delete, once nothing uses the type. */
 export async function deleteFeesType(id: unknown): Promise<ActionResult> {

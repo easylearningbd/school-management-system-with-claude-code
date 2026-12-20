@@ -1374,3 +1374,38 @@ export function feesTypes(): Promise<FeesTypeDbRecord[]> {
     return rows.map((row) => ({ ...row, id: Number(row.id) }));
   });
 }
+
+export type FeesMasterDbRecord = {
+  id: number;
+  /** The session's name, e.g. "2026". */
+  session: string;
+  group: string;
+  type: string;
+  /** "2027-01-14" */
+  dueDate: string;
+  /** The saved decimals as text: "120.00". */
+  amount: string;
+  fineType: "NONE" | "PERCENTAGE" | "FIXED";
+  finePercentage: string;
+  fineAmount: string;
+  status: "ACTIVE" | "INACTIVE";
+};
+
+/** Every fees master, with its session, group and type names. */
+export function feesMasters(): Promise<FeesMasterDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<FeesMasterDbRecord[]>(
+      `SELECT m.id, s.name AS session, g.name AS \`group\`, t.name AS type,
+              DATE_FORMAT(m.due_date, '%Y-%m-%d') AS dueDate,
+              CAST(m.amount AS CHAR) AS amount, m.fine_type AS fineType,
+              CAST(m.fine_percentage AS CHAR) AS finePercentage,
+              CAST(m.fine_amount AS CHAR) AS fineAmount, m.status
+         FROM fees_master m
+         JOIN academic_session s ON s.id = m.session_id
+         JOIN fees_group g ON g.id = m.fees_group_id
+         JOIN fees_type t ON t.id = m.fees_type_id
+        ORDER BY m.id`,
+    );
+    return rows.map((row) => ({ ...row, id: Number(row.id) }));
+  });
+}

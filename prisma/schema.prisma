@@ -152,6 +152,7 @@ model AcademicSession {
   subjectAttendances SubjectAttendance[]
   leaveRequests      LeaveRequest[]
   onlineAdmissions   OnlineAdmission[]
+  feesMasters        FeesMaster[]
 
   @@map("academic_session")
 }
@@ -1492,7 +1493,7 @@ model OnlineAdmissionCounter {
 
 // Fees (PRD §4.3 Finance ▸ Fees, §6 Fees, BR-G1, BR-F6). A group is the
 // category (Monthly fees), a type the fee itself (January tuition); Fees
-// Master (a later part) pairs them with an amount and a due date.
+// Master pairs them, per session, with an amount and a due date.
 
 // A-43 a fees group. The name is unique ignoring case (BR-G1,
 // utf8mb4_unicode_ci). is_online_admission_fee marks a group for Admission
@@ -1505,6 +1506,7 @@ model FeesGroup {
   status               RecordStatus @default(ACTIVE)
   createdAt            DateTime     @default(now()) @map("created_at")
   updatedAt            DateTime     @updatedAt @map("updated_at")
+  masters              FeesMaster[]
 
   @@map("fees_group")
 }
@@ -1520,6 +1522,45 @@ model FeesType {
   status      RecordStatus @default(ACTIVE)
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")
+  masters     FeesMaster[]
 
   @@map("fees_type")
+}
+
+// OQ-14: how a fees master's fine is worked out. The fine starts the day
+// after the due date while the fee is unpaid (BR-F2, collection).
+enum FineType {
+  NONE
+  PERCENTAGE
+  FIXED
+}
+
+// A-45/A-46 a fees master [S]: one fee (group + type) of a session, with its
+// amount, due date and fine. Unique per session, group and type (BR-F1); the
+// same pair may exist in another session. Money is DECIMAL(10,2), the
+// percentage DECIMAL(5,2). The server saves the fine fields from the fine
+// type: NONE 0 / 0, PERCENTAGE the percent and amount × % ÷ 100 rounded half
+// up to cents, FIXED 0 and the fixed amount. A used group, type or session
+// can't be deleted (Restrict).
+model FeesMaster {
+  id             Int             @id @default(autoincrement())
+  sessionId      Int             @map("session_id")
+  feesGroupId    Int             @map("fees_group_id")
+  feesTypeId     Int             @map("fees_type_id")
+  dueDate        DateTime        @map("due_date") @db.Date
+  amount         Decimal         @db.Decimal(10, 2)
+  fineType       FineType        @default(NONE) @map("fine_type")
+  finePercentage Decimal         @default(0) @map("fine_percentage") @db.Decimal(5, 2)
+  fineAmount     Decimal         @default(0) @map("fine_amount") @db.Decimal(10, 2)
+  status         RecordStatus    @default(ACTIVE)
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  session        AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  feesGroup      FeesGroup       @relation(fields: [feesGroupId], references: [id], onDelete: Restrict)
+  feesType       FeesType        @relation(fields: [feesTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([sessionId, feesGroupId, feesTypeId], name: "sessionGroupType", map: "uq_fees_master_session_group_type")
+  @@index([feesGroupId])
+  @@index([feesTypeId])
+  @@map("fees_master")
 }
