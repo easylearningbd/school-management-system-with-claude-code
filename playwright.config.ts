@@ -36,6 +36,9 @@ process.env.UPLOAD_DIR ??= "uploads-test";
 // these from the runner, so every worker sees the same account.
 process.env.E2E_RUN_ID ??= Date.now().toString(36);
 process.env.E2E_STUDENT_PASSWORD ??= `Pw${randomBytes(9).toString("hex")}7`;
+// The passwords of fees-collect's ZZ teacher and students (fees-collect-
+// data.ts): fee-reports, a later project, signs in with them too.
+process.env.E2E_FC_PASSWORD ??= `Pw${randomBytes(9).toString("hex")}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -55,7 +58,7 @@ export default defineConfig({
       name: "chrome",
       dependencies: ["setup"],
       testIgnore:
-        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave|online-admission|fees-masters|fees-assign|fees-collect)\.spec\.ts$/,
+        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave|online-admission|fees-masters|fees-assign|fees-collect|fee-reports)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -190,6 +193,13 @@ export default defineConfig({
       name: "chrome-fees-collect",
       dependencies: ["chrome-fees-assign"],
       testMatch: /fees-collect\.spec\.ts$/,
+    },
+    // The admin fee reports (Due Fees, Fees Collection) read the fees,
+    // payments and logins fees-collect left in this run, and change nothing.
+    {
+      name: "chrome-fee-reports",
+      dependencies: ["chrome-fees-collect"],
+      testMatch: /fee-reports\.spec\.ts$/,
     },
   ],
   webServer: {

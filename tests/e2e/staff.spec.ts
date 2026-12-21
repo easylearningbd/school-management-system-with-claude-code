@@ -165,6 +165,9 @@ const rowName = (name: string, mail: string) => `${name} (${mail})`;
 async function signIn(page: Page, role: Role, to: string): Promise<void> {
   await signInViaApi(page, ACCOUNTS[role]);
   await showPage(page, to);
+  // Let the page hydrate before a field is set: a choice made before React
+  // takes over the form is lost.
+  await page.waitForLoadState("networkidle");
 }
 
 /** A browser of its own (own IP for the sign-in limit), signed in or not. */

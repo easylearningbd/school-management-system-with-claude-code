@@ -2,18 +2,16 @@
 // student's page /admin/fees/collect/[studentId] with the payment modal;
 // PRD §4.3 Finance ▸ Fees, BR-F2–BR-F4, OQ-12), run as the admin against
 // the TEST database, then the same fees in Student Details ▸ Fees and on
-// the students' own S-04 /dashboard/fees. Its records are this run's: a
-// class "ZZ Test FC<run> Class 1" with section "… ZZ A" in a Class Setup,
-// a department, a designation, the ZZ teacher, a guardian, ZZ Student 1,
-// 2 and 3 with logins in the working session, the fees group "ZZ FC<run>
-// Fees Group" with ZZ Fee 1 (100.00 due tomorrow, fixed 5.00), ZZ Fee 2
-// (45.00 due yesterday, 2.5 %) and ZZ Fee 3 (60.00 due yesterday, fixed
-// 5.00), and its assign to students 1 and 2 (student 3 has no fees);
-// student 2 pays Fee 1 online. Payments are never deleted, so none of it
-// is removed: the fees records stay, with the class, students and staff,
-// like the other specs' records. The database is only read (test-db.ts),
-// to prove what was saved. Runs last.
-import { createHash, randomBytes } from "node:crypto";
+// the students' own S-04 /dashboard/fees. Its records are this run's,
+// named in fees-collect-data.ts: a class and section, the ZZ teacher, ZZ
+// Student 1, 2 and 3 with logins, the fees group "ZZ FC<run> Fees Group"
+// with ZZ Fee 1, 2 and 3, its assign to students 1 and 2, and payments.
+// Payments are never deleted, so none of it is removed: the fees records
+// stay, with the class, students and staff, like the other specs' records.
+// The database is only read (test-db.ts), to prove what was saved. Runs
+// after fees-assign; fee-reports.spec.ts runs after it and reads its
+// records.
+import { createHash } from "node:crypto";
 import type { Browser, Locator, Page } from "@playwright/test";
 import {
   ACCOUNTS,
@@ -26,6 +24,29 @@ import {
   test,
   type Account,
 } from "./support";
+import {
+  ADMISSION,
+  CLASS,
+  CLASS_SECTION,
+  DEPT,
+  DESIG,
+  FEE_1,
+  FEE_2,
+  FEE_3,
+  GROUP,
+  GUARDIAN,
+  type Kid,
+  nameOf,
+  ONLINE_REFERENCE,
+  RUN,
+  S1,
+  S2,
+  S3,
+  SEC_A,
+  studentAccount,
+  TEACHER,
+  TEACHER_ACCOUNT,
+} from "./fees-collect-data";
 import {
   feePaymentsOf,
   feesAssignsOf,
@@ -46,68 +67,6 @@ const SECTIONS = "/admin/academic/sections";
 const SETUPS = "/admin/academic/class-setup";
 const GUARDIANS = "/admin/guardians";
 const STUDENTS = "/admin/students";
-
-const RUN = process.env.E2E_RUN_ID ?? "";
-const RUN_UPPER = RUN.toUpperCase();
-const prefix = `ZZ Test FC${RUN}`;
-const named = (suffix: string) => `${prefix} ${suffix}`;
-const DEPT = named("Dept");
-const DESIG = named("Desig");
-const CLASS = named("Class 1");
-const SEC_A = named("ZZ A");
-const CLASS_SECTION = `${CLASS} (${SEC_A})`;
-
-// Not "ZZ Fees Group…": fees-assign.spec.ts cleans up every group so named.
-const GROUP = `ZZ FC${RUN} Fees Group`;
-const FEE_1 = `ZZ Fee 1 FC${RUN}`;
-const FEE_2 = `ZZ Fee 2 FC${RUN}`;
-const FEE_3 = `ZZ Fee 3 FC${RUN}`;
-
-const RUN_DIGITS = String(
-  parseInt(
-    createHash("sha256")
-      .update(`${RUN}|fees-collect`)
-      .digest("hex")
-      .slice(0, 8),
-    16,
-  ) % 1_000_000,
-).padStart(6, "0");
-const password = (n: number) => `Pw${randomBytes(9).toString("hex")}${n}`;
-
-const TEACHER = {
-  code: `ZZFC-001-${RUN_UPPER}`,
-  lastName: `FC${RUN} T1`,
-  name: named("T1"),
-  email: `zz.fc.${RUN}.t1@school.test`,
-  phone: `017 ${RUN_DIGITS} 06`,
-  password: password(1),
-};
-const TEACHER_ACCOUNT: Account = {
-  role: "teacher",
-  name: TEACHER.name,
-  email: TEACHER.email,
-  password: TEACHER.password,
-};
-const GUARDIAN = { name: named("Guardian"), phone: `019 ${RUN_DIGITS} 06` };
-const ADMISSION = `ZZFC-${RUN_UPPER}`;
-type Kid = {
-  admissionNo: string;
-  rollNo: string;
-  lastName: string;
-  email: string;
-  password: string;
-};
-const kid = (n: number): Kid => ({
-  admissionNo: `${ADMISSION}-00${n}`,
-  rollNo: String(n),
-  lastName: `${n} FC${RUN}`,
-  email: `zz.fc.${RUN}.s${n}@school.test`,
-  password: password(10 + n),
-});
-const S1 = kid(1);
-const S2 = kid(2);
-const S3 = kid(3);
-const nameOf = (s: Kid) => `ZZ Student ${s.lastName}`;
 
 /** The school's date `days` from today ("2026-12-19"), in its time zone. */
 function schoolDay(days: number): string {
@@ -349,12 +308,6 @@ const totalPayable = (page: Page) => page.getByTestId("total-payable");
 
 // ------------------------------------------------- Student Details and S-04
 
-const studentAccount = (s: Kid): Account => ({
-  role: "student",
-  name: nameOf(s),
-  email: s.email,
-  password: s.password,
-});
 const feesTable = (page: Page) =>
   page.getByRole("table", { name: "Fees", exact: true });
 
@@ -1007,7 +960,7 @@ test.describe("Fees: Collect", () => {
     page,
     browser,
   }) => {
-    const reference = `TX-${RUN_UPPER}-9921`;
+    const reference = ONLINE_REFERENCE;
     await signInViaApi(page, ACCOUNTS.admin);
     await openStudent(page, S2);
     const dialog = await openPayment(page, [FEE_1]);

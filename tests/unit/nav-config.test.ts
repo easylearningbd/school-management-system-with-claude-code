@@ -45,6 +45,7 @@ describe("sidebar groups", () => {
         "Attendance",
         "Leave",
         "Fees",
+        "Report",
         "Staff",
       ]),
     );
@@ -742,5 +743,46 @@ describe("the Fees menu (Fees Group 2.png; A-43 to A-46, A-56, A-57)", () => {
         false,
       );
     }
+  });
+});
+
+describe("the admin's Reports menu (Due Fees 2.png; A-60, A-61)", () => {
+  const report = groupsOf("admin").find((group) => group.label === "Report");
+
+  it("is Reports ▸ Report ▸ Due Fees, Fees Collection, right after Finance", () => {
+    expect(report?.items).toEqual([
+      { label: "Due Fees", href: "/admin/reports/due-fees" },
+      { label: "Fees Collection", href: "/admin/reports/fees-collection" },
+    ]);
+    const labels = NAV.admin.map((section) => section.label);
+    expect(labels.indexOf("Reports")).toBe(labels.indexOf("Finance") + 1);
+    expect(
+      NAV.admin
+        .find((section) => section.label === "Reports")
+        ?.items.map((item) => item.label),
+    ).toEqual(["Report"]);
+  });
+
+  it.each(["/admin/reports/due-fees", "/admin/reports/fees-collection"])(
+    "opens on %s, with that page current and no other group open",
+    (pathname) => {
+      expect(report && isGroupActive(report, pathname)).toBe(true);
+      expect(report && currentChildHref(report, pathname)).toBe(pathname);
+      expect(
+        groupsOf("admin")
+          .filter((group) => isGroupActive(group, pathname))
+          .map((group) => group.label),
+      ).toEqual(["Report"]);
+    },
+  );
+
+  it("leaves the teacher's Report and Due fees as they were (T-14 is not built)", () => {
+    const teacherReport = groupsOf("teacher").find(
+      (group) => group.label === "Report",
+    );
+    expect(teacherReport?.items).toEqual([
+      { label: "Marksheet" },
+      { label: "Merit List" },
+    ]);
   });
 });

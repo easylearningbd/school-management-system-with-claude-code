@@ -29,6 +29,9 @@
 // belongs under Reports (PRD §4.1), and the design's Discount Setup,
 // Special Discount and Discount Report are out of scope (PRD §10.1). Students
 // have Fees (S-04), in the menu and the phone's More.
+// Reports follow Due Fees 2.png: after Finance, admins have Reports ▸
+// Report ▸ Due Fees, Fees Collection. The design's other Report items have
+// no page and are left out (OQ-20).
 import {
   BookOpen,
   BriefcaseBusiness,
@@ -72,6 +75,7 @@ import {
 import { ADMISSION_PATH } from "@/features/admission/entities";
 import { FEES_PATH } from "@/features/fees/entities";
 import { LEAVE_PATH } from "@/features/leave/entities";
+import { REPORTS_PATH } from "@/features/reports/entities";
 import { STAFF_PATH } from "@/features/staff/entities";
 import {
   STUDENTS_PATH,
@@ -264,6 +268,15 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Master", FEES_PATH.masters],
           ["Assign", FEES_PATH.assign],
           ["Collect", FEES_PATH.collect],
+        ]),
+      ],
+    },
+    {
+      label: "Reports",
+      items: [
+        group("Report", FileText, [
+          ["Due Fees", REPORTS_PATH.dueFees],
+          ["Fees Collection", REPORTS_PATH.feesCollection],
         ]),
       ],
     },

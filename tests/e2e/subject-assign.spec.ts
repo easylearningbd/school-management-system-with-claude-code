@@ -93,9 +93,18 @@ const popup = (page: Page) =>
 const nav = (page: Page) =>
   page.getByRole("navigation", { name: "Main navigation" });
 
+/**
+ * Opens `path` and lets the page hydrate (the network settles) before a
+ * field is set: a choice made before React takes over the form is lost.
+ */
+async function openForm(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+}
+
 async function signIn(page: Page, path: string): Promise<void> {
   await signInViaApi(page, ACCOUNTS.admin);
-  await page.goto(path);
+  await openForm(page, path);
 }
 
 /** The labels of a select's options. */
@@ -126,7 +135,7 @@ async function addSubject(
   s: TestSubject,
   status: "Active" | "Inactive" = "Active",
 ): Promise<void> {
-  await page.goto(`${SUBJECTS}/new`);
+  await openForm(page, `${SUBJECTS}/new`);
   await field(page, "name").fill(s.name);
   await field(page, "code").fill(s.code);
   await field(page, "category").selectOption({ label: "Mandatory" });
@@ -155,7 +164,7 @@ async function addAssign(
   sectionName: string,
   rows: [TestSubject, string][],
 ): Promise<void> {
-  await page.goto(NEW);
+  await openForm(page, NEW);
   await field(page, "classId").selectOption({ label: className });
   await field(page, "sectionId").selectOption({ label: sectionName });
   for (const [index, [s, teacher]] of rows.entries()) {
@@ -205,7 +214,7 @@ test.describe("Subject Assign pages", () => {
     await addNameStatus(page, SECTIONS, SEC_2);
 
     // Class 1 links Sec 1 and Sec 2; Class 2 has no setup.
-    await page.goto(`${SETUPS}/new`);
+    await openForm(page, `${SETUPS}/new`);
     await field(page, "classId").selectOption({ label: CLASS_1 });
     await page.getByRole("checkbox", { name: SEC_1, exact: true }).check();
     await page.getByRole("checkbox", { name: SEC_2, exact: true }).check();

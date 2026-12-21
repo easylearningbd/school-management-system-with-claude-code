@@ -8,16 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime } from "@/lib/format";
-import { downloadSheetPdf } from "@/lib/pdf-download";
-import { ATTENDANCE_MESSAGES as M } from "../rules";
+import { downloadSheetPdf, type PdfOrientation } from "@/lib/pdf-download";
 
-// The attendance reports' "Attendance" card (Daily Attendance Report
-// 2.png, Attendance 2.png): Print Now and the PDF button, then the sheet.
-// The screen shows the sheet with a page of rows. Print Now prints a copy
-// with every row, alone on A4 landscape (the page's print styles hide the
-// rest). The PDF button draws that copy off-screen, about an A4 landscape
-// page wide, on as many pages as it needs (downloadSheetPdf, fit "width").
-// Both renew the sheet's Printed At first.
+// A report's card with a printable sheet (Daily Attendance Report 2.png,
+// Attendance 2.png, Due Fees 2.png): its title, Print Now and the PDF
+// button, then the sheet. The screen may show the sheet with a page of rows.
+// Print Now prints a copy with every row, alone on an A4 page (the page's
+// print styles set its size and hide the rest). The PDF button draws that
+// copy off-screen, about an A4 page wide, on as many pages as it needs
+// (downloadSheetPdf, fit "width"). Both renew the sheet's Printed At first.
 
 /** Where a copy of the sheet is drawn. */
 export type SheetMedium = "screen" | "print" | "pdf";
@@ -30,9 +29,13 @@ export type SheetProps = {
 };
 
 type PrintableCardProps = {
+  /** The card's title: "Attendance", "Due Fees". */
+  title: string;
   /** "PDF Download" (the report) or "Pdf Download" (Attendance 2.png). */
   downloadLabel: string;
   fileName: string;
+  /** The PDF's pages: landscape (default) or portrait. */
+  orientation?: PdfOrientation;
   /** When the page was made: "19 Dec 2026, 10:05 AM". */
   printedAt: string;
   /** A copy of the sheet: a page of rows on screen, every row on paper. */
@@ -41,9 +44,19 @@ type PrintableCardProps = {
   footer?: ReactNode;
 };
 
+const PDF_FAILED = "We couldn't make the PDF. Please try again.";
+
+/** An A4 page's width at 96 dpi: the PDF's copy is laid out this wide. */
+const PDF_WIDTH: Record<PdfOrientation, string> = {
+  landscape: "w-[1123px]",
+  portrait: "w-[794px]",
+};
+
 export function PrintableCard({
+  title,
   downloadLabel,
   fileName,
+  orientation = "landscape",
   printedAt,
   sheet,
   footer,
@@ -66,9 +79,9 @@ export function PrintableCard({
       });
       const node = pdfRef.current;
       if (!node) throw new Error("The sheet did not render");
-      await downloadSheetPdf(node, fileName, "landscape", { fit: "width" });
+      await downloadSheetPdf(node, fileName, orientation, { fit: "width" });
     } catch {
-      toast.error(M.pdfFailed);
+      toast.error(PDF_FAILED);
     } finally {
       setMaking(false);
     }
@@ -78,7 +91,7 @@ export function PrintableCard({
     <>
       <Card className="print:hidden">
         <CardHeader
-          title="Attendance"
+          title={title}
           action={
             <div className="flex flex-wrap gap-2">
               <Button
@@ -112,7 +125,7 @@ export function PrintableCard({
             <div
               aria-hidden="true"
               inert
-              className="pointer-events-none fixed top-0 left-[-10000px] w-[1123px]"
+              className={`pointer-events-none fixed top-0 left-[-10000px] ${PDF_WIDTH[orientation]}`}
             >
               {sheet({ printedAt: stamp, medium: "pdf", ref: pdfRef })}
             </div>,

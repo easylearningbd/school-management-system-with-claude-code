@@ -251,7 +251,6 @@ export const ATTENDANCE_MESSAGES = {
   selectMonth: "Select a month",
   monthInvalid: "Enter the month as YYYY-MM",
   futureMonth: "Month can't be in the future",
-  pdfFailed: "We couldn't make the PDF. Please try again.",
   subjectHasAttendance: (subject: string, classSection: string) =>
     `${subject} has subject attendance in ${classSection} and can't be removed.`,
 } as const;

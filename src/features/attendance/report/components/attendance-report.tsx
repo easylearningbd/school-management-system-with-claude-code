@@ -2,7 +2,10 @@
 
 import { TablePagination } from "@/components/shared/table-pagination";
 import { pageCount, type PerPage } from "@/lib/pagination";
-import { PrintableCard, SHEET_PADDING } from "../../components/printable-card";
+import {
+  PrintableCard,
+  SHEET_PADDING,
+} from "@/components/shared/printable-card";
 import type { AttendanceReport as Report } from "../queries";
 import { reportPdfName } from "../rules";
 import { ReportSheet } from "./report-sheet";
@@ -34,6 +37,7 @@ export function AttendanceReport({
 
   return (
     <PrintableCard
+      title="Attendance"
       downloadLabel="PDF Download"
       fileName={reportPdfName(
         report.className,

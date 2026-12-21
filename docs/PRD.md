@@ -111,6 +111,7 @@ Legend:
 | Fees Assign | V C E D | — | — | A-56, A-57 |
 | Fees Collect | V, collect payments, revert a payment (OQ-12; discounts 10.1) | — | — | A-58, A-59 |
 | Student fees (my fees) | V (Student Details ▸ Fees, with payments) | V (Student Details ▸ Fees, read-only); Due Fees report | V own | A-55, T-18, T-14, S-04 |
+| Due Fees, Fees Collection reports | V (read-only, print and PDF) | — (T-14 not built yet) | — | A-60, A-61 |
 | Staff (incl. teacher accounts) | V C E D | — | — | A-47, A-48 |
 | Department, Designation | V C E D | — | — | A-49, A-50 |
 | Events (calendar, upcoming) | V (management: no design; OQ-29) | V | V | A-01, T-01, S-01 |
@@ -259,12 +260,14 @@ _Source: every dashboard screenshot; first seen in `Admin Dashboard/Class.png`, 
       - Attendance ▸ (Daily Attendance, Subject Attendance, Daily Attendance Report)
       - Leave ▸ (Type, Request Log)
     - **Finance:** Fees ▸ (Group, Type, Master, Assign, Collect)
+    - **Reports:** Report ▸ (Due Fees, Fees Collection)
     - **Staff:** Staff Manage ▸ (Staff, Department, Designation)
     - **Built so far (Dec 2026):** the Students section follows this list (decided Dec 2026, with A-33): Student Info ▸ Students, Guardian, Student Category, Promote Students. Students (A-31), Guardian (A-53) and Student Category are links so far; Inactive Students stays hidden (10.1). Online Admission, Attendance and Leave follow it in that order, and Staff has its own section after Finance. The other groups keep the labels of the HTML shell design (`admin-shell-navigation-and-menus.html`), e.g. Academic ▸ Classes, Sections, Class setup.
     - **Examination (built Dec 2026):** Examination ▸ Type, Marks Grade, Exam Assign, Marks Register, Settings, in that order. Exam Assign and Marks Register are built (Dec 2026); the group stays open with the item highlighted on their list, add and edit pages. The shell design's Results, Marksheet and Merit list items are not in the admin menu.
     - **Homework (built Dec 2026):** Homeworks ▸ Homeworks, Question Group, Question List, in that order (`Homework 2.png`); the group stays open with the item highlighted on their sub-pages (add, edit, Submissions).
     - **Leave (built Dec 2026):** Leave ▸ Type, Request Log (`Leave Type 2.png`), after Attendance; Request Log stays highlighted on its Add and Edit pages. Teachers have no Leave menu (student leave only, OQ-22).
-    - **Fees (built Dec 2026, parts 1–4):** Finance ▸ Fees ▸ Group, Type, Master, Assign, Collect, with the labels of `Fees Group 2.png`. Group (A-43), Type (A-44), Master (A-45/A-46), Assign (A-56/A-57) and Collect (A-58/A-59) are built, and the group stays open with the item highlighted on their pages (Master and Assign also on their /new and /[id]/edit pages, Collect also on a student's page). Due Fees is not in the Fees group: it belongs under Reports (T-14). The design's Discount Setup, Special Discount and Discount Report are left out (10.1). The student's Fees link opens S-04 (`/dashboard/fees`, also in the phone's More); the teacher's Due fees link stays unavailable until T-14 is built.
+    - **Fees (built Dec 2026, parts 1–4):** Finance ▸ Fees ▸ Group, Type, Master, Assign, Collect, with the labels of `Fees Group 2.png`. Group (A-43), Type (A-44), Master (A-45/A-46), Assign (A-56/A-57) and Collect (A-58/A-59) are built, and the group stays open with the item highlighted on their pages (Master and Assign also on their /new and /[id]/edit pages, Collect also on a student's page). Due Fees is not in the Fees group: it is under Reports ▸ Report (A-60). The design's Discount Setup, Special Discount and Discount Report are left out (10.1). The student's Fees link opens S-04 (`/dashboard/fees`, also in the phone's More); the teacher's Due fees link stays unavailable until T-14 is built.
+    - **Reports (built Dec 2026, as `Due Fees 2.png`):** a **Reports** section right after Finance (so Staff now follows Reports) with one group, **Report** (file icon) ▸ Due Fees (A-60, `/admin/reports/due-fees`) and Fees Collection (A-61, `/admin/reports/fees-collection`); the group stays open with the item highlighted on its page. The design's other Report items have no page and are left out (OQ-20, 10.1).
   - **Teacher:**
     - Dashboard
     - **Academics:** Routines ▸ (Class Routine, Exam Routine), Examination ▸ (Marks Register), Homeworks ▸ (Homeworks, Question Group, Question List; OQ-11)
@@ -940,6 +943,24 @@ Built Dec 2026 (OQ-10, OQ-11). Admins and teachers share every page here (teache
   - **Payment history (BR-G3):** Fees Assign keeps every fee with a payment row, active or reverted (A-56/A-57), and the foreign keys (Restrict) refuse deleting a fee, a student or a user with payments.
   - **Not built:** receipts (later), online payment by students (OQ-13), the search page's + Add.
 
+#### Reports ▸ Report
+
+Both reports are **admin only and read-only** (the admin layout, and `requireRole("admin")` in each page; no mutation; a teacher or a student is sent to their own dashboard). Each page has a **"Filtering"** card (hidden in print) and a report card titled like the page with **Print Now** and **Pdf Download** (the attendance report's printable card, now shared). The card holds a sheet like S-03's: the school's logo and name (`SCHOOL_INFO`, OQ-33), the title in capitals, a meta line ("Class: … Total Records: … Printed At: 21 Dec 2026, 11:45 PM"), the table and its summary, or "No Data Available" with no rows. Money shows as "1,200.00" with ($) in the headers, and is added up in whole cents on the server. There is **no pagination**: every matching row is on the sheet, and the PDF goes on over as many A4 pages as it needs, cut between rows. The filters live in the URL and survive a refresh; a class, section or fees type that isn't a choice is ignored. **Reset** clears them, **Search** applies them. The class-section of a row is always the one of the fee's **fees assign** (the class when the fee was assigned), never the student's enrollment today. The class list is Student List's (every class with a Class Setup, an inactive one marked "(Inactive)"); a class alone means all its sections. One Prisma query per report.
+
+**A-60 Due Fees: `/admin/reports/due-fees`** (`Admin Dashboard/Due Fees 2.png`, given with the brief)
+- **Built (Dec 2026), BR-F5:** title "Due Fees", breadcrumb "Home > Due Fees". Session-scoped: with no academic session the page shows "No academic session is set up yet." like the other session pages.
+- **Filtering:** Class ("Select Class"), Section ("Select Section", Class Setup's sections of that class), **Select Fees Type** (the fees types with a fees master in the working session, by name); all optional; none = every due fee of the session. Reset, Search (`?class=&section=&type=`).
+- **Card "Due Fees":** meta "Class: One (B) · Fees Type: November tuition · Total Records: 2 · Printed At: …" ("All" for an empty filter). Table: **#**, **Name** (bold), **Admission No**, **Class (Section)** ("One (B)"), **Fees Type**, **Amount ($)** = the fee's Payable (Amount − Discount + Tax, BR-F3), with today's fine as a red badge "+ 5.00" when there is one (BR-F2, `fineOf`). Sorted by class (the dropdown's order), section, student name, due date. Summary: **Total Amount ($)**, **Total Fine ($)**, **Grand Total Due ($)** = Amount + Fine.
+- **PDF:** A4 portrait, `due-fees-2026-12-21.pdf` (today in school time).
+- **Not the same as Total Due:** Student Details ▸ Fees' Total Due also counts unpaid fees that aren't due yet; this report lists only fees **past** their due date, so the two match when every unpaid fee of the student is overdue.
+
+**A-61 Fees Collection: `/admin/reports/fees-collection`** (`Admin Dashboard/Fees Collection 2.png`, given with the brief)
+- **Built (Dec 2026), BR-F7:** title "Fees Collection", breadcrumb "Home > Fees Collection". Not session-scoped: payments of any session in the date range.
+- **Filtering:** Class, Section (optional, as A-60) and **Date** = two date fields, **From** and **To** (default: the 1st of this month to today, school time). Reset (back to the default range) and Search (`?class=&section=&from=&to=`). The design shows only Search; Reset was added like A-60's (the brief). Messages, under Date: "From date is required", "To date is required", "Enter a valid date", "To date can't be before From date", "The date range can be at most 1 year", "To date can't be in the future"; a wrong range in the URL shows the same message and no report.
+- **Card "Fees Collection":** meta "Class: All · Date: 01 Dec 2026 – 21 Dec 2026 · Total Records: 3 · Printed At: …". Table: **#**, **Payment Date** ("05 Dec 2026"), **Name** (bold), **Admission No**, **Class (Section)**, **Fees Type**, **Payment Method** (Cash, Online Payment, Cheque), **Reference No** (the Transaction ID or Cheque No; "—" for cash), **Amount ($)** = the payment's amount − discount + tax, **Fine ($)** = the fine saved on the payment, **Total ($)** = its total paid (bold). Sorted by payment date, newest first, then student name. Summary: **Total Amount ($)**, **Total Fine ($)**, **Grand Total Collected ($)**; then **"By payment method"**: a small table of Cash, Online Payment and Cheque, each with its Count and Total ($) ("0" and "0.00" with none).
+- **PDF:** A4 landscape, `fees-collection-2026-12-01-to-2026-12-21.pdf`.
+- **Not built:** the teacher's T-14 and the design's other Report items (OQ-20).
+
 #### Staff ▸ Staff Manage
 
 **A-47 Staff list: `/admin/staff`** (`Admin Dashboard/Staff.png`)
@@ -1082,7 +1103,7 @@ Teacher screens are the same as the admin versions unless a difference is listed
 - the result appears below;
 - results are printable and downloadable as PDF, in the same style as S-03.
 
-None of the result layouts are designed (OQ-20). The expected content is listed for each report.
+None of the result layouts are designed (OQ-20). The expected content is listed for each report. (The admin's Due Fees and Fees Collection are designed and built, A-60 and A-61.)
 
 **T-12 Marksheet: `/teacher/reports/marksheet`** (`Teacher Dashboard/Marksheet.png`)
 - Filters: Class *, Section *, Exam Type *, Student * → Search.
@@ -1096,6 +1117,7 @@ None of the result layouts are designed (OQ-20). The expected content is listed 
 - Filters: Class *, Section *, Fees Type → Search.
 - **Expected result:** students with an unpaid balance for the selected fees type. Columns: name, admission no, fees type, due date, amount, fine, discount, paid, balance.
 - Fee assignment (A-56/A-57) and collection (A-58/A-59) are built; the report itself is not.
+- The admin's Due Fees (A-60, Dec 2026) is built with the rules of BR-F5. Whether T-14 reuses that page (with OQ-2's teacher scope) or keeps the expected content above is decided when T-14 is built.
 
 **T-15 Attendance (report): `/teacher/attendance/report`** (`Teacher Dashboard/Attendance Report.png`)
 - Same filters as A-39. View defaults to **Short View**.
@@ -1315,6 +1337,8 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 | A-57 | Fees Assign add | Admin | `/admin/fees/assign/new` (edit: `/admin/fees/assign/[id]/edit`) | Assign a group's fees to a class-section's students | `Fees Assign Add 2.png` (given with the Fees part 3 brief) |
 | A-58 | Fees Collect search | Admin | `/admin/fees/collect` | Find a student with fees in the working session | `Admin Dashboard/Fees Collect 2.png` (given with the Fees part 4 brief) |
 | A-59 | Fees Collect details | Admin | `/admin/fees/collect/[studentId]` | A student's fees: collect them (the payment modal), revert a payment | `Admin Dashboard/Fees Collect Details 2.png`, `Admin Dashboard/Fees Collect Pay 2.png` (given with the Fees part 4 brief) |
+| A-60 | Due Fees | Admin | `/admin/reports/due-fees` | Unpaid fees past their due date, with today's fine (BR-F5); print, PDF | `Admin Dashboard/Due Fees 2.png` (given with the fee reports brief) |
+| A-61 | Fees Collection | Admin | `/admin/reports/fees-collection` | Active payments in a date range, by payment method (BR-F7); print, PDF | `Admin Dashboard/Fees Collection 2.png` (given with the fee reports brief) |
 
 ### 5.3 Teacher
 | ID | Screen | Role | Route | Purpose | Source screenshot |
@@ -1358,7 +1382,7 @@ All **78 screenshots** are listed. Rows marked "— (no design)" are screens the
 
 **Count check:** 3 Frontend + 51 Admin (A-01–A-52 without A-14 and A-16, plus P-04) + 14 Teacher + 10 Student = **78 screenshots**.
 
-Later designs, given with the feature briefs and not in `docs/reference/screenshots/`: A-53, A-54 and T-17 (Guardian), the "2" versions of Student Category, Student List, Student Create and the teacher's Student List, Student Edit, and the seven Student Details tabs (A-55; T-18 reuses them); Exam Type 2, Marks Grade 2, Marks Grade Add 2 and Examination Settings 2 (A-18–A-20, A-25); Question Group 2, Question List 2, Question Create 2, Question Create Type, Question Create Answer, Homework 2, Homework Add Document and Homework Add Quiz (A-26–A-30), and the student's Homework 2 (S-06); Fees Assign 2, Fees Assign Add 2 and Fees Assign Students 2 (A-56, A-57), Student Details Fees 2 (the A-55 Fees tab, also S-04's cards), and Fees Collect 2, Fees Collect Details 2 and Fees Collect Pay 2 (A-58, A-59).
+Later designs, given with the feature briefs and not in `docs/reference/screenshots/`: A-53, A-54 and T-17 (Guardian), the "2" versions of Student Category, Student List, Student Create and the teacher's Student List, Student Edit, and the seven Student Details tabs (A-55; T-18 reuses them); Exam Type 2, Marks Grade 2, Marks Grade Add 2 and Examination Settings 2 (A-18–A-20, A-25); Question Group 2, Question List 2, Question Create 2, Question Create Type, Question Create Answer, Homework 2, Homework Add Document and Homework Add Quiz (A-26–A-30), and the student's Homework 2 (S-06); Fees Assign 2, Fees Assign Add 2 and Fees Assign Students 2 (A-56, A-57), Student Details Fees 2 (the A-55 Fees tab, also S-04's cards), and Fees Collect 2, Fees Collect Details 2 and Fees Collect Pay 2 (A-58, A-59); Due Fees 2 and Fees Collection 2 (A-60, A-61).
 
 ---
 
@@ -1692,6 +1716,10 @@ Rules marked **(confirm OQ-n)** are the proposed default until that question is 
   - **Full payment only for now (Dec 2026, OQ-12):** one payment pays one fee in full, so Fees Collect sets PAID (paid_amount = the payment's total paid) and Revert sets UNPAID again (paid_amount 0); PARTIAL stays unused.
   - **Revert and payment history:** payments are never deleted. Revert marks one (reverted_at, reverted_by), and the fee can be paid again with a new payment. Fees Assign refuses to remove a fee with any payment row, active or reverted, or to delete an assign that has one (A-56/A-57).
 - **BR-F5** Due Fees report lists student fees that are UNPAID or PARTIAL, for the chosen class-section (and fees type), in the working session.
+  - **Built (Dec 2026, A-60):** the working session's student fees (by their fees assign) whose status isn't PAID and whose fees master's due date is **before today** in school time (a fee due today isn't listed yet; a fee whose payment was reverted is UNPAID again, so it is listed). Filters, all optional and combined: Class, Section (a class alone = all its sections; matched on the fee's fees assign, never the enrollment) and Fees Type (the types with a fees master in the working session). Amount = Payable (BR-F3); Fine = today's fine (`fineOf`, BR-F2); Grand Total Due = Σ Payable + Σ Fine, in whole cents. Sorted by class (the dropdown's order), section, student name, due date.
+- **BR-F7** Fees Collection report (A-61, built Dec 2026) lists the **active** payments (`fee_payment.reverted_at` IS NULL) whose payment date is From–To, **both ends included**, from any session.
+  - Filters: Class and Section, matched on the paid fee's fees assign; Date From and To, both required, default the 1st of this month to today (school time). To can't be before From or after today, and the range is at most 366 days (both ends counted).
+  - Amount = the payment's amount − discount + tax; Fine and Total are the **saved** values (`fine`, `total_paid`), so a later Fees Master change never alters the report. Grand Total Collected = Σ total_paid; the "By payment method" table counts the payments and adds their total_paid per method (Cash, Online Payment, Cheque; 0 for none). All in whole cents. Sorted by payment date, newest first, then student name.
 - **BR-F6** A fees group flagged **Online Admission Fees** is used only for Admission Fees (A-36). It is not assigned to enrolled students. **Enforced (Dec 2026):** Fees Assign (A-57) does not offer such a group, and the server refuses it: "This fees group is for online admission and can't be assigned to students."
 
 ### 7.10 Online admission
@@ -1777,7 +1805,7 @@ Each phase builds on the previous one and ends with working, tested screens. "Bl
 | **6. Examinations and results** | Marks Grade; Exam Assign with mark distribution; Exam Settings; Marks Register (admin + teacher); Marksheet (teacher + student); Merit List | A-19–A-25, T-08, T-09, T-12, T-13, S-09 | Marks entered for a class produce correct marksheets and a merit list (unit-tested against Section 7.6) | OQ-15, OQ-16, OQ-20 |
 | **7. Homework and question bank** | Homework (admin, teacher, student submit, teacher marks); Question Group, Question List, Question Create | A-26, A-27, T-10, T-11, S-06, A-28, A-29, A-30, Submissions (built Dec 2026) | Teacher posts homework with a document; the student sees and downloads it, submits once, and sees the marks | OQ-10, OQ-11 (answered) |
 | **8. Leave** | Student leave requests; admin request log with approve/reject; admin add; link to attendance | S-07, S-08, A-40, A-41, A-42, the A-55/T-18 Leave tab (built Dec 2026; student leave only) | Student applies → admin approves → student sees APPROVED; attendance pre-fills Leave | OQ-6 (teacher leave), OQ-22 (answered Dec 2026) |
-| **9. Fees** | Fees Master; fee assignment and collection (minimal, once OQ-12 is answered); student Fees page; Due Fees report; Admission Fees | A-43–A-46, A-56–A-59 (Fees Collect), S-04, the A-55/T-18 Fees tab (built Dec 2026); T-14, A-36 | Fees assigned to a class show correctly as payable / due; Due Fees lists unpaid students | OQ-9, OQ-12, OQ-13, OQ-14 |
+| **9. Fees** | Fees Master; fee assignment and collection (minimal, once OQ-12 is answered); student Fees page; Due Fees report; Admission Fees | A-43–A-46, A-56–A-59 (Fees Collect), S-04, the A-55/T-18 Fees tab, the admin reports A-60 Due Fees and A-61 Fees Collection (built Dec 2026); T-14, A-36 | Fees assigned to a class show correctly as payable / due; Due Fees lists unpaid students | OQ-9, OQ-12, OQ-13, OQ-14 |
 | **10. Public website and online admission** | Public layout; Home; About; Online Admission form; admin application list, View and Change status; static site content in `content.ts` (texts, stats, events, blog, gallery, teachers) | P-01, P-02, P-03, A-35 | A visitor submits an application and it appears in the admin list | OQ-8 (partly answered), OQ-30 (answered), OQ-33 (partly answered) |
 | **11. Dashboards and calendar** | All dashboard widgets and charts; Academic Calendar (events + exam dates); Upcoming Events | A-01, T-01, S-01 | Every widget shows correct numbers for the working session | OQ-4, OQ-29, OQ-35, OQ-40 |
 | **12. Promotion, polish and launch** | Promote Students; dark mode; full responsive and accessibility pass; performance indexes and load test; security review; backups; handover docs | A-34 (+ all) | Launch checklist in Section 8 passes on staging | OQ-32, OQ-37 |
@@ -1801,7 +1829,7 @@ These items appear in the template menus or icons but have **no design**. They a
 | Online payment gateway | Student Fees "Action" (OQ-13) | |
 | Staff Roles and permission editor | Admin Staff Manage ▸ Roles | Roles are fixed: Admin, Teacher, Student |
 | Inactive Students page, Online Admission ▸ Setting | Admin Student Info, Online Admission | OQ-28, OQ-8 |
-| Reports without a design: Progress Card, Fees Collection, Accounts, Class Routine, Exam Routine, Homework, Exam | Teacher Report ▸ (and Admin Report ▸) | OQ-20 |
+| Reports without a design: Progress Card, Accounts, Class Routine, Exam Routine, Homework, Exam | Teacher Report ▸ (and Admin Report ▸) | OQ-20. Fees Collection is designed and built for admins (A-61, Dec 2026), and so is the admin's Due Fees (A-60) |
 | Website Setup, Gallery management, Subscribers, Contact Message | Admin and teacher Website menus | Public content is static in `content.ts` (OQ-30) |
 | Public News, Events, Notices, Contact Us pages; footer policy pages; newsletter subscribe; theme toggle; language choice | Public nav, top bar and footer | Shown as unavailable (OQ-30) |
 | Language, App Settings, Settings screens; multi-language content | Admin System menu; language selector | English only (OQ-32) |
@@ -1903,6 +1931,7 @@ Each question lists what it affects and, where there is one, the default used un
   - Approve the expected content in 4.4.
   - Should admin use the same report screens?
   - **Answered for attendance (Dec 2026, `Daily Attendance Report 2.png`, `Student Dashboard/Attendance 2.png`):** Details View = one row per student for a date (status, date, note) under summary boxes; Short View = a month grid of students × days with a letter per day and a % column. Admin and teacher use the same report page (A-39 = T-15); the student's page (S-10) shows their own row or days. All print and download as PDF. Marksheet, Merit List and Due Fees stay open.
+  - **Answered for the admin's Due Fees and Fees Collection (Dec 2026, `Due Fees 2.png`, `Fees Collection 2.png`):** the admin's **Report** menu is Reports ▸ Report ▸ Due Fees, Fees Collection (the design's other items stay out). Each is a Filtering card, then a printable sheet (school header, title, meta line, table, summary) with Print Now and Pdf Download, admin only, no pagination (A-60, A-61; BR-F5, BR-F7). The teacher's Due Fees (T-14), Marksheet and Merit List stay open.
 
 **Attendance**
 - **OQ-21 Attendance entry.** The student grid after Search is not designed.

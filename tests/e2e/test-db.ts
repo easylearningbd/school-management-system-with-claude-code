@@ -1526,3 +1526,40 @@ export function feePaymentsOf(
     }));
   });
 }
+
+/**
+ * A-60 Due Fees with no filter: how many student fees in the session of
+ * the group's fees assign are not PAID and due before `today`.
+ */
+export function dueFeeCount(group: string, today: string): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      `SELECT COUNT(*) AS n
+         FROM student_fee f
+         JOIN fees_assign a ON a.id = f.fees_assign_id
+         JOIN fees_master m ON m.id = f.fees_master_id
+        WHERE f.status <> 'PAID'
+          AND m.due_date < ?
+          AND a.session_id = (SELECT a2.session_id
+                                FROM fees_assign a2
+                                JOIN fees_group g ON g.id = a2.fees_group_id
+                               WHERE g.name = ?
+                               LIMIT 1)`,
+      [today, group],
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
+
+/** A-61 Fees Collection with no class: the active payments from `from` to `to`. */
+export function activePaymentCount(from: string, to: string): Promise<number> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ n: bigint }[]>(
+      `SELECT COUNT(*) AS n
+         FROM fee_payment
+        WHERE reverted_at IS NULL AND payment_date BETWEEN ? AND ?`,
+      [from, to],
+    );
+    return Number(rows[0]?.n ?? 0);
+  });
+}
