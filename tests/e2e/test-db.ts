@@ -1563,3 +1563,77 @@ export function activePaymentCount(from: string, to: string): Promise<number> {
     return Number(rows[0]?.n ?? 0);
   });
 }
+
+export type AcademicSessionDbRecord = {
+  name: string;
+  status: string;
+  isCurrent: number;
+};
+
+/** The academic session called `name`, or null if there is none. */
+export function academicSessionNamed(
+  name: string,
+): Promise<AcademicSessionDbRecord | null> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<AcademicSessionDbRecord[]>(
+      `SELECT name, status, is_current AS isCurrent
+         FROM academic_session WHERE name = ?`,
+      [name],
+    );
+    const row = rows[0];
+    return row ? { ...row } : null;
+  });
+}
+
+/** The names of the current academic sessions (one, as BR-G4 keeps it). */
+export function currentSessionNames(): Promise<string[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<{ name: string }[]>(
+      "SELECT name FROM academic_session WHERE is_current = 1 ORDER BY name",
+    );
+    return rows.map((row) => row.name);
+  });
+}
+
+export type PromotionDbRecord = {
+  admissionNo: string;
+  fromSession: string;
+  fromPlace: string;
+  fromRollNo: number;
+  toSession: string;
+  toPlace: string;
+  toRollNo: number;
+  result: string;
+  promotedBy: string;
+};
+
+/**
+ * A-34: the promotions of the students whose Admission No starts with
+ * `prefix`, oldest first. A place is "Class (Section)".
+ */
+export function promotionsOf(prefix: string): Promise<PromotionDbRecord[]> {
+  return withTestDatabase(async (connection) => {
+    const rows = await connection.query<PromotionDbRecord[]>(
+      `SELECT s.admission_no AS admissionNo,
+              fa.name AS fromSession,
+              CONCAT(fc.name, ' (', fx.name, ')') AS fromPlace,
+              p.from_roll_no AS fromRollNo,
+              ta.name AS toSession,
+              CONCAT(tc.name, ' (', tx.name, ')') AS toPlace,
+              p.to_roll_no AS toRollNo,
+              p.result, u.email AS promotedBy
+         FROM student_promotion p
+         JOIN student s ON s.id = p.student_id
+         JOIN academic_session fa ON fa.id = p.from_session_id
+         JOIN class fc ON fc.id = p.from_class_id
+         JOIN section fx ON fx.id = p.from_section_id
+         JOIN academic_session ta ON ta.id = p.to_session_id
+         JOIN class tc ON tc.id = p.to_class_id
+         JOIN section tx ON tx.id = p.to_section_id
+         JOIN user u ON u.id = p.promoted_by
+        WHERE s.admission_no LIKE ? ORDER BY p.id`,
+      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`],
+    );
+    return rows.map((row) => ({ ...row }));
+  });
+}

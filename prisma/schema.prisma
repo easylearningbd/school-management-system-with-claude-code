@@ -73,6 +73,8 @@ model User {
   updatedFeesAssigns        FeesAssign[]         @relation("FeesAssignUpdatedBy")
   collectedFeePayments      FeePayment[]         @relation("FeePaymentCollectedBy")
   revertedFeePayments       FeePayment[]         @relation("FeePaymentRevertedBy")
+  // Promote Students: the promotions this admin made.
+  studentPromotions         StudentPromotion[]
 
   @@unique([email])
   @@map("user")
@@ -136,7 +138,8 @@ enum RecordStatus {
 // has is_current = true: the session teachers and students work in, and the
 // one admins start in. There is no screen to add or close a session yet
 // (OQ-26): the seed adds the first one, current only when no other session
-// is. Start and end dates wait for OQ-26 too.
+// is; Promote Students (NEXT) adds the following year's, Active and never
+// current. Start and end dates wait for OQ-26 too.
 model AcademicSession {
   id        Int          @id @default(autoincrement())
   name      String       @unique @db.VarChar(20)
@@ -159,6 +162,8 @@ model AcademicSession {
   onlineAdmissions   OnlineAdmission[]
   feesMasters        FeesMaster[]
   feesAssigns        FeesAssign[]
+  promotionsFrom     StudentPromotion[]  @relation("PromotionFromSession")
+  promotionsTo       StudentPromotion[]  @relation("PromotionToSession")
 
   @@map("academic_session")
 }
@@ -191,6 +196,8 @@ model SchoolClass {
   subjectAttendances SubjectAttendance[]
   onlineAdmissions   OnlineAdmission[]
   feesAssigns        FeesAssign[]
+  promotionsFrom     StudentPromotion[]  @relation("PromotionFromClass")
+  promotionsTo       StudentPromotion[]  @relation("PromotionToClass")
 
   @@map("class")
 }
@@ -214,6 +221,8 @@ model Section {
   subjectAttendances SubjectAttendance[]
   onlineAdmissions   OnlineAdmission[]
   feesAssigns        FeesAssign[]
+  promotionsFrom     StudentPromotion[]  @relation("PromotionFromSection")
+  promotionsTo       StudentPromotion[]  @relation("PromotionToSection")
 
   @@map("section")
 }
@@ -619,6 +628,7 @@ model Student {
   leaveRequests       LeaveRequest[]
   fees                StudentFee[]
   feePayments         FeePayment[]
+  promotions          StudentPromotion[]
 
   @@index([studentCategoryId])
   @@index([departmentId])
@@ -654,6 +664,56 @@ model StudentEnrollment {
   @@index([sectionId])
   @@index([shiftId])
   @@map("student_enrollment")
+}
+
+// What the from class-section's Final Exam said when the student was
+// promoted (A-34): information for the admin, who decides.
+enum PromotionResult {
+  PASS
+  FAIL
+  PENDING
+}
+
+// A-34 Promote Students (BR-P9): one row per student per promotion, the
+// Promotion History of Student Details. It keeps the class-section and roll
+// the student left and the ones they went to, so later changes never alter
+// it. SAME (the working session) moved the enrollment; NEXT (to_session is
+// the following year) added one. The app never changes or deletes a row.
+// All Restrict: a student, session, class, section or user with promotion
+// history can't be deleted.
+model StudentPromotion {
+  id            Int             @id @default(autoincrement())
+  studentId     Int             @map("student_id")
+  fromSessionId Int             @map("from_session_id")
+  fromClassId   Int             @map("from_class_id")
+  fromSectionId Int             @map("from_section_id")
+  fromRollNo    Int             @map("from_roll_no") @db.SmallInt
+  toSessionId   Int             @map("to_session_id")
+  toClassId     Int             @map("to_class_id")
+  toSectionId   Int             @map("to_section_id")
+  toRollNo      Int             @map("to_roll_no") @db.SmallInt
+  result        PromotionResult
+  promotedById  String          @map("promoted_by")
+  promotedAt    DateTime        @default(now()) @map("promoted_at")
+
+  student     Student         @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  fromSession AcademicSession @relation("PromotionFromSession", fields: [fromSessionId], references: [id], onDelete: Restrict)
+  fromClass   SchoolClass     @relation("PromotionFromClass", fields: [fromClassId], references: [id], onDelete: Restrict)
+  fromSection Section         @relation("PromotionFromSection", fields: [fromSectionId], references: [id], onDelete: Restrict)
+  toSession   AcademicSession @relation("PromotionToSession", fields: [toSessionId], references: [id], onDelete: Restrict)
+  toClass     SchoolClass     @relation("PromotionToClass", fields: [toClassId], references: [id], onDelete: Restrict)
+  toSection   Section         @relation("PromotionToSection", fields: [toSectionId], references: [id], onDelete: Restrict)
+  promotedBy  User            @relation(fields: [promotedById], references: [id], onDelete: Restrict)
+
+  @@index([studentId])
+  @@index([fromSessionId])
+  @@index([fromClassId])
+  @@index([fromSectionId])
+  @@index([toSessionId])
+  @@index([toClassId])
+  @@index([toSectionId])
+  @@index([promotedById])
+  @@map("student_promotion")
 }
 
 // A-32 Upload Documents: a named file of a student (BR-G5). Each file row

@@ -246,7 +246,7 @@ export const NAV: Record<Role, readonly NavSection[]> = {
           ["Students", STUDENTS_PATH.students],
           ["Guardian", STUDENTS_PATH.guardians],
           ["Student Category", STUDENTS_PATH.categories],
-          "Promote Students",
+          ["Promote Students", STUDENTS_PATH.promote],
         ]),
         group("Online admission", Globe, [
           ["Applications", ADMISSION_PATH.list],

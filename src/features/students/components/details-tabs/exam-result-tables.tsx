@@ -122,7 +122,9 @@ export function ExamResultTable({ result }: { result: StudentExamResult }) {
   return (
     <section className="flex flex-col gap-3">
       <h3 id={titleId} className="text-base font-semibold text-heading">
-        {result.examTypeName}
+        {result.leftClassSection === null
+          ? result.examTypeName
+          : `${result.examTypeName}: ${result.leftClassSection}`}
       </h3>
       <DataTable
         labelledBy={titleId}

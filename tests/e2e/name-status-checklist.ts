@@ -157,10 +157,9 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
       await expect(
         page.getByRole("combobox", { name: "Rows per page" }),
       ).toHaveValue("10");
-      await expect(page.getByRole("link", { name: "Page 1" })).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
+      await expect(
+        page.getByRole("link", { name: "Page 1", exact: true }),
+      ).toHaveAttribute("aria-current", "page");
 
       // Sidebar: the page's group is open and this page is the current item.
       const nav = page.getByRole("navigation", { name: "Main navigation" });
@@ -444,10 +443,9 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
       await page.getByRole("link", { name: "Next page" }).click();
       await expectPath(page, `${spec.path}?page=2`);
       await expect(serialCell(rows.nth(1))).toHaveText("11");
-      await expect(page.getByRole("link", { name: "Page 2" })).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
+      await expect(
+        page.getByRole("link", { name: "Page 2", exact: true }),
+      ).toHaveAttribute("aria-current", "page");
       await page.reload();
       await expectPath(page, `${spec.path}?page=2`);
       await expect(serialCell(rows.nth(1))).toHaveText("11");
@@ -520,7 +518,7 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
         await selectAll.check();
         for (const box of await rowBoxes.all()) await expect(box).toBeChecked();
         await expect(bulk).toHaveText("Delete Selected (10)");
-        await page.getByRole("link", { name: "Page 2" }).click();
+        await page.getByRole("link", { name: "Page 2", exact: true }).click();
         await expectPath(page, `${spec.path}?page=2`);
         await expect(
           serialCell(table(page).getByRole("row").nth(1)),
@@ -528,7 +526,7 @@ export function nameStatusChecklist(spec: NameStatusPageSpec): void {
         await expect(selectAll).not.toBeChecked();
         await expect(bulk).toHaveCount(0);
         // Back on page 1 the old ticks are gone too.
-        await page.getByRole("link", { name: "Page 1" }).click();
+        await page.getByRole("link", { name: "Page 1", exact: true }).click();
         await expectPath(page, spec.path);
         await expect(
           serialCell(table(page).getByRole("row").nth(1)),

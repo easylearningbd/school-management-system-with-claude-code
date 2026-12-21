@@ -89,23 +89,25 @@ describe("the admin's Student Info group (PRD §4.1, Student Category 2.png)", (
     (group) => group.label === "Student Info",
   );
 
-  it("lists the designed pages; Students, Guardian and Student Category are built", () => {
+  it("lists the designed pages, all built (A-34 Promote Students too)", () => {
     expect(studentInfo?.items).toEqual([
       { label: "Students", href: "/admin/students" },
       { label: "Guardian", href: "/admin/guardians" },
       { label: "Student Category", href: "/admin/students/categories" },
-      { label: "Promote Students" },
+      { label: "Promote Students", href: "/admin/students/promote" },
     ]);
   });
 
-  it("opens on the Student Category page, with that page current only", () => {
-    // /admin/students is a prefix of it: the longer link wins.
-    const pathname = "/admin/students/categories";
-    expect(studentInfo && isGroupActive(studentInfo, pathname)).toBe(true);
-    expect(studentInfo && currentChildHref(studentInfo, pathname)).toBe(
-      pathname,
-    );
-  });
+  it.each(["/admin/students/categories", "/admin/students/promote"])(
+    "opens on %s, with that page current only",
+    (pathname) => {
+      // /admin/students is a prefix of it: the longer link wins.
+      expect(studentInfo && isGroupActive(studentInfo, pathname)).toBe(true);
+      expect(studentInfo && currentChildHref(studentInfo, pathname)).toBe(
+        pathname,
+      );
+    },
+  );
 
   it.each(["/admin/students", "/admin/students/new", "/admin/students/7/edit"])(
     "keeps Students current on %s",

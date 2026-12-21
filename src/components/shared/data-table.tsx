@@ -40,6 +40,11 @@ export type RowSelection<Row extends { id: RowId }> = {
    * have no checkbox, and select-all leaves them out. All rows by default.
    */
   isSelectable?: (row: Row) => boolean;
+  /**
+   * false: no select-all in the header (Promote Students 2.png: its Select
+   * All sits above the table and ticks the rows of every page).
+   */
+  headerBox?: boolean;
 };
 
 type DataTableProps<Row extends { id: RowId }> = {
@@ -119,15 +124,16 @@ export function DataTable<Row extends { id: RowId }>({
     selection.onChange(next);
   }
 
-  const allBox = selection ? (
-    <TableCheckbox
-      label={selection.allLabel}
-      checked={allTicked}
-      indeterminate={ticked > 0 && !allTicked}
-      disabled={selectable.length === 0}
-      onChange={toggleAll}
-    />
-  ) : null;
+  const allBox =
+    selection && selection.headerBox !== false ? (
+      <TableCheckbox
+        label={selection.allLabel}
+        checked={allTicked}
+        indeterminate={ticked > 0 && !allTicked}
+        disabled={selectable.length === 0}
+        onChange={toggleAll}
+      />
+    ) : null;
 
   return (
     <>
@@ -150,7 +156,9 @@ export function DataTable<Row extends { id: RowId }>({
                     selection.allText ? "w-20 px-3" : "w-14 px-2",
                   )}
                 >
-                  {selection.allText ? (
+                  {allBox === null ? (
+                    <span className="sr-only">Select</span>
+                  ) : selection.allText ? (
                     <span className="flex items-center gap-0.5">
                       <span aria-hidden="true">{selection.allText}</span>
                       {allBox}

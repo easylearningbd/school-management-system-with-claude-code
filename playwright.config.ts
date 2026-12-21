@@ -39,6 +39,8 @@ process.env.E2E_STUDENT_PASSWORD ??= `Pw${randomBytes(9).toString("hex")}7`;
 // The passwords of fees-collect's ZZ teacher and students (fees-collect-
 // data.ts): fee-reports, a later project, signs in with them too.
 process.env.E2E_FC_PASSWORD ??= `Pw${randomBytes(9).toString("hex")}`;
+// The passwords of student-promotion's ZZ students.
+process.env.E2E_PR_PASSWORD ??= `Pw${randomBytes(9).toString("hex")}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -58,7 +60,7 @@ export default defineConfig({
       name: "chrome",
       dependencies: ["setup"],
       testIgnore:
-        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave|online-admission|fees-masters|fees-assign|fees-collect|fee-reports)\.spec\.ts$/,
+        /(class-setup|subject-assign|students|staff|class-routine|exam-routine|exam-assign|marks-register|student-subjects|homework|homework-submissions|attendance|leave|online-admission|fees-masters|fees-assign|fees-collect|fee-reports|student-promotion)\.spec\.ts$/,
     },
     // Class Setup adds and deletes classes and sections while the Class and
     // Section checklists count those rows for their pagination checks, so it
@@ -200,6 +202,16 @@ export default defineConfig({
       name: "chrome-fee-reports",
       dependencies: ["chrome-fees-collect"],
       testMatch: /fee-reports\.spec\.ts$/,
+    },
+    // Promote Students makes its own classes, section and students (named
+    // with the run id; they stay) and promotes two of them into 2027, which
+    // that creates. It removes those promotions, enrollments and the 2027
+    // session when it ends (promote-cleanup.ts), as academic-session.spec.ts
+    // expects only 2026 and 2025. It runs last, so no other spec sees 2027.
+    {
+      name: "chrome-promote",
+      dependencies: ["chrome-fee-reports"],
+      testMatch: /student-promotion\.spec\.ts$/,
     },
   ],
   webServer: {

@@ -5,6 +5,8 @@ import type { RecordNouns } from "@/lib/record";
 export const STUDENTS_PATH = {
   students: "/admin/students",
   categories: "/admin/students/categories",
+  // A-34 Promote Students.
+  promote: "/admin/students/promote",
   // PRD §5.2: guardians sit at the top level of the admin area.
   guardians: "/admin/guardians",
 } as const;
